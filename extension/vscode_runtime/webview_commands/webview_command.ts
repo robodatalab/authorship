@@ -17,10 +17,6 @@ import {
     SetStoryGenerationWebviewCommand,
 } from "./set_story_generation";
 import {
-    SET_STORY_TEXT_SHOWN,
-    SetStoryTextShownWebviewCommand,
-} from "./set_story_text_shown";
-import {
     SET_SUGGESTIONS,
     SetSuggestionsWebviewCommand,
 } from "./set_suggestions";
@@ -42,7 +38,6 @@ const WEBVIEW_COMMAND_DESERIALIZERS = new Map<
     [SET_ALL_CELLS, SetAllCellsWebviewCommand.deserialize],
     [UPDATE_CELLS, UpdateCellsWebviewCommand.deserialize],
     [SET_PROSE_ERRORS, SetProseErrorsWebviewCommand.deserialize],
-    [SET_STORY_TEXT_SHOWN, SetStoryTextShownWebviewCommand.deserialize],
     [SET_FIND_MATCHES, SetFindMatchesWebviewCommand.deserialize],
     [SET_CELLS_BEING_WRITTEN, SetCellsBeingWrittenWebviewCommand.deserialize],
     [SET_WORD_COUNTS, SetWordCountsWebviewCommand.deserialize],

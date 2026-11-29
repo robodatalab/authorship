@@ -4,7 +4,6 @@ import type { ProseCheckError } from "../runtime_commands/check_prose";
 import type { AuthorFileEditorFindMatch } from "../runtime_commands/find_in_the_document";
 import type { StoryGeneration } from "../story_generation/story_generation";
 import type { Cell } from "authordoc/cells/cell";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
 import type { Suggestion } from "authordoc/suggestion";
 
 export class WebviewRenderState {
@@ -13,7 +12,6 @@ export class WebviewRenderState {
     readonly commands: WebviewAuthorDocumentCommandCard[] =
         AUTHOR_FILE_EDITOR_COMMAND_CARDS;
     readonly proseErrors: ProseCheckError[] = [];
-    readonly storyTextShown: StoryTextSpan | null = null;
     readonly findMatches: AuthorFileEditorFindMatch[] = [];
     readonly cellsBeingWritten: Record<string, number> = {};
     readonly wordsInEverySection: Record<string, number> = {};
