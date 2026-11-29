@@ -1,4 +1,4 @@
-import { fetchFromServer } from "./fetch";
+import { fetchFromServer } from "../server/fetch";
 
 const MILLISECONDS_BETWEEN_POLLS = 400;
 

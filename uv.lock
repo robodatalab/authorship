@@ -189,11 +189,11 @@ wheels = [
 
 [[package]]
 name = "authordoc"
-version = "0.1.19"
+version = "0.1.21"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/fc/b8/513a26db94302657d13fe0dc904962d1ef4871f33d89c8888e7602fc77ad/authordoc-0.1.19.tar.gz", hash = "sha256:fcd39c6de5d02d53db5c6030ca984508ebd29b6fb1099c90ef5a9a2905d47149", size = 97678, upload-time = "2026-11-24T19:46:21.335Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d0/9a/8b0f91fe950a8d4346bfc3eab706eb1692474abd35c5d66250ddba64f7b0/authordoc-0.1.21.tar.gz", hash = "sha256:24148f6382bc682d213fe0a641fab84cc3f0ba5e3edf842baad44888582127a6", size = 103528, upload-time = "2026-11-29T14:29:02.819Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6e/3e/8bec30762d125e6277c6421b699c807a09e3a58df103f5e1c55be3f25445/authordoc-0.1.19-py3-none-any.whl", hash = "sha256:ffe601517984e0092cc26c02db9636eab0502b34dd8e73d4c6253f877d874dea", size = 49996, upload-time = "2026-11-24T19:46:20.256Z" },
+    { url = "https://files.pythonhosted.org/packages/07/ad/dd0e2278c73fb26f2a5aba354cd84cc1e156ac3db269de1ac7cb6519f223/authordoc-0.1.21-py3-none-any.whl", hash = "sha256:6d41b2f9e2faab4e5c313b3b3530e102d5737576c45543c81ec2bc5be8037b84", size = 52685, upload-time = "2026-11-29T14:29:01.756Z" },
 ]
 
 [[package]]
@@ -227,7 +227,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "authordoc", specifier = ">=0.1.19" },
+    { name = "authordoc", specifier = ">=0.1.21" },
     { name = "cortexgrid", specifier = ">=0.3.20" },
     { name = "cortexgrid-infer", specifier = ">=0.3.12" },
     { name = "cortexgrid-train", specifier = ">=0.1.8" },
