@@ -108,7 +108,6 @@ import {
     SET_CELL_BEING_EDITED,
     SetCellBeingEditedCommand,
 } from "./set_cell_being_edited";
-import { SHOW_WORD_RANGE, ShowWordRangeCommand } from "./show_word_range";
 import { TYPE_IN_CELL, TypeInCellCommand } from "./type_in_cell";
 import { WRITE_BLURB, WriteBlurbCommand } from "./write_blurb";
 import {
@@ -193,7 +192,6 @@ const RUNTIME_COMMAND_DESERIALIZERS = new Map<
     [RUN_ALL, RunAllCommand.deserialize],
     [SEND_DOCUMENT, SendDocumentCommand.deserialize],
     [SET_CELL_BEING_EDITED, SetCellBeingEditedCommand.deserialize],
-    [SHOW_WORD_RANGE, ShowWordRangeCommand.deserialize],
     [TYPE_IN_CELL, TypeInCellCommand.deserialize],
     [WRITE_BLURB, WriteBlurbCommand.deserialize],
     [WRITE_STORY_SO_FAR, WriteStorySoFarCommand.deserialize],

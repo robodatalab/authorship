@@ -9,7 +9,6 @@ import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
 import { FindMatches } from "./external_representations/find_matches";
 import { ProseErrors } from "./external_representations/prose_errors";
 import { WordCounts } from "./external_representations/word_counts";
-import { WordRangeHighlighter } from "./external_representations/word_range_highlighter";
 import { WebviewRenderStateSynchronizer } from "./webview_commands/webview_render_state_synchronizer";
 import { StoryGenerationWorkflow } from "./story_generation/story_generation_workflow";
 import { RevertDocumentCommand } from "./runtime_commands/revert_document";
@@ -76,7 +75,6 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
         const asyncJobStates = new AsyncJobStates(panel);
         const observers = [
             new WebviewRenderStateSynchronizer(panel),
-            new WordRangeHighlighter(panel),
             new WordCounts(panel),
             asyncJobStates,
         ];

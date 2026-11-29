@@ -5,9 +5,7 @@ import { InvokeNamedCommand } from "../../../extension/vscode_runtime/runtime_co
 import { deserializeRuntimeCommand } from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
 import { SendDocumentCommand } from "../../../extension/vscode_runtime/runtime_commands/send_document";
 import { SetCellBeingEditedCommand } from "../../../extension/vscode_runtime/runtime_commands/set_cell_being_edited";
-import { ShowWordRangeCommand } from "../../../extension/vscode_runtime/runtime_commands/show_word_range";
 import { TypeInCellCommand } from "../../../extension/vscode_runtime/runtime_commands/type_in_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
 
 describe("deserializing a runtime command", () => {
     it.each([
@@ -19,10 +17,6 @@ describe("deserializing a runtime command", () => {
         [
             { type: "editing", cellId: "c1" },
             new SetCellBeingEditedCommand("c1"),
-        ],
-        [
-            { type: "showStoryWordRange", firstWord: 2, lastWord: 3 },
-            new ShowWordRangeCommand(new StoryWordRange(2, 3)),
         ],
         [
             {
