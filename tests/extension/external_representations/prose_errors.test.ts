@@ -50,7 +50,7 @@ He heard the bell.
             ),
         ]);
 
-        session.applyDiff(diff);
+        session.applyDiffFromWebview(diff);
 
         expect(lastMessageSent).toEqual({
             type: "setProseErrors",
@@ -116,7 +116,7 @@ He heard the bell.
             ),
         ]);
 
-        session.applyDiff(diff);
+        session.applyDiffFromWebview(diff);
 
         expect(lastMessageSent).toEqual({
             type: "setProseErrors",
