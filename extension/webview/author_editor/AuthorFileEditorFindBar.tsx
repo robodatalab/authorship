@@ -16,7 +16,7 @@ import type {
 import {
     invokeAuthorDocumentCommand,
     type SendMessagesToVscode,
-} from "./AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import "./AuthorFileEditorFindBar.css";
 
 const NOTHING_LOOKED_FOR: AuthorFileEditorFindQuery = {

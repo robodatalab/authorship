@@ -1,4 +1,11 @@
-import type { WebviewAuthorDocumentCommandCard } from "./AuthorFileEditorCanvas";
+export interface WebviewAuthorDocumentCommandCard {
+    readonly commandName: string;
+    readonly buttonGroup: string;
+    readonly iconClassName: string;
+    readonly tooltip: string;
+    readonly drawnWhenTheCellIsFolded?: boolean;
+    readonly runsCellsOfKind?: string;
+}
 
 export const AUTHOR_FILE_EDITOR_COMMAND_CARDS: WebviewAuthorDocumentCommandCard[] =
     [

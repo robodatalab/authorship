@@ -1,7 +1,4 @@
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-} from "./AuthorFileEditorCanvas";
+import { invokeAuthorDocumentCommand, type SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type { StoryGeneration } from "../../vscode_runtime/story_generation/story_generation";
 import { onTheClock } from "../elapsed_time";
 import "./AuthorFileEditorStoryGeneration.css";

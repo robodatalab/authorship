@@ -1,10 +1,7 @@
 import { createContext, useContext } from "react";
 import type { DragEvent, ReactNode } from "react";
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-    type WebviewAuthorDocumentCommandCard,
-} from "./AuthorFileEditorCanvas";
+import { invokeAuthorDocumentCommand, type SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import { type WebviewAuthorDocumentCommandCard } from "./author_file_editor_command_cards";
 import type { ProseCheckError } from "../../vscode_runtime/runtime_commands/check_prose";
 import type { AuthorFileEditorFindHighlight } from "./AuthorFileEditorFind";
 import type { AuthorFileEditorFindMatch } from "../../vscode_runtime/runtime_commands/find_in_the_document";

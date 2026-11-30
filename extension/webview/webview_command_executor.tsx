@@ -1,6 +1,6 @@
 import { createRoot, type Root } from "react-dom/client";
-import { AuthorFileEditorCanvas } from "./author_editor/AuthorFileEditorCanvas";
-import type { SendMessagesToVscode } from "./author_editor/AuthorFileEditorCanvas";
+import { AuthorFileEditorCanvas } from "./author_editor/author_file_editor_canvas/AuthorFileEditorCanvas";
+import type { SendMessagesToVscode } from "../vscode_runtime/runtime_commands/send_runtime_commands";
 import { AuthorFileEditorCellRenderer } from "./author_editor/AuthorFileEditorCellRenderer";
 import { authorDocumentCellTypes } from "../vscode_runtime/runtime_commands/author_document_cell_types";
 import { deserializeWebviewCommand } from "../vscode_runtime/webview_commands/webview_command";

@@ -1,4 +1,4 @@
-import type { WebviewAuthorDocumentCommandCard } from "../../webview/author_editor/AuthorFileEditorCanvas";
+import type { WebviewAuthorDocumentCommandCard } from "../../webview/author_editor/author_file_editor_command_cards";
 import { AUTHOR_FILE_EDITOR_COMMAND_CARDS } from "../../webview/author_editor/author_file_editor_command_cards";
 import type { ProseCheckError } from "../runtime_commands/check_prose";
 import type { AuthorFileEditorFindMatch } from "../runtime_commands/find_in_the_document";

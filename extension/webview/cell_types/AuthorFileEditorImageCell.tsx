@@ -14,7 +14,7 @@ import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_com
 import {
     replaceTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { IMAGE, ImageCell } from "authordoc/cells/image_cell";
 import "./ImageCell.css";
 

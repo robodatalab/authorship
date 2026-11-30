@@ -2,11 +2,12 @@ import {
     createContext,
     useContext,
     useEffect,
+    useImperativeHandle,
     useMemo,
     useRef,
     useState,
 } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { createPortal } from "react-dom";
 import * as monaco from "monaco-editor/editor/editor.api";
 import {
@@ -86,21 +87,25 @@ export interface MarkdownEditorTextOnScreen {
     endsAt: MarkdownEditorTextEdge;
 }
 
-type MarkdownEditorWhereItsTextIsDrawn = (
-    from: number,
-    to: number,
-) => MarkdownEditorTextOnScreen | null;
+export interface ComponentWithTextLocation {
+    locationOfRenderedText(
+        from: number,
+        to: number,
+    ): MarkdownEditorTextOnScreen | null;
+}
 
-interface MarkdownEditorsDrawn {
-    sayWhereTheTextIsDrawn: (
-        editorId: string,
-        whereItsTextIsDrawn: MarkdownEditorWhereItsTextIsDrawn | null,
-    ) => void;
-    whereTheTextIsDrawn: (
+export interface ComponentWithCellTextLocation {
+    locationOfRenderedText(
         editorId: string,
         from: number,
         to: number,
-    ) => MarkdownEditorTextOnScreen | null;
+    ): MarkdownEditorTextOnScreen | null;
+}
+
+interface MarkdownEditorsDrawn extends ComponentWithCellTextLocation {
+    createTextLocationRef: (
+        editorId: string,
+    ) => (component: ComponentWithTextLocation | null) => void;
 }
 
 const MarkdownEditorsDrawnContext = createContext<MarkdownEditorsDrawn | null>(
@@ -112,9 +117,11 @@ const TimesTheMarkdownEditorsWereDrawnContext = createContext(0);
 export function MarkdownEditorMediator({
     children,
     onEditingTheCell,
+    ref,
 }: {
     children: ReactNode;
     onEditingTheCell: (cellId: string | null) => void;
+    ref?: Ref<ComponentWithCellTextLocation>;
 }) {
     const [editorBeingEdited, editMarkdownEditor] = useState<string | null>(
         null,
@@ -122,8 +129,8 @@ export function MarkdownEditorMediator({
     const sayWhichCellIsBeingEdited = useRef(onEditingTheCell);
     sayWhichCellIsBeingEdited.current = onEditingTheCell;
     const theCellTheHostWasTold = useRef<string | null>(null);
-    const whereEachEditorDrawsItsText = useRef(
-        new Map<string, MarkdownEditorWhereItsTextIsDrawn>(),
+    const componentsWithTextLocation = useRef(
+        new Map<string, ComponentWithTextLocation>(),
     );
     const [timesTheEditorsWereDrawn, countADrawing] = useState(0);
     const beingEdited = useMemo(
@@ -132,22 +139,28 @@ export function MarkdownEditorMediator({
     );
     const editorsDrawn = useMemo<MarkdownEditorsDrawn>(
         () => ({
-            sayWhereTheTextIsDrawn: (editorId, whereItsTextIsDrawn) => {
-                if (whereItsTextIsDrawn) {
-                    whereEachEditorDrawsItsText.current.set(
-                        editorId,
-                        whereItsTextIsDrawn,
-                    );
+            createTextLocationRef: (editorId) => (component) => {
+                if (component) {
+                    componentsWithTextLocation.current.set(editorId, component);
                 } else {
-                    whereEachEditorDrawsItsText.current.delete(editorId);
+                    componentsWithTextLocation.current.delete(editorId);
                 }
                 countADrawing((times) => times + 1);
             },
-            whereTheTextIsDrawn: (editorId, from, to) =>
-                whereEachEditorDrawsItsText.current.get(editorId)?.(from, to) ??
-                null,
+            locationOfRenderedText: (editorId, from, to) => {
+                const component =
+                    componentsWithTextLocation.current.get(editorId);
+                const location =
+                    component?.locationOfRenderedText(from, to) ?? null;
+                return location;
+            },
         }),
         [],
+    );
+    useImperativeHandle(
+        ref,
+        () => ({ locationOfRenderedText: editorsDrawn.locationOfRenderedText }),
+        [editorsDrawn],
     );
 
     useEffect(() => {
@@ -182,7 +195,7 @@ function useMarkdownEditorsDrawn(): MarkdownEditorsDrawn {
 }
 
 export function useWhereTheMarkdownEditorsDrawTheirText(): {
-    whereTheTextIsDrawn: MarkdownEditorsDrawn["whereTheTextIsDrawn"];
+    whereTheTextIsDrawn: MarkdownEditorsDrawn["locationOfRenderedText"];
     timesTheEditorsWereDrawn: number;
 } {
     const editorsDrawn = useMarkdownEditorsDrawn();
@@ -190,7 +203,7 @@ export function useWhereTheMarkdownEditorsDrawTheirText(): {
         TimesTheMarkdownEditorsWereDrawnContext,
     );
     return {
-        whereTheTextIsDrawn: editorsDrawn.whereTheTextIsDrawn,
+        whereTheTextIsDrawn: editorsDrawn.locationOfRenderedText,
         timesTheEditorsWereDrawn,
     };
 }
@@ -324,26 +337,33 @@ export function MarkdownEditor({
         [renderedHtml],
     );
 
-    useEffect(() => {
-        const rendered = renderedMarkdown.current;
-        if (isEditing || children || !rendered) {
-            return;
-        }
-        editorsDrawn.sayWhereTheTextIsDrawn(cellId, (from, to) => {
-            const range = renderedRangeOfTheMarkdown(
-                markdownShown,
-                rendered,
-                from,
-                to,
-            );
-            if (!range) {
-                return null;
-            }
-            const textOnScreen = textOnScreenOf(range);
-            return textOnScreen;
-        });
-        return () => editorsDrawn.sayWhereTheTextIsDrawn(cellId, null);
-    }, [isEditing, children, markdownShown, renderedHtml]);
+    const textLocationRef = useMemo(
+        () => editorsDrawn.createTextLocationRef(cellId),
+        [editorsDrawn, cellId],
+    );
+    useImperativeHandle(
+        isEditing || children ? null : textLocationRef,
+        () => ({
+            locationOfRenderedText: (from, to) => {
+                const rendered = renderedMarkdown.current;
+                if (!rendered) {
+                    return null;
+                }
+                const range = renderedRangeOfTheMarkdown(
+                    markdownShown,
+                    rendered,
+                    from,
+                    to,
+                );
+                if (!range) {
+                    return null;
+                }
+                const textOnScreen = textOnScreenOf(range);
+                return textOnScreen;
+            },
+        }),
+        [markdownShown, renderedHtml],
+    );
 
     function theAuthorClickedTheRenderedText(): void {
         const rendered = renderedMarkdown.current;
@@ -1010,31 +1030,36 @@ function MonacoMarkdownEditor({
             }
             latestCallbacks.current.onTextClicked(model.getOffsetAt(position));
         });
-        editorsDrawn.sayWhereTheTextIsDrawn(cellId, (from, to) => {
-            const model = editor.getModel();
-            if (!model) {
-                return null;
-            }
-            const startPosition = model.getPositionAt(from);
-            const endPosition = model.getPositionAt(to);
-            const startsAt = editor.getScrolledVisiblePosition(startPosition);
-            const endsAt = editor.getScrolledVisiblePosition(endPosition);
-            if (!startsAt || !endsAt) {
-                return null;
-            }
-            const editorDrawnAt = node.getBoundingClientRect();
-            return {
-                startsAt: {
-                    x: editorDrawnAt.left + startsAt.left,
-                    top: editorDrawnAt.top + startsAt.top,
-                    bottom: editorDrawnAt.top + startsAt.top + startsAt.height,
-                },
-                endsAt: {
-                    x: editorDrawnAt.left + endsAt.left,
-                    top: editorDrawnAt.top + endsAt.top,
-                    bottom: editorDrawnAt.top + endsAt.top + endsAt.height,
-                },
-            };
+        const textLocationRef = editorsDrawn.createTextLocationRef(cellId);
+        textLocationRef({
+            locationOfRenderedText: (from, to) => {
+                const model = editor.getModel();
+                if (!model) {
+                    return null;
+                }
+                const startPosition = model.getPositionAt(from);
+                const endPosition = model.getPositionAt(to);
+                const startsAt =
+                    editor.getScrolledVisiblePosition(startPosition);
+                const endsAt = editor.getScrolledVisiblePosition(endPosition);
+                if (!startsAt || !endsAt) {
+                    return null;
+                }
+                const editorDrawnAt = node.getBoundingClientRect();
+                return {
+                    startsAt: {
+                        x: editorDrawnAt.left + startsAt.left,
+                        top: editorDrawnAt.top + startsAt.top,
+                        bottom:
+                            editorDrawnAt.top + startsAt.top + startsAt.height,
+                    },
+                    endsAt: {
+                        x: editorDrawnAt.left + endsAt.left,
+                        top: editorDrawnAt.top + endsAt.top,
+                        bottom: editorDrawnAt.top + endsAt.top + endsAt.height,
+                    },
+                };
+            },
         });
         const escapePressed = (event: KeyboardEvent): void => {
             if (event.key === "Escape") {
@@ -1049,7 +1074,7 @@ function MonacoMarkdownEditor({
 
         return () => {
             monacoEditor.current = null;
-            editorsDrawn.sayWhereTheTextIsDrawn(cellId, null);
+            textLocationRef(null);
             window.removeEventListener("keydown", escapePressed, true);
             clearTimeout(hidingTheTooltip.current);
             contentResized.dispose();

@@ -13,7 +13,7 @@ import {
     AuthorFileEditorCellWords,
 } from "../../../extension/webview/author_editor/AuthorFileEditorCell";
 import type { ProseCheckError } from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/AuthorFileEditorCanvas";
+import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/author_file_editor_command_cards";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 

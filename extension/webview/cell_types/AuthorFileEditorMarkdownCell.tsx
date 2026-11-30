@@ -18,7 +18,7 @@ import {
     invokeAuthorDocumentCommand,
     sayTheAuthorTypedInTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { MARKDOWN, type MarkdownCell } from "authordoc/cells/markdown_cell";
 
 interface AuthorFileEditorMarkdownCellProps {

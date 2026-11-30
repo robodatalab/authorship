@@ -16,7 +16,7 @@ import {
     replaceTheCell,
     sayTheAuthorTypedInTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import {
     AuthorFileEditorCellReferences,
     type AuthorFileEditorCellReferencesWording,

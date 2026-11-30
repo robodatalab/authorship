@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { SendMessagesToVscode } from "./AuthorFileEditorCanvas";
+import type { SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type { AboutCell } from "authordoc/cells/about_cell";
 import type { BlurbCell } from "authordoc/cells/blurb_cell";
 import type { CellVisitor } from "authordoc/cells/cell_visitor";

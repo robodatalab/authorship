@@ -6,7 +6,7 @@ import { Document } from "authordoc/storydoc";
 import type { PlotCell } from "authordoc/cells/plot_cell";
 import { StoryWordRangeInTheStory } from "authordoc/iterators/story_annotations_iterator";
 import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
-import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/AuthorFileEditorCanvas";
+import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/author_file_editor_command_cards";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",

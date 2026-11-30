@@ -9,7 +9,7 @@ import {
 } from "../author_editor/AuthorFileEditorCell";
 import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
 import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import type { SendMessagesToVscode } from "../author_editor/AuthorFileEditorCanvas";
+import type { SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
 import {
     AuthorFileEditorCellReferences,

@@ -12,7 +12,7 @@ import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_com
 import {
     sayTheAuthorTypedInTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { NOTE, type NoteCell } from "authordoc/cells/note_cell";
 import "./NotesCell.css";
 

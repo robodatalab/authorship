@@ -17,7 +17,7 @@ import {
     replaceTheCell,
     sayTheAuthorTypedInTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { ABOUT, AboutCell } from "authordoc/cells/about_cell";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
 

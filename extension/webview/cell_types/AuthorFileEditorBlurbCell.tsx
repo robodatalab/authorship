@@ -15,7 +15,7 @@ import {
     invokeAuthorDocumentCommand,
     sayTheAuthorTypedInTheCell,
     type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { BLURB, type BlurbCell } from "authordoc/cells/blurb_cell";
 
 interface AuthorFileEditorBlurbCellProps {

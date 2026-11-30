@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import {
     invokeAuthorDocumentCommand,
     type SendMessagesToVscode,
-    type WebviewAuthorDocumentCommandCard,
-} from "./AuthorFileEditorCanvas";
+} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import { type WebviewAuthorDocumentCommandCard } from "./author_file_editor_command_cards";
 import "./AuthorFileEditorMainMenu.css";
 
 interface AuthorFileEditorMainMenuProps {

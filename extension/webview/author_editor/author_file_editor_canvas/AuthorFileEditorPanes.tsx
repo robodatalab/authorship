@@ -1,40 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+    useEffect,
+    useImperativeHandle,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import type {
     DragEvent,
     HTMLAttributes,
     PointerEvent as ReactPointerEvent,
     ReactNode,
 } from "react";
-import { AuthorFileEditorMainMenu } from "./AuthorFileEditorMainMenu";
+import { AuthorFileEditorMainMenu } from "../AuthorFileEditorMainMenu";
 import {
-    AuthorFileEditorSelectionFence,
     NO_STORY_ANNOTATION_SELECTED,
     STORY_ANNOTATION_KINDS,
     useAuthorFileEditorSelection,
-} from "./AuthorFileEditorSelectionFence";
-import { AuthorFileEditorPartAndChapterInView } from "./AuthorFileEditorPartAndChapterInView";
-import { AuthorFileEditorStoryGeneration } from "./AuthorFileEditorStoryGeneration";
-import { AuthorFileEditorSuggestionNavigator } from "./AuthorFileEditorSuggestionNavigator";
-import { AuthorFileEditorStoryGraph } from "./AuthorFileEditorStoryGraph";
-import type { StoryGraphPlotNode } from "./StoryGraphLayout";
+} from "../AuthorFileEditorSelectionFence";
+import { AuthorFileEditorPartAndChapterInView } from "../AuthorFileEditorPartAndChapterInView";
+import { AuthorFileEditorStoryGeneration } from "../AuthorFileEditorStoryGeneration";
+import { AuthorFileEditorSuggestionNavigator } from "../AuthorFileEditorSuggestionNavigator";
+import { AuthorFileEditorStoryGraph } from "../AuthorFileEditorStoryGraph";
+import type { StoryGraphPlotNode } from "../StoryGraphLayout";
 import {
     AuthorFileEditorCellState,
     isDrawnOnCell,
-} from "./AuthorFileEditorCell";
+} from "../AuthorFileEditorCell";
 import {
     AuthorFileEditorFindBar,
     useAuthorFileEditorFind,
-} from "./AuthorFileEditorFindBar";
+} from "../AuthorFileEditorFindBar";
 import {
     AuthorFileEditorOverviewRuler,
     type AuthorFileEditorOverviewRulerArrow,
     type AuthorFileEditorOverviewRulerMark,
-} from "./AuthorFileEditorOverviewRuler";
-import type { AuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import type { AuthorFileEditorFindMatch } from "../../vscode_runtime/runtime_commands/find_in_the_document";
-import type { WebviewRenderState } from "../../vscode_runtime/webview_commands/webview_render_state";
+} from "../AuthorFileEditorOverviewRuler";
+import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type { Cell } from "authordoc/cells/cell";
-import type { CellVisitor } from "authordoc/cells/cell_visitor";
 import { CHARACTER } from "authordoc/cells/character_cell";
 import { PART } from "authordoc/cells/part_cell";
 import { PLACE, PlaceCell } from "authordoc/cells/place_cell";
@@ -51,18 +53,28 @@ import { Document } from "authordoc/storydoc";
 import {
     MarkdownEditorMediator,
     type MarkdownEditorStoryTextHighlight,
-} from "../markdown/MarkdownEditor";
-import "./AuthorFileEditorCanvas.css";
+    type ComponentWithCellTextLocation,
+} from "../../markdown/MarkdownEditor";
+import { authorFileEditorZoomable } from "../../controllers/zoomable";
+import type { AuthorFileEditorCanvasProps } from "./AuthorFileEditorCanvas";
+import { AuthorFileEditorInsertCellMenu } from "./AuthorFileEditorInsertCellMenu";
+import { invokeAuthorDocumentCommand } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
 
 const CELL_BUTTON_GROUP = "cell";
+
 const INSERT_BUTTON_GROUP = "insert";
-const PRIMARY_INSERT_MENU_GROUP = "primary";
+
 const NARROWEST_PANE_PX = 160;
 
 const MANUSCRIPT_PANE = "Manuscript";
+
 const METADATA_PANE = "Metadata";
+
 const STORY_GRAPH = "Graph";
+
 const WHAT_THE_METADATA_PANE_SHOWS = [METADATA_PANE, STORY_GRAPH];
+
 const KINDS_IN_THE_METADATA_PANE = new Set([
     PLOT,
     SALIENT_CONCEPT,
@@ -90,17 +102,6 @@ function canBeMovedInto(
     return around.uniqueId !== place.uniqueId && !aroundLiesWithinThePlace;
 }
 
-export interface WebviewAuthorDocumentCommandCard {
-    readonly commandName: string;
-    readonly buttonGroup: string;
-    readonly iconClassName: string;
-    readonly tooltip: string;
-    readonly drawnWhenTheCellIsFolded?: boolean;
-    readonly runsCellsOfKind?: string;
-}
-
-export type SendMessagesToVscode = (message: unknown) => void;
-
 function theInnermostCellInView(
     sections: CellsInASection<Cell>[],
     cellIdsInView: Set<string>,
@@ -127,50 +128,9 @@ function scopeOf(cell: Cell, nothingOfItsKindFollows: boolean): string {
         : scope;
 }
 
-export function sayTheAuthorTypedInTheCell(
-    sendMessagesToVscode: SendMessagesToVscode,
-    cellId: string,
-    markdown: string,
-): void {
-    sendMessagesToVscode({ type: "typed", cellId, markdown });
-}
-
 const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
 
-export function invokeAuthorDocumentCommand(
-    sendMessagesToVscode: SendMessagesToVscode,
-    commandName: string,
-    commandArguments: Record<string, unknown>,
-): void {
-    sendMessagesToVscode({ type: "invoke", commandName, commandArguments });
-}
-
-export function replaceTheCell(
-    sendMessagesToVscode: SendMessagesToVscode,
-    cell: Cell,
-): void {
-    const written = Document.fromCells([cell]);
-    invokeAuthorDocumentCommand(sendMessagesToVscode, "replaceCell", {
-        cell: written.text,
-    });
-}
-
-interface AuthorFileEditorCanvasProps {
-    renderState: WebviewRenderState;
-    cellTypes: AuthorDocumentCellType[];
-    sendMessagesToVscode: SendMessagesToVscode;
-    cellRenderer: CellVisitor<ReactNode>;
-}
-
-export function AuthorFileEditorCanvas(props: AuthorFileEditorCanvasProps) {
-    return (
-        <AuthorFileEditorSelectionFence>
-            <AuthorFileEditorPanes {...props} />
-        </AuthorFileEditorSelectionFence>
-    );
-}
-
-function AuthorFileEditorPanes({
+export function AuthorFileEditorPanes({
     renderState,
     cellTypes,
     sendMessagesToVscode,
@@ -361,6 +321,49 @@ function AuthorFileEditorPanes({
     const cellsOnThePage = useRef<HTMLUListElement>(null);
     const [metadataPaneShows, showInTheMetadataPane] = useState(METADATA_PANE);
     const metadataOnThePage = useRef<HTMLUListElement>(null);
+    const markdownEditorMediator = useRef<ComponentWithCellTextLocation>(null);
+
+    function findListOfCell(cellId: string): HTMLUListElement | undefined {
+        const lists = [cellsOnThePage.current, metadataOnThePage.current];
+        const list = lists.find((candidate) => {
+            const cell = candidate?.querySelector(
+                `li[data-cell-id="${cellId}"]`,
+            );
+            return cell != null;
+        });
+        return list ?? undefined;
+    }
+
+    useImperativeHandle(
+        authorFileEditorZoomable,
+        () => ({
+            locationOfRenderedText: (cellId, from, to) => {
+                const list = findListOfCell(cellId);
+                const text =
+                    markdownEditorMediator.current?.locationOfRenderedText(
+                        cellId,
+                        from,
+                        to,
+                    );
+                if (!list || !text) {
+                    return undefined;
+                }
+                const listRendered = list.getBoundingClientRect();
+                return text.startsAt.top - listRendered.top + list.scrollTop;
+            },
+            sliderLocation: (cellId) => {
+                const list = findListOfCell(cellId);
+                return list?.scrollTop;
+            },
+            moveSlider: (cellId, distance) => {
+                const list = findListOfCell(cellId);
+                if (list) {
+                    list.scrollTop += distance;
+                }
+            },
+        }),
+        [],
+    );
     const [cellIdDragged, dragTheCell] = useState<string | null>(null);
     const [dropAimedAt, aimTheDrop] = useState<string | null>(null);
     const cellDragged =
@@ -994,6 +997,7 @@ function AuthorFileEditorPanes({
                 />
             </AuthorFileEditorMainMenu>
             <MarkdownEditorMediator
+                ref={markdownEditorMediator}
                 onEditingTheCell={(cellId) =>
                     sendMessagesToVscode({ type: "editing", cellId })
                 }
@@ -1055,146 +1059,5 @@ function AuthorFileEditorPanes({
                 />
             </MarkdownEditorMediator>
         </div>
-    );
-}
-
-interface AuthorFileEditorInsertCellMenuProps {
-    insertCommand?: WebviewAuthorDocumentCommandCard;
-    cellTypes: AuthorDocumentCellType[];
-    cellKindHighlighted: string | null;
-    insertBeforeCellId: string | null;
-    sendMessagesToVscode: SendMessagesToVscode;
-}
-
-function AuthorFileEditorInsertCellMenu({
-    insertCommand,
-    cellTypes,
-    cellKindHighlighted,
-    insertBeforeCellId,
-    sendMessagesToVscode,
-}: AuthorFileEditorInsertCellMenuProps) {
-    const [everyKindIsShown, showEveryKind] = useState(false);
-
-    if (!insertCommand) {
-        return null;
-    }
-
-    const cellTypesAlwaysShown = cellTypes.filter(
-        (cellType) => cellType.insertMenuGroup === PRIMARY_INSERT_MENU_GROUP,
-    );
-    const cellTypesBehindTheEllipsis = cellTypes.filter(
-        (cellType) => cellType.insertMenuGroup !== PRIMARY_INSERT_MENU_GROUP,
-    );
-
-    const holdsTheKindHighlighted = cellTypes.some(
-        (cellType) => cellType.cellKind === cellKindHighlighted,
-    );
-
-    return (
-        <div
-            className={
-                holdsTheKindHighlighted
-                    ? "author-file-editor-insert-cell-menu author-file-editor-insert-cell-menu-highlighted"
-                    : "author-file-editor-insert-cell-menu"
-            }
-        >
-            {cellTypesAlwaysShown.map((cellType) => (
-                <AuthorFileEditorInsertCellMenuButton
-                    key={cellType.cellKind}
-                    insertCommand={insertCommand}
-                    cellType={cellType}
-                    isHighlighted={cellType.cellKind === cellKindHighlighted}
-                    insertBeforeCellId={insertBeforeCellId}
-                    sendMessagesToVscode={sendMessagesToVscode}
-                />
-            ))}
-            {cellTypesBehindTheEllipsis.length > 0 && (
-                <div className="author-file-editor-insert-cell-menu-overflow">
-                    <button
-                        type="button"
-                        className="author-file-editor-insert-cell-menu-button"
-                        title="Add any kind of section here"
-                        aria-label="Add any kind of section here"
-                        aria-expanded={everyKindIsShown}
-                        onClick={() => showEveryKind(!everyKindIsShown)}
-                    >
-                        <i className="codicon codicon-ellipsis" />
-                    </button>
-                    {everyKindIsShown && (
-                        <div className="author-file-editor-insert-cell-menu-dropdown">
-                            {cellTypesBehindTheEllipsis.map((cellType) => (
-                                <AuthorFileEditorInsertCellMenuButton
-                                    key={cellType.cellKind}
-                                    insertCommand={insertCommand}
-                                    cellType={cellType}
-                                    isHighlighted={
-                                        cellType.cellKind ===
-                                        cellKindHighlighted
-                                    }
-                                    insertBeforeCellId={insertBeforeCellId}
-                                    sendMessagesToVscode={sendMessagesToVscode}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
-    );
-}
-
-interface AuthorFileEditorInsertCellMenuButtonProps {
-    insertCommand: WebviewAuthorDocumentCommandCard;
-    cellType: AuthorDocumentCellType;
-    isHighlighted: boolean;
-    insertBeforeCellId: string | null;
-    sendMessagesToVscode: SendMessagesToVscode;
-}
-
-function AuthorFileEditorInsertCellMenuButton({
-    insertCommand,
-    cellType,
-    isHighlighted,
-    insertBeforeCellId,
-    sendMessagesToVscode,
-}: AuthorFileEditorInsertCellMenuButtonProps) {
-    const kindAdded = cellType.menuLabel.toLowerCase();
-    const button = (
-        <button
-            type="button"
-            className={
-                isHighlighted
-                    ? "author-file-editor-insert-cell-menu-button author-file-editor-insert-cell-menu-button-highlighted"
-                    : "author-file-editor-insert-cell-menu-button"
-            }
-            title={`Add a ${kindAdded} section here`}
-            onClick={() =>
-                invokeAuthorDocumentCommand(
-                    sendMessagesToVscode,
-                    insertCommand.commandName,
-                    {
-                        beforeCellId: insertBeforeCellId,
-                        cellKind: cellType.cellKind,
-                    },
-                )
-            }
-        >
-            <i className={insertCommand.iconClassName} />
-            {cellType.menuLabel}
-        </button>
-    );
-    if (!isHighlighted) {
-        return button;
-    }
-    return (
-        <span className="author-file-editor-insert-cell-menu-button-pointed-at">
-            {button}
-            <span
-                className="author-file-editor-insert-cell-menu-bubble"
-                role="tooltip"
-            >
-                {`Add every ${kindAdded} your story needs here, then press Continue`}
-            </span>
-        </span>
     );
 }

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 import type { ProseCheckError } from "../../../extension/vscode_runtime/runtime_commands/check_prose";
+import type { ComponentWithCellTextLocation } from "../../../extension/webview/markdown/MarkdownEditor";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -1112,5 +1113,67 @@ describe("where an editor draws its text", () => {
             ".test-door-drawn-at",
         )!.dataset.drawnAt!;
         expect(JSON.parse(doorDrawnAt)).toBe(null);
+    });
+});
+
+describe("the handle of the mediator", () => {
+    it("says where the editor of a cell renders a span of its text", async () => {
+        root = createRoot(emptyBody());
+        const markdownEditorMediator =
+            createRef<ComponentWithCellTextLocation>();
+        await act(async () => {
+            root.render(
+                <MarkdownEditorMediator
+                    ref={markdownEditorMediator}
+                    onEditingTheCell={() => undefined}
+                >
+                    <MarkdownEditor
+                        cellId="c1"
+                        markdown="She saw the door."
+                        onMarkdownCommitted={committedSpy()}
+                    />
+                </MarkdownEditorMediator>,
+            );
+        });
+        await doubleClick(document.querySelector(".markdown-rendered"));
+
+        const location = markdownEditorMediator.current!.locationOfRenderedText(
+            "c1",
+            12,
+            16,
+        );
+
+        expect(location).toEqual({
+            startsAt: { x: 20, top: 10, bottom: 28 },
+            endsAt: { x: 20, top: 10, bottom: 28 },
+        });
+    });
+
+    it("says null for a cell whose editor it does not hold", async () => {
+        root = createRoot(emptyBody());
+        const markdownEditorMediator =
+            createRef<ComponentWithCellTextLocation>();
+        await act(async () => {
+            root.render(
+                <MarkdownEditorMediator
+                    ref={markdownEditorMediator}
+                    onEditingTheCell={() => undefined}
+                >
+                    <MarkdownEditor
+                        cellId="c1"
+                        markdown="She saw the door."
+                        onMarkdownCommitted={committedSpy()}
+                    />
+                </MarkdownEditorMediator>,
+            );
+        });
+
+        const location = markdownEditorMediator.current!.locationOfRenderedText(
+            "c9",
+            12,
+            16,
+        );
+
+        expect(location).toBe(null);
     });
 });
