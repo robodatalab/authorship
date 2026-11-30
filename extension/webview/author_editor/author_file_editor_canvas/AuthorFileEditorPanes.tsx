@@ -1,20 +1,8 @@
-import {
-    useEffect,
-    useImperativeHandle,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
-import type {
-    DragEvent,
-    HTMLAttributes,
-    PointerEvent as ReactPointerEvent,
-    ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { AuthorFileEditorMainMenu } from "../AuthorFileEditorMainMenu";
 import {
     NO_STORY_ANNOTATION_SELECTED,
-    STORY_ANNOTATION_KINDS,
     useAuthorFileEditorSelection,
 } from "../AuthorFileEditorSelectionFence";
 import { AuthorFileEditorPartAndChapterInView } from "../AuthorFileEditorPartAndChapterInView";
@@ -22,113 +10,74 @@ import { AuthorFileEditorStoryGeneration } from "../AuthorFileEditorStoryGenerat
 import { AuthorFileEditorSuggestionNavigator } from "../AuthorFileEditorSuggestionNavigator";
 import { AuthorFileEditorStoryGraph } from "../AuthorFileEditorStoryGraph";
 import type { StoryGraphPlotNode } from "../StoryGraphLayout";
-import {
-    AuthorFileEditorCellState,
-    isDrawnOnCell,
-} from "../AuthorFileEditorCell";
+import { isDrawnOnCell } from "../AuthorFileEditorCell";
 import {
     AuthorFileEditorFindBar,
     useAuthorFileEditorFind,
 } from "../AuthorFileEditorFindBar";
-import {
-    AuthorFileEditorOverviewRuler,
-    type AuthorFileEditorOverviewRulerArrow,
-    type AuthorFileEditorOverviewRulerMark,
-} from "../AuthorFileEditorOverviewRuler";
+import { AuthorFileEditorOverviewRuler } from "../AuthorFileEditorOverviewRuler";
+import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
 import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type { Cell } from "authordoc/cells/cell";
-import { CHARACTER } from "authordoc/cells/character_cell";
-import { PART } from "authordoc/cells/part_cell";
-import { PLACE, PlaceCell } from "authordoc/cells/place_cell";
 import { PLOT } from "authordoc/cells/plot_cell";
-import { SALIENT_CONCEPT } from "authordoc/cells/salient_concept_cell";
-import { StoryAnnotationsIterator } from "authordoc/iterators/story_annotations_iterator";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import {
-    cellsBySection,
-    opensASection,
-    type CellsInASection,
-} from "authordoc/story_sections";
+import { cellsBySection } from "authordoc/story_sections";
 import { Document } from "authordoc/storydoc";
 import {
     MarkdownEditorMediator,
-    type MarkdownEditorStoryTextHighlight,
     type ComponentWithCellTextLocation,
 } from "../../markdown/MarkdownEditor";
-import { authorFileEditorZoomable } from "../../controllers/zoomable";
 import type { AuthorFileEditorCanvasProps } from "./AuthorFileEditorCanvas";
-import { AuthorFileEditorInsertCellMenu } from "./AuthorFileEditorInsertCellMenu";
-import { invokeAuthorDocumentCommand } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
+import { AuthorFileEditorCellList } from "./AuthorFileEditorCellList";
+import { AuthorFileEditorPaneSplitter } from "./AuthorFileEditorPaneSplitter";
+import { useAuthorFileEditorCellInView } from "./author_file_editor_cell_in_view";
+import { useAuthorFileEditorStoryAnnotations } from "./author_file_editor_story_annotations";
+import { useAuthorFileEditorZoomable } from "./author_file_editor_zoomable";
+import { MANUSCRIPT_PANE, METADATA_PANE } from "./pane_of_cell_kind";
 
 const CELL_BUTTON_GROUP = "cell";
 
 const INSERT_BUTTON_GROUP = "insert";
 
-const NARROWEST_PANE_PX = 160;
-
-const MANUSCRIPT_PANE = "Manuscript";
-
-const METADATA_PANE = "Metadata";
-
 const STORY_GRAPH = "Graph";
 
 const WHAT_THE_METADATA_PANE_SHOWS = [METADATA_PANE, STORY_GRAPH];
 
-const KINDS_IN_THE_METADATA_PANE = new Set([
-    PLOT,
-    SALIENT_CONCEPT,
-    CHARACTER,
-    PLACE,
-]);
-
-const CELL_DRAGGED = "application/x-authorship-cell";
-
-function paneHoldingTheKind(kind: string): string {
-    return KINDS_IN_THE_METADATA_PANE.has(kind)
-        ? METADATA_PANE
-        : MANUSCRIPT_PANE;
-}
-
-function canBeMovedInto(
-    place: PlaceCell,
-    around: PlaceCell,
-    story: Document,
-): boolean {
-    const aroundTheAround = around.ancestors(story);
-    const aroundLiesWithinThePlace = aroundTheAround.some(
-        (outer) => outer.uniqueId === place.uniqueId,
-    );
-    return around.uniqueId !== place.uniqueId && !aroundLiesWithinThePlace;
-}
-
-function theInnermostCellInView(
-    sections: CellsInASection<Cell>[],
-    cellIdsInView: Set<string>,
-): string | undefined {
-    const first = sections.find((section) =>
-        cellIdsInView.has(section.cell.uniqueId),
-    );
-    if (!first) {
-        return undefined;
+function selectMainMenuCommands(
+    commands: WebviewAuthorDocumentCommandCard[],
+    cells: Cell[],
+): WebviewAuthorDocumentCommandCard[] {
+    function everyCellIsDrawnOn(
+        command: WebviewAuthorDocumentCommandCard,
+    ): boolean {
+        return (
+            cells.length > 0 &&
+            cells.every((cell) => isDrawnOnCell(command, cell.folded))
+        );
     }
-    return (
-        theInnermostCellInView(first.within, cellIdsInView) ??
-        first.cell.uniqueId
+
+    function theOneOfItsGroupTheDocumentCallsFor(
+        command: WebviewAuthorDocumentCommandCard,
+    ): boolean {
+        const asksAboutTheCells = commands.filter(
+            (other) =>
+                other.buttonGroup === command.buttonGroup &&
+                other.drawnWhenTheCellIsFolded !== undefined,
+        );
+        return (
+            (asksAboutTheCells.find(everyCellIsDrawnOn) ??
+                asksAboutTheCells[0]) === command
+        );
+    }
+
+    return commands.filter(
+        (command) =>
+            command.buttonGroup !== CELL_BUTTON_GROUP &&
+            command.buttonGroup !== INSERT_BUTTON_GROUP &&
+            command.runsCellsOfKind === undefined &&
+            (command.drawnWhenTheCellIsFolded === undefined ||
+                theOneOfItsGroupTheDocumentCallsFor(command)),
     );
 }
-
-function scopeOf(cell: Cell, nothingOfItsKindFollows: boolean): string {
-    const scope =
-        cell.kind === PART
-            ? "author-file-editor-part-scope"
-            : "author-file-editor-chapter-scope";
-    return nothingOfItsKindFollows
-        ? `${scope} author-file-editor-scope-ends`
-        : scope;
-}
-
-const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
 
 export function AuthorFileEditorPanes({
     renderState,
@@ -138,13 +87,8 @@ export function AuthorFileEditorPanes({
 }: AuthorFileEditorCanvasProps) {
     const {
         cells,
-        timesTheHostWroteEachCell,
         commands,
-        proseErrors,
-        storyTextShown,
         findMatches,
-        cellsBeingWritten,
-        wordsInEverySection,
         wordsInTheDocument,
         storyGeneration,
         suggestions,
@@ -153,7 +97,6 @@ export function AuthorFileEditorPanes({
         storyAnnotationsSelected,
         selectTheStoryAnnotation,
         selectThePassage,
-        selectTheStoryText,
     } = useAuthorFileEditorSelection();
     const cellCommands = commands.filter(
         (command) => command.buttonGroup === CELL_BUTTON_GROUP,
@@ -162,16 +105,6 @@ export function AuthorFileEditorPanes({
         (command) => command.buttonGroup === INSERT_BUTTON_GROUP,
     );
     const authorDocument = useMemo(() => Document.fromCells(cells), [cells]);
-    const suggestionForEachCell = useMemo(
-        () =>
-            new Map(
-                suggestions.map((suggestion) => [
-                    suggestion.cellId,
-                    suggestion,
-                ]),
-            ),
-        [suggestions],
-    );
     const authorDocumentCells = useMemo(
         () => [...authorDocument.cells],
         [authorDocument],
@@ -180,196 +113,21 @@ export function AuthorFileEditorPanes({
         () => cellsBySection(authorDocumentCells),
         [authorDocumentCells],
     );
-    const topLevelPlaceIds = useMemo(() => {
-        const topLevelPlaces = authorDocument.places();
-        const ids = topLevelPlaces.map((place) => place.uniqueId);
-        return new Set(ids);
-    }, [authorDocument]);
-    const storyWords = useMemo(
-        () => new StoryWordsIterator(authorDocument),
-        [authorDocument],
-    );
-    const storyAnnotationsShown = useMemo(
-        () =>
-            STORY_ANNOTATION_KINDS.map((cellKind) => {
-                const storyAnnotations = new StoryAnnotationsIterator(
-                    authorDocument,
-                    cellKind,
-                );
-                const annotations = Array.from(storyAnnotations);
-                const selected =
-                    storyAnnotationsSelected[cellKind] ??
-                    NO_STORY_ANNOTATION_SELECTED;
-                const highlightColor = annotations.findIndex(
-                    (annotation) =>
-                        annotation.annotationCellId ===
-                        selected.annotationCellId,
-                );
-                const passagesOfTheAnnotation =
-                    annotations[highlightColor]?.passages ?? [];
-                const passages = passagesOfTheAnnotation.map((storyWordRange) =>
-                    storyWords.spans(storyWordRange),
-                );
-                const passageIds = passagesOfTheAnnotation.map(
-                    (storyWordRange) => storyWordRange.passageId,
-                );
-                const passageSelected = passagesOfTheAnnotation.findIndex(
-                    (storyWordRange) =>
-                        storyWordRange.passageId === selected.passageId,
-                );
-                return {
-                    cellKind,
-                    annotationCellId: selected.annotationCellId,
-                    highlightColor,
-                    passages,
-                    passageIds,
-                    passageSelected:
-                        passageSelected === -1 ? null : passageSelected,
-                };
-            }),
-        [authorDocument, storyWords, storyAnnotationsSelected],
-    );
-    const storyTextHighlightsByCellId = useMemo(() => {
-        const byCellId = new Map<string, MarkdownEditorStoryTextHighlight[]>();
-        for (const annotation of storyAnnotationsShown) {
-            annotation.passages.forEach((passage, passageIndex) => {
-                for (const span of passage) {
-                    byCellId.set(span.cellId, [
-                        ...(byCellId.get(span.cellId) ?? []),
-                        {
-                            startCharacterOffsetInCell:
-                                span.startCharacterOffsetInCell,
-                            endCharacterOffsetInCell:
-                                span.endCharacterOffsetInCell,
-                            highlightColor: annotation.highlightColor,
-                            emphasized:
-                                passageIndex === annotation.passageSelected,
-                        },
-                    ]);
-                }
-            });
-        }
-        return byCellId;
-    }, [storyAnnotationsShown]);
-    const whatTheOverviewRulerShows = useMemo(() => {
-        const marks: AuthorFileEditorOverviewRulerMark[] = [];
-        const arrows: AuthorFileEditorOverviewRulerArrow[] = [];
-        for (const annotation of storyAnnotationsShown) {
-            const firstMark = marks.length;
-            annotation.passages.forEach((passage, passageIndex) =>
-                marks.push({
-                    storyText: passage,
-                    highlightColor: annotation.highlightColor,
-                    dimmed:
-                        annotation.passageSelected !== null &&
-                        passageIndex !== annotation.passageSelected,
-                }),
-            );
-            const passageSelected = annotation.passageSelected;
-            const plotCell = authorDocument
-                .plots()
-                .find((plot) => plot.uniqueId === annotation.annotationCellId);
-            if (plotCell === undefined || passageSelected === null) {
-                continue;
-            }
-            // The marks are the plot's passages, and only an event the story
-            // tells has one, so an edge is drawn between the events' passages.
-            const nodeSelected = annotation.passageIds[passageSelected];
-            for (const edge of plotCell.edges) {
-                const fromPassage = annotation.passageIds.indexOf(
-                    edge.fromNodeId,
-                );
-                const toPassage = annotation.passageIds.indexOf(edge.toNodeId);
-                const touchesTheNodeSelected =
-                    edge.fromNodeId === nodeSelected ||
-                    edge.toNodeId === nodeSelected;
-                if (
-                    !touchesTheNodeSelected ||
-                    fromPassage < 0 ||
-                    toPassage < 0
-                ) {
-                    continue;
-                }
-                arrows.push({
-                    fromMark: firstMark + fromPassage,
-                    toMark: firstMark + toPassage,
-                });
-            }
-        }
-        return { marks, arrows };
-    }, [storyAnnotationsShown, authorDocument]);
-
-    function selectThePassagesClicked(cellId: string, clickedAt: number): void {
-        for (const annotation of storyAnnotationsShown) {
-            const passageClicked = annotation.passages.findIndex((passage) =>
-                passage.some(
-                    (span) =>
-                        span.cellId === cellId &&
-                        span.startCharacterOffsetInCell <= clickedAt &&
-                        clickedAt < span.endCharacterOffsetInCell,
-                ),
-            );
-            if (passageClicked >= 0) {
-                selectThePassage(
-                    annotation.cellKind,
-                    annotation.passageIds[passageClicked],
-                );
-            }
-        }
-    }
+    const {
+        storyTextHighlightsByCellId,
+        whatTheOverviewRulerShows,
+        selectThePassagesClicked,
+    } = useAuthorFileEditorStoryAnnotations(authorDocument);
 
     const cellsOnThePage = useRef<HTMLUListElement>(null);
     const [metadataPaneShows, showInTheMetadataPane] = useState(METADATA_PANE);
     const metadataOnThePage = useRef<HTMLUListElement>(null);
     const markdownEditorMediator = useRef<ComponentWithCellTextLocation>(null);
-
-    function findListOfCell(cellId: string): HTMLUListElement | undefined {
-        const lists = [cellsOnThePage.current, metadataOnThePage.current];
-        const list = lists.find((candidate) => {
-            const cell = candidate?.querySelector(
-                `li[data-cell-id="${cellId}"]`,
-            );
-            return cell != null;
-        });
-        return list ?? undefined;
-    }
-
-    useImperativeHandle(
-        authorFileEditorZoomable,
-        () => ({
-            locationOfRenderedText: (cellId, from, to) => {
-                const list = findListOfCell(cellId);
-                const text =
-                    markdownEditorMediator.current?.locationOfRenderedText(
-                        cellId,
-                        from,
-                        to,
-                    );
-                if (!list || !text) {
-                    return undefined;
-                }
-                const listRendered = list.getBoundingClientRect();
-                return text.startsAt.top - listRendered.top + list.scrollTop;
-            },
-            sliderLocation: (cellId) => {
-                const list = findListOfCell(cellId);
-                return list?.scrollTop;
-            },
-            moveSlider: (cellId, distance) => {
-                const list = findListOfCell(cellId);
-                if (list) {
-                    list.scrollTop += distance;
-                }
-            },
-        }),
-        [],
+    useAuthorFileEditorZoomable(
+        cellsOnThePage,
+        metadataOnThePage,
+        markdownEditorMediator,
     );
-    const [cellIdDragged, dragTheCell] = useState<string | null>(null);
-    const [dropAimedAt, aimTheDrop] = useState<string | null>(null);
-    const cellDragged =
-        cellIdDragged === null
-            ? undefined
-            : authorDocument.cellWithId(cellIdDragged);
     const canvasDrawn = useRef<HTMLDivElement>(null);
     const suggestionShown = useRef<string | null>(null);
     const [metadataPaneWidth, resizeTheMetadataPane] = useState<number | null>(
@@ -379,31 +137,10 @@ export function AuthorFileEditorPanes({
         metadataPaneWidth === null
             ? undefined
             : `${metadataPaneWidth}px auto minmax(0, 1fr) auto`;
-
-    function resizeThePanesAsTheSplitterIsDragged(
-        pressed: ReactPointerEvent<HTMLDivElement>,
-    ): void {
-        const canvas = canvasDrawn.current;
-        if (!canvas) {
-            return;
-        }
-        pressed.preventDefault();
-        const canvasDrawnAt = canvas.getBoundingClientRect();
-        const widest = canvasDrawnAt.width - NARROWEST_PANE_PX;
-        const followThePointer = (moved: PointerEvent): void => {
-            const reached = moved.clientX - canvasDrawnAt.left;
-            const notNarrower = Math.max(reached, NARROWEST_PANE_PX);
-            const width = Math.min(notNarrower, widest);
-            resizeTheMetadataPane(width);
-        };
-        const letGo = (): void => {
-            document.removeEventListener("pointermove", followThePointer);
-            document.removeEventListener("pointerup", letGo);
-        };
-        document.addEventListener("pointermove", followThePointer);
-        document.addEventListener("pointerup", letGo);
-    }
-    const [cellIdInView, setCellIdInView] = useState<string>();
+    const cellIdInView = useAuthorFileEditorCellInView(
+        cellsOnThePage,
+        sections,
+    );
 
     const find = useAuthorFileEditorFind(
         findMatches,
@@ -422,70 +159,9 @@ export function AuthorFileEditorPanes({
         return byCellId;
     }, [find.found]);
 
-    useEffect(() => {
-        const scrolled = cellsOnThePage.current;
-        if (!scrolled) {
-            return;
-        }
-        const cellIdsInView = new Set<string>();
-        const watching = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    const cellId = (entry.target as HTMLElement).dataset.cellId;
-                    if (!cellId) {
-                        continue;
-                    }
-                    if (entry.isIntersecting) {
-                        cellIdsInView.add(cellId);
-                    } else {
-                        cellIdsInView.delete(cellId);
-                    }
-                }
-                const inView = theInnermostCellInView(sections, cellIdsInView);
-                if (inView) {
-                    setCellIdInView(inView);
-                }
-            },
-            { root: scrolled },
-        );
-        for (const drawn of scrolled.querySelectorAll("li[data-cell-id]")) {
-            watching.observe(drawn);
-        }
-        return () => watching.disconnect();
-    }, [sections]);
-
-    function everyCellIsDrawnOn(
-        command: WebviewAuthorDocumentCommandCard,
-    ): boolean {
-        return (
-            authorDocumentCells.length > 0 &&
-            authorDocumentCells.every((cell) =>
-                isDrawnOnCell(command, cell.folded),
-            )
-        );
-    }
-
-    function theOneOfItsGroupTheDocumentCallsFor(
-        command: WebviewAuthorDocumentCommandCard,
-    ): boolean {
-        const asksAboutTheCells = commands.filter(
-            (other) =>
-                other.buttonGroup === command.buttonGroup &&
-                other.drawnWhenTheCellIsFolded !== undefined,
-        );
-        return (
-            (asksAboutTheCells.find(everyCellIsDrawnOn) ??
-                asksAboutTheCells[0]) === command
-        );
-    }
-
-    const mainMenuCommands = commands.filter(
-        (command) =>
-            command.buttonGroup !== CELL_BUTTON_GROUP &&
-            command.buttonGroup !== INSERT_BUTTON_GROUP &&
-            command.runsCellsOfKind === undefined &&
-            (command.drawnWhenTheCellIsFolded === undefined ||
-                theOneOfItsGroupTheDocumentCallsFor(command)),
+    const mainMenuCommands = selectMainMenuCommands(
+        commands,
+        authorDocumentCells,
     );
 
     function showTheEventInTheManuscript(plotNode: StoryGraphPlotNode): void {
@@ -543,178 +219,6 @@ export function AuthorFileEditorPanes({
             ? shownByTheStoryGeneration.cellKind
             : null;
 
-    function insertCellMenu(
-        insertBeforeCellId: string | null,
-        pane: string,
-        cellKindHighlighted: string | null = null,
-    ): ReactNode {
-        const cellTypesInThePane = cellTypes.filter(
-            (cellType) => paneHoldingTheKind(cellType.cellKind) === pane,
-        );
-        if (cellTypesInThePane.length === 0) {
-            return null;
-        }
-        return (
-            <AuthorFileEditorInsertCellMenu
-                insertCommand={insertCommand}
-                cellTypes={cellTypesInThePane}
-                cellKindHighlighted={cellKindHighlighted}
-                insertBeforeCellId={insertBeforeCellId}
-                sendMessagesToVscode={sendMessagesToVscode}
-            />
-        );
-    }
-
-    function startDraggingTheCell(
-        cell: Cell,
-        event: DragEvent<HTMLElement>,
-    ): void {
-        event.stopPropagation();
-        event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData(CELL_DRAGGED, cell.uniqueId);
-        dragTheCell(cell.uniqueId);
-    }
-
-    function stopDraggingTheCell(): void {
-        dragTheCell(null);
-        aimTheDrop(null);
-    }
-
-    function dropZone(
-        aimedAt: string,
-        landsHere: boolean,
-        land: () => void,
-    ): Pick<
-        HTMLAttributes<HTMLElement>,
-        "onDragOver" | "onDragLeave" | "onDrop"
-    > {
-        return {
-            onDragOver: (event) => {
-                if (!landsHere) {
-                    return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                event.dataTransfer.dropEffect = "move";
-                aimTheDrop(aimedAt);
-            },
-            onDragLeave: (event) => {
-                const leftFor = event.relatedTarget as Node | null;
-                if (event.currentTarget.contains(leftFor)) {
-                    return;
-                }
-                aimTheDrop((aimed) => (aimed === aimedAt ? null : aimed));
-            },
-            onDrop: (event) => {
-                if (!landsHere) {
-                    return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                land();
-                stopDraggingTheCell();
-            },
-        };
-    }
-
-    function cellFollowing(cell: Cell): string | null {
-        const standsAt = authorDocument.cells.findIndex(
-            (inTheStory) => inTheStory.uniqueId === cell.uniqueId,
-        );
-        const following = authorDocument.cells[standsAt + 1];
-        return following?.uniqueId ?? null;
-    }
-
-    function moveTheCellDragged(
-        beforeCellId: string | null,
-        placeHoldingIt: PlaceCell | null,
-    ): void {
-        if (cellDragged instanceof PlaceCell) {
-            invokeAuthorDocumentCommand(sendMessagesToVscode, "movePlace", {
-                placeCellId: cellDragged.uniqueId,
-                beforeCellId,
-                parentCellId: placeHoldingIt?.uniqueId ?? "",
-            });
-            return;
-        }
-        invokeAuthorDocumentCommand(sendMessagesToVscode, "moveCell", {
-            cellId: cellIdDragged,
-            beforeCellId,
-        });
-    }
-
-    function gapBefore(
-        beforeCellId: string | null,
-        pane: string,
-        placeHoldingTheGap: PlaceCell | null,
-        cellKindHighlighted: string | null = null,
-    ): ReactNode {
-        const aimedAt = `${pane}>${placeHoldingTheGap?.uniqueId ?? ""}>${beforeCellId ?? ""}`;
-        const draggedWithinItsPane =
-            cellDragged !== undefined &&
-            paneHoldingTheKind(cellDragged.kind) === pane;
-        const landsHere =
-            placeHoldingTheGap === null
-                ? draggedWithinItsPane
-                : cellDragged instanceof PlaceCell &&
-                  canBeMovedInto(
-                      cellDragged,
-                      placeHoldingTheGap,
-                      authorDocument,
-                  );
-        return (
-            <div
-                className={
-                    dropAimedAt === aimedAt
-                        ? "author-file-editor-cell-drop-zone author-file-editor-cell-drop-zone-aimed-at"
-                        : "author-file-editor-cell-drop-zone"
-                }
-                {...dropZone(aimedAt, landsHere, () =>
-                    moveTheCellDragged(beforeCellId, placeHoldingTheGap),
-                )}
-            >
-                {placeHoldingTheGap === null
-                    ? insertCellMenu(beforeCellId, pane, cellKindHighlighted)
-                    : null}
-            </div>
-        );
-    }
-
-    function dropOntoTheCell(
-        cell: Cell,
-    ): Pick<
-        HTMLAttributes<HTMLElement>,
-        "onDragOver" | "onDragLeave" | "onDrop"
-    > {
-        if (!(cell instanceof PlaceCell)) {
-            return {};
-        }
-        const landsHere =
-            cellDragged instanceof PlaceCell &&
-            canBeMovedInto(cellDragged, cell, authorDocument);
-        const nestedInIt = cell.children(authorDocument);
-        const lastNested = nestedInIt[nestedInIt.length - 1];
-        const beforeCellId = cellFollowing(lastNested ?? cell);
-        return dropZone(cell.uniqueId, landsHere, () =>
-            moveTheCellDragged(beforeCellId, cell),
-        );
-    }
-
-    function classNameOfTheCellOnThePage(cell: Cell): string | undefined {
-        const classNames = [
-            cell.folded ? "author-file-editor-cell-folded" : null,
-            dropAimedAt === cell.uniqueId
-                ? "author-file-editor-cell-drop-zone-aimed-at"
-                : null,
-        ];
-        const classNamesGiven = classNames.filter(
-            (className) => className !== null,
-        );
-        return classNamesGiven.length === 0
-            ? undefined
-            : classNamesGiven.join(" ");
-    }
-
     function bringTheSuggestionIntoView(step: number): void {
         const framesFound =
             canvasDrawn.current?.querySelectorAll("[data-suggestion-id]") ?? [];
@@ -743,227 +247,29 @@ export function AuthorFileEditorPanes({
         });
     }
 
-    function reviewTheSuggestion(cellId: string, verdict: string): void {
-        invokeAuthorDocumentCommand(
-            sendMessagesToVscode,
-            REVIEW_THE_SUGGESTION,
-            { cellId, verdict },
-        );
-    }
-
-    function cellWithItsSuggestion(
-        cell: Cell,
-        cellShown: ReactNode,
-    ): ReactNode {
-        const suggestion = suggestionForEachCell.get(cell.uniqueId);
-        if (suggestion === undefined) {
-            return cellShown;
-        }
-        return (
-            <div
-                className="author-file-editor-suggestion"
-                data-suggestion-id={suggestion.cellId}
-            >
-                <div className="author-file-editor-suggestion-heading">
-                    <span className="author-file-editor-suggestion-says">
-                        Suggested change
-                    </span>
-                </div>
-                <div className="author-file-editor-suggestion-proposed">
-                    {cellShown}
-                </div>
-                <div className="author-file-editor-suggestion-footer">
-                    <button
-                        type="button"
-                        className="author-file-editor-suggestion-accept"
-                        title="Take up the suggestion"
-                        aria-label="Accept the suggestion"
-                        onClick={() =>
-                            reviewTheSuggestion(suggestion.cellId, "accept")
-                        }
-                    >
-                        <i className="codicon codicon-check" />
-                    </button>
-                    <button
-                        type="button"
-                        className="author-file-editor-suggestion-reject"
-                        title="Drop the suggestion"
-                        aria-label="Reject the suggestion"
-                        onClick={() =>
-                            reviewTheSuggestion(suggestion.cellId, "reject")
-                        }
-                    >
-                        <i className="codicon codicon-close" />
-                    </button>
-                </div>
-            </div>
-        );
-    }
-
-    function cellWithItsState(cell: Cell, cellDrawn: ReactNode): ReactNode {
-        return (
-            <AuthorFileEditorCellState
-                cellCommands={cellCommands}
-                runCommand={commands.find(
-                    (command) => command.runsCellsOfKind === cell.kind,
-                )}
-                cellId={cell.uniqueId}
-                cellIsFolded={cell.folded}
-                timesTheHostWroteIt={
-                    timesTheHostWroteEachCell[cell.uniqueId] ?? 0
-                }
-                proseErrors={proseErrors.filter(
-                    (proseError) =>
-                        proseError.cellId === cell.uniqueId &&
-                        proseError.isVisible,
-                )}
-                storyTextHighlights={storyTextHighlightsByCellId.get(
-                    cell.uniqueId,
-                )}
-                storyTextShown={
-                    storyTextShown?.cellId === cell.uniqueId
-                        ? storyTextShown
-                        : undefined
-                }
-                onStoryTextClicked={(clickedAt) =>
-                    selectThePassagesClicked(cell.uniqueId, clickedAt)
-                }
-                onStoryTextShownAt={bringTheStoryTextIntoView}
-                findMatches={findMatchesByCellId.get(cell.uniqueId)}
-                currentFindMatch={
-                    find.current?.cellId === cell.uniqueId ? find.current : null
-                }
-                howFarTheCellHasBeenWritten={cellsBeingWritten[cell.uniqueId]}
-                wordsInTheSection={wordsInEverySection[cell.uniqueId]}
-                onStoryTextSelected={(selectedFrom, selectedTo) =>
-                    selectTheStoryText(
-                        selectedFrom === selectedTo
-                            ? null
-                            : {
-                                  cellId: cell.uniqueId,
-                                  startCharacterOffsetInCell: selectedFrom,
-                                  endCharacterOffsetInCell: selectedTo,
-                              },
-                    )
-                }
-                onDragStarted={(event) => startDraggingTheCell(cell, event)}
-                onDragEnded={stopDraggingTheCell}
-                sendMessagesToVscode={sendMessagesToVscode}
-            >
-                {cellDrawn}
-            </AuthorFileEditorCellState>
-        );
-    }
-
-    function placesWithinThePlace(place: PlaceCell): ReactNode {
-        const within = place.children(authorDocument);
-        if (within.length === 0 || place.folded) {
-            return null;
-        }
-        const lastWithin = within[within.length - 1];
-        const whatFollowsTheScope = cellFollowing(lastWithin);
-        return (
-            <ul className="author-file-editor-place-scope">
-                <li>{gapBefore(within[0].uniqueId, METADATA_PANE, place)}</li>
-                {within.map((nested, nestedIndex) => {
-                    const nestedDrawn = nested.accept<ReactNode>(cellRenderer);
-                    const nestedShown = cellWithItsState(nested, nestedDrawn);
-                    const whatFollowsIt =
-                        within[nestedIndex + 1]?.uniqueId ??
-                        whatFollowsTheScope;
-                    return (
-                        <li
-                            key={nested.uniqueId}
-                            data-cell-id={nested.uniqueId}
-                            className={classNameOfTheCellOnThePage(nested)}
-                            {...dropOntoTheCell(nested)}
-                        >
-                            {cellWithItsSuggestion(nested, nestedShown)}
-                            {placesWithinThePlace(nested)}
-                            {gapBefore(whatFollowsIt, METADATA_PANE, place)}
-                        </li>
-                    );
-                })}
-            </ul>
-        );
-    }
-
-    function cellsInScope(
-        sections: CellsInASection<Cell>[],
-        whatFollowsTheScope: string | null,
+    function cellListOfThePane(
         pane: string,
-        scopeClassName?: string,
+        list: RefObject<HTMLUListElement | null>,
     ): ReactNode {
-        const sectionsInThePane = sections.filter(
-            (section) => paneHoldingTheKind(section.cell.kind) === pane,
-        );
-        const listOfThePane =
-            pane === MANUSCRIPT_PANE ? cellsOnThePage : metadataOnThePage;
         return (
-            <ul
-                className={scopeClassName}
-                ref={scopeClassName === undefined ? listOfThePane : undefined}
-            >
-                <li>
-                    {gapBefore(
-                        sectionsInThePane[0]?.cell.uniqueId ??
-                            whatFollowsTheScope,
-                        pane,
-                        null,
-                        scopeClassName === undefined
-                            ? cellKindTheAuthorIsToAdd
-                            : null,
-                    )}
-                </li>
-                {sections.map((section, sectionIndex) => {
-                    const cell = section.cell;
-                    const whatFollowsTheSection =
-                        sections[sectionIndex + 1]?.cell.uniqueId ??
-                        whatFollowsTheScope;
-                    if (
-                        !sectionsInThePane.includes(section) ||
-                        (cell instanceof PlaceCell &&
-                            !topLevelPlaceIds.has(cell.uniqueId))
-                    ) {
-                        return null;
-                    }
-                    const cellDrawn = cell.accept<ReactNode>(cellRenderer);
-                    if (cellDrawn === null) {
-                        return null;
-                    }
-                    const cellShown = cellWithItsState(cell, cellDrawn);
-                    return (
-                        <li
-                            key={cell.uniqueId}
-                            data-cell-id={cell.uniqueId}
-                            className={classNameOfTheCellOnThePage(cell)}
-                            {...dropOntoTheCell(cell)}
-                        >
-                            {cellWithItsSuggestion(cell, cellShown)}
-                            {cell instanceof PlaceCell
-                                ? placesWithinThePlace(cell)
-                                : null}
-                            {opensASection(cell.kind) && !cell.folded
-                                ? cellsInScope(
-                                      section.within,
-                                      whatFollowsTheSection,
-                                      pane,
-                                      scopeOf(
-                                          cell,
-                                          !sections
-                                              .slice(sectionIndex + 1)
-                                              .some(
-                                                  (following) =>
-                                                      following.cell.kind ===
-                                                      cell.kind,
-                                              ),
-                                      ),
-                                  )
-                                : gapBefore(whatFollowsTheSection, pane, null)}
-                        </li>
-                    );
-                })}
-            </ul>
+            <AuthorFileEditorCellList
+                pane={pane}
+                list={list}
+                renderState={renderState}
+                authorDocument={authorDocument}
+                sections={sections}
+                cellTypes={cellTypes}
+                cellRenderer={cellRenderer}
+                cellCommands={cellCommands}
+                insertCommand={insertCommand}
+                cellKindTheAuthorIsToAdd={cellKindTheAuthorIsToAdd}
+                storyTextHighlightsByCellId={storyTextHighlightsByCellId}
+                findMatchesByCellId={findMatchesByCellId}
+                currentFindMatch={find.current}
+                onStoryTextClicked={selectThePassagesClicked}
+                onStoryTextShownAt={bringTheStoryTextIntoView}
+                sendMessagesToVscode={sendMessagesToVscode}
+            />
         );
     }
 
@@ -1024,7 +330,7 @@ export function AuthorFileEditorPanes({
                         ))}
                     </div>
                     {metadataPaneShows === METADATA_PANE ? (
-                        cellsInScope(sections, null, METADATA_PANE)
+                        cellListOfThePane(METADATA_PANE, metadataOnThePage)
                     ) : (
                         <AuthorFileEditorStoryGraph
                             story={authorDocument}
@@ -1036,12 +342,9 @@ export function AuthorFileEditorPanes({
                         />
                     )}
                 </section>
-                <div
-                    className="author-file-editor-pane-splitter"
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label="Drag to resize the metadata and manuscript panes"
-                    onPointerDown={resizeThePanesAsTheSplitterIsDragged}
+                <AuthorFileEditorPaneSplitter
+                    canvas={canvasDrawn}
+                    onMetadataPaneResized={resizeTheMetadataPane}
                 />
                 <section
                     className="author-file-editor-pane author-file-editor-manuscript-pane"
@@ -1050,7 +353,7 @@ export function AuthorFileEditorPanes({
                     <h2 className="author-file-editor-pane-title">
                         {MANUSCRIPT_PANE}
                     </h2>
-                    {cellsInScope(sections, null, MANUSCRIPT_PANE)}
+                    {cellListOfThePane(MANUSCRIPT_PANE, cellsOnThePage)}
                 </section>
                 <AuthorFileEditorOverviewRuler
                     scrolledList={cellsOnThePage}
