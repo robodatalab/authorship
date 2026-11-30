@@ -20,6 +20,7 @@ import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_com
 import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type { Cell } from "authordoc/cells/cell";
 import { PLOT } from "authordoc/cells/plot_cell";
+import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
 import { cellsBySection } from "authordoc/story_sections";
 import { Document } from "authordoc/storydoc";
 import {
@@ -194,22 +195,17 @@ export function AuthorFileEditorPanes({
         if (plotNode.storyWordRange === null) {
             return;
         }
-        sendMessagesToVscode({
-            type: "showStoryWordRange",
-            firstWord: plotNode.storyWordRange.firstWord,
-            lastWord: plotNode.storyWordRange.lastWord,
-        });
-    }
-
-    function bringTheStoryTextIntoView(top: number, bottom: number): void {
-        const scrolled = cellsOnThePage.current;
-        if (!scrolled) {
+        const storyWords = new StoryWordsIterator(authorDocument);
+        const storyTextSpans = storyWords.spans(plotNode.storyWordRange);
+        const firstSpan = storyTextSpans[0] ?? null;
+        if (firstSpan === null) {
             return;
         }
-        scrolled.scrollTop +=
-            (top + bottom) / 2 -
-            scrolled.getBoundingClientRect().top -
-            scrolled.clientHeight / 2;
+        CellZoomController.zoomOnCellText(
+            firstSpan.cellId,
+            firstSpan.startCharacterOffsetInCell,
+            firstSpan.endCharacterOffsetInCell,
+        );
     }
 
     const shownByTheStoryGeneration = storyGeneration?.asked?.shown;
@@ -291,7 +287,6 @@ export function AuthorFileEditorPanes({
                 findMatchesByCellId={findMatchesByCellId}
                 currentFindMatch={find.current}
                 onStoryTextClicked={selectThePassagesClicked}
-                onStoryTextShownAt={bringTheStoryTextIntoView}
                 sendMessagesToVscode={sendMessagesToVscode}
             />
         );

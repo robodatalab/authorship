@@ -11,6 +11,7 @@ import {
 } from "../author_editor/AuthorFileEditorCell";
 import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
 import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
+import { CellZoomController } from "../controllers/cell_zoom_controller";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
 import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import {
@@ -27,7 +28,9 @@ import {
     SALIENT_CONCEPT,
     SalientConceptCell,
 } from "authordoc/cells/salient_concept_cell";
+import type { StoryWordRange } from "authordoc/cells/story_word_range";
 import { StoryAnnotationsIterator } from "authordoc/iterators/story_annotations_iterator";
+import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
 import type { Document } from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
 
@@ -61,6 +64,21 @@ export function AuthorFileEditorSalientConceptCell({
         : null;
     const findHighlights = useAuthorFileEditorCellFindHighlights();
     const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+
+    function zoomOnStoryText(storyWordRange: StoryWordRange): void {
+        const storyWords = new StoryWordsIterator(story);
+        const storyTextSpans = storyWords.spans(storyWordRange);
+        const firstSpan = storyTextSpans[0] ?? null;
+        if (firstSpan === null) {
+            return;
+        }
+        CellZoomController.zoomOnCellText(
+            firstSpan.cellId,
+            firstSpan.startCharacterOffsetInCell,
+            firstSpan.endCharacterOffsetInCell,
+        );
+    }
+
     const referencesNewestFirst = useMemo(() => {
         const conceptsInTheStory = new StoryAnnotationsIterator(
             story,
@@ -182,13 +200,7 @@ export function AuthorFileEditorSalientConceptCell({
                                             selectTheReference(
                                                 storyWordRange.passageId,
                                             );
-                                            sendMessagesToVscode({
-                                                type: "showStoryWordRange",
-                                                firstWord:
-                                                    storyWordRange.firstWord,
-                                                lastWord:
-                                                    storyWordRange.lastWord,
-                                            });
+                                            zoomOnStoryText(storyWordRange);
                                         }}
                                     >
                                         {storyWordRange.wordsItCovers}

@@ -10,6 +10,7 @@ import {
 import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
 import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
 import type { SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import { CellZoomController } from "../controllers/cell_zoom_controller";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
 import {
     AuthorFileEditorCellReferences,
@@ -19,6 +20,8 @@ import { CharacterCell } from "authordoc/cells/character_cell";
 import { PlaceCell } from "authordoc/cells/place_cell";
 import type { PlotNode } from "authordoc/cells/plot_cell";
 import type { StoryWordRangeInTheStory } from "authordoc/iterators/story_annotations_iterator";
+import type { StoryWordRange } from "authordoc/cells/story_word_range";
+import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
 import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
 import type { Document } from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
@@ -70,6 +73,20 @@ export function AuthorFileEditorPlotEvent({
     sendMessagesToVscode,
 }: AuthorFileEditorPlotEventProps) {
     const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+
+    function zoomOnStoryText(storyWordRange: StoryWordRange): void {
+        const storyWords = new StoryWordsIterator(story);
+        const storyTextSpans = storyWords.spans(storyWordRange);
+        const firstSpan = storyTextSpans[0] ?? null;
+        if (firstSpan === null) {
+            return;
+        }
+        CellZoomController.zoomOnCellText(
+            firstSpan.cellId,
+            firstSpan.startCharacterOffsetInCell,
+            firstSpan.endCharacterOffsetInCell,
+        );
+    }
 
     // Only what changed is sent, for the host to say of the event as the plot
     // stands there: the plot this page drew may be behind it.
@@ -230,11 +247,7 @@ export function AuthorFileEditorPlotEvent({
                                             title={passage.wordsItCovers}
                                             onClick={() => {
                                                 onSelected();
-                                                sendMessagesToVscode({
-                                                    type: "showStoryWordRange",
-                                                    firstWord: passage.firstWord,
-                                                    lastWord: passage.lastWord,
-                                                });
+                                                zoomOnStoryText(passage);
                                             }}
                                         >
                                             {passage.wordsItCovers}

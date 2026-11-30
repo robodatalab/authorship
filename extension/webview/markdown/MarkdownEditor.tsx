@@ -63,11 +63,6 @@ export interface MarkdownEditorStoryTextHighlight {
 
 const NO_STORY_TEXT_HIGHLIGHTS: MarkdownEditorStoryTextHighlight[] = [];
 
-export interface MarkdownEditorStoryTextShown {
-    startCharacterOffsetInCell: number;
-    endCharacterOffsetInCell: number;
-}
-
 interface MarkdownEditorBeingEdited {
     editorBeingEdited: string | null;
     editMarkdownEditor: (editorId: string | null) => void;
@@ -253,11 +248,9 @@ interface MarkdownEditorProps {
     errors?: ProseCheckError[];
     highlights?: AuthorFileEditorFindHighlight[];
     storyTextHighlights?: MarkdownEditorStoryTextHighlight[];
-    storyTextShown?: MarkdownEditorStoryTextShown;
     onFixAsked?: (error: ProseCheckError) => void;
     onTextSelected?: (selectedFrom: number, selectedTo: number) => void;
     onTextClicked?: (clickedAt: number) => void;
-    onStoryTextShownAt?: (top: number, bottom: number) => void;
     children?: (markdown: string) => ReactNode;
 }
 
@@ -269,11 +262,9 @@ export function MarkdownEditor({
     errors = [],
     highlights = [],
     storyTextHighlights = NO_STORY_TEXT_HIGHLIGHTS,
-    storyTextShown,
     onFixAsked = () => undefined,
     onTextSelected,
     onTextClicked,
-    onStoryTextShownAt = () => undefined,
     children,
 }: MarkdownEditorProps) {
     const { isEditing, beginEditing, finishEditing } =
@@ -283,8 +274,6 @@ export function MarkdownEditor({
     const renderedMarkdown = useRef<HTMLDivElement>(null);
     const textSelectedNow = useRef(onTextSelected);
     textSelectedNow.current = onTextSelected;
-    const storyTextShownAtNow = useRef(onStoryTextShownAt);
-    storyTextShownAtNow.current = onStoryTextShownAt;
 
     useEffect(() => {
         showMarkdown(markdown);
@@ -392,22 +381,6 @@ export function MarkdownEditor({
 
     useEffect(() => {
         const rendered = renderedMarkdown.current;
-        if (!storyTextShown || isEditing || !rendered) {
-            return;
-        }
-        const wordsShown =
-            renderedRangeOfTheMarkdown(
-                markdownShown,
-                rendered,
-                storyTextShown.startCharacterOffsetInCell,
-                storyTextShown.endCharacterOffsetInCell,
-            ) ?? rendered;
-        const drawnAt = wordsShown.getBoundingClientRect();
-        storyTextShownAtNow.current(drawnAt.top, drawnAt.bottom);
-    }, [storyTextShown]);
-
-    useEffect(() => {
-        const rendered = renderedMarkdown.current;
         if (
             isEditing ||
             children ||
@@ -470,11 +443,9 @@ export function MarkdownEditor({
             errors={errors}
             highlights={highlights}
             storyTextHighlights={storyTextHighlights}
-            storyTextShown={storyTextShown}
             onFixAsked={onFixAsked}
             onTextSelected={onTextSelected ?? (() => undefined)}
             onTextClicked={onTextClicked ?? (() => undefined)}
-            onStoryTextShownAt={onStoryTextShownAt}
             onMarkdownChanged={(typed) => {
                 showMarkdown(typed);
                 onMarkdownCommitted(typed);
@@ -808,11 +779,9 @@ interface MonacoMarkdownEditorProps {
     errors: ProseCheckError[];
     highlights: AuthorFileEditorFindHighlight[];
     storyTextHighlights: MarkdownEditorStoryTextHighlight[];
-    storyTextShown?: MarkdownEditorStoryTextShown;
     onFixAsked: (error: ProseCheckError) => void;
     onTextSelected: (selectedFrom: number, selectedTo: number) => void;
     onTextClicked: (clickedAt: number) => void;
-    onStoryTextShownAt: (top: number, bottom: number) => void;
     onMarkdownChanged: (markdown: string) => void;
     onFinished: () => void;
 }
@@ -829,11 +798,9 @@ function MonacoMarkdownEditor({
     errors,
     highlights,
     storyTextHighlights,
-    storyTextShown,
     onFixAsked,
     onTextSelected,
     onTextClicked,
-    onStoryTextShownAt,
     onMarkdownChanged,
     onFinished,
 }: MonacoMarkdownEditorProps) {
@@ -861,14 +828,12 @@ function MonacoMarkdownEditor({
         onFinished,
         onTextSelected,
         onTextClicked,
-        onStoryTextShownAt,
     });
     latestCallbacks.current = {
         onMarkdownChanged,
         onFinished,
         onTextSelected,
         onTextClicked,
-        onStoryTextShownAt,
     };
 
     useEffect(() => {
@@ -1172,26 +1137,6 @@ function MonacoMarkdownEditor({
             })),
         );
     }, [storyTextHighlights, markdown]);
-
-    useEffect(() => {
-        const editor = monacoEditor.current;
-        const model = editor?.getModel();
-        const host = editorHost.current;
-        if (!storyTextShown || !editor || !model || !host) {
-            return;
-        }
-        const wordsDrawnAt = editor.getScrolledVisiblePosition(
-            model.getPositionAt(storyTextShown.startCharacterOffsetInCell),
-        );
-        if (!wordsDrawnAt) {
-            return;
-        }
-        const editorTop = host.getBoundingClientRect().top;
-        latestCallbacks.current.onStoryTextShownAt(
-            editorTop + wordsDrawnAt.top,
-            editorTop + wordsDrawnAt.top + wordsDrawnAt.height,
-        );
-    }, [storyTextShown]);
 
     return (
         <>

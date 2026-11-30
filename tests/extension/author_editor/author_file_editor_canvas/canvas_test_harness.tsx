@@ -8,7 +8,6 @@ import {
 } from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 import { WebviewRenderState } from "../../../../extension/vscode_runtime/webview_commands/webview_render_state";
 import type { StoryGeneration } from "../../../../extension/vscode_runtime/story_generation/story_generation";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
 import type { AuthorDocumentCellType } from "../../../../extension/vscode_runtime/runtime_commands/author_document_cell_types";
 import type { WebviewAuthorDocumentCommandCard } from "../../../../extension/webview/author_editor/author_file_editor_command_cards";
 import { AboutCell } from "authordoc/cells/about_cell";
@@ -226,7 +225,6 @@ export async function mountCanvas(options: {
     cellTypes?: AuthorDocumentCellType[];
     cellDrawings?: CellDrawings;
     storyAnnotationsSelected?: Record<string, StoryAnnotationSelected>;
-    storyTextShown?: StoryTextSpan | null;
     storyGeneration?: StoryGeneration | null;
     suggestions?: Suggestion[];
 }): Promise<void> {
@@ -237,7 +235,6 @@ export async function mountCanvas(options: {
     const renderState = new WebviewRenderState().with({
         cells: options.cells ?? [],
         commands: options.commands ?? [INSERT_COMMAND],
-        storyTextShown: options.storyTextShown ?? null,
         storyGeneration: options.storyGeneration ?? null,
         suggestions: options.suggestions ?? [],
     });

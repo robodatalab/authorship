@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { CellZoomController } from "../../../extension/webview/controllers/cell_zoom_controller";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -465,7 +466,7 @@ describe("a plot cell", () => {
         expect(reactSaid).not.toHaveBeenCalled();
     });
 
-    it("selects the second node of the trajectory, and asks the host to show its words", async () => {
+    it("selects the second node of the trajectory, and zooms on its words in the manuscript", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -475,11 +476,18 @@ describe("a plot cell", () => {
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
         )[1];
 
-        await click(wordsOfTheSecondNode);
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
 
-        expect([selected, posted]).toEqual([
+        await click(wordsOfTheSecondNode);
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
+
+        expect([selected, posted, zoomed]).toEqual([
             [{ cellKind: "plot", passageId: "n2" }],
-            [{ type: "showStoryWordRange", firstWord: 6, lastWord: 7 }],
+            [],
+            [["c3", 9, 18]],
         ]);
     });
 
@@ -767,14 +775,21 @@ describe("a plot cell", () => {
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
         )[1];
 
-        await click(wordsOfTheSecondNode);
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
 
-        expect([selected, posted]).toEqual([
+        await click(wordsOfTheSecondNode);
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
+
+        expect([selected, posted, zoomed]).toEqual([
             [
                 { cellKind: "plot", annotationCellId: "p1" },
                 { cellKind: "plot", passageId: "n2" },
             ],
-            [{ type: "showStoryWordRange", firstWord: 6, lastWord: 7 }],
+            [],
+            [["c3", 9, 18]],
         ]);
     });
 

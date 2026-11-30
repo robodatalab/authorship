@@ -56,7 +56,6 @@ interface AuthorFileEditorCellListProps {
     findMatchesByCellId: Map<string, AuthorFileEditorFindMatch[]>;
     currentFindMatch: AuthorFileEditorFindMatch | null;
     onStoryTextClicked: (cellId: string, clickedAt: number) => void;
-    onStoryTextShownAt: (top: number, bottom: number) => void;
     sendMessagesToVscode: SendMessagesToVscode;
 }
 
@@ -75,14 +74,12 @@ export function AuthorFileEditorCellList({
     findMatchesByCellId,
     currentFindMatch,
     onStoryTextClicked,
-    onStoryTextShownAt,
     sendMessagesToVscode,
 }: AuthorFileEditorCellListProps) {
     const {
         timesTheHostWroteEachCell,
         commands,
         proseErrors,
-        storyTextShown,
         cellsBeingWritten,
         wordsInEverySection,
         suggestions,
@@ -255,15 +252,9 @@ export function AuthorFileEditorCellList({
                 storyTextHighlights={storyTextHighlightsByCellId.get(
                     cell.uniqueId,
                 )}
-                storyTextShown={
-                    storyTextShown?.cellId === cell.uniqueId
-                        ? storyTextShown
-                        : undefined
-                }
                 onStoryTextClicked={(clickedAt) =>
                     onStoryTextClicked(cell.uniqueId, clickedAt)
                 }
-                onStoryTextShownAt={onStoryTextShownAt}
                 findMatches={findMatchesByCellId.get(cell.uniqueId)}
                 currentFindMatch={
                     currentFindMatch?.cellId === cell.uniqueId

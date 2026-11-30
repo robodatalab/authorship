@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { CellZoomController } from "../../../extension/webview/controllers/cell_zoom_controller";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
@@ -195,7 +196,7 @@ describe("a salient concept cell", () => {
         expect(reactSaid).not.toHaveBeenCalled();
     });
 
-    it("selects the second reference listed, and asks the host to show its words", async () => {
+    it("selects the second reference listed, and zooms on its words in the manuscript", async () => {
         await mountSalientConcepts({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -205,11 +206,18 @@ describe("a salient concept cell", () => {
             ".author-file-editor-story-annotation-passage-shown",
         )[1];
 
-        await click(secondReference);
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
 
-        expect([selected, posted]).toEqual([
+        await click(secondReference);
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
+
+        expect([selected, posted, zoomed]).toEqual([
             [{ cellKind: "salient-concept", passageId: "r1" }],
-            [{ type: "showStoryWordRange", firstWord: 2, lastWord: 3 }],
+            [],
+            [["c2", 8, 17]],
         ]);
     });
 
@@ -372,14 +380,21 @@ describe("a salient concept cell", () => {
             ".author-file-editor-story-annotation-passage-shown",
         )[1];
 
-        await click(secondReference);
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
 
-        expect([selected, posted]).toEqual([
+        await click(secondReference);
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
+
+        expect([selected, posted, zoomed]).toEqual([
             [
                 { cellKind: "salient-concept", annotationCellId: "k1" },
                 { cellKind: "salient-concept", passageId: "r1" },
             ],
-            [{ type: "showStoryWordRange", firstWord: 2, lastWord: 3 }],
+            [],
+            [["c2", 8, 17]],
         ]);
     });
 

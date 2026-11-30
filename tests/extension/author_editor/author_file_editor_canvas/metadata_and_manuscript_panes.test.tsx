@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { CellZoomController } from "../../../../extension/webview/controllers/cell_zoom_controller";
 import { CharacterCell } from "authordoc/cells/character_cell";
 import { PlaceCell } from "authordoc/cells/place_cell";
 import { PlotCell, PlotNode } from "authordoc/cells/plot_cell";
@@ -52,7 +53,7 @@ describe("the metadata and the manuscript panes", () => {
         ]);
     });
 
-    it("highlights the plot of an event clicked in the graph, and shows its words in the manuscript", async () => {
+    it("highlights the plot of an event clicked in the graph, and zooms on its words in the manuscript", async () => {
         await mountCanvas({
             cells: [
                 markdownCell("Once upon a time", "m1"),
@@ -84,18 +85,25 @@ describe("the metadata and the manuscript panes", () => {
         ].find((tab) => tab.textContent === "Graph")!;
         await click(graphTab);
 
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
+
         await click(
             document.querySelector(".author-file-editor-story-graph-event")!,
         );
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
 
-        expect([selectionShown(), posted]).toEqual([
+        expect([selectionShown(), posted, zoomed]).toEqual([
             {
                 storyAnnotationsSelected: {
                     plot: { annotationCellId: "p1", passageId: "e1" },
                 },
                 storyTextSelected: null,
             },
-            [{ type: "showStoryWordRange", firstWord: 0, lastWord: 2 }],
+            [],
+            [["m1", 0, 11]],
         ]);
     });
 

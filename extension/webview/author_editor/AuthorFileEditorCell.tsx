@@ -7,7 +7,6 @@ import type { AuthorFileEditorFindHighlight } from "./AuthorFileEditorFind";
 import type { AuthorFileEditorFindMatch } from "../../vscode_runtime/runtime_commands/find_in_the_document";
 import type {
     MarkdownEditorStoryTextHighlight,
-    MarkdownEditorStoryTextShown,
 } from "../markdown/MarkdownEditor";
 import "./AuthorFileEditorCell.css";
 
@@ -56,14 +55,12 @@ interface AuthorFileEditorCellStateProps {
     timesTheHostWroteIt: number;
     proseErrors?: ProseCheckError[];
     storyTextHighlights?: MarkdownEditorStoryTextHighlight[];
-    storyTextShown?: MarkdownEditorStoryTextShown;
     findMatches?: AuthorFileEditorFindMatch[];
     currentFindMatch?: AuthorFileEditorFindMatch | null;
     howFarTheCellHasBeenWritten?: number;
     wordsInTheSection?: number;
     onStoryTextSelected?: (selectedFrom: number, selectedTo: number) => void;
     onStoryTextClicked?: (clickedAt: number) => void;
-    onStoryTextShownAt?: (top: number, bottom: number) => void;
     onDragStarted?: (event: DragEvent<HTMLElement>) => void;
     onDragEnded?: () => void;
     sendMessagesToVscode: SendMessagesToVscode;
@@ -81,14 +78,12 @@ const AuthorFileEditorCellStateContext = createContext<
     timesTheHostWroteIt: 0,
     proseErrors: [],
     storyTextHighlights: undefined,
-    storyTextShown: undefined,
     findMatches: [],
     currentFindMatch: null,
     howFarTheCellHasBeenWritten: undefined,
     wordsInTheSection: undefined,
     onStoryTextSelected: () => undefined,
     onStoryTextClicked: () => undefined,
-    onStoryTextShownAt: () => undefined,
     onDragStarted: () => undefined,
     onDragEnded: () => undefined,
     sendMessagesToVscode: () => undefined,
@@ -102,14 +97,12 @@ export function AuthorFileEditorCellState({
     timesTheHostWroteIt,
     proseErrors = [],
     storyTextHighlights,
-    storyTextShown,
     findMatches = [],
     currentFindMatch = null,
     howFarTheCellHasBeenWritten,
     wordsInTheSection,
     onStoryTextSelected = () => undefined,
     onStoryTextClicked = () => undefined,
-    onStoryTextShownAt = () => undefined,
     onDragStarted = () => undefined,
     onDragEnded = () => undefined,
     sendMessagesToVscode,
@@ -128,14 +121,12 @@ export function AuthorFileEditorCellState({
                 timesTheHostWroteIt,
                 proseErrors,
                 storyTextHighlights,
-                storyTextShown,
                 findMatches,
                 currentFindMatch,
                 howFarTheCellHasBeenWritten,
                 wordsInTheSection,
                 onStoryTextSelected,
                 onStoryTextClicked,
-                onStoryTextShownAt,
                 onDragStarted,
                 onDragEnded,
                 sendMessagesToVscode,
@@ -272,19 +263,6 @@ export function useAuthorFileEditorCellStoryTextHighlights():
     | MarkdownEditorStoryTextHighlight[]
     | undefined {
     return useContext(AuthorFileEditorCellStateContext).storyTextHighlights;
-}
-
-export function useAuthorFileEditorCellStoryTextShown(): {
-    storyTextShown: MarkdownEditorStoryTextShown | undefined;
-    onStoryTextShownAt: (top: number, bottom: number) => void;
-} {
-    const { storyTextShown, onStoryTextShownAt } = useContext(
-        AuthorFileEditorCellStateContext,
-    );
-    return {
-        storyTextShown,
-        onStoryTextShownAt: onStoryTextShownAt ?? (() => undefined),
-    };
 }
 
 export function useAuthorFileEditorCellStoryTextSelected(): (

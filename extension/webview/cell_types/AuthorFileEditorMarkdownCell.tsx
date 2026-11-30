@@ -9,7 +9,6 @@ import {
     useAuthorFileEditorCellStoryTextHighlights,
     useAuthorFileEditorCellStoryTextClicked,
     useAuthorFileEditorCellStoryTextSelected,
-    useAuthorFileEditorCellStoryTextShown,
     useAuthorFileEditorCellTimesTheHostWroteIt,
 } from "../author_editor/AuthorFileEditorCell";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
@@ -35,8 +34,6 @@ export function AuthorFileEditorMarkdownCell({
     const storyTextSelected = useAuthorFileEditorCellStoryTextSelected();
     const storyTextClicked = useAuthorFileEditorCellStoryTextClicked();
     const storyTextHighlights = useAuthorFileEditorCellStoryTextHighlights();
-    const { storyTextShown, onStoryTextShownAt } =
-        useAuthorFileEditorCellStoryTextShown();
     const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
 
     return (
@@ -47,10 +44,8 @@ export function AuthorFileEditorMarkdownCell({
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
                     storyTextHighlights={storyTextHighlights}
-                    storyTextShown={storyTextShown}
                     onTextSelected={storyTextSelected}
                     onTextClicked={storyTextClicked}
-                    onStoryTextShownAt={onStoryTextShownAt}
                     markdown={cell.source}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     errors={proseErrors}

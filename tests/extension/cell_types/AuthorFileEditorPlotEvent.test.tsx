@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
+import { CellZoomController } from "../../../extension/webview/controllers/cell_zoom_controller";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -263,7 +264,7 @@ describe("the event of a plot", () => {
         expect(deleteTheStoryText).toBeNull();
     });
 
-    it("asks to be selected, and for its words to be shown, when they are clicked", async () => {
+    it("asks to be selected, and zooms on its words in the manuscript, when they are clicked", async () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
@@ -273,12 +274,16 @@ describe("the event of a plot", () => {
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
         )!;
 
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
+
         await dispatch(words, "click");
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
 
         expect(onSelected).toHaveBeenCalledOnce();
-        expect(posted).toEqual([
-            { type: "showStoryWordRange", firstWord: 2, lastWord: 3 },
-        ]);
+        expect([posted, zoomed]).toEqual([[], [["c2", 8, 17]]]);
     });
 
     it("asks for the event's words to be taken away from it", async () => {

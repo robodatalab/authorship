@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
     useAuthorFileEditorCellStoryTextHighlights,
     useAuthorFileEditorCellStoryTextSelected,
-    useAuthorFileEditorCellStoryTextShown,
 } from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
 import {
     SalientConceptCell,
@@ -31,12 +30,10 @@ describe("the salient concepts the story holds", () => {
         const storyTextSelected = useAuthorFileEditorCellStoryTextSelected();
         const storyTextHighlights =
             useAuthorFileEditorCellStoryTextHighlights();
-        const { storyTextShown } = useAuthorFileEditorCellStoryTextShown();
         return (
             <button
                 className="test-select-the-door"
                 data-highlights={JSON.stringify(storyTextHighlights ?? [])}
-                data-shown={JSON.stringify(storyTextShown ?? null)}
                 onClick={() => storyTextSelected(4, 8)}
             />
         );
@@ -75,29 +72,6 @@ describe("the salient concepts the story holds", () => {
                 emphasized: false,
             },
         ]);
-    });
-
-    it("shows the cell the words the host asks to be shown", async () => {
-        await mountCanvas({
-            cells: [markdownCell("The door opens.", "m1"), THE_DOOR],
-            cellDrawings: { markdown: () => <SelectsTheDoor /> },
-            storyTextShown: {
-                cellId: "m1",
-                startCharacterOffsetInCell: 4,
-                endCharacterOffsetInCell: 15,
-            },
-        });
-
-        expect(
-            JSON.parse(
-                (document.querySelector(".test-select-the-door") as HTMLElement)
-                    .dataset.shown!,
-            ),
-        ).toEqual({
-            cellId: "m1",
-            startCharacterOffsetInCell: 4,
-            endCharacterOffsetInCell: 15,
-        });
     });
 
     it("selects the words the author selected", async () => {
