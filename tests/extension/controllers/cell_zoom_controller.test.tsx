@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CellZoomController } from "../../../extension/webview/controllers/cell_zoom_controller";
 import type {
@@ -6,6 +6,13 @@ import type {
     LocateableText,
     Scrollable,
 } from "../../../extension/webview/controllers/cell_zoom_controller";
+import { MarkdownEditor } from "../../../extension/webview/markdown/MarkdownEditor";
+import { PlotCell } from "authordoc/cells/plot_cell";
+import {
+    click,
+    markdownCell,
+    mountCanvas,
+} from "../author_editor/author_file_editor_canvas/canvas_test_harness";
 
 describe("CellZoomController.zoomOnCellText", () => {
     it("scrolls the scrollable of the render tree that contains the cell by the distance from it to the text, and leaves the other tree alone", () => {
@@ -301,5 +308,148 @@ describe("CellZoomController.zoomOnCellText", () => {
         CellZoomController.unregisterScrollable("manuscript");
 
         expect(scrolledBy).toEqual([]);
+    });
+});
+
+describe("zooming on a cell's text in the canvas", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it("scrolls the manuscript pane to a span of the text of a cell rendered there, and leaves the metadata pane alone", async () => {
+        vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+            { left: 0, right: 60, top: 300, bottom: 318 },
+        ] as unknown as DOMRectList);
+        vi.spyOn(
+            HTMLElement.prototype,
+            "getBoundingClientRect",
+        ).mockReturnValue({ top: 100 } as DOMRect);
+        await mountCanvas({
+            cells: [
+                markdownCell("She saw the door.", "c1"),
+                new PlotCell("Bell", [], [], "", false, null, "p1"),
+            ],
+            cellDrawings: {
+                markdown: (cell) => (
+                    <MarkdownEditor
+                        cellId={cell.uniqueId}
+                        markdown={cell.source}
+                        onMarkdownCommitted={() => undefined}
+                    />
+                ),
+                plot: (cell) => (
+                    <div className="test-cell">{cell.uniqueId}</div>
+                ),
+            },
+        });
+        const manuscript = document.querySelector(
+            ".author-file-editor-manuscript-pane > ul",
+        )!;
+        const metadata = document.querySelector(
+            ".author-file-editor-metadata-pane > ul",
+        )!;
+        manuscript.scrollTop = 40;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCellText("c1", 12, 16);
+        vi.advanceTimersByTime(100);
+        vi.useRealTimers();
+
+        expect([manuscript.scrollTop, metadata.scrollTop]).toEqual([240, 0]);
+    });
+
+    it("scrolls the metadata pane to a span of the text of a cell rendered there, and leaves the manuscript pane alone", async () => {
+        vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+            { left: 0, right: 60, top: 300, bottom: 318 },
+        ] as unknown as DOMRectList);
+        vi.spyOn(
+            HTMLElement.prototype,
+            "getBoundingClientRect",
+        ).mockReturnValue({ top: 100 } as DOMRect);
+        await mountCanvas({
+            cells: [
+                markdownCell("one", "c2"),
+                new PlotCell("Bell", [], [], "", false, null, "p2"),
+            ],
+            cellDrawings: {
+                markdown: (cell) => (
+                    <div className="test-cell">{cell.uniqueId}</div>
+                ),
+                plot: (cell) => (
+                    <MarkdownEditor
+                        cellId={cell.uniqueId}
+                        markdown="She saw the door."
+                        onMarkdownCommitted={() => undefined}
+                    />
+                ),
+            },
+        });
+        const manuscript = document.querySelector(
+            ".author-file-editor-manuscript-pane > ul",
+        )!;
+        const metadata = document.querySelector(
+            ".author-file-editor-metadata-pane > ul",
+        )!;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCellText("p2", 12, 16);
+        vi.advanceTimersByTime(100);
+        vi.useRealTimers();
+
+        expect([metadata.scrollTop, manuscript.scrollTop]).toEqual([200, 0]);
+    });
+
+    it("scrolls the list the metadata pane renders after the author looked at the graph and came back", async () => {
+        vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+            { left: 0, right: 60, top: 300, bottom: 318 },
+        ] as unknown as DOMRectList);
+        vi.spyOn(
+            HTMLElement.prototype,
+            "getBoundingClientRect",
+        ).mockReturnValue({ top: 100 } as DOMRect);
+        await mountCanvas({
+            cells: [new PlotCell("Bell", [], [], "", false, null, "p3")],
+            cellDrawings: {
+                plot: (cell) => (
+                    <MarkdownEditor
+                        cellId={cell.uniqueId}
+                        markdown="She saw the door."
+                        onMarkdownCommitted={() => undefined}
+                    />
+                ),
+            },
+        });
+        const tabs = [
+            ...document.querySelectorAll(
+                ".author-file-editor-metadata-pane .author-file-editor-pane-tab",
+            ),
+        ];
+        const graphTab = tabs.find((tab) => tab.textContent === "Graph")!;
+        const metadataTab = tabs.find((tab) => tab.textContent === "Metadata")!;
+        await click(graphTab);
+        await click(metadataTab);
+        const metadata = document.querySelector(
+            ".author-file-editor-metadata-pane > ul",
+        )!;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCellText("p3", 12, 16);
+        vi.advanceTimersByTime(100);
+        vi.useRealTimers();
+
+        expect(metadata.scrollTop).toBe(200);
+    });
+
+    it("scrolls nothing for a cell the document does not hold", async () => {
+        await mountCanvas({ cells: [markdownCell("one", "c4")] });
+        const manuscript = document.querySelector(
+            ".author-file-editor-manuscript-pane > ul",
+        )!;
+        manuscript.scrollTop = 40;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCellText("c9", 0, 3);
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+
+        expect(manuscript.scrollTop).toBe(40);
     });
 });
