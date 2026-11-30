@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { AuthorFileEditorCellState } from "../AuthorFileEditorCell";
-import type { IdentifiableCell } from "../AuthorFileEditorCell";
 import { useAuthorFileEditorSelection } from "../AuthorFileEditorSelectionFence";
 import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
 import { CellZoomController } from "../../controllers/cell_zoom_controller";
@@ -89,33 +88,29 @@ export function AuthorFileEditorCellList({
         authorDocument,
         sendMessagesToVscode,
     );
-    const identifiableCells = useRef<IdentifiableCell[]>([]);
-    const addIdentifiableCell = useCallback(
-        (identifiableCell: IdentifiableCell | null) => {
-            if (identifiableCell === null) {
-                return;
-            }
-            identifiableCells.current.push(identifiableCell);
-            return () => {
-                identifiableCells.current = identifiableCells.current.filter(
-                    (added) => added !== identifiableCell,
-                );
-            };
-        },
-        [],
-    );
+    const listItems = useRef(new Map<string, HTMLLIElement>());
+    function addListItem(cellId: string, listItem: HTMLLIElement | null) {
+        if (listItem === null) {
+            return;
+        }
+        listItems.current.set(cellId, listItem);
+        return () => {
+            listItems.current.delete(cellId);
+        };
+    }
     useEffect(() => {
         const listElement = list.current;
         if (listElement === null) {
             return;
         }
         const locateableCells: LocateableCells = {
-            containsCell: (cellId) => {
-                const cellIds = identifiableCells.current.map(
-                    (identifiableCell) => identifiableCell.getCellId(),
-                );
-                const containsCell = cellIds.includes(cellId);
-                return containsCell;
+            locationOfRenderedCell: (cellId) => {
+                const listItem = listItems.current.get(cellId) ?? null;
+                if (listItem === null) {
+                    return null;
+                }
+                const listItemOnScreen = listItem.getBoundingClientRect();
+                return listItemOnScreen.top;
             },
         };
         const scrollable: Scrollable = {
@@ -234,7 +229,6 @@ export function AuthorFileEditorCellList({
     function cellWithItsState(cell: Cell, cellDrawn: ReactNode): ReactNode {
         return (
             <AuthorFileEditorCellState
-                ref={addIdentifiableCell}
                 cellCommands={cellCommands}
                 runCommand={commands.find(
                     (command) => command.runsCellsOfKind === cell.kind,
@@ -305,6 +299,9 @@ export function AuthorFileEditorCellList({
                     return (
                         <li
                             key={nested.uniqueId}
+                            ref={(listItem) =>
+                                addListItem(nested.uniqueId, listItem)
+                            }
                             data-cell-id={nested.uniqueId}
                             className={classNameOfTheCellOnThePage(
                                 nested,
@@ -367,6 +364,9 @@ export function AuthorFileEditorCellList({
                     return (
                         <li
                             key={cell.uniqueId}
+                            ref={(listItem) =>
+                                addListItem(cell.uniqueId, listItem)
+                            }
                             data-cell-id={cell.uniqueId}
                             className={classNameOfTheCellOnThePage(
                                 cell,

@@ -19,7 +19,9 @@ describe("CellZoomController.zoomOnCellText", () => {
         vi.useFakeTimers();
         const manuscriptScrolledBy: number[] = [];
         const metadataScrolledBy: number[] = [];
-        const manuscriptCells: LocateableCells = { containsCell: () => true };
+        const manuscriptCells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const manuscriptText: LocateableText = {
             locationOfRenderedText: () => 700,
         };
@@ -29,7 +31,9 @@ describe("CellZoomController.zoomOnCellText", () => {
                 manuscriptScrolledBy.push(distance);
             },
         };
-        const metadataCells: LocateableCells = { containsCell: () => false };
+        const metadataCells: LocateableCells = {
+            locationOfRenderedCell: () => null,
+        };
         const metadataText: LocateableText = {
             locationOfRenderedText: () => 300,
         };
@@ -70,9 +74,9 @@ describe("CellZoomController.zoomOnCellText", () => {
         const cellsAskedFor: string[] = [];
         const textAskedFor: unknown[] = [];
         const cells: LocateableCells = {
-            containsCell: (cellId) => {
+            locationOfRenderedCell: (cellId) => {
                 cellsAskedFor.push(cellId);
-                return true;
+                return 500;
             },
         };
         const text: LocateableText = {
@@ -106,7 +110,9 @@ describe("CellZoomController.zoomOnCellText", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
         const textLocations: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = {
             locationOfRenderedText: () => textLocations[0] ?? null,
         };
@@ -135,7 +141,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("waits until the locateable cells of the render tree register", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -161,7 +169,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("waits until the locateable text of the render tree registers", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -187,7 +197,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("waits until the scrollable of the render tree registers", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -213,7 +225,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("scrolls nothing after the locateable cells have unregistered", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -238,7 +252,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("scrolls nothing after the locateable text has unregistered", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -263,7 +279,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("scrolls nothing after the scrollable has unregistered", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => true };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -288,7 +306,9 @@ describe("CellZoomController.zoomOnCellText", () => {
     it("scrolls nothing for a cell that no render tree contains", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const cells: LocateableCells = { containsCell: () => false };
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => null,
+        };
         const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
@@ -451,5 +471,129 @@ describe("zooming on a cell's text in the canvas", () => {
         vi.useRealTimers();
 
         expect(manuscript.scrollTop).toBe(40);
+    });
+});
+
+describe("CellZoomController.zoomOnCell", () => {
+    it("scrolls the scrollable of the render tree that has the cell by the distance from it to the cell, and leaves the other tree alone", () => {
+        vi.useFakeTimers();
+        const manuscriptScrolledBy: number[] = [];
+        const metadataScrolledBy: number[] = [];
+        const manuscriptCells: LocateableCells = {
+            locationOfRenderedCell: () => 500,
+        };
+        const manuscriptScrollable: Scrollable = {
+            locationOnScreen: () => 100,
+            scrollBy: (distance) => {
+                manuscriptScrolledBy.push(distance);
+            },
+        };
+        const metadataCells: LocateableCells = {
+            locationOfRenderedCell: () => null,
+        };
+        const metadataScrollable: Scrollable = {
+            locationOnScreen: () => 40,
+            scrollBy: (distance) => {
+                metadataScrolledBy.push(distance);
+            },
+        };
+        CellZoomController.registerLocateableCells("metadata", metadataCells);
+        CellZoomController.registerScrollable("metadata", metadataScrollable);
+        CellZoomController.registerLocateableCells(
+            "manuscript",
+            manuscriptCells,
+        );
+        CellZoomController.registerScrollable(
+            "manuscript",
+            manuscriptScrollable,
+        );
+
+        CellZoomController.zoomOnCell("c1");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+        CellZoomController.unregisterLocateableCells("metadata");
+        CellZoomController.unregisterScrollable("metadata");
+        CellZoomController.unregisterLocateableCells("manuscript");
+        CellZoomController.unregisterScrollable("manuscript");
+
+        expect([manuscriptScrolledBy, metadataScrolledBy]).toEqual([[400], []]);
+    });
+
+    it("waits until the cell is rendered", () => {
+        vi.useFakeTimers();
+        const scrolledBy: number[] = [];
+        const cellLocations: number[] = [];
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => cellLocations[0] ?? null,
+        };
+        const scrollable: Scrollable = {
+            locationOnScreen: () => 100,
+            scrollBy: (distance) => {
+                scrolledBy.push(distance);
+            },
+        };
+        CellZoomController.registerLocateableCells("manuscript", cells);
+        CellZoomController.registerScrollable("manuscript", scrollable);
+
+        CellZoomController.zoomOnCell("c1");
+        vi.advanceTimersByTime(500);
+        cellLocations.push(500);
+        vi.advanceTimersByTime(500);
+        vi.useRealTimers();
+        CellZoomController.unregisterLocateableCells("manuscript");
+        CellZoomController.unregisterScrollable("manuscript");
+
+        expect(scrolledBy).toEqual([400]);
+    });
+
+    it("scrolls nothing for a cell that no render tree has", () => {
+        vi.useFakeTimers();
+        const scrolledBy: number[] = [];
+        const cells: LocateableCells = {
+            locationOfRenderedCell: () => null,
+        };
+        const scrollable: Scrollable = {
+            locationOnScreen: () => 100,
+            scrollBy: (distance) => {
+                scrolledBy.push(distance);
+            },
+        };
+        CellZoomController.registerLocateableCells("manuscript", cells);
+        CellZoomController.registerScrollable("manuscript", scrollable);
+
+        CellZoomController.zoomOnCell("c1");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+        CellZoomController.unregisterLocateableCells("manuscript");
+        CellZoomController.unregisterScrollable("manuscript");
+
+        expect(scrolledBy).toEqual([]);
+    });
+
+    it("scrolls the pane of the canvas to a cell rendered there, and leaves the other pane alone", async () => {
+        await mountCanvas({
+            cells: [
+                markdownCell("one", "c5"),
+                markdownCell("two", "c6"),
+                new PlotCell("Bell", [], [], "", false, null, "p5"),
+            ],
+        });
+        const manuscript = document.querySelector(
+            ".author-file-editor-manuscript-pane > ul",
+        )!;
+        const metadata = document.querySelector(
+            ".author-file-editor-metadata-pane > ul",
+        )!;
+        const cell = document.querySelector('li[data-cell-id="c6"]')!;
+        manuscript.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
+        cell.getBoundingClientRect = () => ({ top: 700 }) as DOMRect;
+        manuscript.scrollTop = 40;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCell("c6");
+        vi.advanceTimersByTime(100);
+        vi.useRealTimers();
+
+        expect([manuscript.scrollTop, metadata.scrollTop]).toEqual([640, 0]);
     });
 });

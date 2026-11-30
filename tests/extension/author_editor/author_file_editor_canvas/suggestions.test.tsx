@@ -89,8 +89,8 @@ describe("the suggestions on the cells, left for the author to review", () => {
     ])(
         "the %s suggestion button goes through the suggestions in the order they appear on the page, starting over after the last",
         async (_, label, expected) => {
-            const zoomOnCellText = vi
-                .spyOn(CellZoomController, "zoomOnCellText")
+            const zoomOnCell = vi
+                .spyOn(CellZoomController, "zoomOnCell")
                 .mockImplementation(() => undefined);
             const marsDescribed = new CellTextChanged("m", 0, "", "red");
             const earthDescribed = new CellTextChanged("e", 0, "", "blue");
@@ -125,8 +125,8 @@ describe("the suggestions on the cells, left for the author to review", () => {
             await act(async () => button.click());
             await act(async () => button.click());
 
-            const zoomed = zoomOnCellText.mock.calls.map(([cellId]) => cellId);
-            zoomOnCellText.mockRestore();
+            const zoomed = zoomOnCell.mock.calls.map(([cellId]) => cellId);
+            zoomOnCell.mockRestore();
             expect(zoomed).toEqual(expected);
         },
     );

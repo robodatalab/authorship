@@ -6,7 +6,7 @@ export interface Scrollable {
 }
 
 export interface LocateableCells {
-    containsCell(cellId: string): boolean;
+    locationOfRenderedCell(cellId: string): number | null;
 }
 
 export interface LocateableText {
@@ -94,20 +94,57 @@ export class CellZoomController {
         renderTree.scrollable = null;
     }
 
+    private findRenderTree(cellId: string): RenderTreeRoot | null {
+        const registeredRenderTrees = this.renderTrees.values();
+        const renderTrees = Array.from(registeredRenderTrees);
+        const renderTree =
+            renderTrees.find(
+                (registered) =>
+                    registered.locateableCells !== null &&
+                    registered.locateableCells.locationOfRenderedCell(
+                        cellId,
+                    ) !== null,
+            ) ?? null;
+
+        return renderTree;
+    }
+
+    static zoomOnCell(cellId: string): void {
+        const cellZoomController = CellZoomController.getInstance();
+
+        cellZoomController.panelActionExecutor.execute(
+            () => {
+                const renderTree = cellZoomController.findRenderTree(cellId);
+                if (renderTree === null) {
+                    return null;
+                }
+                const { locateableCells, scrollable } = renderTree;
+                if (locateableCells === null || scrollable === null) {
+                    return null;
+                }
+                const cellLocation =
+                    locateableCells.locationOfRenderedCell(cellId);
+                if (cellLocation === null) {
+                    return null;
+                }
+                const scrollableLocation = scrollable.locationOnScreen();
+                return {
+                    scrollable,
+                    distance: cellLocation - scrollableLocation,
+                };
+            },
+            (zoom) => {
+                zoom.scrollable.scrollBy(zoom.distance);
+            },
+        );
+    }
+
     static zoomOnCellText(cellId: string, from: number, to: number): void {
         const cellZoomController = CellZoomController.getInstance();
 
         cellZoomController.panelActionExecutor.execute(
             () => {
-                const registeredRenderTrees =
-                    cellZoomController.renderTrees.values();
-                const renderTrees = Array.from(registeredRenderTrees);
-                const renderTree =
-                    renderTrees.find(
-                        (registered) =>
-                            registered.locateableCells !== null &&
-                            registered.locateableCells.containsCell(cellId),
-                    ) ?? null;
+                const renderTree = cellZoomController.findRenderTree(cellId);
                 if (renderTree === null) {
                     return null;
                 }

@@ -218,7 +218,7 @@ export function AuthorFileEditorPanes({
         if (firstOfTheKind === null) {
             return;
         }
-        CellZoomController.zoomOnCellText(firstOfTheKind.uniqueId, 0, 0);
+        CellZoomController.zoomOnCell(firstOfTheKind.uniqueId);
     }, [storyGeneration?.asked?.stage]);
 
     const cellKindTheAuthorIsToAdd =
@@ -253,7 +253,7 @@ export function AuthorFileEditorPanes({
         if (cellIdOfTheSuggestion === null) {
             return;
         }
-        CellZoomController.zoomOnCellText(cellIdOfTheSuggestion, 0, 0);
+        CellZoomController.zoomOnCell(cellIdOfTheSuggestion);
     }
 
     function cellListOfThePane(

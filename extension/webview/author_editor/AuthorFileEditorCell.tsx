@@ -1,5 +1,5 @@
-import { createContext, useContext, useImperativeHandle } from "react";
-import type { DragEvent, ReactNode, Ref } from "react";
+import { createContext, useContext } from "react";
+import type { DragEvent, ReactNode } from "react";
 import { invokeAuthorDocumentCommand, type SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import { type WebviewAuthorDocumentCommandCard } from "./author_file_editor_command_cards";
 import type { ProseCheckError } from "../../vscode_runtime/runtime_commands/check_prose";
@@ -43,10 +43,6 @@ interface AuthorFileEditorCellCardProps {
     children?: ReactNode;
 }
 
-export interface IdentifiableCell {
-    getCellId(): string;
-}
-
 interface AuthorFileEditorCellStateProps {
     cellCommands: WebviewAuthorDocumentCommandCard[];
     runCommand?: WebviewAuthorDocumentCommandCard;
@@ -64,12 +60,11 @@ interface AuthorFileEditorCellStateProps {
     onDragStarted?: (event: DragEvent<HTMLElement>) => void;
     onDragEnded?: () => void;
     sendMessagesToVscode: SendMessagesToVscode;
-    ref?: Ref<IdentifiableCell>;
     children?: ReactNode;
 }
 
 const AuthorFileEditorCellStateContext = createContext<
-    Omit<AuthorFileEditorCellStateProps, "children" | "ref">
+    Omit<AuthorFileEditorCellStateProps, "children">
 >({
     cellCommands: [],
     runCommand: undefined,
@@ -106,11 +101,8 @@ export function AuthorFileEditorCellState({
     onDragStarted = () => undefined,
     onDragEnded = () => undefined,
     sendMessagesToVscode,
-    ref,
     children,
 }: AuthorFileEditorCellStateProps) {
-    useImperativeHandle(ref, () => ({ getCellId: () => cellId }), [cellId]);
-
     return (
         <AuthorFileEditorCellStateContext.Provider
             value={{

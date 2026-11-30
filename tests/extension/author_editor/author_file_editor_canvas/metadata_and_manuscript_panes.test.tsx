@@ -233,8 +233,8 @@ describe("the metadata and the manuscript panes", () => {
     });
 
     it("zooms on the first cell of the kind the story generation asks the author to review", async () => {
-        const zoomOnCellText = vi
-            .spyOn(CellZoomController, "zoomOnCellText")
+        const zoomOnCell = vi
+            .spyOn(CellZoomController, "zoomOnCell")
             .mockImplementation(() => undefined);
         await mountCanvas({
             cells: [
@@ -253,10 +253,10 @@ describe("the metadata and the manuscript panes", () => {
                 },
             },
         });
-        const zoomed = [...zoomOnCellText.mock.calls];
-        zoomOnCellText.mockRestore();
+        const zoomed = [...zoomOnCell.mock.calls];
+        zoomOnCell.mockRestore();
 
-        expect(zoomed).toEqual([["k1", 0, 0]]);
+        expect(zoomed).toEqual([["k1"]]);
     });
 
     it("points the author at the button that adds the kind the story generation asks for, saying what to do", async () => {
