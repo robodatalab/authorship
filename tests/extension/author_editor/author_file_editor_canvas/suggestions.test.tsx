@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { AuthorFileEditorCell } from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import { CellZoomController } from "../../../../extension/webview/controllers/cell_zoom_controller";
 import { PlaceCell } from "authordoc/cells/place_cell";
 import { CellTextChanged } from "authordoc/changes/cell_text_changed";
 import { AuthorDocDiff } from "authordoc/diff";
@@ -88,8 +89,9 @@ describe("the suggestions on the cells, left for the author to review", () => {
     ])(
         "the %s suggestion button goes through the suggestions in the order they appear on the page, starting over after the last",
         async (_, label, expected) => {
-            const scrollIntoView = vi.fn();
-            Element.prototype.scrollIntoView = scrollIntoView;
+            const zoomOnCellText = vi
+                .spyOn(CellZoomController, "zoomOnCellText")
+                .mockImplementation(() => undefined);
             const marsDescribed = new CellTextChanged("m", 0, "", "red");
             const earthDescribed = new CellTextChanged("e", 0, "", "blue");
             const hellasBasinDescribed = new CellTextChanged(
@@ -123,30 +125,11 @@ describe("the suggestions on the cells, left for the author to review", () => {
             await act(async () => button.click());
             await act(async () => button.click());
 
-            const broughtIntoView = scrollIntoView.mock.contexts.map((drawn) =>
-                (drawn as Element).getAttribute("data-suggestion-id"),
-            );
-            expect(broughtIntoView).toEqual(expected);
+            const zoomed = zoomOnCellText.mock.calls.map(([cellId]) => cellId);
+            zoomOnCellText.mockRestore();
+            expect(zoomed).toEqual(expected);
         },
     );
-
-    it("brings the next suggestion in with the top of its frame at the top of the pane", async () => {
-        const scrollIntoView = vi.fn();
-        Element.prototype.scrollIntoView = scrollIntoView;
-        await mountCanvas({
-            cells: [markdownCell("one")],
-            suggestions: [ONE_CHANGED],
-        });
-        const button = document.querySelector(
-            '.author-file-editor-main-menu [aria-label="Next suggestion"]',
-        ) as HTMLButtonElement;
-
-        await act(async () => button.click());
-
-        expect(scrollIntoView.mock.calls).toEqual([
-            [{ block: "start", behavior: "smooth" }],
-        ]);
-    });
 
     it("counts the suggestions in the main menu", async () => {
         await mountCanvas({

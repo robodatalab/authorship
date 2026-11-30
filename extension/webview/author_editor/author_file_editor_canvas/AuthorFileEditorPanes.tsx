@@ -167,11 +167,7 @@ export function AuthorFileEditorPanes({
         sections,
     );
 
-    const find = useAuthorFileEditorFind(
-        findMatches,
-        sendMessagesToVscode,
-        cellsOnThePage,
-    );
+    const find = useAuthorFileEditorFind(findMatches, sendMessagesToVscode);
 
     const findMatchesByCellId = useMemo(() => {
         const byCellId = new Map<string, AuthorFileEditorFindMatch[]>();
@@ -215,22 +211,14 @@ export function AuthorFileEditorPanes({
             : null;
 
     useEffect(() => {
-        const scrolled = metadataOnThePage.current;
-        const firstOfTheKind = authorDocumentCells.find(
-            (cell) => cell.kind === cellKindTheAuthorIsToReview,
-        );
-        if (!scrolled || firstOfTheKind === undefined) {
+        const firstOfTheKind =
+            authorDocumentCells.find(
+                (cell) => cell.kind === cellKindTheAuthorIsToReview,
+            ) ?? null;
+        if (firstOfTheKind === null) {
             return;
         }
-        const drawn = scrolled.querySelector(
-            `li[data-cell-id="${firstOfTheKind.uniqueId}"]`,
-        );
-        if (!drawn) {
-            return;
-        }
-        scrolled.scrollTop +=
-            drawn.getBoundingClientRect().top -
-            scrolled.getBoundingClientRect().top;
+        CellZoomController.zoomOnCellText(firstOfTheKind.uniqueId, 0, 0);
     }, [storyGeneration?.asked?.stage]);
 
     const cellKindTheAuthorIsToAdd =
@@ -260,11 +248,12 @@ export function AuthorFileEditorPanes({
                     : 0
                 : standingOfTheOneShown;
         const shown = (from + step + count) % count;
-        suggestionShown.current = idsOnThePage[shown];
-        framesOnThePage[shown].scrollIntoView({
-            block: "start",
-            behavior: "smooth",
-        });
+        const cellIdOfTheSuggestion = idsOnThePage[shown];
+        suggestionShown.current = cellIdOfTheSuggestion;
+        if (cellIdOfTheSuggestion === null) {
+            return;
+        }
+        CellZoomController.zoomOnCellText(cellIdOfTheSuggestion, 0, 0);
     }
 
     function cellListOfThePane(

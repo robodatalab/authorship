@@ -232,6 +232,33 @@ describe("the metadata and the manuscript panes", () => {
         expect(highlighted).toEqual(expected);
     });
 
+    it("zooms on the first cell of the kind the story generation asks the author to review", async () => {
+        const zoomOnCellText = vi
+            .spyOn(CellZoomController, "zoomOnCellText")
+            .mockImplementation(() => undefined);
+        await mountCanvas({
+            cells: [
+                new PlotCell("Bell", [], [], "", false, null, "p1"),
+                new SalientConceptCell("Door", [], "", false, null, "k1"),
+                new SalientConceptCell("Key", [], "", false, null, "k2"),
+            ],
+            cellDrawings: DRAWN_BY_THEIR_IDS,
+            storyGeneration: {
+                running: false,
+                progress: { steps: [] },
+                stages: [{ name: "concept titles", done: false }],
+                asked: {
+                    stage: "concept titles",
+                    shown: { kind: "cells", cellKind: "salient-concept" },
+                },
+            },
+        });
+        const zoomed = [...zoomOnCellText.mock.calls];
+        zoomOnCellText.mockRestore();
+
+        expect(zoomed).toEqual([["k1", 0, 0]]);
+    });
+
     it("points the author at the button that adds the kind the story generation asks for, saying what to do", async () => {
         await mountCanvas({
             cellTypes: [cellType("salient-concept", "primary")],
