@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { act } from "react";
+import { act, createRef } from "react";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -12,6 +12,7 @@ import {
     AuthorFileEditorCellWarning,
     AuthorFileEditorCellWords,
 } from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import type { IdentifiableCell } from "../../../extension/webview/author_editor/AuthorFileEditorCell";
 import type { ProseCheckError } from "../../../extension/vscode_runtime/runtime_commands/check_prose";
 import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/author_file_editor_command_cards";
 
@@ -320,5 +321,25 @@ describe("running a cell that writes itself", () => {
         });
 
         expect(written().getAttribute("stroke-dashoffset")).toBe("0");
+    });
+});
+
+describe("the handle of the state of a cell", () => {
+    it("says the id of its cell", async () => {
+        const identifiableCell = createRef<IdentifiableCell>();
+        await mount(
+            <AuthorFileEditorCellState
+                ref={identifiableCell}
+                cellCommands={[]}
+                cellId="c1"
+                cellIsFolded={false}
+                timesTheHostWroteIt={0}
+                sendMessagesToVscode={() => undefined}
+            />,
+        );
+
+        const cellId = identifiableCell.current!.getCellId();
+
+        expect(cellId).toBe("c1");
     });
 });

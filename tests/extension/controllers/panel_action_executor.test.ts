@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { PanelActionExecutor } from "../../../extension/webview/controllers/panel_action_executor";
+
+describe("PanelActionExecutor", () => {
+    it("runs the action on the target after the code that asked for it has finished", () => {
+        vi.useFakeTimers();
+        const panelActionExecutor = new PanelActionExecutor();
+        const order: string[] = [];
+
+        panelActionExecutor.execute(
+            () => "cell",
+            (target) => order.push(`action on the ${target}`),
+        );
+        order.push("asked");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+
+        expect(order).toEqual(["asked", "action on the cell"]);
+    });
+
+    it("waits until the panel has drawn the target, then runs the action once", () => {
+        vi.useFakeTimers();
+        const panelActionExecutor = new PanelActionExecutor();
+        const drawn: string[] = [];
+        const order: string[] = [];
+
+        panelActionExecutor.execute(
+            () => drawn[0] ?? null,
+            (target) => order.push(`action on the ${target}`),
+        );
+        vi.advanceTimersByTime(500);
+        order.push("drawn");
+        drawn.push("cell");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+
+        expect(order).toEqual(["drawn", "action on the cell"]);
+    });
+
+    it("gives up on a target the panel has not drawn after two seconds", () => {
+        vi.useFakeTimers();
+        const panelActionExecutor = new PanelActionExecutor();
+        const drawn: string[] = [];
+        const order: string[] = [];
+
+        panelActionExecutor.execute(
+            () => drawn[0] ?? null,
+            (target) => order.push(`action on the ${target}`),
+        );
+        vi.advanceTimersByTime(2000);
+        drawn.push("cell");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+
+        expect(order).toEqual([]);
+    });
+
+    it("drops an action that is still waiting when another one is asked for", () => {
+        vi.useFakeTimers();
+        const panelActionExecutor = new PanelActionExecutor();
+        const drawn: string[] = [];
+        const order: string[] = [];
+
+        panelActionExecutor.execute(
+            () => drawn[0] ?? null,
+            (target) => order.push(`first action on the ${target}`),
+        );
+        vi.advanceTimersByTime(500);
+        panelActionExecutor.execute(
+            () => drawn[0] ?? null,
+            (target) => order.push(`second action on the ${target}`),
+        );
+        drawn.push("cell");
+        vi.advanceTimersByTime(5000);
+        vi.useRealTimers();
+
+        expect(order).toEqual(["second action on the cell"]);
+    });
+});

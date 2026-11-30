@@ -1,8 +1,14 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { AuthorFileEditorCellState } from "../AuthorFileEditorCell";
+import type { IdentifiableCell } from "../AuthorFileEditorCell";
 import { useAuthorFileEditorSelection } from "../AuthorFileEditorSelectionFence";
 import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
+import { CellZoomController } from "../../controllers/cell_zoom_controller";
+import type {
+    LocateableCells,
+    Scrollable,
+} from "../../controllers/cell_zoom_controller";
 import type { MarkdownEditorStoryTextHighlight } from "../../markdown/MarkdownEditor";
 import type { AuthorDocumentCellType } from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
@@ -86,6 +92,51 @@ export function AuthorFileEditorCellList({
         authorDocument,
         sendMessagesToVscode,
     );
+    const identifiableCells = useRef<IdentifiableCell[]>([]);
+    const addIdentifiableCell = useCallback(
+        (identifiableCell: IdentifiableCell | null) => {
+            if (identifiableCell === null) {
+                return;
+            }
+            identifiableCells.current.push(identifiableCell);
+            return () => {
+                identifiableCells.current = identifiableCells.current.filter(
+                    (added) => added !== identifiableCell,
+                );
+            };
+        },
+        [],
+    );
+    useEffect(() => {
+        const listElement = list.current;
+        if (listElement === null) {
+            return;
+        }
+        const locateableCells: LocateableCells = {
+            containsCell: (cellId) => {
+                const cellIds = identifiableCells.current.map(
+                    (identifiableCell) => identifiableCell.getCellId(),
+                );
+                const containsCell = cellIds.includes(cellId);
+                return containsCell;
+            },
+        };
+        const scrollable: Scrollable = {
+            locationOnScreen: () => {
+                const listOnScreen = listElement.getBoundingClientRect();
+                return listOnScreen.top;
+            },
+            scrollBy: (distance) => {
+                listElement.scrollTop += distance;
+            },
+        };
+        CellZoomController.registerLocateableCells(pane, locateableCells);
+        CellZoomController.registerScrollable(pane, scrollable);
+        return () => {
+            CellZoomController.unregisterLocateableCells(pane);
+            CellZoomController.unregisterScrollable(pane);
+        };
+    }, [pane, list]);
     const topLevelPlaceIds = useMemo(() => {
         const topLevelPlaces = authorDocument.places();
         const ids = topLevelPlaces.map((place) => place.uniqueId);
@@ -186,6 +237,7 @@ export function AuthorFileEditorCellList({
     function cellWithItsState(cell: Cell, cellDrawn: ReactNode): ReactNode {
         return (
             <AuthorFileEditorCellState
+                ref={addIdentifiableCell}
                 cellCommands={cellCommands}
                 runCommand={commands.find(
                     (command) => command.runsCellsOfKind === cell.kind,

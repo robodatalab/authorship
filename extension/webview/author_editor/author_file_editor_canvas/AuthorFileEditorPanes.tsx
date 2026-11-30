@@ -27,11 +27,12 @@ import {
     type ComponentWithCellTextLocation,
 } from "../../markdown/MarkdownEditor";
 import type { AuthorFileEditorCanvasProps } from "./AuthorFileEditorCanvas";
+import { CellZoomController } from "../../controllers/cell_zoom_controller";
+import type { LocateableText } from "../../controllers/cell_zoom_controller";
 import { AuthorFileEditorCellList } from "./AuthorFileEditorCellList";
 import { AuthorFileEditorPaneSplitter } from "./AuthorFileEditorPaneSplitter";
 import { useAuthorFileEditorCellInView } from "./author_file_editor_cell_in_view";
 import { useAuthorFileEditorStoryAnnotations } from "./author_file_editor_story_annotations";
-import { useAuthorFileEditorZoomable } from "./author_file_editor_zoomable";
 import { MANUSCRIPT_PANE, METADATA_PANE } from "./pane_of_cell_kind";
 
 const CELL_BUTTON_GROUP = "cell";
@@ -123,11 +124,34 @@ export function AuthorFileEditorPanes({
     const [metadataPaneShows, showInTheMetadataPane] = useState(METADATA_PANE);
     const metadataOnThePage = useRef<HTMLUListElement>(null);
     const markdownEditorMediator = useRef<ComponentWithCellTextLocation>(null);
-    useAuthorFileEditorZoomable(
-        cellsOnThePage,
-        metadataOnThePage,
-        markdownEditorMediator,
-    );
+    useEffect(() => {
+        const locateableText: LocateableText = {
+            locationOfRenderedText: (editorId, from, to) => {
+                const textOnScreen =
+                    markdownEditorMediator.current?.locationOfRenderedText(
+                        editorId,
+                        from,
+                        to,
+                    ) ?? null;
+                if (textOnScreen === null) {
+                    return null;
+                }
+                return textOnScreen.startsAt.top;
+            },
+        };
+        CellZoomController.registerLocateableText(
+            METADATA_PANE,
+            locateableText,
+        );
+        CellZoomController.registerLocateableText(
+            MANUSCRIPT_PANE,
+            locateableText,
+        );
+        return () => {
+            CellZoomController.unregisterLocateableText(METADATA_PANE);
+            CellZoomController.unregisterLocateableText(MANUSCRIPT_PANE);
+        };
+    }, []);
     const canvasDrawn = useRef<HTMLDivElement>(null);
     const suggestionShown = useRef<string | null>(null);
     const [metadataPaneWidth, resizeTheMetadataPane] = useState<number | null>(
