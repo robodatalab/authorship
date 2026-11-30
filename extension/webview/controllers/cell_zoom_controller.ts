@@ -148,22 +148,29 @@ export class CellZoomController {
                 if (renderTree === null) {
                     return null;
                 }
-                const { locateableText, scrollable } = renderTree;
-                if (locateableText === null || scrollable === null) {
+                const { locateableCells, locateableText, scrollable } =
+                    renderTree;
+                if (locateableCells === null || scrollable === null) {
                     return null;
                 }
-                const textLocation = locateableText.locationOfRenderedText(
-                    cellId,
-                    from,
-                    to,
-                );
-                if (textLocation === null) {
+                const textLocation =
+                    locateableText === null
+                        ? null
+                        : locateableText.locationOfRenderedText(
+                              cellId,
+                              from,
+                              to,
+                          );
+                const location =
+                    textLocation ??
+                    locateableCells.locationOfRenderedCell(cellId);
+                if (location === null) {
                     return null;
                 }
                 const scrollableLocation = scrollable.locationOnScreen();
                 return {
                     scrollable,
-                    distance: textLocation - scrollableLocation,
+                    distance: location - scrollableLocation,
                 };
             },
             (zoom) => {

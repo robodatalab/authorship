@@ -106,16 +106,13 @@ describe("CellZoomController.zoomOnCellText", () => {
         ]);
     });
 
-    it("waits until the text is rendered", () => {
+    it("zooms on the cell when its text cannot be located", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
-        const textLocations: number[] = [];
         const cells: LocateableCells = {
             locationOfRenderedCell: () => 500,
         };
-        const text: LocateableText = {
-            locationOfRenderedText: () => textLocations[0] ?? null,
-        };
+        const text: LocateableText = { locationOfRenderedText: () => null };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
             scrollBy: (distance) => {
@@ -127,15 +124,13 @@ describe("CellZoomController.zoomOnCellText", () => {
         CellZoomController.registerScrollable("manuscript", scrollable);
 
         CellZoomController.zoomOnCellText("c1", 3, 9);
-        vi.advanceTimersByTime(500);
-        textLocations.push(700);
-        vi.advanceTimersByTime(500);
+        vi.advanceTimersByTime(5000);
         vi.useRealTimers();
         CellZoomController.unregisterLocateableCells("manuscript");
         CellZoomController.unregisterLocateableText("manuscript");
         CellZoomController.unregisterScrollable("manuscript");
 
-        expect(scrolledBy).toEqual([600]);
+        expect(scrolledBy).toEqual([400]);
     });
 
     it("waits until the locateable cells of the render tree register", () => {
@@ -166,13 +161,12 @@ describe("CellZoomController.zoomOnCellText", () => {
         expect(scrolledBy).toEqual([600]);
     });
 
-    it("waits until the locateable text of the render tree registers", () => {
+    it("zooms on the cell when the render tree has no locateable text", () => {
         vi.useFakeTimers();
         const scrolledBy: number[] = [];
         const cells: LocateableCells = {
             locationOfRenderedCell: () => 500,
         };
-        const text: LocateableText = { locationOfRenderedText: () => 700 };
         const scrollable: Scrollable = {
             locationOnScreen: () => 100,
             scrollBy: (distance) => {
@@ -183,15 +177,12 @@ describe("CellZoomController.zoomOnCellText", () => {
         CellZoomController.registerScrollable("manuscript", scrollable);
 
         CellZoomController.zoomOnCellText("c1", 3, 9);
-        vi.advanceTimersByTime(500);
-        CellZoomController.registerLocateableText("manuscript", text);
-        vi.advanceTimersByTime(500);
+        vi.advanceTimersByTime(5000);
         vi.useRealTimers();
         CellZoomController.unregisterLocateableCells("manuscript");
-        CellZoomController.unregisterLocateableText("manuscript");
         CellZoomController.unregisterScrollable("manuscript");
 
-        expect(scrolledBy).toEqual([600]);
+        expect(scrolledBy).toEqual([400]);
     });
 
     it("waits until the scrollable of the render tree registers", () => {
@@ -244,33 +235,6 @@ describe("CellZoomController.zoomOnCellText", () => {
         vi.advanceTimersByTime(5000);
         vi.useRealTimers();
         CellZoomController.unregisterLocateableText("manuscript");
-        CellZoomController.unregisterScrollable("manuscript");
-
-        expect(scrolledBy).toEqual([]);
-    });
-
-    it("scrolls nothing after the locateable text has unregistered", () => {
-        vi.useFakeTimers();
-        const scrolledBy: number[] = [];
-        const cells: LocateableCells = {
-            locationOfRenderedCell: () => 500,
-        };
-        const text: LocateableText = { locationOfRenderedText: () => 700 };
-        const scrollable: Scrollable = {
-            locationOnScreen: () => 100,
-            scrollBy: (distance) => {
-                scrolledBy.push(distance);
-            },
-        };
-        CellZoomController.registerLocateableCells("manuscript", cells);
-        CellZoomController.registerLocateableText("manuscript", text);
-        CellZoomController.registerScrollable("manuscript", scrollable);
-        CellZoomController.unregisterLocateableText("manuscript");
-
-        CellZoomController.zoomOnCellText("c1", 3, 9);
-        vi.advanceTimersByTime(5000);
-        vi.useRealTimers();
-        CellZoomController.unregisterLocateableCells("manuscript");
         CellZoomController.unregisterScrollable("manuscript");
 
         expect(scrolledBy).toEqual([]);
@@ -456,6 +420,26 @@ describe("zooming on a cell's text in the canvas", () => {
         vi.useRealTimers();
 
         expect(metadata.scrollTop).toBe(200);
+    });
+
+    it("scrolls the pane to the cell when the cell renders no text that can be located", async () => {
+        await mountCanvas({
+            cells: [markdownCell("one", "c7"), markdownCell("two", "c8")],
+        });
+        const manuscript = document.querySelector(
+            ".author-file-editor-manuscript-pane > ul",
+        )!;
+        const cell = document.querySelector('li[data-cell-id="c8"]')!;
+        manuscript.getBoundingClientRect = () => ({ top: 100 }) as DOMRect;
+        cell.getBoundingClientRect = () => ({ top: 700 }) as DOMRect;
+        manuscript.scrollTop = 40;
+        vi.useFakeTimers();
+
+        CellZoomController.zoomOnCellText("c8", 0, 3);
+        vi.advanceTimersByTime(100);
+        vi.useRealTimers();
+
+        expect(manuscript.scrollTop).toBe(640);
     });
 
     it("scrolls nothing for a cell the document does not hold", async () => {
