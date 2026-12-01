@@ -3,7 +3,7 @@ import * as Vitest from "vitest";
 import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
-import * as ProseErrors from "../../../extension/vscode_runtime/representation_synchronizers/prose_errors";
+import * as ProseErrors from "../../../extension/vscode_runtime/representation_synchronizers/prose_errors_synchronizer";
 import * as Vscode from "../vscode";
 
 Vitest.describe("ProseErrors", () => {
