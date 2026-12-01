@@ -6,9 +6,9 @@ import {
 import { AuthorFileEditorSession } from "./author_file_editor_session";
 import { AsyncJobStates } from "./async_jobs/async_job_states";
 import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
-import { FindMatchesSynchronizer } from "./external_representations/find_matches_synchronizer";
-import { ProseErrors } from "./external_representations/prose_errors";
-import { WordCounts } from "./external_representations/word_counts";
+import { FindMatchesSynchronizer } from "./representation_synchronizers/find_results_highlights_synchronizer";
+import { ProseErrors } from "./representation_synchronizers/prose_errors";
+import { WordCounts } from "./representation_synchronizers/word_counts";
 import { WebviewRenderStateSynchronizer } from "./webview_commands/webview_render_state_synchronizer";
 import { StoryGenerationWorkflow } from "./story_generation/story_generation_workflow";
 import { RevertDocumentCommand } from "./runtime_commands/revert_document";
@@ -95,10 +95,7 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
             panel,
         );
         void storyGenerationWorkflow.showWhereItStands();
-        const commandExecutor = new VsCodeCommandExecutor(
-            session,
-            this.log,
-        );
+        const commandExecutor = new VsCodeCommandExecutor(session, this.log);
         this.commandExecutors.set(session.uri.toString(), commandExecutor);
 
         const readTemplates = (): void => {

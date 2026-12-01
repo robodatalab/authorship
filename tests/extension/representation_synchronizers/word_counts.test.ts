@@ -4,7 +4,7 @@ import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
-import * as WordCounts from "../../../extension/vscode_runtime/external_representations/word_counts";
+import * as WordCounts from "../../../extension/vscode_runtime/representation_synchronizers/word_counts";
 import * as Vscode from "../vscode";
 
 Vitest.describe("WordCounts", () => {

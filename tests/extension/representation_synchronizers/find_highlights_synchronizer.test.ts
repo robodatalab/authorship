@@ -3,12 +3,12 @@ import * as Vitest from "vitest";
 import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
-import * as ProseErrors from "../../../extension/vscode_runtime/external_representations/prose_errors";
+import * as FindHighlightsSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/find_results_highlights_synchronizer";
 import * as Vscode from "../vscode";
 
-Vitest.describe("ProseErrors", () => {
+Vitest.describe("FindHighlightsSynchronizer", () => {
     Vitest.it(
-        "moves a prose error after a change to a document without suggestions",
+        "moves a find match after a change to a document without suggestions",
         () => {
             const session =
                 AuthorFileEditorSession.AuthorFileEditorSession.fromText(
@@ -30,19 +30,18 @@ He heard the bell.
                     },
                 },
             };
-            const proseErrors = new ProseErrors.ProseErrors(panel as never);
-            session.subscribeToDiffs(proseErrors);
-            proseErrors.set([
+            const findHighlightsSynchronizer =
+                new FindHighlightsSynchronizer.FindHighlightsSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDiffs(findHighlightsSynchronizer);
+            findHighlightsSynchronizer.set([
                 {
                     cellId: "c2",
                     startCharacterOffsetInCell: 17,
                     endCharacterOffsetInCell: 18,
                     wordsInTheCell: ".",
                     isVisible: true,
-                    ruleThatFoundTheError: "punctuation",
-                    isAnErrorOf: "grammar",
-                    reasonForError: "The sentence ends too soon.",
-                    correctVersion: "",
                 },
             ]);
             const diff = new Diff.AuthorDocDiff([
@@ -56,18 +55,14 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             Vitest.expect(lastMessageSent).toEqual({
-                type: "setProseErrors",
-                proseErrors: [
+                type: "setFindMatches",
+                findMatches: [
                     {
                         cellId: "c2",
                         startCharacterOffsetInCell: 23,
                         endCharacterOffsetInCell: 24,
                         wordsInTheCell: ".",
                         isVisible: true,
-                        ruleThatFoundTheError: "punctuation",
-                        isAnErrorOf: "grammar",
-                        reasonForError: "The sentence ends too soon.",
-                        correctVersion: "",
                     },
                 ],
             });
@@ -75,7 +70,7 @@ He heard the bell.
     );
 
     Vitest.it(
-        "moves a prose error after a change to a document with suggestions",
+        "moves a find match after a change to a document with suggestions",
         () => {
             const session =
                 AuthorFileEditorSession.AuthorFileEditorSession.fromText(
@@ -100,19 +95,18 @@ He heard the bell.
                     },
                 },
             };
-            const proseErrors = new ProseErrors.ProseErrors(panel as never);
-            session.subscribeToDiffs(proseErrors);
-            proseErrors.set([
+            const findHighlightsSynchronizer =
+                new FindHighlightsSynchronizer.FindHighlightsSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDiffs(findHighlightsSynchronizer);
+            findHighlightsSynchronizer.set([
                 {
                     cellId: "c1",
                     startCharacterOffsetInCell: 24,
                     endCharacterOffsetInCell: 25,
                     wordsInTheCell: ".",
                     isVisible: true,
-                    ruleThatFoundTheError: "punctuation",
-                    isAnErrorOf: "grammar",
-                    reasonForError: "The sentence ends too soon.",
-                    correctVersion: "",
                 },
             ]);
             const diff = new Diff.AuthorDocDiff([
@@ -126,18 +120,14 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             Vitest.expect(lastMessageSent).toEqual({
-                type: "setProseErrors",
-                proseErrors: [
+                type: "setFindMatches",
+                findMatches: [
                     {
                         cellId: "c1",
                         startCharacterOffsetInCell: 32,
                         endCharacterOffsetInCell: 33,
                         wordsInTheCell: ".",
                         isVisible: true,
-                        ruleThatFoundTheError: "punctuation",
-                        isAnErrorOf: "grammar",
-                        reasonForError: "The sentence ends too soon.",
-                        correctVersion: "",
                     },
                 ],
             });
