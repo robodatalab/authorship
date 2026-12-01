@@ -6,7 +6,7 @@ import {
 import { AuthorFileEditorSession } from "./author_file_editor_session";
 import { AsyncJobStates } from "./async_jobs/async_job_states";
 import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
-import { FindMatches } from "./external_representations/find_matches";
+import { FindMatchesSynchronizer } from "./external_representations/find_matches_synchronizer";
 import { ProseErrors } from "./external_representations/prose_errors";
 import { WordCounts } from "./external_representations/word_counts";
 import { WebviewRenderStateSynchronizer } from "./webview_commands/webview_render_state_synchronizer";
@@ -83,7 +83,7 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
         );
         const synchronizers = [
             new ProseErrors(panel),
-            new FindMatches(panel),
+            new FindMatchesSynchronizer(panel),
             new VsCodeUndoTracker(session, this.edited),
         ];
         const synchronizerSubscriptions = synchronizers.map((synchronizer) =>

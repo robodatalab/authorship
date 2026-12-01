@@ -13,7 +13,7 @@ import type { DiffListener } from "../author_file_editor_session";
 import type { AuthorFileEditorFindMatch } from "../runtime_commands/find_in_the_document";
 import { SetFindMatchesWebviewCommand } from "../webview_commands/set_find_matches";
 
-export class FindMatches implements DiffListener {
+export class FindMatchesSynchronizer implements DiffListener {
     private readonly findMatches: AuthorFileEditorFindMatch[] = [];
 
     constructor(private readonly panel: vscode.WebviewPanel) {}

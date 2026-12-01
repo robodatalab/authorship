@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { CellTextChanged } from "authordoc/changes/cell_text_changed";
 import { AuthorDocDiff } from "authordoc/diff";
 import { AuthorFileEditorSession } from "../../../extension/vscode_runtime/author_file_editor_session";
-import { FindMatches } from "../../../extension/vscode_runtime/external_representations/find_matches";
+import { FindMatchesSynchronizer } from "../../../extension/vscode_runtime/external_representations/find_matches_synchronizer";
 import { Uri } from "../vscode";
 
-describe("FindMatches", () => {
+describe("FindMatchesSynchronizer", () => {
     it("moves a find match after a change to a document without suggestions", () => {
         const session = AuthorFileEditorSession.fromText(
             Uri.file("/stories/the_door.author") as never,
@@ -27,9 +27,11 @@ He heard the bell.
                 },
             },
         };
-        const findMatches = new FindMatches(panel as never);
-        session.subscribeToDiffs(findMatches);
-        findMatches.set([
+        const findMatchesSynchronizer = new FindMatchesSynchronizer(
+            panel as never,
+        );
+        session.subscribeToDiffs(findMatchesSynchronizer);
+        findMatchesSynchronizer.set([
             {
                 cellId: "c2",
                 startCharacterOffsetInCell: 17,
@@ -85,9 +87,11 @@ He heard the bell.
                 },
             },
         };
-        const findMatches = new FindMatches(panel as never);
-        session.subscribeToDiffs(findMatches);
-        findMatches.set([
+        const findMatchesSynchronizer = new FindMatchesSynchronizer(
+            panel as never,
+        );
+        session.subscribeToDiffs(findMatchesSynchronizer);
+        findMatchesSynchronizer.set([
             {
                 cellId: "c1",
                 startCharacterOffsetInCell: 24,
