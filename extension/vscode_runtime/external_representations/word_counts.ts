@@ -1,25 +1,20 @@
 import type * as vscode from "vscode";
 
-import type { Cell } from "authordoc/cells/cell";
-import { MARKDOWN } from "authordoc/cells/markdown_cell";
-import {
-    cellsBySection,
-    cellsWithinASection,
-    opensASection,
-    type CellsInASection,
-} from "authordoc/story_sections";
-import type { Document } from "authordoc/storydoc";
-import type { DocumentListener } from "../author_file_editor_session";
-import { SetWordCountsWebviewCommand } from "../webview_commands/set_word_counts";
+import type * as Cell from "authordoc/cells/cell";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as StorySections from "authordoc/story_sections";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as SetWordCounts from "../webview_commands/set_word_counts";
 
-export class WordCounts implements DocumentListener {
+export class WordCounts implements AuthorFileEditorSession.DocumentListener {
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
-    onDocument(document: Document): void {
-        const sections = cellsBySection(document.cells);
+    onDocument(document: Storydoc.Document): void {
+        const sections = StorySections.cellsBySection(document.cells);
         const wordsInEverySection = wordsInTheSections(sections);
         const wordsInTheDocument = wordsInTheCells(document.cells);
-        const command = new SetWordCountsWebviewCommand(
+        const command = new SetWordCounts.SetWordCountsWebviewCommand(
             wordsInEverySection,
             wordsInTheDocument,
         );
@@ -29,12 +24,13 @@ export class WordCounts implements DocumentListener {
 }
 
 function wordsInTheSections(
-    sections: CellsInASection<Cell>[],
+    sections: StorySections.CellsInASection<Cell.Cell>[],
 ): Record<string, number> {
     const wordsInEverySection: Record<string, number> = {};
     for (const section of sections) {
-        if (opensASection(section.cell.kind)) {
-            const cellsInTheSection = cellsWithinASection(section);
+        if (StorySections.opensASection(section.cell.kind)) {
+            const cellsInTheSection =
+                StorySections.cellsWithinASection(section);
             const wordsInTheSection = wordsInTheCells(cellsInTheSection);
             wordsInEverySection[section.cell.uniqueId] = wordsInTheSection;
         }
@@ -44,8 +40,10 @@ function wordsInTheSections(
     return wordsInEverySection;
 }
 
-function wordsInTheCells(cells: readonly Cell[]): number {
-    const markdownCells = cells.filter((cell) => cell.kind === MARKDOWN);
+function wordsInTheCells(cells: readonly Cell.Cell[]): number {
+    const markdownCells = cells.filter(
+        (cell) => cell.kind === MarkdownCell.MARKDOWN,
+    );
     const words = markdownCells.reduce((wordsSoFar, cell) => {
         const wordsInTheCell = numberOfWords(cell.source);
         return wordsSoFar + wordsInTheCell;

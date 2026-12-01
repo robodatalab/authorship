@@ -1,16 +1,12 @@
-import { Fragment } from "react";
-import type { ReactNode } from "react";
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { type WebviewAuthorDocumentCommandCard } from "./author_file_editor_command_cards";
+import * as React from "react";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as AuthorFileEditorCommandCards from "./author_file_editor_command_cards";
 import "./AuthorFileEditorMainMenu.css";
 
 interface AuthorFileEditorMainMenuProps {
-    commands: WebviewAuthorDocumentCommandCard[];
-    sendMessagesToVscode: SendMessagesToVscode;
-    children?: ReactNode;
+    commands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
+    children?: React.ReactNode;
 }
 
 export function AuthorFileEditorMainMenu({
@@ -25,7 +21,7 @@ export function AuthorFileEditorMainMenu({
     return (
         <nav className="author-file-editor-main-menu">
             {buttonGroups.map((buttonGroup, buttonGroupIndex) => (
-                <Fragment key={buttonGroup}>
+                <React.Fragment key={buttonGroup}>
                     {buttonGroupIndex > 0 && (
                         <span className="author-file-editor-main-menu-divider" />
                     )}
@@ -41,7 +37,7 @@ export function AuthorFileEditorMainMenu({
                                 title={command.tooltip}
                                 aria-label={command.tooltip}
                                 onClick={() =>
-                                    invokeAuthorDocumentCommand(
+                                    SendRuntimeCommands.invokeAuthorDocumentCommand(
                                         sendMessagesToVscode,
                                         command.commandName,
                                         {},
@@ -51,7 +47,7 @@ export function AuthorFileEditorMainMenu({
                                 <i className={command.iconClassName} />
                             </button>
                         ))}
-                </Fragment>
+                </React.Fragment>
             ))}
             {children}
         </nav>

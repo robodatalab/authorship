@@ -1,6 +1,6 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell, PlotNode } from "authordoc/cells/plot_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_EVENT_TO_PLOT = "addEventToPlot";
 
@@ -9,7 +9,7 @@ export const ADD_EVENT_TO_PLOT = "addEventToPlot";
  * and no story text to tell it. The id is the caller's, so that the caller can
  * select the event it asked for.
  */
-export class AddEventToPlotCommand implements RuntimeCommand {
+export class AddEventToPlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
@@ -24,16 +24,16 @@ export class AddEventToPlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
             if (
-                !(plot instanceof PlotCell) ||
+                !(plot instanceof PlotCell.PlotCell) ||
                 plot.nodes.some((node) => node.nodeId === this.nodeId)
             ) {
                 return story;
             }
-            const eventAdded = new PlotNode(this.nodeId, null);
+            const eventAdded = new PlotCell.PlotNode(this.nodeId, null);
             const nodes = [...plot.nodes, eventAdded];
             const plotGrown = plot.withNodes(nodes);
             const storyChanged = story.withCell(plotGrown);

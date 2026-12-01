@@ -1,86 +1,151 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { MoveNodeInPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/move_node_in_plot";
-import { PlotEdge, PlotNode } from "authordoc/cells/plot_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { openStory } from "./open_story";
+import * as MoveNodeInPlot from "../../../extension/vscode_runtime/runtime_commands/move_node_in_plot";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as OpenStory from "./open_story";
 
-describe("MoveNodeInPlotCommand — moves a node to another place on a plot's trajectory list", () => {
-    it.each([
-        {
-            moving: "a node onto the one below it",
-            nodeId: "n1",
-            inPlaceOfNodeId: "n2",
-            nodesAfter: [
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-        },
-        {
-            moving: "a node onto the one above it",
-            nodeId: "n2",
-            inPlaceOfNodeId: "n1",
-            nodesAfter: [
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-        },
-        {
-            moving: "the first node onto the last",
-            nodeId: "n1",
-            inPlaceOfNodeId: "n3",
-            nodesAfter: [
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-            ],
-        },
-        {
-            moving: "the last node onto the first",
-            nodeId: "n3",
-            inPlaceOfNodeId: "n1",
-            nodesAfter: [
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-            ],
-        },
-        {
-            moving: "a node onto itself",
-            nodeId: "n2",
-            inPlaceOfNodeId: "n2",
-            nodesAfter: [
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-        },
-        {
-            moving: "a node the plot no longer holds",
-            nodeId: "n4",
-            inPlaceOfNodeId: "n1",
-            nodesAfter: [
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-        },
-        {
-            moving: "a node onto one the plot no longer holds",
-            nodeId: "n1",
-            inPlaceOfNodeId: "n4",
-            nodesAfter: [
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-        },
-    ])(
-        "orders the nodes when moving $moving",
-        ({ nodeId, inPlaceOfNodeId, nodesAfter }) => {
-            const session = openStory(`
+Vitest.describe(
+    "MoveNodeInPlotCommand — moves a node to another place on a plot's trajectory list",
+    () => {
+        Vitest.it.each([
+            {
+                moving: "a node onto the one below it",
+                nodeId: "n1",
+                inPlaceOfNodeId: "n2",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                ],
+            },
+            {
+                moving: "a node onto the one above it",
+                nodeId: "n2",
+                inPlaceOfNodeId: "n1",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                ],
+            },
+            {
+                moving: "the first node onto the last",
+                nodeId: "n1",
+                inPlaceOfNodeId: "n3",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                ],
+            },
+            {
+                moving: "the last node onto the first",
+                nodeId: "n3",
+                inPlaceOfNodeId: "n1",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                ],
+            },
+            {
+                moving: "a node onto itself",
+                nodeId: "n2",
+                inPlaceOfNodeId: "n2",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                ],
+            },
+            {
+                moving: "a node the plot no longer holds",
+                nodeId: "n4",
+                inPlaceOfNodeId: "n1",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                ],
+            },
+            {
+                moving: "a node onto one the plot no longer holds",
+                nodeId: "n1",
+                inPlaceOfNodeId: "n4",
+                nodesAfter: [
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange(0, 0),
+                    ),
+                ],
+            },
+        ])(
+            "orders the nodes when moving $moving",
+            ({ nodeId, inPlaceOfNodeId, nodesAfter }) => {
+                const session = OpenStory.openStory(`
 <!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -90,20 +155,20 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-            MoveNodeInPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId,
-                inPlaceOfNodeId,
-            }).invoke(session);
+                MoveNodeInPlot.MoveNodeInPlotCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId,
+                    inPlaceOfNodeId,
+                }).invoke(session);
 
-            expect(session.document.cellWithId("p1")).toMatchObject({
-                nodes: nodesAfter,
-            });
-        },
-    );
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: nodesAfter,
+                });
+            },
+        );
 
-    it("keeps the lines between the nodes it moves", () => {
-        const session = openStory(`
+        Vitest.it("keeps the lines between the nodes it moves", () => {
+            const session = OpenStory.openStory(`
 <!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -113,17 +178,18 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-        MoveNodeInPlotCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "n1",
-            inPlaceOfNodeId: "n3",
-        }).invoke(session);
+            MoveNodeInPlot.MoveNodeInPlotCommand.deserialize({
+                annotationCellId: "p1",
+                nodeId: "n1",
+                inPlaceOfNodeId: "n3",
+            }).invoke(session);
 
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            edges: [
-                new PlotEdge("e1", "n1", "n2"),
-                new PlotEdge("e2", "n3", "n1"),
-            ],
+            Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                edges: [
+                    new PlotCell.PlotEdge("e1", "n1", "n2"),
+                    new PlotCell.PlotEdge("e2", "n3", "n1"),
+                ],
+            });
         });
-    });
-});
+    },
+);

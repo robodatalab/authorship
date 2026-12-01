@@ -1,46 +1,40 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellWarning,
-    useAuthorFileEditorCellProseErrors,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellStoryTextHighlights,
-    useAuthorFileEditorCellStoryTextClicked,
-    useAuthorFileEditorCellStoryTextSelected,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import {
-    invokeAuthorDocumentCommand,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { MARKDOWN, type MarkdownCell } from "authordoc/cells/markdown_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
 
 interface AuthorFileEditorMarkdownCellProps {
-    cell: MarkdownCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: MarkdownCell.MarkdownCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorMarkdownCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorMarkdownCellProps) {
-    const proseErrors = useAuthorFileEditorCellProseErrors();
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const storyTextSelected = useAuthorFileEditorCellStoryTextSelected();
-    const storyTextClicked = useAuthorFileEditorCellStoryTextClicked();
-    const storyTextHighlights = useAuthorFileEditorCellStoryTextHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+    const proseErrors =
+        AuthorFileEditorCell.useAuthorFileEditorCellProseErrors();
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const storyTextSelected =
+        AuthorFileEditorCell.useAuthorFileEditorCellStoryTextSelected();
+    const storyTextClicked =
+        AuthorFileEditorCell.useAuthorFileEditorCellStoryTextClicked();
+    const storyTextHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellStoryTextHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     return (
-        <AuthorFileEditorCell sidebar={<AuthorFileEditorCellWarning />}>
-            <AuthorFileEditorCellHeader>Markdown</AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <MarkdownEditor
+        <AuthorFileEditorCell.AuthorFileEditorCell
+            sidebar={<AuthorFileEditorCell.AuthorFileEditorCellWarning />}
+        >
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                Markdown
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <MarkdownEditor.MarkdownEditor
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
                     storyTextHighlights={storyTextHighlights}
@@ -50,7 +44,7 @@ export function AuthorFileEditorMarkdownCell({
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     errors={proseErrors}
                     onFixAsked={(proseError) =>
-                        invokeAuthorDocumentCommand(
+                        SendRuntimeCommands.invokeAuthorDocumentCommand(
                             sendMessagesToVscode,
                             "fixProse",
                             {
@@ -59,21 +53,21 @@ export function AuthorFileEditorMarkdownCell({
                         )
                     }
                     onMarkdownCommitted={(markdown) =>
-                        sayTheAuthorTypedInTheCell(
+                        SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                             sendMessagesToVscode,
                             cell.uniqueId,
                             markdown,
                         )
                     }
                 />
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: MARKDOWN,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: MarkdownCell.MARKDOWN,
     menuLabel: "Markdown",
     insertMenuGroup: "primary",
 });

@@ -1,9 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { AuthorFileEditorProvider } from "../../../extension/vscode_runtime/author_file_editor_provider";
-import type { Cell } from "authordoc/cells/cell";
-import { parse } from "authordoc/parser";
-import { Uri, files, watchersOnTheFiles, window as vscodeWindow } from "../vscode";
+import * as AuthorFileEditorProvider from "../../../extension/vscode_runtime/author_file_editor_provider";
+import type * as Cell from "authordoc/cells/cell";
+import * as Parser from "authordoc/parser";
+import * as Vscode from "../vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
 
@@ -17,21 +18,21 @@ interface OpenEditor {
 }
 
 async function openEditor(text: string): Promise<OpenEditor> {
-    files.clear();
-    files.set(DOCUMENT_PATH, text);
-    watchersOnTheFiles.length = 0;
+    Vscode.files.clear();
+    Vscode.files.set(DOCUMENT_PATH, text);
+    Vscode.watchersOnTheFiles.length = 0;
 
-    const provider = new AuthorFileEditorProvider(
-        { extensionUri: Uri.file("/extension") } as never,
-        vscodeWindow.createOutputChannel("Authorship") as never,
+    const provider = new AuthorFileEditorProvider.AuthorFileEditorProvider(
+        { extensionUri: Vscode.Uri.file("/extension") } as never,
+        Vscode.window.createOutputChannel("Authorship") as never,
     );
     const session = await provider.openCustomDocument(
-        Uri.file(DOCUMENT_PATH) as never,
+        Vscode.Uri.file(DOCUMENT_PATH) as never,
         {} as never,
     );
 
     const documentsSentToThePage: string[][] = [];
-    let cellsOnThePage: Cell[] = [];
+    let cellsOnThePage: Cell.Cell[] = [];
     let receiveFromThePage: (message: unknown) => void = () => undefined;
     const panel = {
         webview: {
@@ -47,7 +48,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
                 if (message.type === "setAllCells" && message.cells) {
                     documentsSentToThePage.push(message.cells);
                     cellsOnThePage = message.cells.flatMap((written) =>
-                        parse(written),
+                        Parser.parse(written),
                     );
                 } else if (
                     message.type === "updateCells" &&
@@ -60,7 +61,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
                     ];
                     documentsSentToThePage.push(changed);
                     const cellsChanged = changed.flatMap((written) =>
-                        parse(written),
+                        Parser.parse(written),
                     );
                     cellsOnThePage = cellsOnThePage.map(
                         (drawing) =>
@@ -93,8 +94,8 @@ async function openEditor(text: string): Promise<OpenEditor> {
             await new Promise((settled) => setTimeout(settled, 0));
         },
         theFileWasWrittenElsewhere: async (text: string) => {
-            files.set(DOCUMENT_PATH, text);
-            await watchersOnTheFiles[0].theFileChanged();
+            Vscode.files.set(DOCUMENT_PATH, text);
+            await Vscode.watchersOnTheFiles[0].theFileChanged();
             await new Promise((settled) => setTimeout(settled, 0));
         },
         theCellsOnThePage: () => cellsOnThePage.map((cell) => cell.source),
@@ -129,38 +130,38 @@ function theFileNowReads(one: string, two: string): string {
 
 let editor: OpenEditor;
 
-beforeEach(async () => {
+Vitest.beforeEach(async () => {
     vi.stubGlobal("fetch", () => new Promise(() => undefined));
     editor = await openEditor(TWO_CELLS);
 });
 
-afterEach(() => vi.unstubAllGlobals());
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("the watcher on the author file, when the editor saves it itself", () => {
-    it("says nothing to the page, the file holding what the document holds", async () => {
+Vitest.describe("the watcher on the author file, when the editor saves it itself", () => {
+    Vitest.it("says nothing to the page, the file holding what the document holds", async () => {
         await editor.typeIntoTheCell("one", "The lantern went out\n");
         await editor.save();
         const sentBeforeTheWatcherFired = editor.documentsSentToThePage();
 
-        await watchersOnTheFiles[0].theFileChanged();
+        await Vscode.watchersOnTheFiles[0].theFileChanged();
         await new Promise((settled) => setTimeout(settled, 0));
 
-        expect(editor.documentsSentToThePage()).toBe(
+        Vitest.expect(editor.documentsSentToThePage()).toBe(
             sentBeforeTheWatcherFired,
         );
     });
 });
 
-describe("the watcher on the author file, when somebody else writes it", () => {
-    it("takes the whole file when no cell is being edited", async () => {
+Vitest.describe("the watcher on the author file, when somebody else writes it", () => {
+    Vitest.it("takes the whole file when no cell is being edited", async () => {
         await editor.theFileWasWrittenElsewhere(
             theFileNowReads("A lantern", "A door"),
         );
 
-        expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
+        Vitest.expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
     });
 
-    it("leaves the cell being edited as the author has it and takes the rest", async () => {
+    Vitest.it("leaves the cell being edited as the author has it and takes the rest", async () => {
         await editor.theAuthorIsEditingTheCell("one");
         await editor.typeIntoTheCell("one", "The lantern went out");
 
@@ -168,13 +169,13 @@ describe("the watcher on the author file, when somebody else writes it", () => {
             theFileNowReads("A lantern", "A door"),
         );
 
-        expect(editor.theCellsOnThePage()).toEqual([
+        Vitest.expect(editor.theCellsOnThePage()).toEqual([
             "The lantern went out",
             "A door",
         ]);
     });
 
-    it("takes that cell too once the author has left it", async () => {
+    Vitest.it("takes that cell too once the author has left it", async () => {
         await editor.theAuthorIsEditingTheCell("one");
         await editor.typeIntoTheCell("one", "The lantern went out");
         await editor.theAuthorIsEditingTheCell(null);
@@ -183,6 +184,6 @@ describe("the watcher on the author file, when somebody else writes it", () => {
             theFileNowReads("A lantern", "A door"),
         );
 
-        expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
+        Vitest.expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
     });
 });

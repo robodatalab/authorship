@@ -7,16 +7,9 @@
 
 import * as vscode from "vscode";
 
-import {
-    PARTS_FOLDER,
-    partBoilerplateOf,
-    intoParts,
-    partCells,
-    partFileName,
-    partNumber,
-} from "./manuscript_parts";
-import { Document } from "authordoc/storydoc";
-import type { Cell } from "authordoc/cells/cell";
+import * as ManuscriptParts from "./manuscript_parts";
+import * as Storydoc from "authordoc/storydoc";
+import type * as Cell from "authordoc/cells/cell";
 
 /** What a division came to. */
 export interface DividedManuscript {
@@ -38,15 +31,19 @@ export interface DividedManuscript {
 
 export async function divideManuscript(
     document: vscode.Uri,
-    cells: readonly Cell[],
+    cells: readonly Cell.Cell[],
 ): Promise<DividedManuscript> {
-    const parts = intoParts(cells);
-    const partsFolder = vscode.Uri.joinPath(document, "..", PARTS_FOLDER);
+    const parts = ManuscriptParts.intoParts(cells);
+    const partsFolder = vscode.Uri.joinPath(
+        document,
+        "..",
+        ManuscriptParts.PARTS_FOLDER,
+    );
     if (parts.length === 0) {
         return { partsFolder, partFilesWritten: 0 };
     }
 
-    const partBoilerplate = partBoilerplateOf(cells);
+    const partBoilerplate = ManuscriptParts.partBoilerplateOf(cells);
     await vscode.workspace.fs.createDirectory(partsFolder);
     await clearParts(partsFolder);
 
@@ -54,10 +51,14 @@ export async function divideManuscript(
     // state anyone has to reason about.
     for (const [index, part] of parts.entries()) {
         const number = index + 1;
-        const partFileNameOnDisk = partFileName(number);
+        const partFileNameOnDisk = ManuscriptParts.partFileName(number);
         const partFile = vscode.Uri.joinPath(partsFolder, partFileNameOnDisk);
-        const cellsOfThePart = partCells(partBoilerplate, number, part);
-        const documentOfThePart = Document.fromCells(cellsOfThePart);
+        const cellsOfThePart = ManuscriptParts.partCells(
+            partBoilerplate,
+            number,
+            part,
+        );
+        const documentOfThePart = Storydoc.Document.fromCells(cellsOfThePart);
         const textOfThePart = documentOfThePart.text;
         const bytesOfThePart = new TextEncoder().encode(textOfThePart);
         await vscode.workspace.fs.writeFile(partFile, bytesOfThePart);
@@ -71,7 +72,10 @@ export async function divideManuscript(
 async function clearParts(folder: vscode.Uri): Promise<void> {
     const entries = await vscode.workspace.fs.readDirectory(folder);
     for (const [name, type] of entries) {
-        if (type === vscode.FileType.File && partNumber(name) !== null) {
+        if (
+            type === vscode.FileType.File &&
+            ManuscriptParts.partNumber(name) !== null
+        ) {
             await vscode.workspace.fs.delete(vscode.Uri.joinPath(folder, name));
         }
     }

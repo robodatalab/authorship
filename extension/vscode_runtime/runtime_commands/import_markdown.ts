@@ -1,18 +1,20 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import type { RuntimeCommand } from "./runtime_command";
-import { fromMarkdown } from "../markdown/exporter";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Exporter from "../markdown/exporter";
 
 export const IMPORT_MARKDOWN = "importMarkdown";
 
-export class ImportMarkdownCommand implements RuntimeCommand {
+export class ImportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
     static deserialize(): ImportMarkdownCommand {
         const command = new ImportMarkdownCommand();
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         const chosenFiles = await vscode.window.showOpenDialog({
             title: "Import Markdown",
             openLabel: "Import",
@@ -40,7 +42,7 @@ export class ImportMarkdownCommand implements RuntimeCommand {
         const manuscriptBytes = await vscode.workspace.fs.readFile(manuscript);
 
         session?.importDocumentFromText(
-            fromMarkdown(new TextDecoder().decode(manuscriptBytes)),
+            Exporter.fromMarkdown(new TextDecoder().decode(manuscriptBytes)),
         );
         await session?.writeTheDocumentToItsFile();
         void vscode.window.showInformationMessage(

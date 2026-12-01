@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_image import EpubImage
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_image, epub_item, epub_metadata
 from server.publishing import tools
 
 
-class EpubImagePage(EpubItem):
+class EpubImagePage(epub_item.EpubItem):
     def __init__(self, id: str, image_href: str, book_title: str, language: str) -> None:
         self.id = id
         self.image_href = image_href
@@ -14,7 +12,7 @@ class EpubImagePage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, image: EpubImage, metadata: EpubMetadata) -> EpubImagePage:
+    def create(cls, image: epub_image.EpubImage, metadata: epub_metadata.EpubMetadata) -> EpubImagePage:
         image_page = cls(f"{image.id}_page", image.href, metadata.title, metadata.language)
         return image_page
 

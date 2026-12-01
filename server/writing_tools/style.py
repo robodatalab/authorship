@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
+import collections.abc
+import pathlib
+import typing
 
 import cortexgrid
-from cortexgrid_infer import CompletingModel
+import cortexgrid_infer
 
-from server.jobs import Job
-from authordoc.iterators.prose_cells_iterator import ProseCellsIterator
-from authordoc.storydoc import Document
-from authordoc.cells.cell import Cell
+from server import jobs
+from authordoc.iterators import prose_cells_iterator
+from authordoc import cells, storydoc
 
 _FENCED = re.compile(r"\A\s*```[a-zA-Z]*\n(?P<body>.*)\n```\s*\Z", re.DOTALL)
 THINKING_HEADROOM = 8192
@@ -39,13 +38,13 @@ FIX_REQUEST = "Fix the writing style and the grammar in the following section."
 
 
 async def fix_style(
-    model: CompletingModel,
-    document: Document,
-    progress: Callable[[int, int], None] = lambda fixed, sections: None,
-    revised: Callable[[str, str], None] = lambda cell_id, source: None,
-    left_alone: Callable[[str, str], None] = lambda opening, why: None,
+    model: cortexgrid_infer.CompletingModel,
+    document: storydoc.Document,
+    progress: collections.abc.Callable[[int, int], None] = lambda fixed, sections: None,
+    revised: collections.abc.Callable[[str, str], None] = lambda cell_id, source: None,
+    left_alone: collections.abc.Callable[[str, str], None] = lambda opening, why: None,
 ) -> None:
-    sections = [cell for cell in ProseCellsIterator(document) if cell.source.strip()]
+    sections = [cell for cell in prose_cells_iterator.ProseCellsIterator(document) if cell.source.strip()]
     if not sections:
         raise ValueError("There is no prose there to correct.")
 
@@ -62,7 +61,7 @@ async def fix_style(
 
 
 async def _corrected(
-    model: CompletingModel, corrected: list[str], section: Cell
+    model: cortexgrid_infer.CompletingModel, corrected: list[str], section: cells.Cell
 ) -> tuple[str | None, str]:
     answer = "".join(
         [
@@ -129,22 +128,22 @@ def _opening(source: str) -> str:
     return " ".join(source.split()[:OPENING_WORDS])
 
 
-class StyleFixJob(Job):
+class StyleFixJob(jobs.Job):
     kind = "style fix"
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel], path: Path, story: str) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: pathlib.Path, story: str) -> None:
         super().__init__(str(path))
         self._deployment = deployment
         self._path = path
         self._story = story
-        self.sections: list[dict[str, Any]] = []
+        self.sections: list[dict[str, typing.Any]] = []
         self.fixed = 0
         self.to_fix = 0
         self.left_alone: list[dict[str, str]] = []
 
     async def execute(self) -> None:
         model = self._deployment.client_async()
-        document = Document(self._story, self._path)
+        document = storydoc.Document(self._story, self._path)
         await fix_style(
             model,
             document,
@@ -153,7 +152,7 @@ class StyleFixJob(Job):
             self._left_alone,
         )
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         left_alone = list(self.left_alone)
         sections = list(self.sections)
         return {

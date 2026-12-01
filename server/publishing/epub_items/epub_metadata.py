@@ -2,17 +2,17 @@ from __future__ import annotations
 
 import html
 import uuid
-from datetime import datetime, timezone
+import datetime
 
-from authordoc.storydoc import Document
+from authordoc import storydoc
 
-from server.publishing.epub_items.epub_item import EpubItem
+from server.publishing.epub_items import epub_item
 from server.publishing import tools
 
 DEFAULT_LANGUAGE = "en"
 
 
-class EpubMetadata(EpubItem):
+class EpubMetadata(epub_item.EpubItem):
     def __init__(
         self,
         title: str,
@@ -38,7 +38,7 @@ class EpubMetadata(EpubItem):
         self.book_id = book_id
 
     @classmethod
-    def create(cls, document: Document) -> 'EpubMetadata':
+    def create(cls, document: storydoc.Document) -> 'EpubMetadata':
         return cls(
             title=document.title,
             subtitle=document.title_page.subtitle,
@@ -55,7 +55,7 @@ class EpubMetadata(EpubItem):
     def export(self, epub_writer: tools.EpubWriter) -> None:
         title = html.escape(self.title)
         language = html.escape(self.language)
-        modified = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        modified = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         epub_writer.add_metadata_element(
             f'<dc:identifier id="book-id">urn:uuid:{self.book_id}</dc:identifier>'
         )

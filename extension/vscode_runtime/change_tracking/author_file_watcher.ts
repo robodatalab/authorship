@@ -1,12 +1,12 @@
 import * as vscode from "vscode";
 
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { ImportChangedFileCommand } from "../runtime_commands/import_changed_file";
-import type { VsCodeCommandExecutor } from "../vscode_command_executor";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as ImportChangedFile from "../runtime_commands/import_changed_file";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export function watchTheAuthorFileForChanges(
-    session: AuthorFileEditorSession,
-    commandExecutor: VsCodeCommandExecutor,
+    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    commandExecutor: VscodeCommandExecutor.VsCodeCommandExecutor,
 ): vscode.Disposable {
     const watcher = vscode.workspace.createFileSystemWatcher(
         new vscode.RelativePattern(
@@ -21,7 +21,7 @@ export function watchTheAuthorFileForChanges(
             return;
         }
         await commandExecutor.processCommand(
-            new ImportChangedFileCommand(savedText),
+            new ImportChangedFile.ImportChangedFileCommand(savedText),
         );
     });
     return vscode.Disposable.from(changed, watcher);

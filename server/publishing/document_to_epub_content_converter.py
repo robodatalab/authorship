@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-from pathlib import Path
+import pathlib
 
-from authordoc import cells
-from authordoc.storydoc import Document
-from authordoc.story_sections import cells_by_section
+from authordoc import cells, story_sections, storydoc
 
 from server.publishing import epub_items, tools
 
@@ -21,7 +19,7 @@ EpubSpineItem = (
 )
 
 
-def convert_document_to_epub(document: Document) -> list[epub_items.EpubItem]:
+def convert_document_to_epub(document: storydoc.Document) -> list[epub_items.EpubItem]:
     """The book the document lays out, in the order of a book.
 
     Which cells are pages and which are the story is the kind's to say, so a
@@ -29,14 +27,14 @@ def convert_document_to_epub(document: Document) -> list[epub_items.EpubItem]:
     two chapters is still its own page.
     """
     metadata = epub_items.EpubMetadata.create(document)
-    root = document.path.parent if document.path else Path()
+    root = document.path.parent if document.path else pathlib.Path()
     binding = _BookBinding(metadata, root)
     cells_in_export_order = cell_export_order_of(document.cells)
     for cell in cells_in_export_order:
         cell.accept(binding)
 
     _name_apart(binding.documents)
-    sections = cells_by_section(cells_in_export_order)
+    sections = story_sections.cells_by_section(cells_in_export_order)
     has_contents_page = binding.contents_page_position is not None
     table_of_contents = epub_items.EpubTableOfContents.create(
         sections, binding.page_by_cell_id, has_contents_page, metadata
@@ -85,7 +83,7 @@ def _opening_art(document_cells: list[cells.Cell]) -> set[int]:
 
 
 class _BookBinding(cells.CellVisitor[None]):
-    def __init__(self, metadata: epub_items.EpubMetadata, root: Path) -> None:
+    def __init__(self, metadata: epub_items.EpubMetadata, root: pathlib.Path) -> None:
         self.metadata = metadata
         self.root = root
         self.documents: list[EpubSpineItem] = []
@@ -207,7 +205,7 @@ def _add_lines(
     documents.append(prose_page)
 
 
-def _art_file(root: Path, src: str) -> Path | None:
+def _art_file(root: pathlib.Path, src: str) -> pathlib.Path | None:
     """The image a cell points at, if it is really there.
 
     A cell naming art nobody has drawn yet is not printed, and that is the one

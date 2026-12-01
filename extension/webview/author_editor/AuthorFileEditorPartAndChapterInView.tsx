@@ -1,14 +1,11 @@
-import type { Cell } from "authordoc/cells/cell";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import {
-    cellsBySection,
-    whereACellStands,
-} from "authordoc/story_sections";
+import type * as Cell from "authordoc/cells/cell";
+import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as StorySections from "authordoc/story_sections";
 import "./AuthorFileEditorPartAndChapterInView.css";
 
 interface AuthorFileEditorPartAndChapterInViewProps {
-    cells: Cell[];
+    cells: Cell.Cell[];
     cellIdInView?: string;
     wordsInTheDocument?: number;
 }
@@ -21,12 +18,12 @@ interface PartAndChapter {
 }
 
 function partAndChapterAt(
-    cells: Cell[],
+    cells: Cell.Cell[],
     cellIdInView: string | undefined,
 ): PartAndChapter {
-    const sections = cellsBySection(cells);
+    const sections = StorySections.cellsBySection(cells);
     const standing = cellIdInView
-        ? whereACellStands(sections, cellIdInView)
+        ? StorySections.whereACellStands(sections, cellIdInView)
         : undefined;
     if (!standing) {
         return { partTitle: "", chapterTitle: "" };
@@ -34,9 +31,9 @@ function partAndChapterAt(
     const cellsItStandsIn = [...standing.under, standing.section].map(
         (section) => section.cell,
     );
-    const part = cellsItStandsIn.find((cell) => cell instanceof PartCell);
+    const part = cellsItStandsIn.find((cell) => cell instanceof PartCell.PartCell);
     const chapter = cellsItStandsIn.find(
-        (cell) => cell instanceof ChapterCell,
+        (cell) => cell instanceof ChapterCell.ChapterCell,
     );
     return {
         partTitle: part ? part.title || UNTITLED : "",

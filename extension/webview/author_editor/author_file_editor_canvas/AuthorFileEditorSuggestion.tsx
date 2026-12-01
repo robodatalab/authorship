@@ -1,15 +1,12 @@
-import type { ReactNode } from "react";
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-} from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as React from "react";
+import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 
 const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
 
 interface AuthorFileEditorSuggestionProps {
     cellId: string;
-    sendMessagesToVscode: SendMessagesToVscode;
-    children: ReactNode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
+    children: React.ReactNode;
 }
 
 export function AuthorFileEditorSuggestion({
@@ -18,7 +15,7 @@ export function AuthorFileEditorSuggestion({
     children,
 }: AuthorFileEditorSuggestionProps) {
     function reviewTheSuggestion(verdict: string): void {
-        invokeAuthorDocumentCommand(
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
             sendMessagesToVscode,
             REVIEW_THE_SUGGESTION,
             { cellId, verdict },

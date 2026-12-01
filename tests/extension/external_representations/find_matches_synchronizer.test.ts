@@ -1,16 +1,19 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { CellTextChanged } from "authordoc/changes/cell_text_changed";
-import { AuthorDocDiff } from "authordoc/diff";
-import { AuthorFileEditorSession } from "../../../extension/vscode_runtime/author_file_editor_session";
-import { FindMatchesSynchronizer } from "../../../extension/vscode_runtime/external_representations/find_matches_synchronizer";
-import { Uri } from "../vscode";
+import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as Diff from "authordoc/diff";
+import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as FindMatchesSynchronizer from "../../../extension/vscode_runtime/external_representations/find_matches_synchronizer";
+import * as Vscode from "../vscode";
 
-describe("FindMatchesSynchronizer", () => {
-    it("moves a find match after a change to a document without suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+Vitest.describe("FindMatchesSynchronizer", () => {
+    Vitest.it(
+        "moves a find match after a change to a document without suggestions",
+        () => {
+            const session =
+                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                    Vscode.Uri.file("/stories/the_door.author") as never,
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -18,56 +21,61 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        let lastMessageSent: unknown;
-        const panel = {
-            webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                );
+            let lastMessageSent: unknown;
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        lastMessageSent = message;
+                    },
                 },
-            },
-        };
-        const findMatchesSynchronizer = new FindMatchesSynchronizer(
-            panel as never,
-        );
-        session.subscribeToDiffs(findMatchesSynchronizer);
-        findMatchesSynchronizer.set([
-            {
-                cellId: "c2",
-                startCharacterOffsetInCell: 17,
-                endCharacterOffsetInCell: 18,
-                wordsInTheCell: ".",
-                isVisible: true,
-            },
-        ]);
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
-                "c2",
-                "He heard the bell.",
-                "He heard the bell twice.",
-            ),
-        ]);
-
-        session.applyDiffFromWebview(diff);
-
-        expect(lastMessageSent).toEqual({
-            type: "setFindMatches",
-            findMatches: [
+            };
+            const findMatchesSynchronizer =
+                new FindMatchesSynchronizer.FindMatchesSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDiffs(findMatchesSynchronizer);
+            findMatchesSynchronizer.set([
                 {
                     cellId: "c2",
-                    startCharacterOffsetInCell: 23,
-                    endCharacterOffsetInCell: 24,
+                    startCharacterOffsetInCell: 17,
+                    endCharacterOffsetInCell: 18,
                     wordsInTheCell: ".",
                     isVisible: true,
                 },
-            ],
-        });
-    });
+            ]);
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.between(
+                    "c2",
+                    "He heard the bell.",
+                    "He heard the bell twice.",
+                ),
+            ]);
 
-    it("moves a find match after a change to a document with suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            session.applyDiffFromWebview(diff);
+
+            Vitest.expect(lastMessageSent).toEqual({
+                type: "setFindMatches",
+                findMatches: [
+                    {
+                        cellId: "c2",
+                        startCharacterOffsetInCell: 23,
+                        endCharacterOffsetInCell: 24,
+                        wordsInTheCell: ".",
+                        isVisible: true,
+                    },
+                ],
+            });
+        },
+    );
+
+    Vitest.it(
+        "moves a find match after a change to a document with suggestions",
+        () => {
+            const session =
+                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                    Vscode.Uri.file("/stories/the_door.author") as never,
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -78,49 +86,51 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        let lastMessageSent: unknown;
-        const panel = {
-            webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                );
+            let lastMessageSent: unknown;
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        lastMessageSent = message;
+                    },
                 },
-            },
-        };
-        const findMatchesSynchronizer = new FindMatchesSynchronizer(
-            panel as never,
-        );
-        session.subscribeToDiffs(findMatchesSynchronizer);
-        findMatchesSynchronizer.set([
-            {
-                cellId: "c1",
-                startCharacterOffsetInCell: 24,
-                endCharacterOffsetInCell: 25,
-                wordsInTheCell: ".",
-                isVisible: true,
-            },
-        ]);
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
-                "c1",
-                "She saw the door at last.",
-                "She saw the door at last, slowly.",
-            ),
-        ]);
-
-        session.applyDiffFromWebview(diff);
-
-        expect(lastMessageSent).toEqual({
-            type: "setFindMatches",
-            findMatches: [
+            };
+            const findMatchesSynchronizer =
+                new FindMatchesSynchronizer.FindMatchesSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDiffs(findMatchesSynchronizer);
+            findMatchesSynchronizer.set([
                 {
                     cellId: "c1",
-                    startCharacterOffsetInCell: 32,
-                    endCharacterOffsetInCell: 33,
+                    startCharacterOffsetInCell: 24,
+                    endCharacterOffsetInCell: 25,
                     wordsInTheCell: ".",
                     isVisible: true,
                 },
-            ],
-        });
-    });
+            ]);
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.between(
+                    "c1",
+                    "She saw the door at last.",
+                    "She saw the door at last, slowly.",
+                ),
+            ]);
+
+            session.applyDiffFromWebview(diff);
+
+            Vitest.expect(lastMessageSent).toEqual({
+                type: "setFindMatches",
+                findMatches: [
+                    {
+                        cellId: "c1",
+                        startCharacterOffsetInCell: 32,
+                        endCharacterOffsetInCell: 33,
+                        wordsInTheCell: ".",
+                        isVisible: true,
+                    },
+                ],
+            });
+        },
+    );
 });

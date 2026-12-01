@@ -1,14 +1,13 @@
-from collections.abc import AsyncIterator
-from pathlib import Path
+import collections.abc
+import pathlib
 import asyncio
 import unittest
 from unittest import mock
 
-from cortexgrid_infer import CompletionChunk
-from fastapi.testclient import TestClient
+import cortexgrid_infer
+import fastapi.testclient
 
-from server.api import app
-from server.jobs import Job, ParallelJobsManager
+from server import api, jobs
 
 
 DEFAULT_REPLY = (
@@ -16,8 +15,8 @@ DEFAULT_REPLY = (
 )
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 def build_fake_completion_model(reply: str = DEFAULT_REPLY) -> mock.MagicMock:
@@ -32,8 +31,8 @@ def build_fake_deployment(model: mock.MagicMock) -> mock.MagicMock:
     return deployment
 
 
-def run_the_job_started() -> Job:
-    job = app.state.jobs.start.call_args.args[0]
+def run_the_job_started() -> jobs.Job:
+    job = api.app.state.jobs.start.call_args.args[0]
     executing = job.execute()
     asyncio.run(executing)
     return job
@@ -42,19 +41,19 @@ def run_the_job_started() -> Job:
 class StoryGenerationStage(unittest.TestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.document = Path("/stories/story.author")
-        app.state.jobs = mock.create_autospec(ParallelJobsManager, instance=True)
+        self.document = pathlib.Path("/stories/story.author")
+        api.app.state.jobs = mock.create_autospec(jobs.ParallelJobsManager, instance=True)
 
         def _restore_model():
-            app.state.writing_deployment = None
+            api.app.state.writing_deployment = None
 
         self.addCleanup(_restore_model)
 
     def test_runs_the_stage_on_the_story_the_editor_sends(self) -> None:
         model = build_fake_completion_model("### Motherhood\nA mother's care.")
-        app.state.writing_deployment = build_fake_deployment(model)
+        api.app.state.writing_deployment = build_fake_deployment(model)
 
-        TestClient(app).post(
+        fastapi.testclient.TestClient(api.app).post(
             "/generate/story",
             json={
                 "path": str(self.document),
@@ -71,9 +70,9 @@ class StoryGenerationStage(unittest.TestCase):
 
     def test_a_stage_it_does_not_know_is_refused(self) -> None:
         model = build_fake_completion_model()
-        app.state.writing_deployment = build_fake_deployment(model)
+        api.app.state.writing_deployment = build_fake_deployment(model)
 
-        response = TestClient(app).post(
+        response = fastapi.testclient.TestClient(api.app).post(
             "/generate/story",
             json={"path": str(self.document), "story": "", "stage": "epilogue"},
         )
@@ -81,9 +80,9 @@ class StoryGenerationStage(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
 
     def test_a_story_no_stage_ran_on_has_no_story_generation(self) -> None:
-        app.state.jobs.get.return_value = None
+        api.app.state.jobs.get.return_value = None
 
-        response = TestClient(app).get("/generate/story/status", params={"id": str(self.document)})
+        response = fastapi.testclient.TestClient(api.app).get("/generate/story/status", params={"id": str(self.document)})
 
         self.assertEqual(response.status_code, 404)
 

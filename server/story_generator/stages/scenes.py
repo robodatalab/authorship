@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from uuid import uuid4
+import uuid
 
-from authordoc.cells.markdown_cell import MarkdownCell
-from authordoc.cells.plot_cell import PlotNode
-from authordoc.iterators.story_words_iterator import StoryWordsIterator
-from authordoc.storydoc import Document
+from authordoc import cells, storydoc
+from authordoc.iterators import story_words_iterator
 import cortexgrid
-from cortexgrid_infer import CompletingModel
-from server.story_generator.stage import Stage, StageStep
+import cortexgrid_infer
+from server.story_generator import stage
 
 SCENE_INSTRUCTIONS = """You write one scene of an interactive story, the way a text adventure such as Zork shows a location: whoever reads it may have come to it from anywhere in the story, so it stands on its own. It says nothing of what happened before it, and nothing of what may happen after it. You are the story's narrator and its only witness: you never take part in what happens and never mention yourself. Write in the third person and the past tense.
 
@@ -17,15 +15,15 @@ You are given where the scene takes place and what happens there. Tell it.
 Write two to five paragraphs of prose and nothing else."""
 
 
-class SceneStep(StageStep):
+class SceneStep(stage.StageStep):
     """The scene that tells the events, written from the first of them into a
     markdown cell that every one of them points at."""
 
-    def __init__(self, events: list[PlotNode], model: CompletingModel) -> None:
+    def __init__(self, events: list[cells.PlotNode], model: cortexgrid_infer.CompletingModel) -> None:
         self._events = events
         self._model = model
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         event, *_ = self._events
         place = event.place(document)
         place_name = "" if place is None else place.title
@@ -38,9 +36,9 @@ class SceneStep(StageStep):
         written = "".join(chunks)
         scene = written.strip()
 
-        cell = MarkdownCell(scene, False, None, str(uuid4()))
+        cell = cells.MarkdownCell(scene, False, None, str(uuid.uuid4()))
         with_the_scene = document.with_cells([*document.cells, cell])
-        story_words = StoryWordsIterator(with_the_scene)
+        story_words = story_words_iterator.StoryWordsIterator(with_the_scene)
         scene_words = story_words.range_between(cell.unique_id, 0, len(scene))
         told = with_the_scene
         for event in self._events:
@@ -51,19 +49,19 @@ class SceneStep(StageStep):
         return told
 
 
-class Scenes(Stage):
+class Scenes(stage.Stage):
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel]) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel]) -> None:
         self._deployment = deployment
 
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
         # Events at the same moment and in the same place are one scene.
-        events_of_scene: dict[tuple[str, str], list[PlotNode]] = {}
+        events_of_scene: dict[tuple[str, str], list[cells.PlotNode]] = {}
         for plot in document.plots():
             for event in plot.nodes:
                 events = events_of_scene.setdefault((event.timestamp, event.place_id), [])
                 events.append(event)
-        scene_steps: list[StageStep] = [SceneStep(events, model) for events in events_of_scene.values()]
+        scene_steps: list[stage.StageStep] = [SceneStep(events, model) for events in events_of_scene.values()]
         return scene_steps
 

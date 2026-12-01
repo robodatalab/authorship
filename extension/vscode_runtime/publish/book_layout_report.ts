@@ -1,5 +1,5 @@
-import type { Cell } from "authordoc/cells/cell";
-import { cellOfKind } from "authordoc/parser";
+import type * as Cell from "authordoc/cells/cell";
+import * as Parser from "authordoc/parser";
 
 const NEEDS_TEXT = "text";
 
@@ -16,10 +16,10 @@ export interface BookLayoutReport {
 }
 
 export function cellsWithMissingCellsAppended(
-    cells: readonly Cell[],
+    cells: readonly Cell.Cell[],
     missingCells: string[],
-): Cell[] {
-    const blanks = missingCells.map((kind) => cellOfKind(kind));
+): Cell.Cell[] {
+    const blanks = missingCells.map((kind) => Parser.cellOfKind(kind));
     return [...cells, ...blanks];
 }
 

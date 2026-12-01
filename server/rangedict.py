@@ -1,21 +1,21 @@
 """Integer ranges and what has been laid over them."""
 
-from bisect import bisect_left, bisect_right
-from collections.abc import Iterator
-from dataclasses import dataclass
-from typing import Generic, TypeVar
+import bisect
+import collections.abc
+import dataclasses
+import typing
 
-T = TypeVar("T")
+T = typing.TypeVar("T")
 
 
-@dataclass
-class _Span(Generic[T]):
+@dataclasses.dataclass
+class _Span(typing.Generic[T]):
     start: int
     end: int
     values: list[T]
 
 
-class RangeDict(Generic[T]):
+class RangeDict(typing.Generic[T]):
     """Half-open ranges `[start, end)` holding the values recorded over them.
 
     Assigning a value to a range adds it to every point of that range. A range
@@ -41,7 +41,7 @@ class RangeDict(Generic[T]):
         # left is to walk from `start` to `end` writing on the spans that are
         # there and filling in what nothing covers yet.
         at = start
-        index = bisect_left(self._spans, start, key=lambda span: span.start)
+        index = bisect.bisect_left(self._spans, start, key=lambda span: span.start)
         while at < end:
             covering = self._spans[index] if index < len(self._spans) else None
             if covering is not None and covering.start == at:
@@ -65,7 +65,7 @@ class RangeDict(Generic[T]):
     def __contains__(self, key: tuple[int, int]) -> bool:
         return next(self._spans_over(key), None) is not None
 
-    def __iter__(self) -> Iterator[tuple[int, int]]:
+    def __iter__(self) -> collections.abc.Iterator[tuple[int, int]]:
         return self.keys()
 
     def __len__(self) -> int:
@@ -76,22 +76,22 @@ class RangeDict(Generic[T]):
             f"({span.start}, {span.end}) = {span.values}" for span in self._spans
         )
 
-    def keys(self) -> Iterator[tuple[int, int]]:
+    def keys(self) -> collections.abc.Iterator[tuple[int, int]]:
         for span in self._spans:
             yield span.start, span.end
 
-    def values(self) -> Iterator[T]:
+    def values(self) -> collections.abc.Iterator[T]:
         for span in self._spans:
             yield from span.values
 
-    def items(self) -> Iterator[tuple[tuple[int, int], T]]:
+    def items(self) -> collections.abc.Iterator[tuple[tuple[int, int], T]]:
         """Every value with the range it was found over, a range at a time."""
         for span in self._spans:
             for value in span.values:
                 yield (span.start, span.end), value
 
     def _split_at(self, position: int) -> None:
-        index = bisect_right(self._spans, position, key=lambda span: span.start) - 1
+        index = bisect.bisect_right(self._spans, position, key=lambda span: span.start) - 1
         if index < 0:
             return
         span = self._spans[index]
@@ -104,9 +104,9 @@ class RangeDict(Generic[T]):
             _Span(position, span.end, list(span.values)),
         ]
 
-    def _spans_over(self, key: tuple[int, int]) -> Iterator[_Span[T]]:
+    def _spans_over(self, key: tuple[int, int]) -> collections.abc.Iterator[_Span[T]]:
         start, end = key
-        first = max(bisect_right(self._spans, start, key=lambda span: span.start) - 1, 0)
+        first = max(bisect.bisect_right(self._spans, start, key=lambda span: span.start) - 1, 0)
         for span in self._spans[first:]:
             if span.start >= end:
                 return

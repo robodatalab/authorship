@@ -1,21 +1,26 @@
 import * as vscode from "vscode";
-import { AuthorFileEditorProvider } from "./author_file_editor_provider";
-import { AuthorshipPanelProvider } from "./authorship_panel_provider";
-import { ServerStatusBarItem } from "./llm/status_bar";
-import { ModelServer } from "./server/process";
-import { serverPort } from "./server/fetch";
+import * as AuthorFileEditorProvider from "./author_file_editor_provider";
+import * as AuthorshipPanelProvider from "./authorship_panel_provider";
+import * as StatusBar from "./llm/status_bar";
+import * as Process from "./server/process";
+import * as Fetch from "./server/fetch";
 
 export function activate(context: vscode.ExtensionContext) {
     const log = vscode.window.createOutputChannel("Authorship", { log: true });
     context.subscriptions.push(log);
 
-    context.subscriptions.push(new ModelServer(context, serverPort(), log));
+    context.subscriptions.push(
+        new Process.ModelServer(context, Fetch.serverPort(), log),
+    );
 
-    const authorshipPanel = new AuthorshipPanelProvider(context);
-    const authorFileEditor = new AuthorFileEditorProvider(context, log);
+    const authorshipPanel = new AuthorshipPanelProvider.AuthorshipPanelProvider(
+        context,
+    );
+    const authorFileEditor =
+        new AuthorFileEditorProvider.AuthorFileEditorProvider(context, log);
     context.subscriptions.push(
         vscode.window.registerCustomEditorProvider(
-            AuthorFileEditorProvider.viewType,
+            AuthorFileEditorProvider.AuthorFileEditorProvider.viewType,
             authorFileEditor,
             {
                 webviewOptions: { retainContextWhenHidden: true },
@@ -32,7 +37,7 @@ export function activate(context: vscode.ExtensionContext) {
         ),
     );
 
-    context.subscriptions.push(new ServerStatusBarItem());
+    context.subscriptions.push(new StatusBar.ServerStatusBarItem());
 }
 
 export function deactivate() {}

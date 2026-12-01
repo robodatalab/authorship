@@ -1,35 +1,27 @@
-import { useEffect, useMemo, useRef } from "react";
-import type { ReactNode, RefObject } from "react";
-import { AuthorFileEditorCellState } from "../AuthorFileEditorCell";
-import { useAuthorFileEditorSelection } from "../AuthorFileEditorSelectionFence";
-import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
-import { CellZoomController } from "../../controllers/cell_zoom_controller";
-import type {
-    LocateableCells,
-    Scrollable,
-} from "../../controllers/cell_zoom_controller";
-import type { MarkdownEditorStoryTextHighlight } from "../../markdown/MarkdownEditor";
-import type { AuthorDocumentCellType } from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
-import type { SendMessagesToVscode } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type { WebviewRenderState } from "../../../vscode_runtime/webview_commands/webview_render_state";
-import type { Cell } from "authordoc/cells/cell";
-import type { CellVisitor } from "authordoc/cells/cell_visitor";
-import { PART } from "authordoc/cells/part_cell";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import { opensASection, type CellsInASection } from "authordoc/story_sections";
-import type { Document } from "authordoc/storydoc";
-import { AuthorFileEditorInsertCellMenu } from "./AuthorFileEditorInsertCellMenu";
-import { AuthorFileEditorSuggestion } from "./AuthorFileEditorSuggestion";
-import {
-    cellFollowing,
-    useAuthorFileEditorCellDragAndDrop,
-} from "./author_file_editor_cell_drag_and_drop";
-import { METADATA_PANE, paneHoldingTheKind } from "./pane_of_cell_kind";
+import * as React from "react";
+import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
+import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
+import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
+import * as CellZoomController from "../../controllers/cell_zoom_controller";
+import type * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
+import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
+import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as WebviewRenderState from "../../../vscode_runtime/webview_commands/webview_render_state";
+import type * as Cell from "authordoc/cells/cell";
+import type * as CellVisitor from "authordoc/cells/cell_visitor";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import * as StorySections from "authordoc/story_sections";
+import type * as Storydoc from "authordoc/storydoc";
+import * as AuthorFileEditorInsertCellMenu from "./AuthorFileEditorInsertCellMenu";
+import * as AuthorFileEditorSuggestion from "./AuthorFileEditorSuggestion";
+import * as AuthorFileEditorCellDragAndDrop from "./author_file_editor_cell_drag_and_drop";
+import * as PaneOfCellKind from "./pane_of_cell_kind";
 
-function scopeOf(cell: Cell, nothingOfItsKindFollows: boolean): string {
+function scopeOf(cell: Cell.Cell, nothingOfItsKindFollows: boolean): string {
     const scope =
-        cell.kind === PART
+        cell.kind === PartCell.PART
             ? "author-file-editor-part-scope"
             : "author-file-editor-chapter-scope";
     return nothingOfItsKindFollows
@@ -39,23 +31,28 @@ function scopeOf(cell: Cell, nothingOfItsKindFollows: boolean): string {
 
 interface AuthorFileEditorCellListProps {
     pane: string;
-    list: RefObject<HTMLUListElement | null>;
-    renderState: WebviewRenderState;
-    authorDocument: Document;
-    sections: CellsInASection<Cell>[];
-    cellTypes: AuthorDocumentCellType[];
-    cellRenderer: CellVisitor<ReactNode>;
-    cellCommands: WebviewAuthorDocumentCommandCard[];
-    insertCommand: WebviewAuthorDocumentCommandCard | undefined;
+    list: React.RefObject<HTMLUListElement | null>;
+    renderState: WebviewRenderState.WebviewRenderState;
+    authorDocument: Storydoc.Document;
+    sections: StorySections.CellsInASection<Cell.Cell>[];
+    cellTypes: AuthorDocumentCellTypes.AuthorDocumentCellType[];
+    cellRenderer: CellVisitor.CellVisitor<React.ReactNode>;
+    cellCommands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
+    insertCommand:
+        | AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard
+        | undefined;
     cellKindTheAuthorIsToAdd: string | null;
     storyTextHighlightsByCellId: Map<
         string,
-        MarkdownEditorStoryTextHighlight[]
+        MarkdownEditor.MarkdownEditorStoryTextHighlight[]
     >;
-    findMatchesByCellId: Map<string, AuthorFileEditorFindMatch[]>;
-    currentFindMatch: AuthorFileEditorFindMatch | null;
+    findMatchesByCellId: Map<
+        string,
+        FindInTheDocument.AuthorFileEditorFindMatch[]
+    >;
+    currentFindMatch: FindInTheDocument.AuthorFileEditorFindMatch | null;
     onStoryTextClicked: (cellId: string, clickedAt: number) => void;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorCellList({
@@ -83,12 +80,14 @@ export function AuthorFileEditorCellList({
         wordsInEverySection,
         suggestions,
     } = renderState;
-    const { selectTheStoryText } = useAuthorFileEditorSelection();
-    const dragAndDrop = useAuthorFileEditorCellDragAndDrop(
-        authorDocument,
-        sendMessagesToVscode,
-    );
-    const listItems = useRef(new Map<string, HTMLLIElement>());
+    const { selectTheStoryText } =
+        AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
+    const dragAndDrop =
+        AuthorFileEditorCellDragAndDrop.useAuthorFileEditorCellDragAndDrop(
+            authorDocument,
+            sendMessagesToVscode,
+        );
+    const listItems = React.useRef(new Map<string, HTMLLIElement>());
     function addListItem(cellId: string, listItem: HTMLLIElement | null) {
         if (listItem === null) {
             return;
@@ -98,12 +97,12 @@ export function AuthorFileEditorCellList({
             listItems.current.delete(cellId);
         };
     }
-    useEffect(() => {
+    React.useEffect(() => {
         const listElement = list.current;
         if (listElement === null) {
             return;
         }
-        const locateableCells: LocateableCells = {
+        const locateableCells: CellZoomController.LocateableCells = {
             locationOfRenderedCell: (cellId) => {
                 const listItem = listItems.current.get(cellId) ?? null;
                 if (listItem === null) {
@@ -113,7 +112,7 @@ export function AuthorFileEditorCellList({
                 return listItemOnScreen.top;
             },
         };
-        const scrollable: Scrollable = {
+        const scrollable: CellZoomController.Scrollable = {
             locationOnScreen: () => {
                 const listOnScreen = listElement.getBoundingClientRect();
                 return listOnScreen.top;
@@ -122,19 +121,27 @@ export function AuthorFileEditorCellList({
                 listElement.scrollTop += distance;
             },
         };
-        CellZoomController.registerLocateableCells(pane, locateableCells);
-        CellZoomController.registerScrollable(pane, scrollable);
+        CellZoomController.CellZoomController.registerLocateableCells(
+            pane,
+            locateableCells,
+        );
+        CellZoomController.CellZoomController.registerScrollable(
+            pane,
+            scrollable,
+        );
         return () => {
-            CellZoomController.unregisterLocateableCells(pane);
-            CellZoomController.unregisterScrollable(pane);
+            CellZoomController.CellZoomController.unregisterLocateableCells(
+                pane,
+            );
+            CellZoomController.CellZoomController.unregisterScrollable(pane);
         };
     }, [pane, list]);
-    const topLevelPlaceIds = useMemo(() => {
+    const topLevelPlaceIds = React.useMemo(() => {
         const topLevelPlaces = authorDocument.places();
         const ids = topLevelPlaces.map((place) => place.uniqueId);
         return new Set(ids);
     }, [authorDocument]);
-    const cellIdsWithASuggestion = useMemo(() => {
+    const cellIdsWithASuggestion = React.useMemo(() => {
         const cellIds = suggestions.map((suggestion) => suggestion.cellId);
         return new Set(cellIds);
     }, [suggestions]);
@@ -143,16 +150,17 @@ export function AuthorFileEditorCellList({
         insertBeforeCellId: string | null,
         paneOfTheMenu: string,
         cellKindHighlighted: string | null = null,
-    ): ReactNode {
+    ): React.ReactNode {
         const cellTypesInThePane = cellTypes.filter(
             (cellType) =>
-                paneHoldingTheKind(cellType.cellKind) === paneOfTheMenu,
+                PaneOfCellKind.paneHoldingTheKind(cellType.cellKind) ===
+                paneOfTheMenu,
         );
         if (cellTypesInThePane.length === 0) {
             return null;
         }
         return (
-            <AuthorFileEditorInsertCellMenu
+            <AuthorFileEditorInsertCellMenu.AuthorFileEditorInsertCellMenu
                 insertCommand={insertCommand}
                 cellTypes={cellTypesInThePane}
                 cellKindHighlighted={cellKindHighlighted}
@@ -165,9 +173,9 @@ export function AuthorFileEditorCellList({
     function gapBefore(
         beforeCellId: string | null,
         paneOfTheGap: string,
-        placeHoldingTheGap: PlaceCell | null,
+        placeHoldingTheGap: PlaceCell.PlaceCell | null,
         cellKindHighlighted: string | null = null,
-    ): ReactNode {
+    ): React.ReactNode {
         const dropZone = dragAndDrop.dropIntoTheGap(
             beforeCellId,
             paneOfTheGap,
@@ -194,7 +202,7 @@ export function AuthorFileEditorCellList({
     }
 
     function classNameOfTheCellOnThePage(
-        cell: Cell,
+        cell: Cell.Cell,
         isAimedAt: boolean,
     ): string | undefined {
         const classNames = [
@@ -210,25 +218,28 @@ export function AuthorFileEditorCellList({
     }
 
     function cellWithItsSuggestion(
-        cell: Cell,
-        cellShown: ReactNode,
-    ): ReactNode {
+        cell: Cell.Cell,
+        cellShown: React.ReactNode,
+    ): React.ReactNode {
         if (!cellIdsWithASuggestion.has(cell.uniqueId)) {
             return cellShown;
         }
         return (
-            <AuthorFileEditorSuggestion
+            <AuthorFileEditorSuggestion.AuthorFileEditorSuggestion
                 cellId={cell.uniqueId}
                 sendMessagesToVscode={sendMessagesToVscode}
             >
                 {cellShown}
-            </AuthorFileEditorSuggestion>
+            </AuthorFileEditorSuggestion.AuthorFileEditorSuggestion>
         );
     }
 
-    function cellWithItsState(cell: Cell, cellDrawn: ReactNode): ReactNode {
+    function cellWithItsState(
+        cell: Cell.Cell,
+        cellDrawn: React.ReactNode,
+    ): React.ReactNode {
         return (
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={cellCommands}
                 runCommand={commands.find(
                     (command) => command.runsCellsOfKind === cell.kind,
@@ -275,22 +286,33 @@ export function AuthorFileEditorCellList({
                 sendMessagesToVscode={sendMessagesToVscode}
             >
                 {cellDrawn}
-            </AuthorFileEditorCellState>
+            </AuthorFileEditorCell.AuthorFileEditorCellState>
         );
     }
 
-    function placesWithinThePlace(place: PlaceCell): ReactNode {
+    function placesWithinThePlace(place: PlaceCell.PlaceCell): React.ReactNode {
         const within = place.children(authorDocument);
         if (within.length === 0 || place.folded) {
             return null;
         }
         const lastWithin = within[within.length - 1];
-        const whatFollowsTheScope = cellFollowing(authorDocument, lastWithin);
+        const whatFollowsTheScope =
+            AuthorFileEditorCellDragAndDrop.cellFollowing(
+                authorDocument,
+                lastWithin,
+            );
         return (
             <ul className="author-file-editor-place-scope">
-                <li>{gapBefore(within[0].uniqueId, METADATA_PANE, place)}</li>
+                <li>
+                    {gapBefore(
+                        within[0].uniqueId,
+                        PaneOfCellKind.METADATA_PANE,
+                        place,
+                    )}
+                </li>
                 {within.map((nested, nestedIndex) => {
-                    const nestedDrawn = nested.accept<ReactNode>(cellRenderer);
+                    const nestedDrawn =
+                        nested.accept<React.ReactNode>(cellRenderer);
                     const nestedShown = cellWithItsState(nested, nestedDrawn);
                     const whatFollowsIt =
                         within[nestedIndex + 1]?.uniqueId ??
@@ -311,7 +333,11 @@ export function AuthorFileEditorCellList({
                         >
                             {cellWithItsSuggestion(nested, nestedShown)}
                             {placesWithinThePlace(nested)}
-                            {gapBefore(whatFollowsIt, METADATA_PANE, place)}
+                            {gapBefore(
+                                whatFollowsIt,
+                                PaneOfCellKind.METADATA_PANE,
+                                place,
+                            )}
                         </li>
                     );
                 })}
@@ -320,12 +346,13 @@ export function AuthorFileEditorCellList({
     }
 
     function cellsInScope(
-        sectionsInScope: CellsInASection<Cell>[],
+        sectionsInScope: StorySections.CellsInASection<Cell.Cell>[],
         whatFollowsTheScope: string | null,
         scopeClassName?: string,
-    ): ReactNode {
+    ): React.ReactNode {
         const sectionsInThePane = sectionsInScope.filter(
-            (section) => paneHoldingTheKind(section.cell.kind) === pane,
+            (section) =>
+                PaneOfCellKind.paneHoldingTheKind(section.cell.kind) === pane,
         );
         return (
             <ul
@@ -350,12 +377,13 @@ export function AuthorFileEditorCellList({
                         whatFollowsTheScope;
                     if (
                         !sectionsInThePane.includes(section) ||
-                        (cell instanceof PlaceCell &&
+                        (cell instanceof PlaceCell.PlaceCell &&
                             !topLevelPlaceIds.has(cell.uniqueId))
                     ) {
                         return null;
                     }
-                    const cellDrawn = cell.accept<ReactNode>(cellRenderer);
+                    const cellDrawn =
+                        cell.accept<React.ReactNode>(cellRenderer);
                     if (cellDrawn === null) {
                         return null;
                     }
@@ -375,10 +403,11 @@ export function AuthorFileEditorCellList({
                             {...dropZone.handlers}
                         >
                             {cellWithItsSuggestion(cell, cellShown)}
-                            {cell instanceof PlaceCell
+                            {cell instanceof PlaceCell.PlaceCell
                                 ? placesWithinThePlace(cell)
                                 : null}
-                            {opensASection(cell.kind) && !cell.folded
+                            {StorySections.opensASection(cell.kind) &&
+                            !cell.folded
                                 ? cellsInScope(
                                       section.within,
                                       whatFollowsTheSection,

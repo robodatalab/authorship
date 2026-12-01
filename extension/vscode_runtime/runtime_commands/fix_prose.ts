@@ -1,19 +1,19 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
-import type { ProseCheckError } from "./check_prose";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
+import type * as CheckProse from "./check_prose";
 
 export const FIX_PROSE = "fixProse";
 
-export class FixProseCommand implements RuntimeCommand {
-    constructor(private readonly error: ProseCheckError) {}
+export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
+    constructor(private readonly error: CheckProse.ProseCheckError) {}
 
     static deserialize(serialized: Record<string, unknown>): FixProseCommand {
-        const error = serialized as unknown as ProseCheckError;
+        const error = serialized as unknown as CheckProse.ProseCheckError;
         const command = new FixProseCommand(error);
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const cell = story.cellWithId(this.error.cellId);
             if (!cell || this.error.correctVersion === "") {

@@ -1,64 +1,60 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellHeaderTitle,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellWords,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    type SendMessagesToVscode,
-} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { PART, PartCell } from "authordoc/cells/part_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as PartCell from "authordoc/cells/part_cell";
 
 interface AuthorFileEditorPartCellProps {
-    cell: PartCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: PartCell.PartCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorPartCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorPartCellProps) {
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Title",
             said: cell.title,
             onSaid: (title) => {
-                const retitled = new PartCell(
+                const retitled = new PartCell.PartCell(
                     title,
                     cell.source,
                     cell.folded,
                     cell.at,
                     cell.uniqueId,
                 );
-                replaceTheCell(sendMessagesToVscode, retitled);
+                SendRuntimeCommands.replaceTheCell(
+                    sendMessagesToVscode,
+                    retitled,
+                );
             },
         },
     ];
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 Part
-                <AuthorFileEditorCellHeaderTitle title={cell.title} />
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellFields fields={fields} />
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter>
-                <AuthorFileEditorCellWords />
-            </AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
+                    title={cell.title}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                    fields={fields}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter>
+                <AuthorFileEditorCell.AuthorFileEditorCellWords />
+            </AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: PART,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: PartCell.PART,
     menuLabel: "Part",
     insertMenuGroup: "secondary",
 });

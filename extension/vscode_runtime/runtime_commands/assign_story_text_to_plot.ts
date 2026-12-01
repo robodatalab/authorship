@@ -1,11 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell, PlotNode } from "authordoc/cells/plot_cell";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ASSIGN_STORY_TEXT_TO_PLOT = "assignStoryTextToPlot";
 
-export class AssignStoryTextToPlotCommand implements RuntimeCommand {
+export class AssignStoryTextToPlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly cellId: string,
@@ -31,16 +31,16 @@ export class AssignStoryTextToPlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
-            const storyWords = new StoryWordsIterator(story);
+            const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
             const wordsAssigned = storyWords.rangeBetween(
                 this.cellId,
                 this.startCharacterOffsetInCell,
                 this.endCharacterOffsetInCell,
             );
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell) || wordsAssigned === null) {
+            if (!(plot instanceof PlotCell.PlotCell) || wordsAssigned === null) {
                 return story;
             }
             if (
@@ -54,7 +54,7 @@ export class AssignStoryTextToPlotCommand implements RuntimeCommand {
                 return story;
             }
             const nodeId = crypto.randomUUID();
-            const nodeAdded = new PlotNode(nodeId, wordsAssigned);
+            const nodeAdded = new PlotCell.PlotNode(nodeId, wordsAssigned);
             const nodes = [...plot.nodes, nodeAdded];
             const plotTold = plot.withNodes(nodes);
             const storyChanged = story.withCell(plotTold);

@@ -1,9 +1,9 @@
-import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import type * as React from "react";
 
 const NARROWEST_PANE_PX = 160;
 
 interface AuthorFileEditorPaneSplitterProps {
-    canvas: RefObject<HTMLDivElement | null>;
+    canvas: React.RefObject<HTMLDivElement | null>;
     onMetadataPaneResized: (width: number) => void;
 }
 
@@ -12,7 +12,7 @@ export function AuthorFileEditorPaneSplitter({
     onMetadataPaneResized,
 }: AuthorFileEditorPaneSplitterProps) {
     function resizeThePanesAsTheSplitterIsDragged(
-        pressed: ReactPointerEvent<HTMLDivElement>,
+        pressed: React.PointerEvent<HTMLDivElement>,
     ): void {
         const canvasDrawn = canvas.current;
         if (!canvasDrawn) {

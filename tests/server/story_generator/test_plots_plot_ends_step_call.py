@@ -1,25 +1,24 @@
 import unittest
-from collections.abc import AsyncIterator
-from unittest.mock import Mock
+import collections.abc
+from unittest import mock
 
-from authordoc.cells.character_cell import CharacterCell
-from authordoc.cells.salient_concept_cell import SalientConceptCell
-from authordoc.storydoc import Document
-from cortexgrid_infer import CompletionChunk
-from server.story_generator.stages.plots import ENDS_INSTRUCTIONS, SECONDARY_CHARACTER_INSTRUCTIONS, Plots
+from authordoc import cells, storydoc
+import cortexgrid_infer
+from server.story_generator import stages
+from server.story_generator.stages import plots
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 class PlotEndsStepCall(unittest.IsolatedAsyncioTestCase):
     async def test_writes_the_ends_into_the_first_and_last_events_of_the_plot(self) -> None:
-        concept = SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
-        document = Document.from_cells([concept, varn])
-        model = Mock()
-        deployment = Mock()
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        document = storydoc.Document.from_cells([concept, varn])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [
             streamed(
@@ -27,14 +26,14 @@ class PlotEndsStepCall(unittest.IsolatedAsyncioTestCase):
                 "4 | mars, the base | Varn | Varn buries her son on Mars."
             ),
         ]
-        lay_out, ends, _, _ = Plots(deployment).run(document)
+        lay_out, ends, _, _ = stages.Plots(deployment).run(document)
         laid_out = await lay_out(document)
 
         with_the_ends = await ends(laid_out)
 
         model.complete.assert_called_once_with(
             [
-                {"role": "system", "content": ENDS_INSTRUCTIONS},
+                {"role": "system", "content": plots.ENDS_INSTRUCTIONS},
                 {"role": "user", "content": "Motherhood: A mother's care.\n\nThe main characters:\n### Varn\nA captain."},
             ],
         )
@@ -56,11 +55,11 @@ class PlotEndsStepCall(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_adds_a_character_the_story_does_not_have_yet_with_a_short_backstory(self) -> None:
-        concept = SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
-        document = Document.from_cells([concept, varn])
-        model = Mock()
-        deployment = Mock()
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        document = storydoc.Document.from_cells([concept, varn])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [
             streamed(
@@ -69,14 +68,14 @@ class PlotEndsStepCall(unittest.IsolatedAsyncioTestCase):
             ),
             streamed("The base's only doctor, who has never delivered a child."),
         ]
-        lay_out, ends, _, _ = Plots(deployment).run(document)
+        lay_out, ends, _, _ = stages.Plots(deployment).run(document)
         laid_out = await lay_out(document)
 
         with_the_ends = await ends(laid_out)
 
         model.complete.assert_called_with(
             [
-                {"role": "system", "content": SECONDARY_CHARACTER_INSTRUCTIONS},
+                {"role": "system", "content": plots.SECONDARY_CHARACTER_INSTRUCTIONS},
                 {"role": "user", "content": "The character: Dr Okafor\n\nThe event:\nDr Okafor delivers Varn's son."},
             ],
         )

@@ -1,20 +1,15 @@
-from collections.abc import AsyncIterator
-from pathlib import Path
+import collections.abc
+import pathlib
 import tempfile
 import asyncio
 import unittest
 from unittest import mock
 
-from cortexgrid_infer import CompletionChunk
-from fastapi.testclient import TestClient
+import cortexgrid_infer
+import fastapi.testclient
 
-from server.api import app
-from server.jobs import Job, ParallelJobsManager
-from authordoc.storydoc import Document
-from authordoc import storydoc
-from authordoc.cells.chapter_cell import ChapterCell
-from authordoc.cells.markdown_cell import MarkdownCell
-from authordoc.cells.title_page_cell import TitlePageCell
+from server import api, jobs
+from authordoc import cells, storydoc
 
 
 DEFAULT_REPLY = (
@@ -22,8 +17,8 @@ DEFAULT_REPLY = (
 )
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 def build_fake_completion_model(reply: str = DEFAULT_REPLY) -> mock.MagicMock:
@@ -38,8 +33,8 @@ def build_fake_deployment(model: mock.MagicMock) -> mock.MagicMock:
     return deployment
 
 
-def run_the_job_started() -> Job:
-    job = app.state.jobs.start.call_args.args[0]
+def run_the_job_started() -> jobs.Job:
+    job = api.app.state.jobs.start.call_args.args[0]
     executing = job.execute()
     asyncio.run(executing)
     return job
@@ -61,27 +56,27 @@ class FixStyle(unittest.TestCase):
         super().setUp()
         self._dir = tempfile.TemporaryDirectory()
         self.addCleanup(self._dir.cleanup)
-        self.document = Path(self._dir.name) / f"story{storydoc.EXTENSION}"
-        self.written = Document.from_cells(
+        self.document = pathlib.Path(self._dir.name) / f"story{storydoc.EXTENSION}"
+        self.written = storydoc.Document.from_cells(
             [
-                TitlePageCell(title="Veriona"),
-                ChapterCell("One"),
-                MarkdownCell(_unique_id="lantern", source="The lantern had gone out."),
-                ChapterCell("Two"),
-                MarkdownCell(_unique_id="door", source="The door stood open."),
+                cells.TitlePageCell(title="Veriona"),
+                cells.ChapterCell("One"),
+                cells.MarkdownCell(_unique_id="lantern", source="The lantern had gone out."),
+                cells.ChapterCell("Two"),
+                cells.MarkdownCell(_unique_id="door", source="The door stood open."),
             ]
         ).text
         self.document.write_text(self.written, encoding="utf-8")
-        app.state.jobs = mock.create_autospec(ParallelJobsManager, instance=True)
+        api.app.state.jobs = mock.create_autospec(jobs.ParallelJobsManager, instance=True)
 
         # About as long as the sections it replaces, and ending where a sentence
         # ends. A stub any shorter is refused by the checks that keep a chapter
         # cut off mid-answer out of the document, which is as it should be.
         self.model = build_fake_completion_model(CORRECTED)
-        app.state.style_deployment = build_fake_deployment(self.model)
+        api.app.state.style_deployment = build_fake_deployment(self.model)
 
-    def start(self) -> Job:
-        started = TestClient(app).post(
+    def start(self) -> jobs.Job:
+        started = fastapi.testclient.TestClient(api.app).post(
             "/fix/style",
             json={"path": str(self.document), "text": self.document.read_text()},
         )
@@ -120,8 +115,8 @@ class FixStyle(unittest.TestCase):
         self.assertIn("mid-sentence", snapshot["leftAlone"][0]["why"])
 
     def test_asking_after_a_job_nobody_started_is_a_miss(self) -> None:
-        app.state.jobs.get.return_value = None
-        client = TestClient(app)
+        api.app.state.jobs.get.return_value = None
+        client = fastapi.testclient.TestClient(api.app)
         response = client.get("/fix/style/status", params={"id": "nothing"})
         self.assertEqual(response.status_code, 404)
 
@@ -129,7 +124,7 @@ class FixStyle(unittest.TestCase):
         self,
     ) -> None:
         self.document.write_text(
-            Document.from_cells([ChapterCell("One")]).text, encoding="utf-8"
+            storydoc.Document.from_cells([cells.ChapterCell("One")]).text, encoding="utf-8"
         )
         with self.assertRaisesRegex(ValueError, "no prose"):
             self.start()

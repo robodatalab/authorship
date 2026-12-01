@@ -2,23 +2,24 @@ from __future__ import annotations
 
 import html
 import uuid
-from collections.abc import Callable
-from dataclasses import dataclass
+import collections.abc
+import dataclasses
 
-from authordoc import cells
-from authordoc.story_sections import CellsInASection
+from authordoc import cells, story_sections
 
-from server.publishing.epub_items.epub_chapter import EpubChapter
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
-from server.publishing.epub_items.epub_part_page import EpubPartPage
+from server.publishing.epub_items import (
+    epub_chapter,
+    epub_item,
+    epub_metadata,
+    epub_part_page,
+)
 from server.publishing import tools
 
 CONTENTS_PAGE_ID = "contents"
 CONTENTS_TITLE = "Contents"
 
 
-@dataclass
+@dataclasses.dataclass
 class TableOfContentsEntry:
     title: str
     filename: str
@@ -26,8 +27,8 @@ class TableOfContentsEntry:
 
 
 def build_table_of_contents_entries(
-    sections: list[CellsInASection],
-    page_by_cell_id: dict[str, EpubChapter | EpubPartPage],
+    sections: list[story_sections.CellsInASection],
+    page_by_cell_id: dict[str, epub_chapter.EpubChapter | epub_part_page.EpubPartPage],
 ) -> list[TableOfContentsEntry]:
     entries: list[TableOfContentsEntry] = []
     for section in sections:
@@ -44,7 +45,7 @@ def build_table_of_contents_entries(
 
 
 def render_table_of_contents_items(
-    entries: list[TableOfContentsEntry], indent: str, escape_text: Callable[[str], str]
+    entries: list[TableOfContentsEntry], indent: str, escape_text: collections.abc.Callable[[str], str]
 ) -> str:
     lines = []
     for entry in entries:
@@ -87,7 +88,7 @@ def table_of_contents_depth(entries: list[TableOfContentsEntry]) -> int:
     )
 
 
-class EpubTableOfContents(EpubItem):
+class EpubTableOfContents(epub_item.EpubItem):
     def __init__(self, entries: list[TableOfContentsEntry], has_contents_page: bool, book_id: uuid.UUID, book_title: str, language: str) -> None:
         self.entries = entries
         self.has_contents_page = has_contents_page
@@ -98,10 +99,10 @@ class EpubTableOfContents(EpubItem):
     @classmethod
     def create(
         cls,
-        sections: list[CellsInASection],
-        page_by_cell_id: dict[str, EpubChapter | EpubPartPage],
+        sections: list[story_sections.CellsInASection],
+        page_by_cell_id: dict[str, epub_chapter.EpubChapter | epub_part_page.EpubPartPage],
         has_contents_page: bool,
-        metadata: EpubMetadata,
+        metadata: epub_metadata.EpubMetadata,
     ) -> EpubTableOfContents:
         entries = build_table_of_contents_entries(sections, page_by_cell_id)
         table_of_contents = cls(

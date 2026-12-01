@@ -1,14 +1,13 @@
-import type { AuthorDocumentCellType } from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import type { SendMessagesToVscode } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { invokeAuthorDocumentCommand } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
+import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 
 interface AuthorFileEditorInsertCellMenuButtonProps {
-    insertCommand: WebviewAuthorDocumentCommandCard;
-    cellType: AuthorDocumentCellType;
+    insertCommand: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard;
+    cellType: AuthorDocumentCellTypes.AuthorDocumentCellType;
     isHighlighted: boolean;
     insertBeforeCellId: string | null;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorInsertCellMenuButton({
@@ -29,7 +28,7 @@ export function AuthorFileEditorInsertCellMenuButton({
             }
             title={`Add a ${kindAdded} section here`}
             onClick={() =>
-                invokeAuthorDocumentCommand(
+                SendRuntimeCommands.invokeAuthorDocumentCommand(
                     sendMessagesToVscode,
                     insertCommand.commandName,
                     {

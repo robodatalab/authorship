@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import re
 
-from authordoc.cells.plot_cell import PlotEdge, PlotNode
-from authordoc.iterators.story_words_iterator import StoryWordsIterator
-from authordoc.storydoc import Document
+from authordoc import cells, storydoc
+from authordoc.iterators import story_words_iterator
 import cortexgrid
-from cortexgrid_infer import CompletingModel
-from server.story_generator.stage import Stage, StageStep
+import cortexgrid_infer
+from server.story_generator import stage
 
 CHOICES_INSTRUCTIONS = """You write the choices that end one scene of an interactive story. You are the story's narrator and its only witness: you never take part in what happens and never mention yourself.
 
@@ -27,17 +26,17 @@ def _parse_choices_returned_by_llm(written: str) -> list[str]:
     return choices
 
 
-class ChoicesStep(StageStep):
+class ChoicesStep(stage.StageStep):
     """The choices one scene ends with: one for each edge leaving its events."""
 
-    def __init__(self, scene_cell_id: str, edges: list[PlotEdge], model: CompletingModel) -> None:
+    def __init__(self, scene_cell_id: str, edges: list[cells.PlotEdge], model: cortexgrid_infer.CompletingModel) -> None:
         self._scene_cell_id = scene_cell_id
         self._edges = edges
         self._model = model
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         scene_cell = document.cell_with_id(self._scene_cell_id)
-        story_words = StoryWordsIterator(document)
+        story_words = story_words_iterator.StoryWordsIterator(document)
         could_happen = []
         for number, edge in enumerate(self._edges, start=1):
             plot = document.get_plot_of_edge(edge)
@@ -61,23 +60,23 @@ class ChoicesStep(StageStep):
         return document_with_the_choices
 
 
-class Choices(Stage):
+class Choices(stage.Stage):
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel]) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel]) -> None:
         self._deployment = deployment
 
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
-        story_words = StoryWordsIterator(document)
-        events_of_scene: dict[tuple[str, str], list[PlotNode]] = {}
+        story_words = story_words_iterator.StoryWordsIterator(document)
+        events_of_scene: dict[tuple[str, str], list[cells.PlotNode]] = {}
         for plot in document.plots():
             for event in plot.nodes:
                 events = events_of_scene.setdefault((event.timestamp, event.place_id), [])
                 events.append(event)
 
-        choices_steps: list[StageStep] = []
+        choices_steps: list[stage.StageStep] = []
         for events in events_of_scene.values():
-            edges: list[PlotEdge] = []
+            edges: list[cells.PlotEdge] = []
             for event in events:
                 plot = document.get_plot_of_node(event)
                 outbound = plot.outbound_edges(event)

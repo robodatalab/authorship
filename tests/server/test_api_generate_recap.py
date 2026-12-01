@@ -1,21 +1,15 @@
-from collections.abc import AsyncIterator
-from pathlib import Path
+import collections.abc
+import pathlib
 import tempfile
 import asyncio
 import unittest
 from unittest import mock
 
-from cortexgrid_infer import CompletionChunk
-from fastapi.testclient import TestClient
+import cortexgrid_infer
+import fastapi.testclient
 
-from server.api import app
-from server.jobs import Job, ParallelJobsManager
-from authordoc.storydoc import Document
-from authordoc import storydoc
-from authordoc.cells.chapter_cell import ChapterCell
-from authordoc.cells.markdown_cell import MarkdownCell
-from authordoc.cells.recap_cell import RECAP, RecapCell
-from authordoc.cells.title_page_cell import TitlePageCell
+from server import api, jobs
+from authordoc import cells, storydoc
 
 
 DEFAULT_REPLY = (
@@ -23,8 +17,8 @@ DEFAULT_REPLY = (
 )
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 def build_fake_completion_model(reply: str = DEFAULT_REPLY) -> mock.MagicMock:
@@ -39,8 +33,8 @@ def build_fake_deployment(model: mock.MagicMock) -> mock.MagicMock:
     return deployment
 
 
-def run_the_job_started() -> Job:
-    job = app.state.jobs.start.call_args.args[0]
+def run_the_job_started() -> jobs.Job:
+    job = api.app.state.jobs.start.call_args.args[0]
     executing = job.execute()
     asyncio.run(executing)
     return job
@@ -58,14 +52,14 @@ class GenerateRecap(unittest.TestCase):
         super().setUp()
         self._dir = tempfile.TemporaryDirectory()
         self.addCleanup(self._dir.cleanup)
-        self.folder = Path(self._dir.name)
+        self.folder = pathlib.Path(self._dir.name)
         self.document = self.folder / f"story{storydoc.EXTENSION}"
-        Document.from_cells(
+        storydoc.Document.from_cells(
             [
-                TitlePageCell(title="Veriona III"),
-                RecapCell(documents="a.author, b.author"),
-                ChapterCell("One"),
-                MarkdownCell("The road ended at a gate."),
+                cells.TitlePageCell(title="Veriona III"),
+                cells.RecapCell(documents="a.author, b.author"),
+                cells.ChapterCell("One"),
+                cells.MarkdownCell("The road ended at a gate."),
             ],
             self.document,
         ).save()
@@ -74,28 +68,28 @@ class GenerateRecap(unittest.TestCase):
             ("a.author", "Veriona", "The lantern had gone out."),
             ("b.author", "Veriona II", "The door stood open."),
         ]:
-            Document.from_cells(
+            storydoc.Document.from_cells(
                 [
-                    TitlePageCell(title=title),
-                    ChapterCell("One"),
-                    MarkdownCell(prose),
+                    cells.TitlePageCell(title=title),
+                    cells.ChapterCell("One"),
+                    cells.MarkdownCell(prose),
                 ],
                 self.folder / name,
             ).save()
 
         def _restore_model():
-            app.state.causal_deployment = None
+            api.app.state.causal_deployment = None
 
         self.addCleanup(_restore_model)
 
         self.model = build_fake_completion_model(
             reply="She has lost her name."
         )
-        app.state.causal_deployment = build_fake_deployment(self.model)
-        app.state.jobs = mock.create_autospec(ParallelJobsManager, instance=True)
+        api.app.state.causal_deployment = build_fake_deployment(self.model)
+        api.app.state.jobs = mock.create_autospec(jobs.ParallelJobsManager, instance=True)
 
     def start(self, *documents: str):
-        return TestClient(app).post(
+        return fastapi.testclient.TestClient(api.app).post(
             "/generate/recap",
             json={
                 "path": str(self.document),
@@ -112,7 +106,7 @@ class GenerateRecap(unittest.TestCase):
         self.assertEqual(
             job.snapshot(),
             {
-                "kind": RECAP,
+                "kind": cells.RECAP,
                 "text": "She has lost her name.",
                 "progress": {"written": 2, "chapters": 2},
             },
@@ -123,7 +117,7 @@ class GenerateRecap(unittest.TestCase):
         # asked — so the editor is told which cell the answer belongs in.
         self.start("a.author")
         job = run_the_job_started()
-        self.assertEqual(job.snapshot()["kind"], RECAP)
+        self.assertEqual(job.snapshot()["kind"], cells.RECAP)
 
     def test_the_documents_are_named_beside_the_one_that_asks(self) -> None:
         # A relative path is what the section carries, so the story survives being
@@ -149,23 +143,23 @@ class GenerateRecap(unittest.TestCase):
 
     def test_hands_back_what_the_job_reported(self) -> None:
         self.start("a.author")
-        app.state.jobs.get.return_value = app.state.jobs.start.call_args.args[0]
-        app.state.jobs.reported.return_value = {
+        api.app.state.jobs.get.return_value = api.app.state.jobs.start.call_args.args[0]
+        api.app.state.jobs.reported.return_value = {
             "running": True,
             "error": None,
-            "kind": RECAP,
+            "kind": cells.RECAP,
             "text": "",
             "progress": {"written": 1, "chapters": 1},
         }
 
-        response = TestClient(app).get("/generate/recap/status", params={"id": str(self.document)})
+        response = fastapi.testclient.TestClient(api.app).get("/generate/recap/status", params={"id": str(self.document)})
 
         self.assertEqual(
             response.json(),
             {
                 "running": True,
                 "error": None,
-                "kind": RECAP,
+                "kind": cells.RECAP,
                 "text": "",
                 "progress": {"written": 1, "chapters": 1},
             },

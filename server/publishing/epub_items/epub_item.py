@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
+import abc
 
 from server.publishing import tools
 
 
-class EpubItem(ABC):
-    @abstractmethod
+class EpubItem(abc.ABC):
+    @abc.abstractmethod
     def export(self, epub_writer: tools.EpubWriter) -> None: ...

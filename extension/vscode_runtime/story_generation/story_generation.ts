@@ -1,4 +1,4 @@
-import type { ServerJob } from "../server/jobs";
+import type * as Jobs from "../server/jobs";
 
 // The cells of a kind, in the editor's metadata pane.
 export interface StoryGenerationCellsShown {
@@ -50,7 +50,7 @@ export interface StoryGenerationWorkflowStage {
     done: boolean;
 }
 
-export interface StoryGenerationStageJob extends ServerJob {
+export interface StoryGenerationStageJob extends Jobs.ServerJob {
     progress: { steps: StoryGenerationStage[] };
     story: string | null;
 }

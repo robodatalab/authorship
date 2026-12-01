@@ -1,7 +1,6 @@
 import unittest
 
-from server.writing_tools import grammar_check
-from server.writing_tools.prose_check import Passage
+from server.writing_tools import grammar_check, prose_check
 
 
 def lines(text: str) -> list[tuple[int, str]]:
@@ -10,7 +9,7 @@ def lines(text: str) -> list[tuple[int, str]]:
 
 def segments(text: str) -> list[str]:
     """The runs the model would be asked about, as strings."""
-    passage = Passage(lines(text))
+    passage = prose_check.Passage(lines(text))
     return [passage.text[at:end] for at, end in grammar_check._sentences_to_ask_about(passage)]
 
 
@@ -138,12 +137,12 @@ class Segmenting(unittest.TestCase):
             self.assertRegex(one, "[A-Za-z]", repr(one))
 
     def test_segments_stay_in_the_order_they_were_written(self) -> None:
-        passage = Passage(lines('"One." she said.\n"Two." he said.'))
+        passage = prose_check.Passage(lines('"One." she said.\n"Two." he said.'))
         found = grammar_check._sentences_to_ask_about(passage)
         self.assertEqual(found, sorted(found))
 
     def test_segments_never_overlap(self) -> None:
-        passage = Passage(lines('"Hello," she said. "Come in," he answered.'))
+        passage = prose_check.Passage(lines('"Hello," she said. "Come in," he answered.'))
         found = grammar_check._sentences_to_ask_about(passage)
         for (_, end), (at, _) in zip(found, found[1:]):
             self.assertLessEqual(end, at)

@@ -13,11 +13,11 @@ concepts of its events' plots, merged between the concepts' markers; and the
 choices that end the scenes come after them. Last, the story is played as the
 benchmark plays it, to check that it does what the benchmark needs of it."""
 
-from collections.abc import Callable
+import collections.abc
 
 import cortexgrid
-from cortexgrid_infer import CompletingModel
-from server.story_generator.stage import Stage
+import cortexgrid_infer
+from server.story_generator import stage
 from server.story_generator.stages.choices import Choices
 from server.story_generator.stages.concepts import Concepts
 from server.story_generator.stages.mesh import Mesh
@@ -25,7 +25,7 @@ from server.story_generator.stages.plots import Plots
 from server.story_generator.stages.scenes import Scenes
 from server.story_generator.stages.validity import Validity
 
-STAGES_BY_NAME: dict[str, Callable[[cortexgrid.Deployment[CompletingModel]], Stage]] = {
+STAGES_BY_NAME: dict[str, collections.abc.Callable[[cortexgrid.Deployment[cortexgrid_infer.CompletingModel]], stage.Stage]] = {
     "concepts": Concepts,
     "plots": Plots,
     "mesh": Mesh,

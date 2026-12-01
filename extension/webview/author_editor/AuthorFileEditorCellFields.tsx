@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import * as React from "react";
 import "./AuthorFileEditorCellFields.css";
 
 export interface AuthorFileEditorCellField {
@@ -76,7 +76,7 @@ function AuthorFileEditorCellFieldBox({
     multiline,
     onSaid,
 }: AuthorFileEditorCellFieldBoxProps) {
-    const [beingTyped, setBeingTyped] = useState<string | null>(null);
+    const [beingTyped, setBeingTyped] = React.useState<string | null>(null);
 
     const boxProps = {
         className,
@@ -85,7 +85,7 @@ function AuthorFileEditorCellFieldBox({
         onFocus: () => setBeingTyped(said),
         onBlur: () => setBeingTyped(null),
         onChange: (
-            event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+            event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
         ) => {
             setBeingTyped(event.currentTarget.value);
             onSaid(event.currentTarget.value);

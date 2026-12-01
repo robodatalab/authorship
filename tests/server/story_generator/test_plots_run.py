@@ -1,25 +1,24 @@
 import unittest
-from collections.abc import AsyncIterator
-from unittest.mock import Mock
+import collections.abc
+from unittest import mock
 
-from authordoc.cells.character_cell import CharacterCell
-from authordoc.cells.salient_concept_cell import SalientConceptCell
-from authordoc.storydoc import Document
-from cortexgrid_infer import CompletionChunk
-from server.story_generator.stages.plots import IN_BETWEEN_INSTRUCTIONS, Plots
+from authordoc import cells, storydoc
+import cortexgrid_infer
+from server.story_generator import stages
+from server.story_generator.stages import plots
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 class PlotsRun(unittest.IsolatedAsyncioTestCase):
     async def test_the_events_between_the_ends_are_written_halfway_between_written_events(self) -> None:
-        concept = SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
-        document = Document.from_cells([concept, varn])
-        model = Mock()
-        deployment = Mock()
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        document = storydoc.Document.from_cells([concept, varn])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [
             streamed(
@@ -30,7 +29,7 @@ class PlotsRun(unittest.IsolatedAsyncioTestCase):
             streamed("3 | mars, the base | Varn | Varn gives birth on Mars."),
         ]
 
-        lay_out, ends, second_event, third_event = Plots(deployment).run(document)
+        lay_out, ends, second_event, third_event = stages.Plots(deployment).run(document)
         laid_out = await lay_out(document)
         with_the_ends = await ends(laid_out)
         with_the_second_event = await second_event(with_the_ends)
@@ -38,7 +37,7 @@ class PlotsRun(unittest.IsolatedAsyncioTestCase):
 
         model.complete.assert_called_with(
             [
-                {"role": "system", "content": IN_BETWEEN_INSTRUCTIONS},
+                {"role": "system", "content": plots.IN_BETWEEN_INSTRUCTIONS},
                 {
                     "role": "user",
                     "content": "Motherhood: A mother's care.\n\n"
@@ -67,15 +66,15 @@ class PlotsRun(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plot.concepts(with_every_event), [concept])
 
     async def test_every_plot_follows_the_main_characters_of_its_concept(self) -> None:
-        motherhood = SalientConceptCell("Motherhood", [], "", False, None, "k1")
-        war = SalientConceptCell("War", [], "", False, None, "k2")
-        varn = CharacterCell("Varn", "", False, None, "v1", ["k1", "k2"])
-        dax = CharacterCell("Dax", "", False, None, "x1", ["k2"])
-        lia = CharacterCell("Lia", "", False, None, "d1")
-        document = Document.from_cells([motherhood, war, varn, dax, lia])
-        deployment = Mock()
+        motherhood = cells.SalientConceptCell("Motherhood", [], "", False, None, "k1")
+        war = cells.SalientConceptCell("War", [], "", False, None, "k2")
+        varn = cells.CharacterCell("Varn", "", False, None, "v1", ["k1", "k2"])
+        dax = cells.CharacterCell("Dax", "", False, None, "x1", ["k2"])
+        lia = cells.CharacterCell("Lia", "", False, None, "d1")
+        document = storydoc.Document.from_cells([motherhood, war, varn, dax, lia])
+        deployment = mock.Mock()
 
-        lay_out, *_ = Plots(deployment).run(document)
+        lay_out, *_ = stages.Plots(deployment).run(document)
         laid_out = await lay_out(document)
 
         plot_of_motherhood, plot_of_war = laid_out.plots()
@@ -85,11 +84,11 @@ class PlotsRun(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_every_place_the_events_name_is_added_once(self) -> None:
-        concept = SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
-        document = Document.from_cells([concept, varn])
-        model = Mock()
-        deployment = Mock()
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        document = storydoc.Document.from_cells([concept, varn])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [
             streamed(
@@ -100,7 +99,7 @@ class PlotsRun(unittest.IsolatedAsyncioTestCase):
             streamed("3 | mars, the base | Varn | Varn gives birth on Mars."),
         ]
 
-        lay_out, ends, second_event, third_event = Plots(deployment).run(document)
+        lay_out, ends, second_event, third_event = stages.Plots(deployment).run(document)
         laid_out = await lay_out(document)
         with_the_ends = await ends(laid_out)
         with_the_second_event = await second_event(with_the_ends)

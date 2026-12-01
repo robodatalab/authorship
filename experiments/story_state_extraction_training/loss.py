@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import dataclasses
 
 import torch
 
 SURFACE_STEEPNESS = 50.0
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class ConceptEmbeddings:
     abstract: torch.Tensor
     related_examples: torch.Tensor

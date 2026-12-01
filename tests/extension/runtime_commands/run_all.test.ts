@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { RunAllCommand } from "../../../extension/vscode_runtime/runtime_commands/run_all";
-import { BlurbCell } from "authordoc/cells/blurb_cell";
-import { forgetWhatTheEditorDid, openStory } from "./open_story";
+import * as RunAll from "../../../extension/vscode_runtime/runtime_commands/run_all";
+import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as OpenStory from "./open_story";
 
 const A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS = `
 <!-- cell: blurb id="b1" -->
@@ -51,69 +52,79 @@ function blurbsAsked(asked: string[]): number {
     return asked.filter((url) => url.endsWith("/generate/blurb")).length;
 }
 
-beforeEach(forgetWhatTheEditorDid);
-afterEach(() => vi.unstubAllGlobals());
+Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("RunAllCommand — runs every cell that writes itself", () => {
-    it("writes each of them and leaves the others alone", async () => {
+Vitest.describe("RunAllCommand — runs every cell that writes itself", () => {
+    Vitest.it("writes each of them and leaves the others alone", async () => {
         const asked = serverThatWritesEveryBlurb();
-        const session = openStory(
+        const session = OpenStory.openStory(
             A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
         );
 
-        await new RunAllCommand().invoke(session);
+        await new RunAll.RunAllCommand().invoke(session);
 
-        expect(blurbsAsked(asked)).toBe(2);
-        expect(session.document.cellWithId("b1")?.source).toBe(
+        Vitest.expect(blurbsAsked(asked)).toBe(2);
+        Vitest.expect(session.document.cellWithId("b1")?.source).toBe(
             "A woman loses her name.",
         );
-        expect(session.document.cellWithId("b2")?.source).toBe(
+        Vitest.expect(session.document.cellWithId("b2")?.source).toBe(
             "A woman loses her name.",
         );
-        expect(session.document.cellWithId("toc")?.source).toBe("1. One");
-        expect(session.document.cellWithId("c2")?.source).toBe(
+        Vitest.expect(session.document.cellWithId("toc")?.source).toBe(
+            "1. One",
+        );
+        Vitest.expect(session.document.cellWithId("c2")?.source).toBe(
             "She saw the door.",
         );
     });
 
-    it("runs nothing at all when no cell writes itself", async () => {
+    Vitest.it("runs nothing at all when no cell writes itself", async () => {
         const asked = serverThatWritesEveryBlurb();
-        const session = openStory(
+        const session = OpenStory.openStory(
             '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
         );
 
-        await new RunAllCommand().invoke(session);
+        await new RunAll.RunAllCommand().invoke(session);
 
-        expect(asked).toEqual([]);
+        Vitest.expect(asked).toEqual([]);
     });
 });
 
-describe("RunAllCommand — while it runs", () => {
-    it("leaves a cell the author added afterwards for another run", async () => {
-        const session = openStory(
-            A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
-        );
-        const asked = serverThatWritesEveryBlurb(() =>
-            session.changeTheDocument((story) => {
-                const tableOfContentsAt = story.cells.findIndex(
-                    (cell) => cell.uniqueId === "toc",
-                );
-                const blurbAdded = new BlurbCell("", false, null, "b3");
-                const cells = [...story.cells];
-                cells.splice(tableOfContentsAt, 0, blurbAdded);
-                const storyWithTheBlurb = story.withCells(cells);
-                return storyWithTheBlurb;
-            }),
-        );
+Vitest.describe("RunAllCommand — while it runs", () => {
+    Vitest.it(
+        "leaves a cell the author added afterwards for another run",
+        async () => {
+            const session = OpenStory.openStory(
+                A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
+            );
+            const asked = serverThatWritesEveryBlurb(() =>
+                session.changeTheDocument((story) => {
+                    const tableOfContentsAt = story.cells.findIndex(
+                        (cell) => cell.uniqueId === "toc",
+                    );
+                    const blurbAdded = new BlurbCell.BlurbCell(
+                        "",
+                        false,
+                        null,
+                        "b3",
+                    );
+                    const cells = [...story.cells];
+                    cells.splice(tableOfContentsAt, 0, blurbAdded);
+                    const storyWithTheBlurb = story.withCells(cells);
+                    return storyWithTheBlurb;
+                }),
+            );
 
-        await new RunAllCommand().invoke(session);
+            await new RunAll.RunAllCommand().invoke(session);
 
-        expect(blurbsAsked(asked)).toBe(2);
-        expect(session.document.cellWithId("b3")?.source).toBe("");
-    });
+            Vitest.expect(blurbsAsked(asked)).toBe(2);
+            Vitest.expect(session.document.cellWithId("b3")?.source).toBe("");
+        },
+    );
 
-    it("passes over a cell the author deleted afterwards", async () => {
-        const session = openStory(
+    Vitest.it("passes over a cell the author deleted afterwards", async () => {
+        const session = OpenStory.openStory(
             A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
         );
         const asked = serverThatWritesEveryBlurb(() =>
@@ -126,10 +137,12 @@ describe("RunAllCommand — while it runs", () => {
             }),
         );
 
-        await new RunAllCommand().invoke(session);
+        await new RunAll.RunAllCommand().invoke(session);
 
-        expect(blurbsAsked(asked)).toBe(1);
-        expect(session.document.cellWithId("b2")).toBeUndefined();
-        expect(session.document.cellWithId("toc")?.source).toBe("1. One");
+        Vitest.expect(blurbsAsked(asked)).toBe(1);
+        Vitest.expect(session.document.cellWithId("b2")).toBeUndefined();
+        Vitest.expect(session.document.cellWithId("toc")?.source).toBe(
+            "1. One",
+        );
     });
 });

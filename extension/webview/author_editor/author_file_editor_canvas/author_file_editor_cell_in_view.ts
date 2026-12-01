@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-import type { RefObject } from "react";
-import type { Cell } from "authordoc/cells/cell";
-import type { CellsInASection } from "authordoc/story_sections";
+import * as React from "react";
+import type * as Cell from "authordoc/cells/cell";
+import type * as StorySections from "authordoc/story_sections";
 
 function theInnermostCellInView(
-    sections: CellsInASection<Cell>[],
+    sections: StorySections.CellsInASection<Cell.Cell>[],
     cellIdsInView: Set<string>,
 ): string | undefined {
     const first = sections.find((section) =>
@@ -20,12 +19,12 @@ function theInnermostCellInView(
 }
 
 export function useAuthorFileEditorCellInView(
-    cellsOnThePage: RefObject<HTMLUListElement | null>,
-    sections: CellsInASection<Cell>[],
+    cellsOnThePage: React.RefObject<HTMLUListElement | null>,
+    sections: StorySections.CellsInASection<Cell.Cell>[],
 ): string | undefined {
-    const [cellIdInView, setCellIdInView] = useState<string>();
+    const [cellIdInView, setCellIdInView] = React.useState<string>();
 
-    useEffect(() => {
+    React.useEffect(() => {
         const scrolled = cellsOnThePage.current;
         if (!scrolled) {
             return;

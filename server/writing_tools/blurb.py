@@ -14,12 +14,12 @@ tool that reads a book rather than for this one.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import collections.abc
 
-from cortexgrid_infer import CompletingModel
+import cortexgrid_infer
 
-from authordoc.iterators.chapters_iterator import ChaptersIterator
-from authordoc.storydoc import Document
+from authordoc.iterators import chapters_iterator
+from authordoc import storydoc
 
 # A blurb that runs longer than this has stopped being a blurb.
 BLURB_TOKENS = 320
@@ -35,9 +35,9 @@ BLURB_INSTRUCTION = (
 
 
 async def write_blurb(
-    model: CompletingModel,
-    document: Document,
-    progress: Callable[[int, int], None] = lambda written, chapters: None,
+    model: cortexgrid_infer.CompletingModel,
+    document: storydoc.Document,
+    progress: collections.abc.Callable[[int, int], None] = lambda written, chapters: None,
 ) -> str:
     """The story's blurb, written a chapter at a time.
 
@@ -51,7 +51,7 @@ async def write_blurb(
     """
     chapters = [
         (title, chapter_lines.text())
-        for title, chapter_lines in ChaptersIterator(document)
+        for title, chapter_lines in chapters_iterator.ChaptersIterator(document)
     ]
     if not chapters:
         raise ValueError("There is no story there to write a blurb for.")

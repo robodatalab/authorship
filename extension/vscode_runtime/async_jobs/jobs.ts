@@ -1,4 +1,4 @@
-import { fetchFromServer } from "../server/fetch";
+import * as Fetch from "../server/fetch";
 
 const MILLISECONDS_BETWEEN_POLLS = 400;
 
@@ -11,7 +11,7 @@ export async function startServerJob(
     route: string,
     requestBody: unknown,
 ): Promise<string> {
-    return (await fetchFromServer<{ id: string }>(route, requestBody)).id;
+    return (await Fetch.fetchFromServer<{ id: string }>(route, requestBody)).id;
 }
 
 export async function awaitServerJob<Job extends ServerJob>(
@@ -25,7 +25,7 @@ export async function awaitServerJob<Job extends ServerJob>(
         );
         let job: Job;
         try {
-            job = await fetchFromServer<Job>(
+            job = await Fetch.fetchFromServer<Job>(
                 `${route}?id=${encodeURIComponent(jobId)}`,
             );
         } catch {

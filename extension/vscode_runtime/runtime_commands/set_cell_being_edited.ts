@@ -1,9 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const SET_CELL_BEING_EDITED = "editing";
 
-export class SetCellBeingEditedCommand implements RuntimeCommand {
+export class SetCellBeingEditedCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(private readonly cellId: string | null) {}
 
     static deserialize(
@@ -14,7 +16,7 @@ export class SetCellBeingEditedCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.theAuthorIsEditingTheCell(this.cellId);
     }
 }

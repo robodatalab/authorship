@@ -1,14 +1,9 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import type { RuntimeCommand } from "./runtime_command";
-import {
-    askedBeforeBinding,
-    cellsWithMissingCellsAppended,
-    saidAfterLayingOut,
-    type BookLayoutReport,
-} from "../publish/book_layout_report";
-import { fetchFromServer } from "../server/fetch";
+import type * as RuntimeCommand from "./runtime_command";
+import * as BookLayoutReport from "../publish/book_layout_report";
+import * as Fetch from "../server/fetch";
 
 function fileNameOf(file: vscode.Uri): string {
     return file.path.split("/").pop() ?? file.path;
@@ -20,22 +15,22 @@ function whatWentWrong(failure: unknown): string {
 
 export const EXPORT_EPUB = "exportEpub";
 
-export class ExportEpubCommand implements RuntimeCommand {
+export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
     static deserialize(): ExportEpubCommand {
         const command = new ExportEpubCommand();
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): Promise<void> {
         await this.bindTheBook(session, false);
     }
 
     private async bindTheBook(
-        session: AuthorFileEditorSession,
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
         bindWhateverIsThere: boolean,
     ): Promise<void> {
         try {
-            const report = await fetchFromServer<BookLayoutReport>(
+            const report = await Fetch.fetchFromServer<BookLayoutReport.BookLayoutReport>(
                 "/export/epub",
                 {
                     path: session.document.path,
@@ -58,11 +53,11 @@ export class ExportEpubCommand implements RuntimeCommand {
     }
 
     private async askWhatToDoAboutIt(
-        session: AuthorFileEditorSession,
-        report: BookLayoutReport,
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+        report: BookLayoutReport.BookLayoutReport,
     ): Promise<void> {
         const fileName = fileNameOf(session.uri);
-        const { message, detail } = askedBeforeBinding(fileName, report);
+        const { message, detail } = BookLayoutReport.askedBeforeBinding(fileName, report);
         const answer = await vscode.window.showWarningMessage(
             message,
             { modal: true, detail },
@@ -76,13 +71,13 @@ export class ExportEpubCommand implements RuntimeCommand {
         if (answer !== "Fix") {
             return;
         }
-        const withMissingCells = cellsWithMissingCellsAppended(session.document.cells, report.missing_cells);
+        const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(session.document.cells, report.missing_cells);
         session.changeTheDocument((story) => {
             const storyWithMissingCells = story.withCells(withMissingCells);
             return storyWithMissingCells;
         });
         void vscode.window.showInformationMessage(
-            saidAfterLayingOut(fileName, report),
+            BookLayoutReport.saidAfterLayingOut(fileName, report),
         );
     }
 }

@@ -1,19 +1,24 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import { PlotCell, type PlotNode } from "authordoc/cells/plot_cell";
-import type { Document } from "authordoc/storydoc";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as RuntimeCommand from "./runtime_command";
 
 // What of an event the author can say, and how each is said of it.
 const SAID_OF_AN_EVENT: Record<
     string,
-    (event: PlotNode, said: string, story: Document) => PlotNode
+    (
+        event: PlotCell.PlotNode,
+        said: string,
+        story: Storydoc.Document,
+    ) => PlotCell.PlotNode
 > = {
     summary: (event, said) => event.withSummary(said),
     timestamp: (event, said) => event.withTimestamp(said),
     place: (event, said, story) => {
         const referenced = story.cellWithId(said);
-        const place = referenced instanceof PlaceCell ? referenced : null;
+        const place =
+            referenced instanceof PlaceCell.PlaceCell ? referenced : null;
         const placed = event.withPlace(place);
         return placed;
     },
@@ -26,7 +31,7 @@ export const CHANGE_PLOT_EVENT = "changePlotEvent";
  * of its place — in the plot as the document has it now, so that nothing else
  * said of the plot since the page last drew it is undone.
  */
-export class ChangePlotEventCommand implements RuntimeCommand {
+export class ChangePlotEventCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
@@ -50,14 +55,14 @@ export class ChangePlotEventCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const sayIt = SAID_OF_AN_EVENT[this.field];
         if (sayIt === undefined) {
             return;
         }
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const event = plot.nodes.find(

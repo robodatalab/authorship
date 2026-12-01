@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { MovePlaceCommand } from "../../../extension/vscode_runtime/runtime_commands/move_place";
-import type { PlaceCell } from "authordoc/cells/place_cell";
-import { openStory } from "./open_story";
+import * as MovePlace from "../../../extension/vscode_runtime/runtime_commands/move_place";
+import type * as PlaceCell from "authordoc/cells/place_cell";
+import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: place id="en" title="England" -->
 
@@ -15,8 +15,8 @@ const THE_STORY = `<!-- cell: place id="en" title="England" -->
 <!-- cell: character id="v1" title="Varn" -->
 `;
 
-describe("MovePlaceCommand — moves a place within another", () => {
-    it.each([
+Vitest.describe("MovePlaceCommand — moves a place within another", () => {
+    Vitest.it.each([
         [
             "puts it within the place given, before the cell given",
             "hg",
@@ -59,17 +59,19 @@ describe("MovePlaceCommand — moves a place within another", () => {
             expectedCellIds,
             expectedParent,
         ) => {
-            const session = openStory(THE_STORY);
+            const session = OpenStory.openStory(THE_STORY);
 
-            MovePlaceCommand.deserialize({
+            MovePlace.MovePlaceCommand.deserialize({
                 placeCellId,
                 beforeCellId,
                 parentCellId,
             }).invoke(session);
 
             const cellIds = session.document.cells.map((cell) => cell.uniqueId);
-            const place = session.document.cellWithId(placeCellId) as PlaceCell;
-            expect([cellIds, place._parent]).toEqual([
+            const place = session.document.cellWithId(
+                placeCellId,
+            ) as PlaceCell.PlaceCell;
+            Vitest.expect([cellIds, place._parent]).toEqual([
                 expectedCellIds,
                 expectedParent,
             ]);

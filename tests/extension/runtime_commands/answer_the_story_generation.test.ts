@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { AnswerTheStoryGenerationCommand } from "../../../extension/vscode_runtime/runtime_commands/answer_the_story_generation";
-import { files } from "../vscode";
-import { forgetWhatTheEditorDid, openStory, STORY_FILE } from "./open_story";
+import * as AnswerTheStoryGeneration from "../../../extension/vscode_runtime/runtime_commands/answer_the_story_generation";
+import * as Vscode from "../vscode";
+import * as OpenStory from "./open_story";
 
 const THE_STORY_AWAITING_REVIEW = `
 <!-- cell: markdown id="c1" -->
@@ -18,16 +19,21 @@ stage: concept titles: True
 stage: concepts: Review
 `;
 
-beforeEach(forgetWhatTheEditorDid);
-afterEach(() => vi.unstubAllGlobals());
+Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("AnswerTheStoryGenerationCommand — answers what a stage asks", () => {
-    it("accepting saves the story with the stage done, once no suggestion is left", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn().mockRejectedValue(new Error("connection refused")),
-        );
-        const session = openStory(`<!-- cell: markdown id="c1" -->
+Vitest.describe(
+    "AnswerTheStoryGenerationCommand — answers what a stage asks",
+    () => {
+        Vitest.it(
+            "accepting saves the story with the stage done, once no suggestion is left",
+            async () => {
+                vi.stubGlobal(
+                    "fetch",
+                    vi.fn().mockRejectedValue(new Error("connection refused")),
+                );
+                const session =
+                    OpenStory.openStory(`<!-- cell: markdown id="c1" -->
 
 She saw the door at last.
 
@@ -36,11 +42,14 @@ She saw the door at last.
 stage: concept titles: Review
 `);
 
-        await AnswerTheStoryGenerationCommand.deserialize({
-            verdict: "accept",
-        }).invoke(session);
+                await AnswerTheStoryGeneration.AnswerTheStoryGenerationCommand.deserialize(
+                    {
+                        verdict: "accept",
+                    },
+                ).invoke(session);
 
-        expect(files.get(STORY_FILE)).toBe(`<!-- cell: markdown id="c1" -->
+                Vitest.expect(Vscode.files.get(OpenStory.STORY_FILE))
+                    .toBe(`<!-- cell: markdown id="c1" -->
 
 She saw the door at last.
 
@@ -55,23 +64,28 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 `);
-    });
+            },
+        );
 
-    it("rejecting runs the stage again on the story as it was before it", async () => {
-        const fetched = vi
-            .fn()
-            .mockRejectedValue(new Error("connection refused"));
-        vi.stubGlobal("fetch", fetched);
-        const session = openStory(THE_STORY_AWAITING_REVIEW);
+        Vitest.it(
+            "rejecting runs the stage again on the story as it was before it",
+            async () => {
+                const fetched = vi
+                    .fn()
+                    .mockRejectedValue(new Error("connection refused"));
+                vi.stubGlobal("fetch", fetched);
+                const session = OpenStory.openStory(THE_STORY_AWAITING_REVIEW);
 
-        await AnswerTheStoryGenerationCommand.deserialize({
-            verdict: "reject",
-        }).invoke(session);
+                await AnswerTheStoryGeneration.AnswerTheStoryGenerationCommand.deserialize(
+                    {
+                        verdict: "reject",
+                    },
+                ).invoke(session);
 
-        const [, started] = fetched.mock.calls[0];
-        expect(JSON.parse(started.body)).toEqual({
-            path: STORY_FILE,
-            story: `<!-- cell: markdown id="c1" -->
+                const [, started] = fetched.mock.calls[0];
+                Vitest.expect(JSON.parse(started.body)).toEqual({
+                    path: OpenStory.STORY_FILE,
+                    story: `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -86,7 +100,9 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 `,
-            stage: "concepts",
-        });
-    });
-});
+                    stage: "concepts",
+                });
+            },
+        );
+    },
+);

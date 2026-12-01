@@ -1,15 +1,12 @@
 import type * as vscode from "vscode";
 
-import type { Cell } from "authordoc/cells/cell";
-import { serialize } from "authordoc/parser";
-import { Document } from "authordoc/storydoc";
-import {
-    applyEverySuggestion,
-    type DocumentListener,
-} from "../author_file_editor_session";
-import { SetAllCellsWebviewCommand } from "./set_all_cells";
-import { SetSuggestionsWebviewCommand } from "./set_suggestions";
-import { UpdateCellsWebviewCommand } from "./update_cells";
+import type * as Cell from "authordoc/cells/cell";
+import * as Parser from "authordoc/parser";
+import * as Storydoc from "authordoc/storydoc";
+import * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as SetAllCells from "./set_all_cells";
+import * as SetSuggestions from "./set_suggestions";
+import * as UpdateCells from "./update_cells";
 
 interface TypedCell {
     cellId: string;
@@ -21,8 +18,10 @@ interface TypedCell {
  * externally synchronized representation and use the document listener
  * to update it.
  */
-export class WebviewRenderStateSynchronizer implements DocumentListener {
-    private document = new Document("");
+export class WebviewRenderStateSynchronizer
+    implements AuthorFileEditorSession.DocumentListener
+{
+    private document = new Storydoc.Document("");
     private typedCell: TypedCell | null = null;
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
@@ -31,8 +30,10 @@ export class WebviewRenderStateSynchronizer implements DocumentListener {
         this.typedCell = { cellId, markdown };
     }
 
-    onDocument(documentWithSuggestions: Document): void {
-        const document = applyEverySuggestion(documentWithSuggestions);
+    onDocument(documentWithSuggestions: Storydoc.Document): void {
+        const document = AuthorFileEditorSession.applyEverySuggestion(
+            documentWithSuggestions,
+        );
         const previousDocument = this.document;
         const typedCell = this.typedCell;
         this.document = document;
@@ -53,7 +54,7 @@ export class WebviewRenderStateSynchronizer implements DocumentListener {
             const text = cellText(cell);
             return text !== previousText;
         });
-        const typedByTheWebview = (cell: Cell): boolean =>
+        const typedByTheWebview = (cell: Cell.Cell): boolean =>
             typedCell?.cellId === cell.uniqueId &&
             typedCell.markdown === cell.source;
         const cellsWrittenByTheHost = changedCells.filter(
@@ -61,29 +62,34 @@ export class WebviewRenderStateSynchronizer implements DocumentListener {
         );
         const cellsTypedByTheWebview = changedCells.filter(typedByTheWebview);
         if (changedCells.length > 0) {
-            const command = new UpdateCellsWebviewCommand(
+            const command = new UpdateCells.UpdateCellsWebviewCommand(
                 cellsWrittenByTheHost,
                 cellsTypedByTheWebview,
             );
             const message = command.serialize();
             void this.panel.webview.postMessage(message);
         }
-        const previousSuggestions = serialize([], previousDocument.suggestions);
-        const suggestions = serialize([], document.suggestions);
+        const previousSuggestions = Parser.serialize(
+            [],
+            previousDocument.suggestions,
+        );
+        const suggestions = Parser.serialize([], document.suggestions);
         if (suggestions !== previousSuggestions) {
             this.sendSuggestions();
         }
     }
 
     sendAllCells(): void {
-        const command = new SetAllCellsWebviewCommand(this.document.cells);
+        const command = new SetAllCells.SetAllCellsWebviewCommand(
+            this.document.cells,
+        );
         const message = command.serialize();
         void this.panel.webview.postMessage(message);
         this.sendSuggestions();
     }
 
     private sendSuggestions(): void {
-        const command = new SetSuggestionsWebviewCommand(
+        const command = new SetSuggestions.SetSuggestionsWebviewCommand(
             this.document.suggestions,
         );
         const message = command.serialize();
@@ -91,7 +97,7 @@ export class WebviewRenderStateSynchronizer implements DocumentListener {
     }
 }
 
-function cellText(cell: Cell): string {
-    const cellDocument = Document.fromCells([cell]);
+function cellText(cell: Cell.Cell): string {
+    const cellDocument = Storydoc.Document.fromCells([cell]);
     return cellDocument.text;
 }

@@ -1,25 +1,18 @@
-import { describe, expect, it } from "vitest";
-import {
-    useAuthorFileEditorCellStoryTextHighlights,
-    useAuthorFileEditorCellStoryTextSelected,
-} from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import {
-    SalientConceptCell,
-    SalientConceptReference,
-} from "authordoc/cells/salient_concept_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import {
-    markdownCell,
-    selectionShown,
-    mountCanvas,
-    click,
-    posted,
-} from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("the salient concepts the story holds", () => {
-    const THE_DOOR = new SalientConceptCell(
+Vitest.describe("the salient concepts the story holds", () => {
+    const THE_DOOR = new SalientConceptCell.SalientConceptCell(
         "Door",
-        [new SalientConceptReference("r1", new StoryWordRange(1, 2))],
+        [
+            new SalientConceptCell.SalientConceptReference(
+                "r1",
+                new StoryWordRange.StoryWordRange(1, 2),
+            ),
+        ],
         "What she saw.",
         false,
         null,
@@ -27,9 +20,10 @@ describe("the salient concepts the story holds", () => {
     );
 
     function SelectsTheDoor() {
-        const storyTextSelected = useAuthorFileEditorCellStoryTextSelected();
+        const storyTextSelected =
+            AuthorFileEditorCell.useAuthorFileEditorCellStoryTextSelected();
         const storyTextHighlights =
-            useAuthorFileEditorCellStoryTextHighlights();
+            AuthorFileEditorCell.useAuthorFileEditorCellStoryTextHighlights();
         return (
             <button
                 className="test-select-the-door"
@@ -46,43 +40,66 @@ describe("the salient concepts the story holds", () => {
         );
     }
 
-    it("highlights none of the words until a concept is selected", async () => {
-        await mountCanvas({
-            cells: [markdownCell("The door opens.", "m1"), THE_DOOR],
+    Vitest.it(
+        "highlights none of the words until a concept is selected",
+        async () => {
+            await CanvasTestHarness.mountCanvas({
+                cells: [
+                    CanvasTestHarness.markdownCell("The door opens.", "m1"),
+                    THE_DOOR,
+                ],
+                cellDrawings: { markdown: () => <SelectsTheDoor /> },
+            });
+
+            Vitest.expect(highlightsDrawnOnTheStory()).toEqual([]);
+        },
+    );
+
+    Vitest.it(
+        "highlights the selected concept's words in its colour",
+        async () => {
+            await CanvasTestHarness.mountCanvas({
+                cells: [
+                    CanvasTestHarness.markdownCell("The door opens.", "m1"),
+                    THE_DOOR,
+                ],
+                cellDrawings: { markdown: () => <SelectsTheDoor /> },
+                storyAnnotationsSelected: {
+                    "salient-concept": {
+                        annotationCellId: "k1",
+                        passageId: null,
+                    },
+                },
+            });
+
+            Vitest.expect(highlightsDrawnOnTheStory()).toEqual([
+                {
+                    startCharacterOffsetInCell: 4,
+                    endCharacterOffsetInCell: 15,
+                    highlightColor: 0,
+                    emphasized: false,
+                },
+            ]);
+        },
+    );
+
+    Vitest.it("selects the words the author selected", async () => {
+        await CanvasTestHarness.mountCanvas({
+            cells: [
+                CanvasTestHarness.markdownCell("The door opens.", "m1"),
+                THE_DOOR,
+            ],
             cellDrawings: { markdown: () => <SelectsTheDoor /> },
         });
 
-        expect(highlightsDrawnOnTheStory()).toEqual([]);
-    });
+        await CanvasTestHarness.click(
+            document.querySelector(".test-select-the-door")!,
+        );
 
-    it("highlights the selected concept's words in its colour", async () => {
-        await mountCanvas({
-            cells: [markdownCell("The door opens.", "m1"), THE_DOOR],
-            cellDrawings: { markdown: () => <SelectsTheDoor /> },
-            storyAnnotationsSelected: {
-                "salient-concept": { annotationCellId: "k1", passageId: null },
-            },
-        });
-
-        expect(highlightsDrawnOnTheStory()).toEqual([
-            {
-                startCharacterOffsetInCell: 4,
-                endCharacterOffsetInCell: 15,
-                highlightColor: 0,
-                emphasized: false,
-            },
-        ]);
-    });
-
-    it("selects the words the author selected", async () => {
-        await mountCanvas({
-            cells: [markdownCell("The door opens.", "m1"), THE_DOOR],
-            cellDrawings: { markdown: () => <SelectsTheDoor /> },
-        });
-
-        await click(document.querySelector(".test-select-the-door")!);
-
-        expect([selectionShown(), posted]).toEqual([
+        Vitest.expect([
+            CanvasTestHarness.selectionShown(),
+            CanvasTestHarness.posted,
+        ]).toEqual([
             {
                 storyAnnotationsSelected: {},
                 storyTextSelected: {

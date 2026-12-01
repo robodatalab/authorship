@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import html
 
-from server.publishing.epub_items.epub_image import EpubImage
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_image, epub_item, epub_metadata
 from server.publishing import tools
 
 
-class EpubCoverPage(EpubItem):
+class EpubCoverPage(epub_item.EpubItem):
     def __init__(self, id: str, title: str, image_href: str, language: str) -> None:
         self.id = id
         self.title = title
@@ -16,7 +14,7 @@ class EpubCoverPage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, image: EpubImage, metadata: EpubMetadata) -> EpubCoverPage:
+    def create(cls, image: epub_image.EpubImage, metadata: epub_metadata.EpubMetadata) -> EpubCoverPage:
         cover_page = cls("cover", metadata.title, image.href, metadata.language)
         return cover_page
 

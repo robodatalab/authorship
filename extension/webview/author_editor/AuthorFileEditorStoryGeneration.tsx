@@ -1,6 +1,6 @@
-import { invokeAuthorDocumentCommand, type SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type { StoryGeneration } from "../../vscode_runtime/story_generation/story_generation";
-import { onTheClock } from "../elapsed_time";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as StoryGeneration from "../../vscode_runtime/story_generation/story_generation";
+import * as ElapsedTime from "../elapsed_time";
 import "./AuthorFileEditorStoryGeneration.css";
 
 const ANSWER_THE_STORY_GENERATION = "answerTheStoryGeneration";
@@ -28,9 +28,9 @@ function rateOfTheSteps(secondsPerStep: number | null): string {
 }
 
 interface AuthorFileEditorStoryGenerationProps {
-    storyGeneration: StoryGeneration | null;
+    storyGeneration: StoryGeneration.StoryGeneration | null;
     suggestionsLeft: number;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 /**
@@ -75,18 +75,18 @@ export function AuthorFileEditorStoryGeneration({
     const secondsPerStep = progressOfTheStageAt?.secondsPerItem ?? null;
     const stepsLeft =
         stepsOf === null ? null : stepsOf - stepsDone - shareOfTheStepDone;
-    const timeTheStageHasTaken = onTheClock(secondsTheStageHasTaken);
+    const timeTheStageHasTaken = ElapsedTime.onTheClock(secondsTheStageHasTaken);
     const timeTheStageHasLeft =
         stepsLeft === null || secondsPerStep === null
             ? "?"
-            : onTheClock(stepsLeft * secondsPerStep);
+            : ElapsedTime.onTheClock(stepsLeft * secondsPerStep);
     const rateOfTheStage = rateOfTheSteps(secondsPerStep);
     const stepsOfTheStage = `${stepsDone}/${stepsOf ?? "?"}`;
     const asked = storyGeneration.asked;
     const running = storyGeneration.running;
 
     function answer(verdict: string): void {
-        invokeAuthorDocumentCommand(
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
             sendMessagesToVscode,
             ANSWER_THE_STORY_GENERATION,
             { verdict },
@@ -170,7 +170,7 @@ export function AuthorFileEditorStoryGeneration({
                             type="button"
                             className="author-file-editor-story-generation-answer author-file-editor-story-generation-answer-default"
                             onClick={() =>
-                                invokeAuthorDocumentCommand(
+                                SendRuntimeCommands.invokeAuthorDocumentCommand(
                                     sendMessagesToVscode,
                                     GENERATE_STORY,
                                     {},
@@ -210,7 +210,7 @@ export function AuthorFileEditorStoryGeneration({
                         className="author-file-editor-story-generation-answer"
                         title="Quit the story generation altogether"
                         onClick={() =>
-                            invokeAuthorDocumentCommand(
+                            SendRuntimeCommands.invokeAuthorDocumentCommand(
                                 sendMessagesToVscode,
                                 QUIT_THE_STORY_GENERATION,
                                 {},

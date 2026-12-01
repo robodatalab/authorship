@@ -1,9 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
 
-export class ReviewTheSuggestionCommand implements RuntimeCommand {
+export class ReviewTheSuggestionCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(
         private readonly cellId: string,
         private readonly verdict: string,
@@ -18,7 +20,9 @@ export class ReviewTheSuggestionCommand implements RuntimeCommand {
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         if (this.verdict === "accept") {
             session.acceptTheSuggestion(this.cellId);
         } else {

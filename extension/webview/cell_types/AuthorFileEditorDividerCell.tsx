@@ -1,12 +1,12 @@
-import { AuthorFileEditorCellActions } from "../author_editor/AuthorFileEditorCell";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import { DIVIDER } from "authordoc/cells/divider_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as DividerCell from "authordoc/cells/divider_cell";
 import "./DividerCell.css";
 
 export function AuthorFileEditorDividerCell() {
     return (
         <section className="divider-cell">
-            <AuthorFileEditorCellActions />
+            <AuthorFileEditorCell.AuthorFileEditorCellActions />
             <i className="codicon codicon-fold divider-cell-mark" />
             <span className="divider-cell-label">Divider</span>
             <i className="codicon codicon-fold divider-cell-mark" />
@@ -14,8 +14,8 @@ export function AuthorFileEditorDividerCell() {
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: DIVIDER,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: DividerCell.DIVIDER,
     menuLabel: "Divider",
     insertMenuGroup: "secondary",
 });

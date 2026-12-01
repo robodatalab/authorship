@@ -1,17 +1,19 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { DivideIntoPartsCommand } from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
-import { files } from "../vscode";
-import { forgetWhatTheEditorDid, openStory } from "./open_story";
+import * as DivideIntoParts from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
+import * as Vscode from "../vscode";
+import * as OpenStory from "./open_story";
 
 const FIRST_PART = "/stories/story.author/../parts/part_1.author";
 const SECOND_PART = "/stories/story.author/../parts/part_2.author";
 
-beforeEach(forgetWhatTheEditorDid);
+Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 
-describe("DivideIntoPartsCommand — divides the document into parts", () => {
-    it("writes one file per divider the author placed", async () => {
-        const session = openStory(`
+Vitest.describe(
+    "DivideIntoPartsCommand — divides the document into parts",
+    () => {
+        Vitest.it("writes one file per divider the author placed", async () => {
+            const session = OpenStory.openStory(`
 <!-- cell: chapter title="One" id="c1" -->
 
 <!-- cell: markdown id="c2" -->
@@ -27,20 +29,33 @@ She saw the door.
 He heard the bell.
 `);
 
-        await new DivideIntoPartsCommand().invoke(session);
+            await new DivideIntoParts.DivideIntoPartsCommand().invoke(session);
 
-        expect([...files.keys()].sort()).toEqual([FIRST_PART, SECOND_PART]);
-        expect(files.get(FIRST_PART)).toContain("She saw the door.");
-        expect(files.get(SECOND_PART)).toContain("He heard the bell.");
-    });
+            Vitest.expect([...Vscode.files.keys()].sort()).toEqual([
+                FIRST_PART,
+                SECOND_PART,
+            ]);
+            Vitest.expect(Vscode.files.get(FIRST_PART)).toContain(
+                "She saw the door.",
+            );
+            Vitest.expect(Vscode.files.get(SECOND_PART)).toContain(
+                "He heard the bell.",
+            );
+        });
 
-    it("writes no files when the author placed no dividers", async () => {
-        const session = openStory(
-            '<!-- cell: chapter title="One" id="c1" -->\n\n<!-- cell: markdown id="c2" -->\n\nShe saw the door.\n',
+        Vitest.it(
+            "writes no files when the author placed no dividers",
+            async () => {
+                const session = OpenStory.openStory(
+                    '<!-- cell: chapter title="One" id="c1" -->\n\n<!-- cell: markdown id="c2" -->\n\nShe saw the door.\n',
+                );
+
+                await new DivideIntoParts.DivideIntoPartsCommand().invoke(
+                    session,
+                );
+
+                Vitest.expect([...Vscode.files.keys()]).toEqual([]);
+            },
         );
-
-        await new DivideIntoPartsCommand().invoke(session);
-
-        expect([...files.keys()]).toEqual([]);
-    });
-});
+    },
+);

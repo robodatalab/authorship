@@ -1,34 +1,18 @@
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useImperativeHandle,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
-import type { ReactNode, Ref } from "react";
-import { createPortal } from "react-dom";
+import * as React from "react";
+import * as ReactDom from "react-dom";
 import * as monaco from "monaco-editor/editor/editor.api";
-import {
-    conf as markdownConfiguration,
-    language as markdownLanguage,
-} from "monaco-editor/languages/definitions/markdown/markdown.js";
+import * as MonacoMarkdown from "monaco-editor/languages/definitions/markdown/markdown.js";
 import "monaco-editor/editor/contrib/multicursor/browser/multicursor.js";
-import { marked } from "marked";
-import { fenced, markedUp } from "../author_editor/AuthorFileEditorFind";
-import type { AuthorFileEditorFindHighlight } from "../author_editor/AuthorFileEditorFind";
-import { LinterTooltip } from "../linter/LinterTooltip";
-import type { ProseCheckError } from "../../vscode_runtime/runtime_commands/check_prose";
-import {
-    TextWordsIterator,
-    type TextWord,
-} from "authordoc/iterators/text_words_iterator";
+import * as Marked from "marked";
+import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
+import * as LinterTooltip from "../linter/LinterTooltip";
+import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
+import * as TextWordsIterator from "authordoc/iterators/text_words_iterator";
 import "./MarkdownEditor.css";
 
 monaco.languages.register({ id: "markdown" });
-monaco.languages.setLanguageConfiguration("markdown", markdownConfiguration);
-monaco.languages.setMonarchTokensProvider("markdown", markdownLanguage);
+monaco.languages.setLanguageConfiguration("markdown", MonacoMarkdown.conf);
+monaco.languages.setMonarchTokensProvider("markdown", MonacoMarkdown.language);
 
 monaco.editor.addKeybindingRules([
     { keybinding: monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyZ, command: null },
@@ -69,7 +53,7 @@ interface MarkdownEditorBeingEdited {
 }
 
 const MarkdownEditorBeingEditedContext =
-    createContext<MarkdownEditorBeingEdited | null>(null);
+    React.createContext<MarkdownEditorBeingEdited | null>(null);
 
 export interface MarkdownEditorTextEdge {
     x: number;
@@ -103,36 +87,35 @@ interface MarkdownEditorsDrawn extends ComponentWithCellTextLocation {
     ) => (component: ComponentWithTextLocation | null) => void;
 }
 
-const MarkdownEditorsDrawnContext = createContext<MarkdownEditorsDrawn | null>(
-    null,
-);
+const MarkdownEditorsDrawnContext =
+    React.createContext<MarkdownEditorsDrawn | null>(null);
 
-const TimesTheMarkdownEditorsWereDrawnContext = createContext(0);
+const TimesTheMarkdownEditorsWereDrawnContext = React.createContext(0);
 
 export function MarkdownEditorMediator({
     children,
     onEditingTheCell,
     ref,
 }: {
-    children: ReactNode;
+    children: React.ReactNode;
     onEditingTheCell: (cellId: string | null) => void;
-    ref?: Ref<ComponentWithCellTextLocation>;
+    ref?: React.Ref<ComponentWithCellTextLocation>;
 }) {
-    const [editorBeingEdited, editMarkdownEditor] = useState<string | null>(
-        null,
-    );
-    const sayWhichCellIsBeingEdited = useRef(onEditingTheCell);
+    const [editorBeingEdited, editMarkdownEditor] = React.useState<
+        string | null
+    >(null);
+    const sayWhichCellIsBeingEdited = React.useRef(onEditingTheCell);
     sayWhichCellIsBeingEdited.current = onEditingTheCell;
-    const theCellTheHostWasTold = useRef<string | null>(null);
-    const componentsWithTextLocation = useRef(
+    const theCellTheHostWasTold = React.useRef<string | null>(null);
+    const componentsWithTextLocation = React.useRef(
         new Map<string, ComponentWithTextLocation>(),
     );
-    const [timesTheEditorsWereDrawn, countADrawing] = useState(0);
-    const beingEdited = useMemo(
+    const [timesTheEditorsWereDrawn, countADrawing] = React.useState(0);
+    const beingEdited = React.useMemo(
         () => ({ editorBeingEdited, editMarkdownEditor }),
         [editorBeingEdited],
     );
-    const editorsDrawn = useMemo<MarkdownEditorsDrawn>(
+    const editorsDrawn = React.useMemo<MarkdownEditorsDrawn>(
         () => ({
             createTextLocationRef: (editorId) => (component) => {
                 if (component) {
@@ -152,13 +135,13 @@ export function MarkdownEditorMediator({
         }),
         [],
     );
-    useImperativeHandle(
+    React.useImperativeHandle(
         ref,
         () => ({ locationOfRenderedText: editorsDrawn.locationOfRenderedText }),
         [editorsDrawn],
     );
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (theCellTheHostWasTold.current === editorBeingEdited) {
             return;
         }
@@ -180,7 +163,7 @@ export function MarkdownEditorMediator({
 }
 
 function useMarkdownEditorsDrawn(): MarkdownEditorsDrawn {
-    const editorsDrawn = useContext(MarkdownEditorsDrawnContext);
+    const editorsDrawn = React.useContext(MarkdownEditorsDrawnContext);
     if (!editorsDrawn) {
         throw new Error(
             "A MarkdownEditor can only be rendered inside a MarkdownEditorMediator.",
@@ -194,7 +177,7 @@ export function useWhereTheMarkdownEditorsDrawTheirText(): {
     timesTheEditorsWereDrawn: number;
 } {
     const editorsDrawn = useMarkdownEditorsDrawn();
-    const timesTheEditorsWereDrawn = useContext(
+    const timesTheEditorsWereDrawn = React.useContext(
         TimesTheMarkdownEditorsWereDrawnContext,
     );
     return {
@@ -204,7 +187,7 @@ export function useWhereTheMarkdownEditorsDrawTheirText(): {
 }
 
 function useMarkdownEditorBeingEdited(editorId: string) {
-    const mediator = useContext(MarkdownEditorBeingEditedContext);
+    const mediator = React.useContext(MarkdownEditorBeingEditedContext);
     if (!mediator) {
         throw new Error(
             "A MarkdownEditor can only be rendered inside a MarkdownEditorMediator.",
@@ -221,10 +204,10 @@ export function useTimesTheHostRewroteIt(markdown: string): {
     timesTheHostRewroteIt: number;
     theAuthorTyped: (markdown: string) => void;
 } {
-    const typedAndNotYetEchoed = useRef<string[]>([]);
-    const [timesTheHostRewroteIt, countAHostRewrite] = useState(0);
+    const typedAndNotYetEchoed = React.useRef<string[]>([]);
+    const [timesTheHostRewroteIt, countAHostRewrite] = React.useState(0);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const echoed = typedAndNotYetEchoed.current.indexOf(markdown);
         if (echoed >= 0) {
             typedAndNotYetEchoed.current.splice(0, echoed + 1);
@@ -245,13 +228,13 @@ interface MarkdownEditorProps {
     markdown: string;
     timesTheHostWroteIt?: number;
     onMarkdownCommitted: (markdown: string) => void;
-    errors?: ProseCheckError[];
-    highlights?: AuthorFileEditorFindHighlight[];
+    errors?: CheckProse.ProseCheckError[];
+    highlights?: AuthorFileEditorFind.AuthorFileEditorFindHighlight[];
     storyTextHighlights?: MarkdownEditorStoryTextHighlight[];
-    onFixAsked?: (error: ProseCheckError) => void;
+    onFixAsked?: (error: CheckProse.ProseCheckError) => void;
     onTextSelected?: (selectedFrom: number, selectedTo: number) => void;
     onTextClicked?: (clickedAt: number) => void;
-    children?: (markdown: string) => ReactNode;
+    children?: (markdown: string) => React.ReactNode;
 }
 
 export function MarkdownEditor({
@@ -270,16 +253,16 @@ export function MarkdownEditor({
     const { isEditing, beginEditing, finishEditing } =
         useMarkdownEditorBeingEdited(cellId);
     const editorsDrawn = useMarkdownEditorsDrawn();
-    const [markdownShown, showMarkdown] = useState(markdown);
-    const renderedMarkdown = useRef<HTMLDivElement>(null);
-    const textSelectedNow = useRef(onTextSelected);
+    const [markdownShown, showMarkdown] = React.useState(markdown);
+    const renderedMarkdown = React.useRef<HTMLDivElement>(null);
+    const textSelectedNow = React.useRef(onTextSelected);
     textSelectedNow.current = onTextSelected;
 
-    useEffect(() => {
+    React.useEffect(() => {
         showMarkdown(markdown);
     }, [timesTheHostWroteIt]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (isEditing || children || !textSelectedNow.current) {
             return;
         }
@@ -315,22 +298,25 @@ export function MarkdownEditor({
     const renderedHtml =
         isEditing || children
             ? ""
-            : markedUp(
-                  marked.parse(fenced(markdownShown, highlights), {
-                      async: false,
-                      gfm: true,
-                  }),
+            : AuthorFileEditorFind.markedUp(
+                  Marked.marked.parse(
+                      AuthorFileEditorFind.fenced(markdownShown, highlights),
+                      {
+                          async: false,
+                          gfm: true,
+                      },
+                  ),
               );
-    const renderedHtmlThatKeepsTheSelection = useMemo(
+    const renderedHtmlThatKeepsTheSelection = React.useMemo(
         () => ({ __html: renderedHtml }),
         [renderedHtml],
     );
 
-    const textLocationRef = useMemo(
+    const textLocationRef = React.useMemo(
         () => editorsDrawn.createTextLocationRef(cellId),
         [editorsDrawn, cellId],
     );
-    useImperativeHandle(
+    React.useImperativeHandle(
         isEditing || children ? null : textLocationRef,
         () => ({
             locationOfRenderedText: (from, to) => {
@@ -379,7 +365,7 @@ export function MarkdownEditor({
         }
     }
 
-    useEffect(() => {
+    React.useEffect(() => {
         const rendered = renderedMarkdown.current;
         if (
             isEditing ||
@@ -419,7 +405,9 @@ export function MarkdownEditor({
     if (!isEditing && children) {
         return (
             <div className="markdown-rendered" onDoubleClick={beginEditing}>
-                {children(fenced(markdownShown, highlights))}
+                {children(
+                    AuthorFileEditorFind.fenced(markdownShown, highlights),
+                )}
             </div>
         );
     }
@@ -471,8 +459,8 @@ function lettersAndDigitsOf(word: string): string {
 }
 
 function markdownWordOfEachRenderedWord(
-    renderedWords: TextWord[],
-    markdownWords: TextWord[],
+    renderedWords: TextWordsIterator.TextWord[],
+    markdownWords: TextWordsIterator.TextWord[],
 ): (number | null)[] {
     let nextMarkdownWord = 0;
     return renderedWords.map((renderedWord) => {
@@ -535,9 +523,11 @@ function renderedRangeOfTheMarkdown(
     from: number,
     to: number,
 ): Range | null {
-    const markdownTextWords = new TextWordsIterator(markdown);
+    const markdownTextWords = new TextWordsIterator.TextWordsIterator(markdown);
     const markdownWords = Array.from(markdownTextWords);
-    const renderedTextWords = new TextWordsIterator(rendered.textContent ?? "");
+    const renderedTextWords = new TextWordsIterator.TextWordsIterator(
+        rendered.textContent ?? "",
+    );
     const renderedWords = Array.from(renderedTextWords);
     const markdownWordOfEach = markdownWordOfEachRenderedWord(
         renderedWords,
@@ -605,9 +595,11 @@ function whereTheRenderedCaretStandsInTheMarkdown(
         caret.startContainer,
         caret.startOffset,
     );
-    const markdownTextWords = new TextWordsIterator(markdown);
+    const markdownTextWords = new TextWordsIterator.TextWordsIterator(markdown);
     const markdownWords = Array.from(markdownTextWords);
-    const renderedTextWords = new TextWordsIterator(rendered.textContent ?? "");
+    const renderedTextWords = new TextWordsIterator.TextWordsIterator(
+        rendered.textContent ?? "",
+    );
     const renderedWords = Array.from(renderedTextWords);
     const markdownWordOfEach = markdownWordOfEachRenderedWord(
         renderedWords,
@@ -648,9 +640,11 @@ function whereTheRenderedSelectionStandsInTheMarkdown(
         selected.endContainer,
         selected.endOffset,
     );
-    const markdownTextWords = new TextWordsIterator(markdown);
+    const markdownTextWords = new TextWordsIterator.TextWordsIterator(markdown);
     const markdownWords = Array.from(markdownTextWords);
-    const renderedTextWords = new TextWordsIterator(rendered.textContent ?? "");
+    const renderedTextWords = new TextWordsIterator.TextWordsIterator(
+        rendered.textContent ?? "",
+    );
     const renderedWords = Array.from(renderedTextWords);
     const markdownWordOfEach = markdownWordOfEachRenderedWord(
         renderedWords,
@@ -776,10 +770,10 @@ function whereTheNeighbourhoodEndsNow(
 interface MonacoMarkdownEditorProps {
     cellId: string;
     markdown: string;
-    errors: ProseCheckError[];
-    highlights: AuthorFileEditorFindHighlight[];
+    errors: CheckProse.ProseCheckError[];
+    highlights: AuthorFileEditorFind.AuthorFileEditorFindHighlight[];
     storyTextHighlights: MarkdownEditorStoryTextHighlight[];
-    onFixAsked: (error: ProseCheckError) => void;
+    onFixAsked: (error: CheckProse.ProseCheckError) => void;
     onTextSelected: (selectedFrom: number, selectedTo: number) => void;
     onTextClicked: (clickedAt: number) => void;
     onMarkdownChanged: (markdown: string) => void;
@@ -787,7 +781,7 @@ interface MonacoMarkdownEditorProps {
 }
 
 interface MarkdownEditorErrorUnderPointer {
-    error: ProseCheckError;
+    error: CheckProse.ProseCheckError;
     top: number;
     left: number;
 }
@@ -805,25 +799,24 @@ function MonacoMarkdownEditor({
     onFinished,
 }: MonacoMarkdownEditorProps) {
     const editorsDrawn = useMarkdownEditorsDrawn();
-    const editorHost = useRef<HTMLDivElement>(null);
-    const monacoEditor = useRef<monaco.editor.IStandaloneCodeEditor | null>(
-        null,
-    );
+    const editorHost = React.useRef<HTMLDivElement>(null);
+    const monacoEditor =
+        React.useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
     const drawnMarks =
-        useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
+        React.useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
     const drawnHighlights =
-        useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
+        React.useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
     const drawnStoryTextHighlights =
-        useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
-    const errorsNow = useRef(errors);
+        React.useRef<monaco.editor.IEditorDecorationsCollection | null>(null);
+    const errorsNow = React.useRef(errors);
     errorsNow.current = errors;
     const [errorUnderPointer, sayErrorUnderPointer] =
-        useState<MarkdownEditorErrorUnderPointer | null>(null);
-    const hidingTheTooltip = useRef<ReturnType<typeof setTimeout> | undefined>(
-        undefined,
-    );
-    const pointerIsOnTheTooltip = useRef(false);
-    const latestCallbacks = useRef({
+        React.useState<MarkdownEditorErrorUnderPointer | null>(null);
+    const hidingTheTooltip = React.useRef<
+        ReturnType<typeof setTimeout> | undefined
+    >(undefined);
+    const pointerIsOnTheTooltip = React.useRef(false);
+    const latestCallbacks = React.useRef({
         onMarkdownChanged,
         onFinished,
         onTextSelected,
@@ -836,7 +829,7 @@ function MonacoMarkdownEditor({
         onTextClicked,
     };
 
-    useEffect(() => {
+    React.useEffect(() => {
         const node = editorHost.current;
         if (!node) {
             return;
@@ -1052,7 +1045,7 @@ function MonacoMarkdownEditor({
         };
     }, []);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const editor = monacoEditor.current;
         const model = editor?.getModel();
         if (!editor || !model || editor.getValue() === markdown) {
@@ -1069,14 +1062,14 @@ function MonacoMarkdownEditor({
         );
     }, [markdown]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const editor = monacoEditor.current;
         if (editor && editor.getValue() !== markdown) {
             editor.setValue(markdown);
         }
     }, [markdown]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const model = monacoEditor.current?.getModel();
         if (!model) {
             return;
@@ -1098,7 +1091,7 @@ function MonacoMarkdownEditor({
     // text editor instead — in the same colours the rest of the page marks them,
     // so that stepping from one to the next does not change what a match looks
     // like halfway through the document.
-    useEffect(() => {
+    React.useEffect(() => {
         const model = monacoEditor.current?.getModel();
         if (!model) {
             return;
@@ -1118,7 +1111,7 @@ function MonacoMarkdownEditor({
         );
     }, [highlights, markdown]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         const model = monacoEditor.current?.getModel();
         if (!model) {
             return;
@@ -1142,7 +1135,7 @@ function MonacoMarkdownEditor({
         <>
             <div className="markdown-editor" ref={editorHost} />
             {errorUnderPointer &&
-                createPortal(
+                ReactDom.createPortal(
                     <div
                         className="markdown-editor-mark-said"
                         style={{
@@ -1158,7 +1151,7 @@ function MonacoMarkdownEditor({
                             sayErrorUnderPointer(null);
                         }}
                     >
-                        <LinterTooltip
+                        <LinterTooltip.LinterTooltip
                             errors={[errorUnderPointer.error]}
                             onFixAsked={onFixAsked}
                         />

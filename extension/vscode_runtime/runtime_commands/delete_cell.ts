@@ -1,28 +1,23 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import { type Document } from "authordoc/storydoc";
-import type { Cell } from "authordoc/cells/cell";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import {
-    cellsBySection,
-    cellsWithinASection,
-    removeTheSection,
-    whereACellStands,
-    type CellsInASection,
-} from "authordoc/story_sections";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as Cell from "authordoc/cells/cell";
+import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as StorySections from "authordoc/story_sections";
+import type * as RuntimeCommand from "./runtime_command";
 
 const EVERYTHING_UNDER_IT = "Delete All";
 const THE_CELL_ALONE = "Only This One";
 
 async function theAuthorWantsTheWholeSectionGone(
-    section: CellsInASection<Cell>,
+    section: StorySections.CellsInASection<Cell.Cell>,
 ): Promise<boolean | undefined> {
-    const held = cellsWithinASection(section).length - 1;
+    const held = StorySections.cellsWithinASection(section).length - 1;
     const title =
-        section.cell instanceof PartCell || section.cell instanceof ChapterCell
+        section.cell instanceof PartCell.PartCell ||
+        section.cell instanceof ChapterCell.ChapterCell
             ? section.cell.title
             : "";
     const answer = await vscode.window.showWarningMessage(
@@ -39,7 +34,7 @@ async function theAuthorWantsTheWholeSectionGone(
 
 export const DELETE_CELL = "deleteCell";
 
-export class DeleteCellCommand implements RuntimeCommand {
+export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     static deserialize(serialized: Record<string, unknown>): DeleteCellCommand {
@@ -48,9 +43,11 @@ export class DeleteCellCommand implements RuntimeCommand {
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
-        const standing = whereACellStands(
-            cellsBySection(session.documentAsSuggested.cells),
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
+        const standing = StorySections.whereACellStands(
+            StorySections.cellsBySection(session.documentAsSuggested.cells),
             this.cellId,
         );
         if (!standing) {
@@ -75,7 +72,7 @@ export class DeleteCellCommand implements RuntimeCommand {
         }
         if (withEverythingUnderIt) {
             session?.changeTheDocument((story) =>
-                removeTheSection(story, this.cellId),
+                StorySections.removeTheSection(story, this.cellId),
             );
             return;
         }

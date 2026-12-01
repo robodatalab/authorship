@@ -2,18 +2,18 @@ from __future__ import annotations
 
 import abc
 
-from authordoc.storydoc import Document
+from authordoc import storydoc
 
 
 class StageStep(abc.ABC):
 
     @abc.abstractmethod
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         pass
 
 
 class Stage(abc.ABC):
 
     @abc.abstractmethod
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[StageStep]:
         pass

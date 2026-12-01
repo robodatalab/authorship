@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
 
 
-class EpubTitlePage(EpubItem):
+class EpubTitlePage(epub_item.EpubItem):
     def __init__(self, id: str, title: str, subtitle: str, author: str, publisher: str, language: str) -> None:
         self.id = id
         self.title = title
@@ -15,7 +14,7 @@ class EpubTitlePage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, metadata: EpubMetadata) -> EpubTitlePage:
+    def create(cls, metadata: epub_metadata.EpubMetadata) -> EpubTitlePage:
         title_page = cls(
             "titlepage",
             metadata.title,

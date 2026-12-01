@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
+import collections.abc
+import pathlib
+import typing
 
-from cortexgrid_infer import CompletingModel
+import cortexgrid_infer
 
-from authordoc.iterators.chapters_iterator import ChaptersIterator
-from authordoc.storydoc import Document
+from authordoc.iterators import chapters_iterator
+from authordoc import storydoc
 
 
 SUMMARY_TOKENS = 300
@@ -25,14 +25,14 @@ Return the summary that combines the overall text, without adding any tokens.
 
 
 async def write_recap(
-    model: CompletingModel,
-    documents: list[Document],
-    progress: Callable[[int, int], None] = lambda read, chapters: None,
+    model: cortexgrid_infer.CompletingModel,
+    documents: list[storydoc.Document],
+    progress: collections.abc.Callable[[int, int], None] = lambda read, chapters: None,
 ) -> str:
     chapters = [
         chapter_lines.text()
         for document in documents
-        for _, chapter_lines in ChaptersIterator(document)
+        for _, chapter_lines in chapters_iterator.ChaptersIterator(document)
     ]
     if not chapters:
         raise ValueError("There is no story in those documents to summarise.")
@@ -64,12 +64,12 @@ async def write_recap(
 _DIGITS = re.compile(r"(\d+)")
 
 
-def _digits_as_numbers(named: str) -> list[Any]:
+def _digits_as_numbers(named: str) -> list[typing.Any]:
     return [
         int(piece) if index % 2 else piece
         for index, piece in enumerate(_DIGITS.split(named))
     ]
 
 
-def volumes_in_reading_order(beside: Path, named: list[str]) -> list[Path]:
+def volumes_in_reading_order(beside: pathlib.Path, named: list[str]) -> list[pathlib.Path]:
     return [beside / name for name in sorted(set(named), key=_digits_as_numbers)]

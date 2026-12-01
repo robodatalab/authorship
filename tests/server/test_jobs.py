@@ -4,14 +4,13 @@ import subprocess
 import sys
 import time
 import unittest
-from typing import Any
+import typing
 from unittest import mock
 
-from server.jobs import Job, ParallelJobsManager
-from server.progress import with_progress
+from server import jobs, progress
 
 
-class CountsToThree(Job):
+class CountsToThree(jobs.Job):
     kind = "counting"
 
     def __init__(self, target: str) -> None:
@@ -19,24 +18,24 @@ class CountsToThree(Job):
         self.counted = 0
 
     async def execute(self) -> None:
-        for _ in with_progress(range(3), "counting"):
+        for _ in progress.with_progress(range(3), "counting"):
             self.counted += 1
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         return {"counted": self.counted}
 
 
-class FindsNothingToDo(Job):
+class FindsNothingToDo(jobs.Job):
     kind = "nothing"
 
     async def execute(self) -> None:
         raise ValueError("There is nothing to do.")
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         return {}
 
 
-class RunsUntilStopped(Job):
+class RunsUntilStopped(jobs.Job):
     kind = "endless"
 
     def __init__(self, target: str) -> None:
@@ -48,7 +47,7 @@ class RunsUntilStopped(Job):
             await asyncio.sleep(0.01)
             self.ticks += 1
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         process = os.getpid()
         return {"ticks": self.ticks, "process": process}
 
@@ -56,9 +55,9 @@ class RunsUntilStopped(Job):
 class ParallelJobsManagerRunningJobs(unittest.TestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.jobs = ParallelJobsManager()
+        self.jobs = jobs.ParallelJobsManager()
 
-    def wait_for_the_end(self, target: str) -> dict[str, Any]:
+    def wait_for_the_end(self, target: str) -> dict[str, typing.Any]:
         deadline = time.monotonic() + 30.0
         while time.monotonic() < deadline:
             reported = self.jobs.reported(target)

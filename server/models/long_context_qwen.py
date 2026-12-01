@@ -1,12 +1,12 @@
 import cortexgrid
-from cortexgrid_infer import HuggingFaceImporter, Text2Text
+import cortexgrid_infer
 
 LONG_CONTEXT_QWEN_ID = "Qwen/Qwen3-8B"
 
 _NATIVE_CONTEXT_OF_QWEN3 = 32768
 _YARN_STRETCH = 4
 
-LONG_CONTEXT_QWEN = HuggingFaceImporter(LONG_CONTEXT_QWEN_ID, Text2Text)
+LONG_CONTEXT_QWEN = cortexgrid_infer.HuggingFaceImporter(LONG_CONTEXT_QWEN_ID, cortexgrid_infer.Text2Text)
 
 LONG_CONTEXT_QWEN_DEPLOYMENT = cortexgrid.DeploymentConfig(
     family=LONG_CONTEXT_QWEN.family,

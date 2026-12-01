@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from authordoc.cells.place_cell import PlaceCell
-from authordoc.storydoc import Document
+from authordoc import cells, storydoc
 import cortexgrid
-from cortexgrid_infer import CompletingModel
-from server.story_generator.stage import Stage, StageStep
+import cortexgrid_infer
+from server.story_generator import stage
 
 INSTRUCTIONS = """You help an author mesh the plots of an interactive story into one world. The story is built from its salient concepts: every concept has a plot that illustrates it, and every plot respects every concept, so that a character who is a mother acts as a mother in whichever plot she appears.
 
@@ -70,16 +69,16 @@ def matrix_to_connectivity_trajectory(matrix: PlotMatrix) -> ConnectivityTraject
     return events_to_merge
 
 
-class MeshStep(StageStep):
+class MeshStep(stage.StageStep):
     """One meeting: the events of two plots at one step, merged into one."""
 
-    def __init__(self, first_plot_idx: int, second_plot_idx: int, step_index: int, model: CompletingModel) -> None:
+    def __init__(self, first_plot_idx: int, second_plot_idx: int, step_index: int, model: cortexgrid_infer.CompletingModel) -> None:
         self._first_plot_idx = first_plot_idx
         self._second_plot_idx = second_plot_idx
         self._step_index = step_index
         self._model = model
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         plots = document.plots()
         first_plot = plots[self._first_plot_idx]
         second_plot = plots[self._second_plot_idx]
@@ -129,11 +128,11 @@ nothing else.
         merged_event_str = "".join(chunks)
 
         merged_event_desc, merged_event_place_name = _parse_event_str(merged_event_str)
-        places = [cell for cell in document.cells if isinstance(cell, PlaceCell)]
+        places = [cell for cell in document.cells if isinstance(cell, cells.PlaceCell)]
         merged_place = next((place for place in places if place.title.casefold() == merged_event_place_name.casefold()), None)
         document_with_the_merged_place = document
         if merged_place is None:
-            merged_place = PlaceCell(merged_event_place_name)
+            merged_place = cells.PlaceCell(merged_event_place_name)
             document_with_the_merged_place = document.with_cells([*document.cells, merged_place])
 
         first_character_ids = [character.unique_id for character in first_characters]
@@ -158,12 +157,12 @@ nothing else.
         return meshed
 
 
-class Mesh(Stage):
+class Mesh(stage.Stage):
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel]) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel]) -> None:
         self._deployment = deployment
 
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
         plots_at_the_start = document.plots()
         if not plots_at_the_start:
@@ -174,7 +173,7 @@ class Mesh(Stage):
         matrix = build_round_robin_plot_matrix(n_plots, steps)
         trajectory = matrix_to_connectivity_trajectory(matrix)
 
-        mesh_steps: list[StageStep] = []
+        mesh_steps: list[stage.StageStep] = []
         for step_index, changes_at_step in enumerate(trajectory):
             for first_plot_idx, second_plot_idx in changes_at_step:
                 mesh_step = MeshStep(first_plot_idx, second_plot_idx, step_index, model)

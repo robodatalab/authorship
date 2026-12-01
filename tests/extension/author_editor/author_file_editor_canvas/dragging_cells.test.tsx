@@ -1,29 +1,24 @@
-import { describe, expect, it } from "vitest";
-import { act } from "react";
-import { AuthorFileEditorCell } from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import { CharacterCell } from "authordoc/cells/character_cell";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import {
-    markdownCell,
-    mountCanvas,
-    posted,
-    type CellDrawings,
-} from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import * as React from "react";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("moving cells by dragging them", () => {
-    const DRAWN_WITH_THEIR_ACTIONS: CellDrawings = {
-        markdown: () => <AuthorFileEditorCell />,
-        character: () => <AuthorFileEditorCell />,
-        place: () => <AuthorFileEditorCell />,
+Vitest.describe("moving cells by dragging them", () => {
+    const DRAWN_WITH_THEIR_ACTIONS: CanvasTestHarness.CellDrawings = {
+        markdown: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+        character: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+        place: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
     };
 
     const THE_STORY = [
-        new PlaceCell("Harrowgate", "", false, null, "hg"),
-        new PlaceCell("England", "", false, null, "en"),
-        new PlaceCell("Hollowmere", "", false, null, "hv", "en"),
-        new PlaceCell("The lane", "", false, null, "ln", "hv"),
-        new CharacterCell("Varn", "", false, null, "v1"),
-        markdownCell("She saw the door.", "m1"),
+        new PlaceCell.PlaceCell("Harrowgate", "", false, null, "hg"),
+        new PlaceCell.PlaceCell("England", "", false, null, "en"),
+        new PlaceCell.PlaceCell("Hollowmere", "", false, null, "hv", "en"),
+        new PlaceCell.PlaceCell("The lane", "", false, null, "ln", "hv"),
+        new CharacterCell.CharacterCell("Varn", "", false, null, "v1"),
+        CanvasTestHarness.markdownCell("She saw the door.", "m1"),
     ];
 
     const FIRST_GAP_OF_THE_METADATA =
@@ -46,11 +41,11 @@ describe("moving cells by dragging them", () => {
             `li[data-cell-id='${draggedId}'] .author-file-editor-cell-drag-handle`,
         )!;
         const droppedOn = document.querySelector(droppedOnSelector)!;
-        await act(async () => {
+        await React.act(async () => {
             const dragStarted = new Event("dragstart", { bubbles: true });
             handle.dispatchEvent(Object.assign(dragStarted, { dataTransfer }));
         });
-        await act(async () => {
+        await React.act(async () => {
             const draggedOver = new Event("dragover", {
                 bubbles: true,
                 cancelable: true,
@@ -59,7 +54,7 @@ describe("moving cells by dragging them", () => {
                 Object.assign(draggedOver, { dataTransfer }),
             );
         });
-        await act(async () => {
+        await React.act(async () => {
             const dropped = new Event("drop", {
                 bubbles: true,
                 cancelable: true,
@@ -68,8 +63,8 @@ describe("moving cells by dragging them", () => {
         });
     }
 
-    it("draws every place under the place it lies within", async () => {
-        await mountCanvas({
+    Vitest.it("draws every place under the place it lies within", async () => {
+        await CanvasTestHarness.mountCanvas({
             cells: THE_STORY,
             cellDrawings: DRAWN_WITH_THEIR_ACTIONS,
         });
@@ -83,13 +78,13 @@ describe("moving cells by dragging them", () => {
             ),
         ]);
 
-        expect(nestedUnder).toEqual([
+        Vitest.expect(nestedUnder).toEqual([
             ["en", ["hv"]],
             ["hv", ["ln"]],
         ]);
     });
 
-    it.each([
+    Vitest.it.each([
         [
             "a cell dropped in a gap, to stand before the cell after the gap",
             "v1",
@@ -181,18 +176,18 @@ describe("moving cells by dragging them", () => {
             [],
         ],
     ])("asks to move %s", async (_, draggedId, droppedOnSelector, expected) => {
-        await mountCanvas({
+        await CanvasTestHarness.mountCanvas({
             cells: THE_STORY,
             cellDrawings: DRAWN_WITH_THEIR_ACTIONS,
         });
 
         await dragAndDrop(draggedId, droppedOnSelector);
 
-        expect(posted).toEqual(expected);
+        Vitest.expect(CanvasTestHarness.posted).toEqual(expected);
     });
 
-    it("outlines where the cell dragged would land", async () => {
-        await mountCanvas({
+    Vitest.it("outlines where the cell dragged would land", async () => {
+        await CanvasTestHarness.mountCanvas({
             cells: THE_STORY,
             cellDrawings: DRAWN_WITH_THEIR_ACTIONS,
         });
@@ -201,7 +196,7 @@ describe("moving cells by dragging them", () => {
             effectAllowed: "",
             dropEffect: "",
         };
-        await act(async () => {
+        await React.act(async () => {
             const dragStarted = new Event("dragstart", { bubbles: true });
             document
                 .querySelector(
@@ -210,7 +205,7 @@ describe("moving cells by dragging them", () => {
                 .dispatchEvent(Object.assign(dragStarted, { dataTransfer }));
         });
 
-        await act(async () => {
+        await React.act(async () => {
             const draggedOver = new Event("dragover", {
                 bubbles: true,
                 cancelable: true,
@@ -225,6 +220,6 @@ describe("moving cells by dragging them", () => {
                 ".author-file-editor-cell-drop-zone-aimed-at",
             ),
         ].map((aimedAt) => aimedAt.getAttribute("data-cell-id"));
-        expect(outlined).toEqual(["hv"]);
+        Vitest.expect(outlined).toEqual(["hv"]);
     });
 });

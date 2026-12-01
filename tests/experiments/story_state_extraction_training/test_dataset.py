@@ -1,17 +1,14 @@
 import random
 import unittest
 
-from parameterized import parameterized
+import parameterized
 
-from experiments.story_state_extraction_training.dataset import (
-    SalientConceptExamples,
-    SalientConceptsDataset,
-)
-from authordoc.storydoc import Document
+from experiments.story_state_extraction_training import dataset
+from authordoc import storydoc
 
 
 class SalientConceptsDatasetTests(unittest.TestCase):
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         (
             "no_stories",
             [],
@@ -93,13 +90,13 @@ class SalientConceptsDatasetTests(unittest.TestCase):
     def test_hold_one_item_per_concept_with_examples_and_unrelated_texts(
         self, _, story_texts: list[str], expected_concept_count: int
     ) -> None:
-        annotated_stories = [Document(story_text) for story_text in story_texts]
+        annotated_stories = [storydoc.Document(story_text) for story_text in story_texts]
 
-        salient_concepts = SalientConceptsDataset(annotated_stories, random.Random(0))
+        salient_concepts = dataset.SalientConceptsDataset(annotated_stories, random.Random(0))
 
         self.assertEqual(len(salient_concepts), expected_concept_count)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         (
             "all_the_examples_and_the_unrelated_texts_drawn",
             '<!-- cell: markdown -->\n'
@@ -113,7 +110,7 @@ class SalientConceptsDatasetTests(unittest.TestCase):
             '<!-- cell: salient-concept title="Bell" words="6-7, 8-10, 11-12" -->\n'
             '\n'
             'What he heard.\n',
-            SalientConceptExamples(
+            dataset.SalientConceptExamples(
                 abstract="What she saw.",
                 related_examples=["She", "saw", "the door.", "He heard"],
                 unrelated_texts=["It rang twice.", "Nobody came.", "the bell."],
@@ -132,7 +129,7 @@ class SalientConceptsDatasetTests(unittest.TestCase):
             '<!-- cell: salient-concept title="Seeing" words="2-3, 11-12" -->\n'
             '\n'
             'Looking.\n',
-            SalientConceptExamples(
+            dataset.SalientConceptExamples(
                 abstract="What she saw.",
                 related_examples=["She saw the door.", "He heard", "the bell.", "It rang twice."],
                 unrelated_texts=["Nobody came."],
@@ -140,16 +137,16 @@ class SalientConceptsDatasetTests(unittest.TestCase):
         ),
     ])
     def test_hold_the_concepts_examples_and_a_draw_of_its_unrelated_texts(
-        self, _, story_text: str, expected: SalientConceptExamples
+        self, _, story_text: str, expected: dataset.SalientConceptExamples
     ) -> None:
-        annotated_story = Document(story_text)
+        annotated_story = storydoc.Document(story_text)
 
-        salient_concepts = SalientConceptsDataset([annotated_story], random.Random(0))
+        salient_concepts = dataset.SalientConceptsDataset([annotated_story], random.Random(0))
 
         self.assertEqual(salient_concepts[0], expected)
 
     def test_draw_the_unrelated_texts_anew_every_time_a_concept_is_fetched(self) -> None:
-        annotated_story = Document(
+        annotated_story = storydoc.Document(
             '<!-- cell: markdown -->\n'
             '\n'
             'She saw the door. He heard the bell. It rang twice. Nobody came.\n'
@@ -158,7 +155,7 @@ class SalientConceptsDatasetTests(unittest.TestCase):
             '\n'
             '<!-- cell: salient-concept title="Rest" words="2-2, 3-3, 4-4, 5-5, 6-6, 7-7, 8-8, 9-9, 10-10, 11-11, 12-12" -->\n'
         )
-        salient_concepts = SalientConceptsDataset([annotated_story], random.Random(0))
+        salient_concepts = dataset.SalientConceptsDataset([annotated_story], random.Random(0))
 
         first_draw = salient_concepts[0]
         second_draw = salient_concepts[0]

@@ -1,18 +1,14 @@
-import { useState } from "react";
-import type { DragEvent, HTMLAttributes } from "react";
-import type { Cell } from "authordoc/cells/cell";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import type { Document } from "authordoc/storydoc";
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-} from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { paneHoldingTheKind } from "./pane_of_cell_kind";
+import * as React from "react";
+import type * as Cell from "authordoc/cells/cell";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import type * as Storydoc from "authordoc/storydoc";
+import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as PaneOfCellKind from "./pane_of_cell_kind";
 
 const CELL_DRAGGED = "application/x-authorship-cell";
 
 type DropZoneHandlers = Pick<
-    HTMLAttributes<HTMLElement>,
+    React.HTMLAttributes<HTMLElement>,
     "onDragOver" | "onDragLeave" | "onDrop"
 >;
 
@@ -22,9 +18,9 @@ interface DropZone {
 }
 
 function canBeMovedInto(
-    place: PlaceCell,
-    around: PlaceCell,
-    story: Document,
+    place: PlaceCell.PlaceCell,
+    around: PlaceCell.PlaceCell,
+    story: Storydoc.Document,
 ): boolean {
     const aroundTheAround = around.ancestors(story);
     const aroundLiesWithinThePlace = aroundTheAround.some(
@@ -34,8 +30,8 @@ function canBeMovedInto(
 }
 
 export function cellFollowing(
-    authorDocument: Document,
-    cell: Cell,
+    authorDocument: Storydoc.Document,
+    cell: Cell.Cell,
 ): string | null {
     const standsAt = authorDocument.cells.findIndex(
         (inTheStory) => inTheStory.uniqueId === cell.uniqueId,
@@ -45,19 +41,19 @@ export function cellFollowing(
 }
 
 export function useAuthorFileEditorCellDragAndDrop(
-    authorDocument: Document,
-    sendMessagesToVscode: SendMessagesToVscode,
+    authorDocument: Storydoc.Document,
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode,
 ) {
-    const [cellIdDragged, dragTheCell] = useState<string | null>(null);
-    const [dropAimedAt, aimTheDrop] = useState<string | null>(null);
+    const [cellIdDragged, dragTheCell] = React.useState<string | null>(null);
+    const [dropAimedAt, aimTheDrop] = React.useState<string | null>(null);
     const cellDragged =
         cellIdDragged === null
             ? undefined
             : authorDocument.cellWithId(cellIdDragged);
 
     function startDraggingTheCell(
-        cell: Cell,
-        event: DragEvent<HTMLElement>,
+        cell: Cell.Cell,
+        event: React.DragEvent<HTMLElement>,
     ): void {
         event.stopPropagation();
         event.dataTransfer.effectAllowed = "move";
@@ -106,35 +102,43 @@ export function useAuthorFileEditorCellDragAndDrop(
 
     function moveTheCellDragged(
         beforeCellId: string | null,
-        placeHoldingIt: PlaceCell | null,
+        placeHoldingIt: PlaceCell.PlaceCell | null,
     ): void {
-        if (cellDragged instanceof PlaceCell) {
-            invokeAuthorDocumentCommand(sendMessagesToVscode, "movePlace", {
-                placeCellId: cellDragged.uniqueId,
-                beforeCellId,
-                parentCellId: placeHoldingIt?.uniqueId ?? "",
-            });
+        if (cellDragged instanceof PlaceCell.PlaceCell) {
+            SendRuntimeCommands.invokeAuthorDocumentCommand(
+                sendMessagesToVscode,
+                "movePlace",
+                {
+                    placeCellId: cellDragged.uniqueId,
+                    beforeCellId,
+                    parentCellId: placeHoldingIt?.uniqueId ?? "",
+                },
+            );
             return;
         }
-        invokeAuthorDocumentCommand(sendMessagesToVscode, "moveCell", {
-            cellId: cellIdDragged,
-            beforeCellId,
-        });
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
+            sendMessagesToVscode,
+            "moveCell",
+            {
+                cellId: cellIdDragged,
+                beforeCellId,
+            },
+        );
     }
 
     function dropIntoTheGap(
         beforeCellId: string | null,
         pane: string,
-        placeHoldingTheGap: PlaceCell | null,
+        placeHoldingTheGap: PlaceCell.PlaceCell | null,
     ): DropZone {
         const aimedAt = `${pane}>${placeHoldingTheGap?.uniqueId ?? ""}>${beforeCellId ?? ""}`;
         const draggedWithinItsPane =
             cellDragged !== undefined &&
-            paneHoldingTheKind(cellDragged.kind) === pane;
+            PaneOfCellKind.paneHoldingTheKind(cellDragged.kind) === pane;
         const landsHere =
             placeHoldingTheGap === null
                 ? draggedWithinItsPane
-                : cellDragged instanceof PlaceCell &&
+                : cellDragged instanceof PlaceCell.PlaceCell &&
                   canBeMovedInto(
                       cellDragged,
                       placeHoldingTheGap,
@@ -146,13 +150,13 @@ export function useAuthorFileEditorCellDragAndDrop(
         return { isAimedAt: dropAimedAt === aimedAt, handlers };
     }
 
-    function dropOntoTheCell(cell: Cell): DropZone {
+    function dropOntoTheCell(cell: Cell.Cell): DropZone {
         const isAimedAt = dropAimedAt === cell.uniqueId;
-        if (!(cell instanceof PlaceCell)) {
+        if (!(cell instanceof PlaceCell.PlaceCell)) {
             return { isAimedAt, handlers: {} };
         }
         const landsHere =
-            cellDragged instanceof PlaceCell &&
+            cellDragged instanceof PlaceCell.PlaceCell &&
             canBeMovedInto(cellDragged, cell, authorDocument);
         const nestedInIt = cell.children(authorDocument);
         const lastNested = nestedInIt[nestedInIt.length - 1];

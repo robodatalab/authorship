@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_item import EpubItem
+from server.publishing.epub_items import epub_item
 from server.publishing import tools
 
 CONTAINER_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -12,6 +12,6 @@ CONTAINER_XML = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-class EpubContainerFile(EpubItem):
+class EpubContainerFile(epub_item.EpubItem):
     def export(self, epub_writer: tools.EpubWriter) -> None:
         epub_writer.write_file("META-INF/container.xml", CONTAINER_XML)

@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
-import { mountCanvas, type CellDrawings } from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as React from "react";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("the splitter between them", () => {
-    const DRAWN_BY_THEIR_IDS: CellDrawings = {
+Vitest.describe("the splitter between them", () => {
+    const DRAWN_BY_THEIR_IDS: CanvasTestHarness.CellDrawings = {
         markdown: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
         plot: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
         "salient-concept": (cell) => (
@@ -13,7 +14,7 @@ describe("the splitter between them", () => {
         place: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
     };
 
-    afterEach(() => vi.restoreAllMocks());
+    Vitest.afterEach(() => vi.restoreAllMocks());
 
     function canvasDrawnFrom20To1020(): void {
         vi.spyOn(
@@ -24,13 +25,13 @@ describe("the splitter between them", () => {
 
     async function drag(clientXs: number[]): Promise<void> {
         const splitter = document.querySelector('[role="separator"]')!;
-        await act(async () => {
+        await React.act(async () => {
             splitter.dispatchEvent(
                 new MouseEvent("pointerdown", { bubbles: true }),
             );
         });
         for (const clientX of clientXs) {
-            await act(async () => {
+            await React.act(async () => {
                 document.dispatchEvent(
                     new MouseEvent("pointermove", { clientX }),
                 );
@@ -45,7 +46,7 @@ describe("the splitter between them", () => {
         return canvas.style.gridTemplateColumns;
     }
 
-    it.each([
+    Vitest.it.each([
         ["where it is dragged to", 320, "300px auto minmax(0, 1fr) auto"],
         [
             "no narrower than the narrowest pane",
@@ -58,34 +59,43 @@ describe("the splitter between them", () => {
             "840px auto minmax(0, 1fr) auto",
         ],
     ])("makes the metadata pane %s", async (_, clientX, expected) => {
-        await mountCanvas({ cellDrawings: DRAWN_BY_THEIR_IDS });
+        await CanvasTestHarness.mountCanvas({
+            cellDrawings: DRAWN_BY_THEIR_IDS,
+        });
         canvasDrawnFrom20To1020();
 
         await drag([clientX]);
 
-        expect(columns()).toBe(expected);
+        Vitest.expect(columns()).toBe(expected);
     });
 
-    it("stops resizing the panes once it is let go", async () => {
-        await mountCanvas({ cellDrawings: DRAWN_BY_THEIR_IDS });
+    Vitest.it("stops resizing the panes once it is let go", async () => {
+        await CanvasTestHarness.mountCanvas({
+            cellDrawings: DRAWN_BY_THEIR_IDS,
+        });
         canvasDrawnFrom20To1020();
         await drag([320]);
 
-        await act(async () => {
+        await React.act(async () => {
             document.dispatchEvent(new MouseEvent("pointerup"));
         });
-        await act(async () => {
+        await React.act(async () => {
             document.dispatchEvent(
                 new MouseEvent("pointermove", { clientX: 500 }),
             );
         });
 
-        expect(columns()).toBe("300px auto minmax(0, 1fr) auto");
+        Vitest.expect(columns()).toBe("300px auto minmax(0, 1fr) auto");
     });
 
-    it("leaves the panes as wide as they are drawn until it is dragged", async () => {
-        await mountCanvas({ cellDrawings: DRAWN_BY_THEIR_IDS });
+    Vitest.it(
+        "leaves the panes as wide as they are drawn until it is dragged",
+        async () => {
+            await CanvasTestHarness.mountCanvas({
+                cellDrawings: DRAWN_BY_THEIR_IDS,
+            });
 
-        expect(columns()).toBe("");
-    });
+            Vitest.expect(columns()).toBe("");
+        },
+    );
 });

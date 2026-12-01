@@ -1,15 +1,12 @@
-import {
-    createContext,
-    useContext,
-    useMemo,
-    useState,
-    type ReactNode,
-} from "react";
-import { PLOT } from "authordoc/cells/plot_cell";
-import { SALIENT_CONCEPT } from "authordoc/cells/salient_concept_cell";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
+import * as React from "react";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 
-export const STORY_ANNOTATION_KINDS = [SALIENT_CONCEPT, PLOT];
+export const STORY_ANNOTATION_KINDS = [
+    SalientConceptCell.SALIENT_CONCEPT,
+    PlotCell.PLOT,
+];
 
 export interface StoryAnnotationSelected {
     annotationCellId: string | null;
@@ -23,29 +20,30 @@ export const NO_STORY_ANNOTATION_SELECTED: StoryAnnotationSelected = {
 
 export interface AuthorFileEditorSelection {
     storyAnnotationsSelected: Readonly<Record<string, StoryAnnotationSelected>>;
-    storyTextSelected: StoryTextSpan | null;
+    storyTextSelected: StoryWordsIterator.StoryTextSpan | null;
     selectTheStoryAnnotation(
         cellKind: string,
         annotationCellId: string | null,
     ): void;
     selectThePassage(cellKind: string, passageId: string | null): void;
-    selectTheStoryText(storyTextSelected: StoryTextSpan | null): void;
+    selectTheStoryText(
+        storyTextSelected: StoryWordsIterator.StoryTextSpan | null,
+    ): void;
 }
 
 export const AuthorFileEditorSelectionContext =
-    createContext<AuthorFileEditorSelection | null>(null);
+    React.createContext<AuthorFileEditorSelection | null>(null);
 
 export function AuthorFileEditorSelectionFence({
     children,
 }: {
-    children: ReactNode;
+    children: React.ReactNode;
 }) {
-    const [storyAnnotationsSelected, selectTheStoryAnnotations] = useState<
-        Readonly<Record<string, StoryAnnotationSelected>>
-    >({});
+    const [storyAnnotationsSelected, selectTheStoryAnnotations] =
+        React.useState<Readonly<Record<string, StoryAnnotationSelected>>>({});
     const [storyTextSelected, selectTheStoryText] =
-        useState<StoryTextSpan | null>(null);
-    const selection = useMemo<AuthorFileEditorSelection>(
+        React.useState<StoryWordsIterator.StoryTextSpan | null>(null);
+    const selection = React.useMemo<AuthorFileEditorSelection>(
         () => ({
             storyAnnotationsSelected,
             storyTextSelected,
@@ -80,7 +78,7 @@ export function AuthorFileEditorSelectionFence({
 }
 
 export function useAuthorFileEditorSelection(): AuthorFileEditorSelection {
-    const selection = useContext(AuthorFileEditorSelectionContext);
+    const selection = React.useContext(AuthorFileEditorSelectionContext);
     if (!selection) {
         throw new Error(
             "The selection can only be used inside an AuthorFileEditorSelectionFence.",

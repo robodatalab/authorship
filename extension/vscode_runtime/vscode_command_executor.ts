@@ -1,26 +1,23 @@
 import * as vscode from "vscode";
 
-import type { AuthorFileEditorSession } from "./author_file_editor_session";
-import {
-    deserializeRuntimeCommand,
-    type RuntimeCommand,
-} from "./runtime_commands/runtime_command";
+import type * as AuthorFileEditorSession from "./author_file_editor_session";
+import * as RuntimeCommand from "./runtime_commands/runtime_command";
 
 export class VsCodeCommandExecutor {
     private theCommandBeforeThisOne: Promise<void> = Promise.resolve();
     private commandsStillWaiting = 0;
 
     constructor(
-        private readonly session: AuthorFileEditorSession,
+        private readonly session: AuthorFileEditorSession.AuthorFileEditorSession,
         private readonly log: vscode.LogOutputChannel,
     ) {}
 
     deserializeAndExecuteMessage(serialized: Record<string, unknown>): void {
-        const command = deserializeRuntimeCommand(serialized);
+        const command = RuntimeCommand.deserializeRuntimeCommand(serialized);
         void this.processCommand(command);
     }
 
-    processCommand(command: RuntimeCommand): Promise<void> {
+    processCommand(command: RuntimeCommand.RuntimeCommand): Promise<void> {
         this.commandsStillWaiting += 1;
         this.log.debug(
             `${command.constructor.name} joins the queue, ${this.commandsStillWaiting} waiting`,
@@ -37,7 +34,9 @@ export class VsCodeCommandExecutor {
         return executed;
     }
 
-    private async execute(command: RuntimeCommand): Promise<void> {
+    private async execute(
+        command: RuntimeCommand.RuntimeCommand,
+    ): Promise<void> {
         const name = command.constructor.name;
         const began = Date.now();
         this.log.debug(`${name} begins`);

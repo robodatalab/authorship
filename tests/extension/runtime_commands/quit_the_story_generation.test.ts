@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { QuitTheStoryGenerationCommand } from "../../../extension/vscode_runtime/runtime_commands/quit_the_story_generation";
-import { dialogs, files } from "../vscode";
-import { STORY_FILE, openStory } from "./open_story";
+import * as QuitTheStoryGeneration from "../../../extension/vscode_runtime/runtime_commands/quit_the_story_generation";
+import * as Vscode from "../vscode";
+import * as OpenStory from "./open_story";
 
 const LEFT_OFF_AT_THE_CONCEPTS = `<!-- cell: markdown id="c1" -->
 
@@ -14,13 +15,13 @@ stage: concept titles: True
 stage: concepts: False
 `;
 
-afterEach(() => {
-    dialogs.answerToTheWarning = undefined;
+Vitest.afterEach(() => {
+    Vscode.dialogs.answerToTheWarning = undefined;
     vi.unstubAllGlobals();
 });
 
-describe("QuitTheStoryGenerationCommand — quits the story generation once the author confirms", () => {
-    it.each([
+Vitest.describe("QuitTheStoryGenerationCommand — quits the story generation once the author confirms", () => {
+    Vitest.it.each([
         [
             "removes the record of the stages once the author confirms",
             "Quit the Generation",
@@ -32,7 +33,7 @@ describe("QuitTheStoryGenerationCommand — quits the story generation once the 
             LEFT_OFF_AT_THE_CONCEPTS,
         ],
     ])("%s", async (_, answer, expected) => {
-        files.set(STORY_FILE, LEFT_OFF_AT_THE_CONCEPTS);
+        Vscode.files.set(OpenStory.STORY_FILE, LEFT_OFF_AT_THE_CONCEPTS);
         vi.stubGlobal(
             "fetch",
             vi
@@ -42,11 +43,11 @@ describe("QuitTheStoryGenerationCommand — quits the story generation once the 
                     json: () => Promise.resolve({}),
                 }),
         );
-        dialogs.answerToTheWarning = answer;
-        const session = openStory(LEFT_OFF_AT_THE_CONCEPTS);
+        Vscode.dialogs.answerToTheWarning = answer;
+        const session = OpenStory.openStory(LEFT_OFF_AT_THE_CONCEPTS);
 
-        await new QuitTheStoryGenerationCommand().invoke(session);
+        await new QuitTheStoryGeneration.QuitTheStoryGenerationCommand().invoke(session);
 
-        expect(files.get(STORY_FILE)).toBe(expected);
+        Vitest.expect(Vscode.files.get(OpenStory.STORY_FILE)).toBe(expected);
     });
 });

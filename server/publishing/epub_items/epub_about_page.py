@@ -4,14 +4,13 @@ import html
 
 from authordoc import cells
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
 
 ABOUT_TITLE = "About the Author"
 
 
-class EpubAboutPage(EpubItem):
+class EpubAboutPage(epub_item.EpubItem):
     def __init__(self, id: str, kdp: str, website: str, substack: str, blurb: str, portrait: str, author: str, language: str) -> None:
         self.id = id
         self.kdp = kdp
@@ -23,7 +22,7 @@ class EpubAboutPage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, cell: cells.AboutCell, portrait: str, metadata: EpubMetadata) -> EpubAboutPage:
+    def create(cls, cell: cells.AboutCell, portrait: str, metadata: epub_metadata.EpubMetadata) -> EpubAboutPage:
         about_page = cls(
             "about",
             cell.kdp,

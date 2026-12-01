@@ -1,18 +1,26 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { ExportMarkdownCommand } from "../../../extension/vscode_runtime/runtime_commands/export_markdown";
-import { files } from "../vscode";
-import { forgetWhatTheEditorDid, storyOfThreeCells } from "./open_story";
+import * as ExportMarkdown from "../../../extension/vscode_runtime/runtime_commands/export_markdown";
+import * as Vscode from "../vscode";
+import * as OpenStory from "./open_story";
 
-beforeEach(forgetWhatTheEditorDid);
+Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 
-describe("ExportMarkdownCommand — exports the document as markdown", () => {
-    it("writes one markdown manuscript beside the document", async () => {
-        await new ExportMarkdownCommand().invoke(storyOfThreeCells());
+Vitest.describe(
+    "ExportMarkdownCommand — exports the document as markdown",
+    () => {
+        Vitest.it(
+            "writes one markdown manuscript beside the document",
+            async () => {
+                await new ExportMarkdown.ExportMarkdownCommand().invoke(
+                    OpenStory.storyOfThreeCells(),
+                );
 
-        const manuscript = files.get("/stories/story.md") ?? "";
-        expect(manuscript).toContain("# One");
-        expect(manuscript).toContain("She saw the door.");
-        expect(manuscript).not.toContain("<!-- cell:");
-    });
-});
+                const manuscript = Vscode.files.get("/stories/story.md") ?? "";
+                Vitest.expect(manuscript).toContain("# One");
+                Vitest.expect(manuscript).toContain("She saw the door.");
+                Vitest.expect(manuscript).not.toContain("<!-- cell:");
+            },
+        );
+    },
+);

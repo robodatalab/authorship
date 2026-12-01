@@ -2,16 +2,16 @@ from __future__ import annotations
 
 import statistics
 import threading
-from bisect import bisect_right
-from collections import Counter
-from collections.abc import Iterable, Iterator
-from dataclasses import dataclass, field
-from typing import Callable
+import bisect
+import collections
+import collections.abc
+import dataclasses
+import typing
 
 import spacy
-from proselint.config import Config
-from proselint.tools import LintFile
-from spacy.tokens import Doc, Span, Token
+import proselint.config
+import proselint.tools
+import spacy.tokens
 
 PARSER_MODEL = "en_core_web_sm"
 _LOCK = threading.Lock()
@@ -25,13 +25,13 @@ def _parser() -> spacy.Language:
     return _PARSER
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class Place:
     line: int
     character: int
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class Finding:
     rule: str
     kind: str
@@ -39,12 +39,12 @@ class Finding:
     detail: str
     at: Place
     end: Place
-    related: tuple[tuple[Place, Place], ...] = field(default=())
-    replacements: tuple[str, ...] = field(default=())
+    related: tuple[tuple[Place, Place], ...] = dataclasses.field(default=())
+    replacements: tuple[str, ...] = dataclasses.field(default=())
 
 
 class Passage:
-    def __init__(self, prose: Iterable[tuple[int, str]]) -> None:
+    def __init__(self, prose: collections.abc.Iterable[tuple[int, str]]) -> None:
         lines = list(prose)
         self._lines = [index for index, _ in lines]
         self._starts: list[int] = []
@@ -55,7 +55,7 @@ class Passage:
         self.text = "\n".join(line for _, line in lines)
 
     def place(self, offset: int) -> Place:
-        index = max(0, bisect_right(self._starts, offset) - 1)
+        index = max(0, bisect.bisect_right(self._starts, offset) - 1)
         return Place(self._lines[index], offset - self._starts[index])
 
     def span(self, at: int, end: int) -> tuple[Place, Place]:
@@ -102,7 +102,7 @@ ENOUGH_WORDS_TO_JUDGE = 20
 CONTENT = frozenset({"NOUN", "VERB", "ADJ", "ADV"})
 
 
-def _filter_words(doc: Doc, passage: Passage) -> Iterator[Finding]:
+def _filter_words(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
     for token in doc:
         if token.pos_ != "VERB" or token.lemma_.lower() not in FILTERS:
             continue
@@ -128,7 +128,7 @@ def _filter_words(doc: Doc, passage: Passage) -> Iterator[Finding]:
         )
 
 
-def _said_bookisms(doc: Doc, passage: Passage) -> Iterator[Finding]:
+def _said_bookisms(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
     for sentence in doc.sents:
         if not any(quote in sentence.text for quote in QUOTES):
             continue
@@ -169,7 +169,7 @@ def _said_bookisms(doc: Doc, passage: Passage) -> Iterator[Finding]:
                 )
 
 
-def _adverbial_tags(doc: Doc, passage: Passage) -> Iterator[Finding]:
+def _adverbial_tags(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
     for token in doc:
         if token.pos_ != "ADV" or not token.text.lower().endswith("ly"):
             continue
@@ -195,7 +195,7 @@ def _adverbial_tags(doc: Doc, passage: Passage) -> Iterator[Finding]:
         )
 
 
-def _passive_voice(doc: Doc, passage: Passage) -> Iterator[Finding]:
+def _passive_voice(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
     for token in doc:
         if token.dep_ != "nsubjpass":
             continue
@@ -222,8 +222,8 @@ def _passive_voice(doc: Doc, passage: Passage) -> Iterator[Finding]:
         )
 
 
-def _echo(doc: Doc, passage: Passage) -> Iterator[Finding]:
-    said_before: dict[str, Token] = {}
+def _echo(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
+    said_before: dict[str, spacy.tokens.Token] = {}
     for token in doc:
         if token.pos_ not in CONTENT or token.is_stop:
             continue
@@ -251,8 +251,8 @@ def _echo(doc: Doc, passage: Passage) -> Iterator[Finding]:
         said_before[lemma] = token
 
 
-def _openings(doc: Doc, passage: Passage) -> Iterator[Finding]:
-    opener_before: Token | None = None
+def _openings(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
+    opener_before: spacy.tokens.Token | None = None
     for sentence in doc.sents:
         opener = next(
             (token for token in sentence if not token.is_punct and not token.is_space),
@@ -284,8 +284,8 @@ def _openings(doc: Doc, passage: Passage) -> Iterator[Finding]:
         opener_before = opener
 
 
-def _monotony(doc: Doc, passage: Passage) -> Iterator[Finding]:
-    sentences_with_words: list[Span] = [
+def _monotony(doc: spacy.tokens.Doc, passage: Passage) -> collections.abc.Iterator[Finding]:
+    sentences_with_words: list[spacy.tokens.Span] = [
         sentence for sentence in doc.sents if any(not t.is_punct for t in sentence)
     ]
     word_counts = [
@@ -319,7 +319,7 @@ def _monotony(doc: Doc, passage: Passage) -> Iterator[Finding]:
             index += 1
 
 
-def _crutches(doc: Doc, passage: Passage, worn: frozenset[str]) -> Iterator[Finding]:
+def _crutches(doc: spacy.tokens.Doc, passage: Passage, worn: frozenset[str]) -> collections.abc.Iterator[Finding]:
     for token in doc:
         if token.pos_ not in CONTENT or token.lemma_.lower() not in worn:
             continue
@@ -356,15 +356,15 @@ USAGE_CHECKS = {
     **{check: False for check in ABOUT_PROSE_BEING_UNBUSINESSLIKE},
 }
 
-USAGE_CONFIG: Config = {"max_errors": 200, "checks": USAGE_CHECKS}
+USAGE_CONFIG: proselint.config.Config = {"max_errors": 200, "checks": USAGE_CHECKS}
 
 USAGE_RULE_PREFIX = "usage:"
 
 _NEWLINE_LINTFILE_PREPENDS = 1
 
 
-def _usage(passage: Passage) -> Iterator[Finding]:
-    for found, _ in LintFile("passage", passage.text).lint(USAGE_CONFIG):
+def _usage(passage: Passage) -> collections.abc.Iterator[Finding]:
+    for found, _ in proselint.tools.LintFile("passage", passage.text).lint(USAGE_CONFIG):
         first = found.span[0] - _NEWLINE_LINTFILE_PREPENDS
         last = found.span[1] - _NEWLINE_LINTFILE_PREPENDS
         if first < 0 or last <= first:
@@ -387,7 +387,7 @@ def _usage(passage: Passage) -> Iterator[Finding]:
         )
 
 
-RULES: dict[str, Callable[[Doc, Passage], Iterator[Finding]]] = {
+RULES: dict[str, typing.Callable[[spacy.tokens.Doc, Passage], collections.abc.Iterator[Finding]]] = {
     "filter-word": _filter_words,
     "said-bookism": _said_bookisms,
     "adverbial-tag": _adverbial_tags,
@@ -410,10 +410,10 @@ def sentences(text: str) -> list[tuple[int, int]]:
         ]
 
 
-def crutch_lemmas(prose: Iterable[tuple[int, str]]) -> frozenset[str]:
+def crutch_lemmas(prose: collections.abc.Iterable[tuple[int, str]]) -> frozenset[str]:
     with _LOCK:
         doc = _parser()(Passage(prose).text)
-        counts = Counter(
+        counts = collections.Counter(
             token.lemma_.lower()
             for token in doc
             if token.pos_ in CONTENT and not token.is_stop and len(token.lemma_) > 3
@@ -430,7 +430,7 @@ def crutch_lemmas(prose: Iterable[tuple[int, str]]) -> frozenset[str]:
 
 
 def check(
-    prose: Iterable[tuple[int, str]], crutches: frozenset[str] = frozenset()
+    prose: collections.abc.Iterable[tuple[int, str]], crutches: frozenset[str] = frozenset()
 ) -> list[Finding]:
     passage = Passage(prose)
     if not passage.text.strip():

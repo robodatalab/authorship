@@ -1,13 +1,13 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { AddEdgeToPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/add_edge_to_plot";
-import { AddEventToPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/add_event_to_plot";
-import { AssignStoryTextToPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
-import { RemoveEdgeFromPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/remove_edge_from_plot";
-import { RemoveNodeFromPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
-import type { RuntimeCommand } from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
-import type { PlotCell } from "authordoc/cells/plot_cell";
-import { openStory } from "./open_story";
+import * as AddEdgeToPlot from "../../../extension/vscode_runtime/runtime_commands/add_edge_to_plot";
+import * as AddEventToPlot from "../../../extension/vscode_runtime/runtime_commands/add_event_to_plot";
+import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
+import * as RemoveEdgeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_edge_from_plot";
+import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
+import type * as RuntimeCommand from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
+import type * as PlotCell from "authordoc/cells/plot_cell";
+import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: markdown id="c1" -->
 
@@ -25,11 +25,11 @@ She saw the door.
 </ol>
 `;
 
-describe("the commands that change a plot's events and edges", () => {
-    it.each([
+Vitest.describe("the commands that change a plot's events and edges", () => {
+    Vitest.it.each([
         [
             "adding an edge",
-            AddEdgeToPlotCommand.deserialize({
+            AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
                 annotationCellId: "p1",
                 fromNodeId: "e2",
                 toNodeId: "e1",
@@ -37,14 +37,14 @@ describe("the commands that change a plot's events and edges", () => {
         ],
         [
             "adding an event",
-            AddEventToPlotCommand.deserialize({
+            AddEventToPlot.AddEventToPlotCommand.deserialize({
                 annotationCellId: "p1",
                 nodeId: "e3",
             }),
         ],
         [
             "telling an event with the words selected",
-            AssignStoryTextToPlotCommand.deserialize({
+            AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
                 annotationCellId: "p1",
                 cellId: "c1",
                 startCharacterOffsetInCell: 8,
@@ -53,27 +53,27 @@ describe("the commands that change a plot's events and edges", () => {
         ],
         [
             "removing an edge",
-            RemoveEdgeFromPlotCommand.deserialize({
+            RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand.deserialize({
                 annotationCellId: "p1",
                 edgeId: "x1",
             }),
         ],
         [
             "removing an event",
-            RemoveNodeFromPlotCommand.deserialize({
+            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
                 annotationCellId: "p1",
                 nodeId: "e2",
             }),
         ],
-    ] as [string, RuntimeCommand][])(
+    ] as [string, RuntimeCommand.RuntimeCommand][])(
         "keep the concepts and the characters the plot references when %s",
         (_, command) => {
-            const session = openStory(THE_STORY);
+            const session = OpenStory.openStory(THE_STORY);
 
             void command.invoke(session);
 
-            const plot = session.document.cellWithId("p1") as PlotCell;
-            expect([plot._concepts, plot._characters]).toEqual([
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            Vitest.expect([plot._concepts, plot._characters]).toEqual([
                 ["k1"],
                 ["v1"],
             ]);

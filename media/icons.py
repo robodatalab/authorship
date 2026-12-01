@@ -14,12 +14,12 @@ clockwise, which is what makes a square a frame rather than a block — the same
 convention the badge in the other glyphs already uses.
 """
 
-from pathlib import Path
+import pathlib
 
-from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import TTFont
+import fontTools.pens.ttGlyphPen
+import fontTools.ttLib
 
-FONT = Path(__file__).with_name("authorship-icons.woff")
+FONT = pathlib.Path(__file__).with_name("authorship-icons.woff")
 GLYPH = "authorship-export-parts"
 
 # One document cut into several: two parts beside each other and a third below,
@@ -44,7 +44,7 @@ SQUARES = [
 ]
 
 
-def frame(pen: TTGlyphPen, x: int, y: int) -> None:
+def frame(pen: fontTools.pens.ttGlyphPen.TTGlyphPen, x: int, y: int) -> None:
     """A square outline: the edge, then the hole it encloses."""
     far_x, far_y = x + SIDE, y + SIDE
     for corners in [
@@ -63,8 +63,8 @@ def frame(pen: TTGlyphPen, x: int, y: int) -> None:
 
 
 def main() -> None:
-    font = TTFont(FONT)
-    pen = TTGlyphPen(None)
+    font = fontTools.ttLib.TTFont(FONT)
+    pen = fontTools.pens.ttGlyphPen.TTGlyphPen(None)
     for x, y in SQUARES:
         frame(pen, x, y)
 

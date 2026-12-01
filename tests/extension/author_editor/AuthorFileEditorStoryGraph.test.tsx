@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { act } from "react";
-import { createRoot } from "react-dom/client";
+import * as Vitest from "vitest";
+import * as React from "react";
+import * as ReactDomClient from "react-dom/client";
 
-import { Document } from "authordoc/storydoc";
-import { AuthorFileEditorStoryGraph } from "../../../extension/webview/author_editor/AuthorFileEditorStoryGraph";
-import type { StoryGraphPlotNode } from "../../../extension/webview/author_editor/StoryGraphLayout";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { NO_STORY_ANNOTATION_SELECTED } from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import * as Storydoc from "authordoc/storydoc";
+import * as AuthorFileEditorStoryGraph from "../../../extension/webview/author_editor/AuthorFileEditorStoryGraph";
+import type * as StoryGraphLayout from "../../../extension/webview/author_editor/StoryGraphLayout";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -41,21 +41,21 @@ const THE_LOVE_LEADING_ON = `<!-- cell: plot id="p1" title="Love" edges="x1:e1>e
 </ol>
 `;
 
-describe("the story graph", () => {
-    let chosen: StoryGraphPlotNode[] = [];
+Vitest.describe("the story graph", () => {
+    let chosen: StoryGraphLayout.StoryGraphPlotNode[] = [];
 
     async function mountTheGraph(
         story = THE_STORY,
-        plotEventSelected = NO_STORY_ANNOTATION_SELECTED,
+        plotEventSelected = AuthorFileEditorSelectionFence.NO_STORY_ANNOTATION_SELECTED,
     ): Promise<void> {
         chosen = [];
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
-        await act(async () => {
-            createRoot(container).render(
-                <AuthorFileEditorStoryGraph
-                    story={new Document(story)}
+        await React.act(async () => {
+            ReactDomClient.createRoot(container).render(
+                <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
+                    story={new Storydoc.Document(story)}
                     plotEventSelected={plotEventSelected}
                     onEventChosen={(plotNode) => chosen.push(plotNode)}
                 />,
@@ -64,12 +64,12 @@ describe("the story graph", () => {
     }
 
     async function click(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
     }
 
-    it.each([
+    Vitest.it.each([
         ["Plots", ["Love", "Injustice"], ["Varn asks Lia to walk.", "Lia stands before the court.", "Lia stands before the court."]],
         ["Characters", ["Varn", "Lia"], ["Varn asks Lia to walk.", "Lia stands before the court.", "Lia stands before the court."]],
         ["Places", ["The house", "The court"], ["Varn asks Lia to walk.", "Lia stands before the court."]],
@@ -79,7 +79,7 @@ describe("the story graph", () => {
             (tab) => tab.textContent === chosen,
         )!;
 
-        await act(async () => {
+        await React.act(async () => {
             view.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
 
@@ -89,32 +89,32 @@ describe("the story graph", () => {
         const events = [
             ...document.querySelectorAll(".author-file-editor-story-graph-event"),
         ].map((event) => event.textContent);
-        expect([rails, events]).toEqual([railsShown, eventsShown]);
+        Vitest.expect([rails, events]).toEqual([railsShown, eventsShown]);
     });
 
-    it("shows the plots first, with the moments along the top", async () => {
+    Vitest.it("shows the plots first, with the moments along the top", async () => {
         await mountTheGraph();
 
         const chosen = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
         const moments = [
             ...document.querySelectorAll(".author-file-editor-story-graph-moment"),
         ].map((moment) => moment.textContent);
-        expect([chosen, moments]).toEqual(["Plots", ["1", "2"]]);
+        Vitest.expect([chosen, moments]).toEqual(["Plots", ["1", "2"]]);
     });
 
-    it("draws an arrow for every way the plot leads from one event to the next", async () => {
+    Vitest.it("draws an arrow for every way the plot leads from one event to the next", async () => {
         await mountTheGraph();
 
         const arrows = [
             ...document.querySelectorAll(".author-file-editor-story-graph-arrow"),
         ].map((arrow) => arrow.getAttribute("d"));
-        expect(arrows).toEqual(["M 308 54 H 320 V 54 H 332"]);
+        Vitest.expect(arrows).toEqual(["M 308 54 H 320 V 54 H 332"]);
     });
 
-    it.each([
+    Vitest.it.each([
         ["the event of the plot whose rail it is on", "Plots", 2, [{ plotId: "p2", nodeId: "f1", storyWordRange: null }]],
         ["the event of the first plot that has it, off the plots' rails", "Characters", 2, [{ plotId: "p1", nodeId: "e2", storyWordRange: null }]],
-        ["the words that tell it, once there are any", "Plots", 0, [{ plotId: "p1", nodeId: "e1", storyWordRange: new StoryWordRange(0, 3) }]],
+        ["the words that tell it, once there are any", "Plots", 0, [{ plotId: "p1", nodeId: "e1", storyWordRange: new StoryWordRange.StoryWordRange(0, 3) }]],
     ])("chooses, once an event is clicked, %s", async (_, view, boxClicked, expected) => {
         await mountTheGraph();
         const tab = [...document.querySelectorAll('[role="tab"]')].find(
@@ -125,11 +125,11 @@ describe("the story graph", () => {
 
         await click(box);
 
-        expect(chosen).toEqual(expected);
+        Vitest.expect(chosen).toEqual(expected);
     });
 
 
-    it.each([
+    Vitest.it.each([
         ["the event leading on and both arrows", "e2", ["Lia stands before the court."], ["M 308 54 H 320 V 54 H 332", "M 488 54 H 500 V 54 H 512"]],
         ["the last event and the arrow leading to it", "e3", ["Varn leaves the town."], ["M 488 54 H 500 V 54 H 512"]],
         ["nothing, once the event chosen is not in the story", "e9", [], []],
@@ -142,19 +142,19 @@ describe("the story graph", () => {
         const arrows = [
             ...document.querySelectorAll(".author-file-editor-story-graph-arrow-of-the-selected-event"),
         ].map((arrow) => arrow.getAttribute("d"));
-        expect([events, arrows]).toEqual([eventsHighlighted, arrowsHighlighted]);
+        Vitest.expect([events, arrows]).toEqual([eventsHighlighted, arrowsHighlighted]);
     });
 
-    it("highlights an event shared by plots on the rail of each of them", async () => {
+    Vitest.it("highlights an event shared by plots on the rail of each of them", async () => {
         await mountTheGraph(THE_STORY, { annotationCellId: "p2", passageId: "f1" });
 
         const events = [
             ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
         ].map((event) => event.textContent);
-        expect(events).toEqual(["Lia stands before the court.", "Lia stands before the court."]);
+        Vitest.expect(events).toEqual(["Lia stands before the court.", "Lia stands before the court."]);
     });
 
-    it("lays the places out as rails nested in the rails of the places they lie within", async () => {
+    Vitest.it("lays the places out as rails nested in the rails of the places they lie within", async () => {
         await mountTheGraph(
             [
                 '<!-- cell: place id="hv" title="Hollowmere" parent="en" -->',
@@ -169,7 +169,7 @@ describe("the story graph", () => {
         const rails = [...document.querySelectorAll<HTMLElement>(".author-file-editor-story-graph-rail")].map(
             (rail) => [rail.textContent, rail.style.left],
         );
-        expect(rails).toEqual([
+        Vitest.expect(rails).toEqual([
             ["Harrowgate", "0px"],
             ["England", "0px"],
             ["Hollowmere", "12px"],

@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
-from server.publishing.epub_items.epub_stylesheet import ALONE_ON_THE_PAGE
+from server.publishing.epub_items import epub_item, epub_metadata, epub_stylesheet
 from server.publishing import tools
 
 
-class EpubChapter(EpubItem):
+class EpubChapter(epub_item.EpubItem):
     def __init__(self, id: str, idx: int, title: str, body_lines: list[str], language: str) -> None:
         self.id = id
         self.idx = idx
@@ -15,7 +13,7 @@ class EpubChapter(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, idx: int, title: str, metadata: EpubMetadata) -> EpubChapter:
+    def create(cls, idx: int, title: str, metadata: epub_metadata.EpubMetadata) -> EpubChapter:
         chapter = cls(f"chap_{idx:03d}", idx, title, [], metadata.language)
         return chapter
 
@@ -35,5 +33,5 @@ class EpubChapter(EpubItem):
         if written:
             body_xhtml = f'<div class="chapter">\n{name}\n{written}\n</div>'
         else:
-            body_xhtml = f'<div class="{ALONE_ON_THE_PAGE}">\n{name}\n</div>'
+            body_xhtml = f'<div class="{epub_stylesheet.ALONE_ON_THE_PAGE}">\n{name}\n</div>'
         epub_writer.write_page(self.id, self.name, self.language, body_xhtml)

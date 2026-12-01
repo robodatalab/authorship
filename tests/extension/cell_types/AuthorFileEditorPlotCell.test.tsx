@@ -1,11 +1,16 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { CellZoomController } from "../../../extension/webview/controllers/cell_zoom_controller";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
+import * as AuthorFileEditorPlotCell from "../../../extension/webview/cell_types/AuthorFileEditorPlotCell";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
+import * as React from "react";
+import * as ReactDomClient from "react-dom/client";
 
-import { Document } from "authordoc/storydoc";
-import type { PlotCell } from "authordoc/cells/plot_cell";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
+import * as Storydoc from "authordoc/storydoc";
+import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -15,22 +20,8 @@ vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
     conf: {},
     language: {},
 }));
-vi.mock("monaco-editor/editor/editor.api", async () => {
-    const { monacoEditorApi } = await import("../markdown/monaco_editor_double");
-    return monacoEditorApi();
-});
-
-const { AuthorFileEditorPlotCell } = await import(
-    "../../../extension/webview/cell_types/AuthorFileEditorPlotCell"
-);
-const { AuthorFileEditorSelectionContext } = await import(
-    "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence"
-);
-const { MarkdownEditorMediator } = await import(
-    "../../../extension/webview/markdown/MarkdownEditor"
-);
-const { monacoEditorsOnThePage } = await import(
-    "../markdown/monaco_editor_double"
+vi.mock("monaco-editor/editor/editor.api", async () =>
+    MonacoEditorDouble.monacoEditorApi(),
 );
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -100,18 +91,18 @@ const THE_DOOR_REFERENCING_BOTH_CONCEPTS = `<!-- cell: plot id="p1" title="The d
 She finds the door.
 `;
 
-describe("a plot cell", () => {
+Vitest.describe("a plot cell", () => {
     let posted: unknown[] = [];
     let selected: unknown[] = [];
-    let root: Root;
+    let root: ReactDomClient.Root;
 
-    afterEach(() => vi.restoreAllMocks());
+    Vitest.afterEach(() => vi.restoreAllMocks());
 
     interface WhatTheCellIsGiven {
         story: string;
         isShownInTheManuscript?: boolean;
         eventIdSelected?: string | null;
-        storyTextSelected?: StoryTextSpan | null;
+        storyTextSelected?: StoryWordsIterator.StoryTextSpan | null;
     }
 
     async function mountPlots(options: WhatTheCellIsGiven): Promise<void> {
@@ -120,11 +111,11 @@ describe("a plot cell", () => {
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
-        root = createRoot(container);
-        const story = new Document(options.story);
-        await act(async () => {
+        root = ReactDomClient.createRoot(container);
+        const story = new Storydoc.Document(options.story);
+        await React.act(async () => {
             root.render(
-                <AuthorFileEditorSelectionContext.Provider
+                <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider
                     value={{
                         storyAnnotationsSelected: {
                             plot: {
@@ -143,26 +134,26 @@ describe("a plot cell", () => {
                             selected.push(storyTextSelected),
                     }}
                 >
-                    <MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                        <AuthorFileEditorPlotCell
-                            cell={story.cellWithId("p1") as PlotCell}
+                    <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>
+                        <AuthorFileEditorPlotCell.AuthorFileEditorPlotCell
+                            cell={story.cellWithId("p1") as PlotCell.PlotCell}
                             story={story}
                             sendMessagesToVscode={(message) => posted.push(message)}
                         />
-                    </MarkdownEditorMediator>
-                </AuthorFileEditorSelectionContext.Provider>,
+                    </MarkdownEditor.MarkdownEditorMediator>
+                </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider>,
             );
         });
     }
 
     async function click(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
     }
 
     async function press(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(
                 new MouseEvent("mousedown", { bubbles: true }),
             );
@@ -170,13 +161,13 @@ describe("a plot cell", () => {
     }
 
     async function letGo(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
         });
     }
 
     async function startDragging(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(
                 new MouseEvent("dragstart", { bubbles: true }),
             );
@@ -184,7 +175,7 @@ describe("a plot cell", () => {
     }
 
     async function dragOver(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(
                 new MouseEvent("dragenter", { bubbles: true }),
             );
@@ -192,12 +183,12 @@ describe("a plot cell", () => {
     }
 
     async function dropOn(element: Element): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(new MouseEvent("drop", { bubbles: true }));
         });
     }
 
-    it("shows the plot's title, overview and trajectory", async () => {
+    Vitest.it("shows the plot's title, overview and trajectory", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
             isShownInTheManuscript: true,
@@ -213,12 +204,12 @@ describe("a plot cell", () => {
         const nodeShown = document.querySelector(
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
         )?.textContent;
-        expect(titleShown).toBe("The door");
-        expect(descriptionShown).toBe("She finds the door.");
-        expect(nodeShown).toBe("the door.");
+        Vitest.expect(titleShown).toBe("The door");
+        Vitest.expect(descriptionShown).toBe("She finds the door.");
+        Vitest.expect(nodeShown).toBe("the door.");
     });
 
-    it("asks for the plot's title to be replaced as the author types it", async () => {
+    Vitest.it("asks for the plot's title to be replaced as the author types it", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR].join("\n"),
             isShownInTheManuscript: true,
@@ -232,12 +223,12 @@ describe("a plot cell", () => {
             "value",
         )!.set!;
 
-        await act(async () => {
+        await React.act(async () => {
             setTheValue.call(titleBox, "The doors");
             titleBox.dispatchEvent(new Event("input", { bubbles: true }));
         });
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "replaceCell",
@@ -248,7 +239,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("asks only for the event whose node is clicked to be selected", async () => {
+    Vitest.it("asks only for the event whose node is clicked to be selected", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
             isShownInTheManuscript: true,
@@ -260,14 +251,14 @@ describe("a plot cell", () => {
 
         await click(nodeOfTheEventUntold);
 
-        expect([selected, posted]).toEqual([
+        Vitest.expect([selected, posted]).toEqual([
             [{ cellKind: "plot", passageId: "e2" }],
             [],
         ]);
     });
 
-    it("asks for the plot's overview, and only that, to be changed as the author types it", async () => {
-        monacoEditorsOnThePage.length = 0;
+    Vitest.it("asks for the plot's overview, and only that, to be changed as the author types it", async () => {
+        MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
         await mountPlots({
             story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
             isShownInTheManuscript: true,
@@ -276,17 +267,17 @@ describe("a plot cell", () => {
         const descriptionRendered =
             document.querySelector(".markdown-rendered")!;
 
-        await act(async () => {
+        await React.act(async () => {
             descriptionRendered.dispatchEvent(
                 new MouseEvent("dblclick", { bubbles: true }),
             );
         });
-        await act(async () => {
-            monacoEditorsOnThePage[0].putTheCursorAt(19);
-            monacoEditorsOnThePage[0].typeCharacter("!");
+        await React.act(async () => {
+            MonacoEditorDouble.monacoEditorsOnThePage[0].putTheCursorAt(19);
+            MonacoEditorDouble.monacoEditorsOnThePage[0].typeCharacter("!");
         });
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "redescribePlot",
@@ -298,7 +289,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("keeps the concepts the plot references when it is retitled", async () => {
+    Vitest.it("keeps the concepts the plot references when it is retitled", async () => {
         await mountPlots({
             story: [THE_STORY, MOTHERHOOD, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
             isShownInTheManuscript: true,
@@ -312,12 +303,12 @@ describe("a plot cell", () => {
             "value",
         )!.set!;
 
-        await act(async () => {
+        await React.act(async () => {
             setTheValue.call(titleBox, "The doors");
             titleBox.dispatchEvent(new Event("input", { bubbles: true }));
         });
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "replaceCell",
@@ -328,8 +319,8 @@ describe("a plot cell", () => {
         ]);
     });
 
-    describe("the plot's concepts", () => {
-        it("lists the concepts the plot references by their titles", async () => {
+    Vitest.describe("the plot's concepts", () => {
+        Vitest.it("lists the concepts the plot references by their titles", async () => {
             await mountPlots({
                 story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
                 isShownInTheManuscript: true,
@@ -342,10 +333,10 @@ describe("a plot cell", () => {
                 ),
                 (concept) => concept.textContent,
             );
-            expect(conceptsShown).toEqual(["Motherhood"]);
+            Vitest.expect(conceptsShown).toEqual(["Motherhood"]);
         });
 
-        it("asks for a concept to stop being referenced", async () => {
+        Vitest.it("asks for a concept to stop being referenced", async () => {
             await mountPlots({
                 story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
                 isShownInTheManuscript: true,
@@ -357,7 +348,7 @@ describe("a plot cell", () => {
 
             await click(removeButton);
 
-            expect(posted).toEqual([
+            Vitest.expect(posted).toEqual([
                 {
                     type: "invoke",
                     commandName: "removeConceptFromPlot",
@@ -369,7 +360,7 @@ describe("a plot cell", () => {
             ]);
         });
 
-        it("offers only the concepts the plot does not reference yet", async () => {
+        Vitest.it("offers only the concepts the plot does not reference yet", async () => {
             await mountPlots({
                 story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
                 isShownInTheManuscript: true,
@@ -387,10 +378,10 @@ describe("a plot cell", () => {
                 ),
                 (concept) => concept.textContent,
             );
-            expect(conceptsOffered).toEqual(["The promise"]);
+            Vitest.expect(conceptsOffered).toEqual(["The promise"]);
         });
 
-        it("asks for the concept chosen to be referenced, and stops offering", async () => {
+        Vitest.it("asks for the concept chosen to be referenced, and stops offering", async () => {
             await mountPlots({
                 story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
                 isShownInTheManuscript: true,
@@ -409,7 +400,7 @@ describe("a plot cell", () => {
             const offering = document.querySelector(
                 ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose",
             );
-            expect(posted).toEqual([
+            Vitest.expect(posted).toEqual([
                 {
                     type: "invoke",
                     commandName: "addConceptToPlot",
@@ -419,10 +410,10 @@ describe("a plot cell", () => {
                     },
                 },
             ]);
-            expect(offering).toBeNull();
+            Vitest.expect(offering).toBeNull();
         });
 
-        it("offers nothing to reference once the plot references every concept", async () => {
+        Vitest.it("offers nothing to reference once the plot references every concept", async () => {
             await mountPlots({
                 story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_BOTH_CONCEPTS].join("\n"),
                 isShownInTheManuscript: true,
@@ -432,11 +423,11 @@ describe("a plot cell", () => {
             const chooseButton = document.querySelector<HTMLButtonElement>(
                 ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
             )!;
-            expect(chooseButton.disabled).toBe(true);
+            Vitest.expect(chooseButton.disabled).toBe(true);
         });
     });
 
-    it("lists the trajectory in the order it is written", async () => {
+    Vitest.it("lists the trajectory in the order it is written", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -448,10 +439,10 @@ describe("a plot cell", () => {
                 ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
             ),
         ].map((node) => node.textContent);
-        expect(nodesShown).toEqual(["the door.", "the bell."]);
+        Vitest.expect(nodesShown).toEqual(["the door.", "the bell."]);
     });
 
-    it("keeps two nodes holding the same words apart", async () => {
+    Vitest.it("keeps two nodes holding the same words apart", async () => {
         const reactSaid = vi.spyOn(console, "error");
 
         await mountPlots({
@@ -463,10 +454,10 @@ describe("a plot cell", () => {
                 eventIdSelected: null,
         });
 
-        expect(reactSaid).not.toHaveBeenCalled();
+        Vitest.expect(reactSaid).not.toHaveBeenCalled();
     });
 
-    it("selects the second node of the trajectory, and zooms on its words in the manuscript", async () => {
+    Vitest.it("selects the second node of the trajectory, and zooms on its words in the manuscript", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -477,21 +468,21 @@ describe("a plot cell", () => {
         )[1];
 
         const zoomOnCellText = vi
-            .spyOn(CellZoomController, "zoomOnCellText")
+            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
             .mockImplementation(() => undefined);
 
         await click(wordsOfTheSecondNode);
         const zoomed = [...zoomOnCellText.mock.calls];
         zoomOnCellText.mockRestore();
 
-        expect([selected, posted, zoomed]).toEqual([
+        Vitest.expect([selected, posted, zoomed]).toEqual([
             [{ cellKind: "plot", passageId: "n2" }],
             [],
             [["c3", 9, 18]],
         ]);
     });
 
-    it("marks the node selected", async () => {
+    Vitest.it("marks the node selected", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -503,10 +494,10 @@ describe("a plot cell", () => {
         ].map((event) =>
             event.classList.contains("author-file-editor-plot-event-selected"),
         );
-        expect(nodesMarked).toEqual([true, false]);
+        Vitest.expect(nodesMarked).toEqual([true, false]);
     });
 
-    it.each([
+    Vitest.it.each([
         {
             trajectory: "once a node above it is taken out",
             nodes: "n2:6-7",
@@ -534,11 +525,11 @@ describe("a plot cell", () => {
             ].map((event) =>
                 event.classList.contains("author-file-editor-plot-event-selected"),
             );
-            expect(nodesShownMarked).toEqual(nodesMarked);
+            Vitest.expect(nodesShownMarked).toEqual(nodesMarked);
         },
     );
 
-    it("asks for a node to be taken out of the trajectory", async () => {
+    Vitest.it("asks for a node to be taken out of the trajectory", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -550,7 +541,7 @@ describe("a plot cell", () => {
 
         await click(secondRemoveButton);
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "removeNodeFromPlot",
@@ -562,7 +553,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("asks for an untold event to be added, and selected, when no words are selected", async () => {
+    Vitest.it("asks for an untold event to be added, and selected, when no words are selected", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR].join("\n"),
             isShownInTheManuscript: true,
@@ -577,7 +568,7 @@ describe("a plot cell", () => {
 
         await click(addButton);
 
-        expect([selected, posted]).toEqual([
+        Vitest.expect([selected, posted]).toEqual([
             [
                 {
                     cellKind: "plot",
@@ -597,7 +588,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("asks for the selected words to be added to the selected plot", async () => {
+    Vitest.it("asks for the selected words to be added to the selected plot", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR].join("\n"),
             isShownInTheManuscript: true,
@@ -614,7 +605,7 @@ describe("a plot cell", () => {
 
         await click(assignButton);
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "assignStoryTextToPlot",
@@ -628,7 +619,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("asks for the node dragged from to be connected to the node let go on", async () => {
+    Vitest.it("asks for the node dragged from to be connected to the node let go on", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -641,7 +632,7 @@ describe("a plot cell", () => {
         await press(nodes[1]);
         await letGo(nodes[0]);
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "addEdgeToPlot",
@@ -654,7 +645,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("asks for the node dragged to take the place of the node dropped on", async () => {
+    Vitest.it("asks for the node dragged to take the place of the node dropped on", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
@@ -671,7 +662,7 @@ describe("a plot cell", () => {
         await dragOver(rows[0]);
         await dropOn(rows[0]);
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "moveNodeInPlot",
@@ -684,7 +675,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it("redraws the lines for where the node lands while dragging", async () => {
+    Vitest.it("redraws the lines for where the node lands while dragging", async () => {
         vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(100);
         await mountPlots({
             story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
@@ -704,10 +695,10 @@ describe("a plot cell", () => {
         const arrowheadDrawn = document
             .querySelector(".author-file-editor-plot-trajectory-edge-arrowhead")
             ?.getAttribute("d");
-        expect(arrowheadDrawn).toBe("M 3.5 102.5 L 10.5 102.5 L 7 97.5 Z");
+        Vitest.expect(arrowheadDrawn).toBe("M 3.5 102.5 L 10.5 102.5 L 7 97.5 Z");
     });
 
-    it("asks for the nodes whose line is clicked to be disconnected", async () => {
+    Vitest.it("asks for the nodes whose line is clicked to be disconnected", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
             isShownInTheManuscript: true,
@@ -719,7 +710,7 @@ describe("a plot cell", () => {
 
         await click(edge);
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "removeEdgeFromPlot",
@@ -731,7 +722,7 @@ describe("a plot cell", () => {
         ]);
     });
 
-    it.each([
+    Vitest.it.each([
         ["highlighted, while they are not", false, "p1"],
         ["no longer highlighted, while they are", true, null],
     ])("asks for its words in the manuscript to be %s", async (_, isShownInTheManuscript, annotationCellId) => {
@@ -745,13 +736,13 @@ describe("a plot cell", () => {
 
         await click(shownInTheManuscript);
 
-        expect([selected, posted]).toEqual([
+        Vitest.expect([selected, posted]).toEqual([
             [{ cellKind: "plot", annotationCellId }],
             [],
         ]);
     });
 
-    it("draws the button that highlights its words in the cell's menu, not next to its title", async () => {
+    Vitest.it("draws the button that highlights its words in the cell's menu, not next to its title", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: false,
@@ -763,10 +754,10 @@ describe("a plot cell", () => {
         const nextToTheTitle = document.querySelectorAll(
             ".author-file-editor-cell-header [aria-label='Highlight its words in the manuscript']",
         ).length;
-        expect([inTheMenu, nextToTheTitle]).toEqual([1, 0]);
+        Vitest.expect([inTheMenu, nextToTheTitle]).toEqual([1, 0]);
     });
 
-    it("asks for its words to be highlighted before an event of it is selected, while they are not", async () => {
+    Vitest.it("asks for its words to be highlighted before an event of it is selected, while they are not", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: false,
@@ -776,14 +767,14 @@ describe("a plot cell", () => {
         )[1];
 
         const zoomOnCellText = vi
-            .spyOn(CellZoomController, "zoomOnCellText")
+            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
             .mockImplementation(() => undefined);
 
         await click(wordsOfTheSecondNode);
         const zoomed = [...zoomOnCellText.mock.calls];
         zoomOnCellText.mockRestore();
 
-        expect([selected, posted, zoomed]).toEqual([
+        Vitest.expect([selected, posted, zoomed]).toEqual([
             [
                 { cellKind: "plot", annotationCellId: "p1" },
                 { cellKind: "plot", passageId: "n2" },
@@ -794,7 +785,7 @@ describe("a plot cell", () => {
     });
 
 
-    describe("the plot's main characters", () => {
+    Vitest.describe("the plot's main characters", () => {
         const FOLLOWING_VARN = [
             THE_STORY,
             '<!-- cell: character id="v1" title="Varn" -->',
@@ -807,7 +798,7 @@ describe("a plot cell", () => {
             "",
         ].join("\n");
 
-        it("lists the characters the plot follows by their names", async () => {
+        Vitest.it("lists the characters the plot follows by their names", async () => {
             await mountPlots({ story: FOLLOWING_VARN });
 
             const followed = [
@@ -815,10 +806,10 @@ describe("a plot cell", () => {
                     ".author-file-editor-plot-characters .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
                 ),
             ].map((character) => character.textContent);
-            expect(followed).toEqual(["Varn"]);
+            Vitest.expect(followed).toEqual(["Varn"]);
         });
 
-        it("offers only the characters the plot does not follow yet", async () => {
+        Vitest.it("offers only the characters the plot does not follow yet", async () => {
             await mountPlots({ story: FOLLOWING_VARN });
             const chooseButton = document.querySelector(
                 ".author-file-editor-plot-characters .author-file-editor-cell-reference-chosen",
@@ -831,10 +822,10 @@ describe("a plot cell", () => {
                     ".author-file-editor-plot-characters .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
                 ),
             ].map((character) => character.textContent);
-            expect(offered).toEqual(["Lia"]);
+            Vitest.expect(offered).toEqual(["Lia"]);
         });
 
-        it("asks for the character chosen to be followed", async () => {
+        Vitest.it("asks for the character chosen to be followed", async () => {
             await mountPlots({ story: FOLLOWING_VARN });
             await click(
                 document.querySelector(
@@ -848,7 +839,7 @@ describe("a plot cell", () => {
                 )!,
             );
 
-            expect(posted).toEqual([
+            Vitest.expect(posted).toEqual([
                 {
                     type: "invoke",
                     commandName: "addCharacterToPlot",
@@ -857,7 +848,7 @@ describe("a plot cell", () => {
             ]);
         });
 
-        it("asks for a character to stop being followed", async () => {
+        Vitest.it("asks for a character to stop being followed", async () => {
             await mountPlots({ story: FOLLOWING_VARN });
 
             await click(
@@ -866,7 +857,7 @@ describe("a plot cell", () => {
                 )!,
             );
 
-            expect(posted).toEqual([
+            Vitest.expect(posted).toEqual([
                 {
                     type: "invoke",
                     commandName: "removeCharacterFromPlot",

@@ -1,20 +1,21 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { MarkdownCell } from "authordoc/cells/markdown_cell";
-import { CellRemoved } from "authordoc/changes/cell_removed";
-import { CellSuggestionChanged } from "authordoc/changes/cell_suggestion_changed";
-import { CellTextChanged } from "authordoc/changes/cell_text_changed";
-import { AuthorDocDiff } from "authordoc/diff";
-import { Document } from "authordoc/storydoc";
-import { Suggestion } from "authordoc/suggestion";
-import { AuthorFileEditorSession } from "../../extension/vscode_runtime/author_file_editor_session";
-import { files, Uri } from "./vscode";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as CellRemoved from "authordoc/changes/cell_removed";
+import * as CellSuggestionChanged from "authordoc/changes/cell_suggestion_changed";
+import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as Diff from "authordoc/diff";
+import * as Storydoc from "authordoc/storydoc";
+import * as Suggestion from "authordoc/suggestion";
+import * as AuthorFileEditorSession from "../../extension/vscode_runtime/author_file_editor_session";
+import * as Vscode from "./vscode";
 
-describe("applying a diff", () => {
-    it("changes a cell of a document without suggestions", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+Vitest.describe("applying a diff", () => {
+    Vitest.it("changes a cell of a document without suggestions", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -22,9 +23,9 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            CellTextChanged.CellTextChanged.between(
                 "c2",
                 "He heard the bell.",
                 "He heard the bell twice.",
@@ -32,10 +33,12 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -47,10 +50,11 @@ He heard the bell twice.
         );
     });
 
-    it("changes a cell of a document with suggestions", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("changes a cell of a document with suggestions", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -61,9 +65,9 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            CellTextChanged.CellTextChanged.between(
                 "c1",
                 "She saw the door at last.",
                 "She saw the door at last, slowly.",
@@ -71,10 +75,12 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -89,10 +95,11 @@ He heard the bell.
         );
     });
 
-    it("deleting a cell without a suggestion", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell without a suggestion", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -100,19 +107,26 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell("She saw the door.", false, null, "c1"),
+                new MarkdownCell.MarkdownCell(
+                    "She saw the door.",
+                    false,
+                    null,
+                    "c1",
+                ),
             ),
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
@@ -120,10 +134,11 @@ He heard the bell.
         );
     });
 
-    it("deleting a cell with a suggestion", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell with a suggestion", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -134,11 +149,11 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell(
+                new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
                     null,
@@ -148,10 +163,12 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
@@ -160,11 +177,14 @@ He heard the bell.
     });
 });
 
-describe("a document listener", () => {
-    it("gets the changed document of a document without suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+Vitest.describe("a document listener", () => {
+    Vitest.it(
+        "gets the changed document of a document without suggestions",
+        () => {
+            const session =
+                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                    Vscode.Uri.file("/stories/the_door.author") as never,
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -172,25 +192,25 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        let documentReceived = "";
-        session.subscribeToDocument({
-            onDocument: (document: Document) => {
-                documentReceived = document.serialize();
-            },
-        });
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
-                "c2",
-                "He heard the bell.",
-                "He heard the bell twice.",
-            ),
-        ]);
+                );
+            let documentReceived = "";
+            session.subscribeToDocument({
+                onDocument: (document: Storydoc.Document) => {
+                    documentReceived = document.serialize();
+                },
+            });
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.between(
+                    "c2",
+                    "He heard the bell.",
+                    "He heard the bell twice.",
+                ),
+            ]);
 
-        session.applyDiffFromWebview(diff);
+            session.applyDiffFromWebview(diff);
 
-        expect(documentReceived).toBe(
-            `<!-- cell: markdown id="c1" -->
+            Vitest.expect(documentReceived).toBe(
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -198,13 +218,17 @@ She saw the door.
 
 He heard the bell twice.
 `,
-        );
-    });
+            );
+        },
+    );
 
-    it("gets the changed document of a document with suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it(
+        "gets the changed document of a document with suggestions",
+        () => {
+            const session =
+                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                    Vscode.Uri.file("/stories/the_door.author") as never,
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -215,25 +239,25 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        let documentReceived = "";
-        session.subscribeToDocument({
-            onDocument: (document: Document) => {
-                documentReceived = document.serialize();
-            },
-        });
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
-                "c1",
-                "She saw the door at last.",
-                "She saw the door at last, slowly.",
-            ),
-        ]);
+                );
+            let documentReceived = "";
+            session.subscribeToDocument({
+                onDocument: (document: Storydoc.Document) => {
+                    documentReceived = document.serialize();
+                },
+            });
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.between(
+                    "c1",
+                    "She saw the door at last.",
+                    "She saw the door at last, slowly.",
+                ),
+            ]);
 
-        session.applyDiffFromWebview(diff);
+            session.applyDiffFromWebview(diff);
 
-        expect(documentReceived).toBe(
-            `<!-- cell: markdown id="c1" -->
+            Vitest.expect(documentReceived).toBe(
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -244,13 +268,15 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-    });
+            );
+        },
+    );
 
-    it("deleting a cell without a suggestion", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell without a suggestion", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -258,23 +284,28 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell("She saw the door.", false, null, "c1"),
+                new MarkdownCell.MarkdownCell(
+                    "She saw the door.",
+                    false,
+                    null,
+                    "c1",
+                ),
             ),
         ]);
         let documentReceived = "";
         session.subscribeToDocument({
-            onDocument: (document: Document) => {
+            onDocument: (document: Storydoc.Document) => {
                 documentReceived = document.serialize();
             },
         });
 
         session.applyDiffFromWebview(diff);
 
-        expect(documentReceived).toBe(
+        Vitest.expect(documentReceived).toBe(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
@@ -282,10 +313,11 @@ He heard the bell.
         );
     });
 
-    it("deleting a cell with a suggestion", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell with a suggestion", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -296,11 +328,11 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell(
+                new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
                     null,
@@ -310,14 +342,14 @@ He heard the bell.
         ]);
         let documentReceived = "";
         session.subscribeToDocument({
-            onDocument: (document: Document) => {
+            onDocument: (document: Storydoc.Document) => {
                 documentReceived = document.serialize();
             },
         });
 
         session.applyDiffFromWebview(diff);
 
-        expect(documentReceived).toBe(
+        Vitest.expect(documentReceived).toBe(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
@@ -326,11 +358,12 @@ He heard the bell.
     });
 });
 
-describe("a diff listener", () => {
-    it("gets the change to a document without suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+Vitest.describe("a diff listener", () => {
+    Vitest.it("gets the change to a document without suggestions", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -338,17 +371,22 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diffsReceived: { documentBefore: string; diff: AuthorDocDiff }[] =
-            [];
+            );
+        const diffsReceived: {
+            documentBefore: string;
+            diff: Diff.AuthorDocDiff;
+        }[] = [];
         session.subscribeToDiffs({
-            onDiff: (documentBefore: Document, diff: AuthorDocDiff) => {
+            onDiff: (
+                documentBefore: Storydoc.Document,
+                diff: Diff.AuthorDocDiff,
+            ) => {
                 const textBefore = documentBefore.serialize();
                 diffsReceived.push({ documentBefore: textBefore, diff });
             },
         });
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
+        const diff = new Diff.AuthorDocDiff([
+            CellTextChanged.CellTextChanged.between(
                 "c2",
                 "He heard the bell.",
                 "He heard the bell twice.",
@@ -357,7 +395,7 @@ He heard the bell.
 
         session.applyDiffFromWebview(diff);
 
-        expect(diffsReceived).toEqual([
+        Vitest.expect(diffsReceived).toEqual([
             {
                 documentBefore: `<!-- cell: markdown id="c1" -->
 
@@ -367,8 +405,8 @@ She saw the door.
 
 He heard the bell.
 `,
-                diff: new AuthorDocDiff([
-                    CellTextChanged.between(
+                diff: new Diff.AuthorDocDiff([
+                    CellTextChanged.CellTextChanged.between(
                         "c2",
                         "He heard the bell.",
                         "He heard the bell twice.",
@@ -378,10 +416,11 @@ He heard the bell.
         ]);
     });
 
-    it("gets the change to a document with suggestions", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("gets the change to a document with suggestions", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -392,17 +431,22 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diffsReceived: { documentBefore: string; diff: AuthorDocDiff }[] =
-            [];
+            );
+        const diffsReceived: {
+            documentBefore: string;
+            diff: Diff.AuthorDocDiff;
+        }[] = [];
         session.subscribeToDiffs({
-            onDiff: (documentBefore: Document, diff: AuthorDocDiff) => {
+            onDiff: (
+                documentBefore: Storydoc.Document,
+                diff: Diff.AuthorDocDiff,
+            ) => {
                 const textBefore = documentBefore.serialize();
                 diffsReceived.push({ documentBefore: textBefore, diff });
             },
         });
-        const diff = new AuthorDocDiff([
-            CellTextChanged.between(
+        const diff = new Diff.AuthorDocDiff([
+            CellTextChanged.CellTextChanged.between(
                 "c1",
                 "She saw the door at last.",
                 "She saw the door at last, slowly.",
@@ -411,7 +455,7 @@ He heard the bell.
 
         session.applyDiffFromWebview(diff);
 
-        expect(diffsReceived).toEqual([
+        Vitest.expect(diffsReceived).toEqual([
             {
                 documentBefore: `<!-- cell: markdown id="c1" -->
 
@@ -424,19 +468,24 @@ She saw the door.
 
 He heard the bell.
 `,
-                diff: new AuthorDocDiff([
-                    new CellSuggestionChanged(
+                diff: new Diff.AuthorDocDiff([
+                    new CellSuggestionChanged.CellSuggestionChanged(
                         "c1",
-                        new Suggestion(
+                        new Suggestion.Suggestion(
                             "c1",
-                            new AuthorDocDiff([
-                                new CellTextChanged("c1", 16, "", " at last"),
+                            new Diff.AuthorDocDiff([
+                                new CellTextChanged.CellTextChanged(
+                                    "c1",
+                                    16,
+                                    "",
+                                    " at last",
+                                ),
                             ]),
                         ),
-                        new Suggestion(
+                        new Suggestion.Suggestion(
                             "c1",
-                            new AuthorDocDiff([
-                                new CellTextChanged(
+                            new Diff.AuthorDocDiff([
+                                new CellTextChanged.CellTextChanged(
                                     "c1",
                                     16,
                                     "",
@@ -450,10 +499,11 @@ He heard the bell.
         ]);
     });
 
-    it("deleting a cell without a suggestion", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell without a suggestion", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -461,19 +511,24 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diff = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diff = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell("She saw the door.", false, null, "c1"),
+                new MarkdownCell.MarkdownCell(
+                    "She saw the door.",
+                    false,
+                    null,
+                    "c1",
+                ),
             ),
         ]);
         let documentBeforeReceived = "";
-        let diffReceived = new AuthorDocDiff([]);
+        let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
             onDiff: (
-                documentBefore: Document,
-                diffFromTheSession: AuthorDocDiff,
+                documentBefore: Storydoc.Document,
+                diffFromTheSession: Diff.AuthorDocDiff,
             ) => {
                 documentBeforeReceived = documentBefore.serialize();
                 diffReceived = diffFromTheSession;
@@ -482,7 +537,7 @@ He heard the bell.
 
         session.applyDiffFromWebview(diff);
 
-        expect([documentBeforeReceived, diffReceived]).toEqual([
+        Vitest.expect([documentBeforeReceived, diffReceived]).toEqual([
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -491,19 +546,25 @@ She saw the door.
 
 He heard the bell.
 `,
-            new AuthorDocDiff([
-                new CellRemoved(
+            new Diff.AuthorDocDiff([
+                new CellRemoved.CellRemoved(
                     0,
-                    new MarkdownCell("She saw the door.", false, [2, 2], "c1"),
+                    new MarkdownCell.MarkdownCell(
+                        "She saw the door.",
+                        false,
+                        [2, 2],
+                        "c1",
+                    ),
                 ),
             ]),
         ]);
     });
 
-    it("deleting a cell with a suggestion", () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("deleting a cell with a suggestion", () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -514,11 +575,11 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-        const diffWithSuggestionsApplied = new AuthorDocDiff([
-            new CellRemoved(
+            );
+        const diffWithSuggestionsApplied = new Diff.AuthorDocDiff([
+            new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell(
+                new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
                     null,
@@ -527,11 +588,11 @@ He heard the bell.
             ),
         ]);
         let documentBeforeReceived = "";
-        let diffReceived = new AuthorDocDiff([]);
+        let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
             onDiff: (
-                documentBefore: Document,
-                diffFromTheSession: AuthorDocDiff,
+                documentBefore: Storydoc.Document,
+                diffFromTheSession: Diff.AuthorDocDiff,
             ) => {
                 documentBeforeReceived = documentBefore.serialize();
                 diffReceived = diffFromTheSession;
@@ -540,7 +601,7 @@ He heard the bell.
 
         session.applyDiffFromWebview(diffWithSuggestionsApplied);
 
-        expect([documentBeforeReceived, diffReceived]).toEqual([
+        Vitest.expect([documentBeforeReceived, diffReceived]).toEqual([
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -552,17 +613,27 @@ She saw the door.
 
 He heard the bell.
 `,
-            new AuthorDocDiff([
-                new CellRemoved(
+            new Diff.AuthorDocDiff([
+                new CellRemoved.CellRemoved(
                     0,
-                    new MarkdownCell("She saw the door.", false, [2, 2], "c1"),
-                ),
-                new CellSuggestionChanged(
-                    "c1",
-                    new Suggestion(
+                    new MarkdownCell.MarkdownCell(
+                        "She saw the door.",
+                        false,
+                        [2, 2],
                         "c1",
-                        new AuthorDocDiff([
-                            new CellTextChanged("c1", 16, "", " at last"),
+                    ),
+                ),
+                new CellSuggestionChanged.CellSuggestionChanged(
+                    "c1",
+                    new Suggestion.Suggestion(
+                        "c1",
+                        new Diff.AuthorDocDiff([
+                            new CellTextChanged.CellTextChanged(
+                                "c1",
+                                16,
+                                "",
+                                " at last",
+                            ),
                         ]),
                     ),
                     undefined,
@@ -572,11 +643,12 @@ He heard the bell.
     });
 });
 
-describe("modifying the document", () => {
-    it("replaces the document without suggestions", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+Vitest.describe("modifying the document", () => {
+    Vitest.it("replaces the document without suggestions", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -584,10 +656,10 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
+            );
 
         session.modifyDocument(() => {
-            const anotherDocument = new Document(
+            const anotherDocument = new Storydoc.Document(
                 `<!-- cell: markdown id="c3" -->
 
 The house was empty.
@@ -595,10 +667,12 @@ The house was empty.
             );
             return anotherDocument;
         });
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c3" -->
 
 The house was empty.
@@ -606,10 +680,11 @@ The house was empty.
         );
     });
 
-    it("replaces the document with suggestions", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it("replaces the document with suggestions", async () => {
+        const session =
+            AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -620,10 +695,10 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
+            );
 
         session.modifyDocument(() => {
-            const anotherDocument = new Document(
+            const anotherDocument = new Storydoc.Document(
                 `<!-- cell: markdown id="c3" -->
 
 The house was empty.
@@ -634,10 +709,12 @@ The house was empty.
             );
             return anotherDocument;
         });
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+        await session.save(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+        );
+        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
+        Vitest.expect(savedText).toBe(
             `<!-- cell: markdown id="c3" -->
 
 The house was empty.
@@ -648,10 +725,13 @@ The house was empty.
         );
     });
 
-    it("a modification that throws leaves the document as it was", async () => {
-        const session = AuthorFileEditorSession.fromText(
-            Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+    Vitest.it(
+        "a modification that throws leaves the document as it was",
+        async () => {
+            const session =
+                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
+                    Vscode.Uri.file("/stories/the_door.author") as never,
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -662,18 +742,20 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
+                );
 
-        const modifying = () =>
-            session.modifyDocument(() => {
-                throw new Error("The modification failed.");
-            });
-        expect(modifying).toThrow("The modification failed.");
-        await session.save(Uri.file("/stories/the_door.author") as never);
-        const savedText = files.get("/stories/the_door.author");
+            const modifying = () =>
+                session.modifyDocument(() => {
+                    throw new Error("The modification failed.");
+                });
+            Vitest.expect(modifying).toThrow("The modification failed.");
+            await session.save(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+            );
+            const savedText = Vscode.files.get("/stories/the_door.author");
 
-        expect(savedText).toBe(
-            `<!-- cell: markdown id="c1" -->
+            Vitest.expect(savedText).toBe(
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -684,6 +766,7 @@ She saw the door.
 
 He heard the bell.
 `,
-        );
-    });
+            );
+        },
+    );
 });

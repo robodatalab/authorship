@@ -1,11 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import type { RuntimeCommand } from "./runtime_command";
-import { awaitServerJob, startServerJob, type ServerJob } from "../server/jobs";
-import { BLURB } from "authordoc/cells/blurb_cell";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Jobs from "../server/jobs";
+import * as BlurbCell from "authordoc/cells/blurb_cell";
 
-interface WrittenSection extends ServerJob {
+interface WrittenSection extends Jobs.ServerJob {
     text: string;
     progress: { written: number; chapters: number };
 }
@@ -18,7 +18,7 @@ function howFarAlong(section: WrittenSection): number {
 
 export const WRITE_BLURB = "writeBlurb";
 
-export class WriteBlurbCommand implements RuntimeCommand {
+export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     static deserialize(serialized: Record<string, unknown>): WriteBlurbCommand {
@@ -27,7 +27,9 @@ export class WriteBlurbCommand implements RuntimeCommand {
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         const cell = session.document.cellWithId(this.cellId);
         if (!cell) {
             return;
@@ -35,11 +37,11 @@ export class WriteBlurbCommand implements RuntimeCommand {
 
         try {
             session?.writingCell(this.cellId, 0);
-            const jobId = await startServerJob("/generate/blurb", {
+            const jobId = await Jobs.startServerJob("/generate/blurb", {
                 path: session.document.path,
                 text: session.document.text,
             });
-            const blurb = await awaitServerJob<WrittenSection>(
+            const blurb = await Jobs.awaitServerJob<WrittenSection>(
                 "/generate/blurb/status",
                 jobId,
                 (written) =>

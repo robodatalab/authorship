@@ -1,13 +1,10 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import {
-    openAuthorFileEditorSession,
-    type AuthorFileEditorSession,
-} from "../../../extension/vscode_runtime/author_file_editor_session";
-import { RemoveConceptFromPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/remove_concept_from_plot";
-import type { PlotCell } from "authordoc/cells/plot_cell";
-import { STORY_FILE, openStory } from "./open_story";
+import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as RemoveConceptFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_concept_from_plot";
+import type * as PlotCell from "authordoc/cells/plot_cell";
+import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: salient-concept id="k1" title="Motherhood" -->
 
@@ -22,48 +19,65 @@ A promise is kept whatever it costs.
 She finds the door.
 `;
 
-function conceptsOfThePlot(session: AuthorFileEditorSession): string[] {
-    const plot = session.document.cellWithId("p1") as PlotCell;
+function conceptsOfThePlot(
+    session: AuthorFileEditorSession.AuthorFileEditorSession,
+): string[] {
+    const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
     const concepts = plot.concepts(session.document);
     const titles = concepts.map((concept) => concept.title);
     return titles;
 }
 
-describe("RemoveConceptFromPlotCommand — makes a plot stop referencing a salient concept", () => {
-    it("stops referencing the concept it was asked to, and keeps the others", () => {
-        const session = openStory(THE_STORY);
+Vitest.describe(
+    "RemoveConceptFromPlotCommand — makes a plot stop referencing a salient concept",
+    () => {
+        Vitest.it(
+            "stops referencing the concept it was asked to, and keeps the others",
+            () => {
+                const session = OpenStory.openStory(THE_STORY);
 
-        RemoveConceptFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            conceptCellId: "k1",
-        }).invoke(session);
+                RemoveConceptFromPlot.RemoveConceptFromPlotCommand.deserialize({
+                    annotationCellId: "p1",
+                    conceptCellId: "k1",
+                }).invoke(session);
 
-        expect(conceptsOfThePlot(session)).toEqual(["The promise"]);
-    });
-
-    it("references the concept again when undone, and stops when redone", () => {
-        const edits: { undo(): void; redo(): void }[] = [];
-        const edited = new vscode.EventEmitter<{
-            undo(): void;
-            redo(): void;
-        }>();
-        edited.event((edit) => edits.push(edit));
-        const session = openAuthorFileEditorSession(
-            vscode.Uri.file(STORY_FILE),
-            THE_STORY,
-            edited as never,
+                Vitest.expect(conceptsOfThePlot(session)).toEqual([
+                    "The promise",
+                ]);
+            },
         );
-        RemoveConceptFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            conceptCellId: "k1",
-        }).invoke(session);
 
-        edits[0].undo();
-        const conceptsUndone = conceptsOfThePlot(session);
-        edits[0].redo();
-        const conceptsRedone = conceptsOfThePlot(session);
+        Vitest.it(
+            "references the concept again when undone, and stops when redone",
+            () => {
+                const edits: { undo(): void; redo(): void }[] = [];
+                const edited = new vscode.EventEmitter<{
+                    undo(): void;
+                    redo(): void;
+                }>();
+                edited.event((edit) => edits.push(edit));
+                const session =
+                    AuthorFileEditorSession.openAuthorFileEditorSession(
+                        vscode.Uri.file(OpenStory.STORY_FILE),
+                        THE_STORY,
+                        edited as never,
+                    );
+                RemoveConceptFromPlot.RemoveConceptFromPlotCommand.deserialize({
+                    annotationCellId: "p1",
+                    conceptCellId: "k1",
+                }).invoke(session);
 
-        expect(conceptsUndone).toEqual(["Motherhood", "The promise"]);
-        expect(conceptsRedone).toEqual(["The promise"]);
-    });
-});
+                edits[0].undo();
+                const conceptsUndone = conceptsOfThePlot(session);
+                edits[0].redo();
+                const conceptsRedone = conceptsOfThePlot(session);
+
+                Vitest.expect(conceptsUndone).toEqual([
+                    "Motherhood",
+                    "The promise",
+                ]);
+                Vitest.expect(conceptsRedone).toEqual(["The promise"]);
+            },
+        );
+    },
+);

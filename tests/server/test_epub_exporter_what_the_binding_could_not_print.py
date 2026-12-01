@@ -8,31 +8,21 @@ from a file — because the cover is a path the document points at.
 
 import tempfile
 import unittest
-from pathlib import Path
+import pathlib
 
 from server.publishing import tools
 from authordoc import storydoc
-from authordoc.storydoc import Document
-from authordoc.cells.about_cell import ABOUT, AboutCell
-from authordoc.cells.blurb_cell import BLURB, BlurbCell
-from authordoc.cells.cell import Cell
-from authordoc.cells.chapter_cell import ChapterCell
-from authordoc.cells.disclaimer_cell import DISCLAIMER, DisclaimerCell
-from authordoc.cells.table_of_contents_cell import (
-    TABLE_OF_CONTENTS,
-    TableOfContentsCell,
-)
-from authordoc.cells.title_page_cell import TITLE_PAGE, TitlePageCell
+import authordoc.cells
 
 
-def placed(root: Path, *cells: Cell, name: str = "story") -> Document:
+def placed(root: pathlib.Path, *cells: authordoc.cells.Cell, name: str = "story") -> storydoc.Document:
     """A document on disk, so the cover art it points at can be looked for."""
     path = root / f"{name}{storydoc.EXTENSION}"
-    Document.from_cells(list(cells), path).save()
-    return Document.load(path)
+    storydoc.Document.from_cells(list(cells), path).save()
+    return storydoc.Document.load(path)
 
 
-def filled_title_page(**over: str) -> Cell:
+def filled_title_page(**over: str) -> authordoc.cells.Cell:
     said = {
         "title": "Book",
         "subtitle": "A Story",
@@ -41,7 +31,7 @@ def filled_title_page(**over: str) -> Cell:
         "date": "2026-09-02",
     }
     said.update(over)
-    return TitlePageCell(**said)
+    return authordoc.cells.TitlePageCell(**said)
 
 
 class WhatTheBindingCouldNotPrint(unittest.TestCase):
@@ -54,58 +44,58 @@ class WhatTheBindingCouldNotPrint(unittest.TestCase):
     def setUp(self) -> None:
         self._dir = tempfile.TemporaryDirectory()
         self.addCleanup(self._dir.cleanup)
-        self.root = Path(self._dir.name)
+        self.root = pathlib.Path(self._dir.name)
 
-    def missing_cell_content(self, *cells: Cell) -> dict[str, list[str]]:
+    def missing_cell_content(self, *cells: authordoc.cells.Cell) -> dict[str, list[str]]:
         found = tools.can_convert_to_epub(placed(self.root, *cells))
         return {item.kind: item.needs for item in found.missing_cell_content}
 
     def test_a_title_page_nobody_filled_in(self) -> None:
-        said = self.missing_cell_content(TitlePageCell(title="Untitled"))
+        said = self.missing_cell_content(authordoc.cells.TitlePageCell(title="Untitled"))
         self.assertEqual(
-            said[TITLE_PAGE],
+            said[authordoc.cells.TITLE_PAGE],
             ["title", "subtitle", "author", "publisher", "date"],
         )
 
     def test_it_names_only_the_fields_that_are_empty(self) -> None:
         said = self.missing_cell_content(filled_title_page(author="", date="   "))
-        self.assertEqual(said[TITLE_PAGE], ["author", "date"])
+        self.assertEqual(said[authordoc.cells.TITLE_PAGE], ["author", "date"])
 
     def test_a_version_is_never_wanted(self) -> None:
         # A fact about an edition, like an ISBN, not a thing a book waits for.
         said = self.missing_cell_content(filled_title_page(version=""))
-        self.assertNotIn(TITLE_PAGE, said)
+        self.assertNotIn(authordoc.cells.TITLE_PAGE, said)
 
     def test_an_isbn_is_never_wanted(self) -> None:
         # Many editions have none, so it is not a fact a book waits for.
         said = self.missing_cell_content(filled_title_page())
-        self.assertNotIn(TITLE_PAGE, said)
+        self.assertNotIn(authordoc.cells.TITLE_PAGE, said)
 
     def test_an_about_page_with_nothing_on_it(self) -> None:
         # `build_about_page` already answers None here.
-        said = self.missing_cell_content(AboutCell())
-        self.assertEqual(said[ABOUT], [tools.TEXT])
+        said = self.missing_cell_content(authordoc.cells.AboutCell())
+        self.assertEqual(said[authordoc.cells.ABOUT], [tools.TEXT])
 
     def test_an_about_page_with_only_a_link_is_written(self) -> None:
-        said = self.missing_cell_content(AboutCell(website="https://x.com"))
-        self.assertNotIn(ABOUT, said)
+        said = self.missing_cell_content(authordoc.cells.AboutCell(website="https://x.com"))
+        self.assertNotIn(authordoc.cells.ABOUT, said)
 
     def test_an_empty_blurb(self) -> None:
-        said = self.missing_cell_content(BlurbCell())
-        self.assertEqual(said[BLURB], [tools.TEXT])
+        said = self.missing_cell_content(authordoc.cells.BlurbCell())
+        self.assertEqual(said[authordoc.cells.BLURB], [tools.TEXT])
 
     def test_the_table_of_contents_is_never_wanting(self) -> None:
         # It is built from the chapters whatever the cell holds.
-        said = self.missing_cell_content(TableOfContentsCell())
-        self.assertNotIn(TABLE_OF_CONTENTS, said)
+        said = self.missing_cell_content(authordoc.cells.TableOfContentsCell())
+        self.assertNotIn(authordoc.cells.TABLE_OF_CONTENTS, said)
 
     def test_a_section_that_is_not_there_has_no_missing_content(self) -> None:
-        said = self.missing_cell_content(ChapterCell("One"))
+        said = self.missing_cell_content(authordoc.cells.ChapterCell("One"))
         self.assertEqual(said, {})
 
     def test_a_disclaimer_is_not_a_section_the_book_requires(self) -> None:
-        said = self.missing_cell_content(DisclaimerCell(), ChapterCell("One"))
-        self.assertNotIn(DISCLAIMER, said)
+        said = self.missing_cell_content(authordoc.cells.DisclaimerCell(), authordoc.cells.ChapterCell("One"))
+        self.assertNotIn(authordoc.cells.DISCLAIMER, said)
 
 
 if __name__ == "__main__":

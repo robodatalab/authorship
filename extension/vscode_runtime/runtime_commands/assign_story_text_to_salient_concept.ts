@@ -1,15 +1,14 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import {
-    SalientConceptCell,
-    SalientConceptReference,
-} from "authordoc/cells/salient_concept_cell";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT =
     "assignStoryTextToSalientConcept";
 
-export class AssignStoryTextToSalientConceptCommand implements RuntimeCommand {
+export class AssignStoryTextToSalientConceptCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly cellId: string,
@@ -35,9 +34,9 @@ export class AssignStoryTextToSalientConceptCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
-            const storyWords = new StoryWordsIterator(story);
+            const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
             const wordsAssigned = storyWords.rangeBetween(
                 this.cellId,
                 this.startCharacterOffsetInCell,
@@ -45,7 +44,9 @@ export class AssignStoryTextToSalientConceptCommand implements RuntimeCommand {
             );
             const annotation = story.cellWithId(this.annotationCellId);
             if (
-                !(annotation instanceof SalientConceptCell) ||
+                !(
+                    annotation instanceof SalientConceptCell.SalientConceptCell
+                ) ||
                 wordsAssigned === null
             ) {
                 return story;
@@ -62,19 +63,21 @@ export class AssignStoryTextToSalientConceptCommand implements RuntimeCommand {
                 return story;
             }
             const referenceId = crypto.randomUUID();
-            const referenceAdded = new SalientConceptReference(
-                referenceId,
-                wordsAssigned,
-            );
+            const referenceAdded =
+                new SalientConceptCell.SalientConceptReference(
+                    referenceId,
+                    wordsAssigned,
+                );
             const references = [...annotation.references, referenceAdded];
-            const annotationReferencing = new SalientConceptCell(
-                annotation.title,
-                references,
-                annotation.source,
-                annotation.folded,
-                annotation.at,
-                annotation.uniqueId,
-            );
+            const annotationReferencing =
+                new SalientConceptCell.SalientConceptCell(
+                    annotation.title,
+                    references,
+                    annotation.source,
+                    annotation.folded,
+                    annotation.at,
+                    annotation.uniqueId,
+                );
             const storyChanged = story.withCell(annotationReferencing);
             return storyChanged;
         });

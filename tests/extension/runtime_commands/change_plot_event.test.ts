@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { ChangePlotEventCommand } from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
-import { PlotNode } from "authordoc/cells/plot_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { openStory } from "./open_story";
+import * as ChangePlotEvent from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as OpenStory from "./open_story";
 
 const THE_STORY = `
 <!-- cell: markdown id="c1" -->
@@ -24,96 +24,60 @@ She saw the door.
 </ol>
 `;
 
-describe("ChangePlotEventCommand — says one thing of one event of a plot", () => {
-    it.each([
-        [
-            "summary",
-            "She finds the red door.",
-            new PlotNode(
-                "e1",
-                new StoryWordRange(2, 3),
-                "1.1",
-                "h1",
-                [],
+Vitest.describe(
+    "ChangePlotEventCommand — says one thing of one event of a plot",
+    () => {
+        Vitest.it.each([
+            [
+                "summary",
                 "She finds the red door.",
-            ),
-        ],
-        [
-            "timestamp",
-            "2.1",
-            new PlotNode(
-                "e1",
-                new StoryWordRange(2, 3),
-                "2.1",
-                "h1",
-                [],
-                "She finds the door.",
-            ),
-        ],
-        [
-            "place",
-            "h2",
-            new PlotNode(
-                "e1",
-                new StoryWordRange(2, 3),
-                "1.1",
-                "h2",
-                [],
-                "She finds the door.",
-            ),
-        ],
-    ])("says its %s, and nothing else", (field, said, eventChanged) => {
-        const session = openStory(THE_STORY);
-
-        ChangePlotEventCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "e1",
-            field,
-            said,
-        }).invoke(session);
-
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            nodes: [
-                eventChanged,
-                new PlotNode(
-                    "e2",
-                    null,
-                    "1.2",
+                new PlotCell.PlotNode(
+                    "e1",
+                    new StoryWordRange.StoryWordRange(2, 3),
+                    "1.1",
                     "h1",
                     [],
-                    "She opens the door.",
+                    "She finds the red door.",
                 ),
             ],
-        });
-    });
+            [
+                "timestamp",
+                "2.1",
+                new PlotCell.PlotNode(
+                    "e1",
+                    new StoryWordRange.StoryWordRange(2, 3),
+                    "2.1",
+                    "h1",
+                    [],
+                    "She finds the door.",
+                ),
+            ],
+            [
+                "place",
+                "h2",
+                new PlotCell.PlotNode(
+                    "e1",
+                    new StoryWordRange.StoryWordRange(2, 3),
+                    "1.1",
+                    "h2",
+                    [],
+                    "She finds the door.",
+                ),
+            ],
+        ])("says its %s, and nothing else", (field, said, eventChanged) => {
+            const session = OpenStory.openStory(THE_STORY);
 
-    it.each([
-        ["no place at all", ""],
-        ["a cell that is not a place", "v1"],
-        ["an id no cell has", "h9"],
-    ])(
-        "takes the event out of its place when the place said is %s",
-        (_, said) => {
-            const session = openStory(THE_STORY);
-
-            ChangePlotEventCommand.deserialize({
+            ChangePlotEvent.ChangePlotEventCommand.deserialize({
                 annotationCellId: "p1",
                 nodeId: "e1",
-                field: "place",
+                field,
                 said,
             }).invoke(session);
 
-            expect(session.document.cellWithId("p1")).toMatchObject({
+            Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 nodes: [
-                    new PlotNode(
-                        "e1",
-                        new StoryWordRange(2, 3),
-                        "1.1",
-                        "",
-                        [],
-                        "She finds the door.",
-                    ),
-                    new PlotNode(
+                    eventChanged,
+                    new PlotCell.PlotNode(
                         "e2",
                         null,
                         "1.2",
@@ -123,54 +87,105 @@ describe("ChangePlotEventCommand — says one thing of one event of a plot", () 
                     ),
                 ],
             });
-        },
-    );
-
-    it("keeps what was said of the event before, which the page may not have drawn yet", () => {
-        const session = openStory(THE_STORY);
-
-        ChangePlotEventCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "e2",
-            field: "summary",
-            said: "She opens it.",
-        }).invoke(session);
-        ChangePlotEventCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "e2",
-            field: "timestamp",
-            said: "1.3",
-        }).invoke(session);
-
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            nodes: [
-                new PlotNode(
-                    "e1",
-                    new StoryWordRange(2, 3),
-                    "1.1",
-                    "h1",
-                    [],
-                    "She finds the door.",
-                ),
-                new PlotNode("e2", null, "1.3", "h1", [], "She opens it."),
-            ],
         });
-    });
 
-    it.each([
-        ["the plot has no such event", "e9", "summary"],
-        ["nothing of the kind can be said of an event", "e1", "colour"],
-    ])("changes nothing when %s", (_, nodeId, field) => {
-        const session = openStory(THE_STORY);
-        const plotBefore = session.document.cellWithId("p1");
+        Vitest.it.each([
+            ["no place at all", ""],
+            ["a cell that is not a place", "v1"],
+            ["an id no cell has", "h9"],
+        ])(
+            "takes the event out of its place when the place said is %s",
+            (_, said) => {
+                const session = OpenStory.openStory(THE_STORY);
 
-        ChangePlotEventCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId,
-            field,
-            said: "red",
-        }).invoke(session);
+                ChangePlotEvent.ChangePlotEventCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId: "e1",
+                    field: "place",
+                    said,
+                }).invoke(session);
 
-        expect(session.document.cellWithId("p1")).toEqual(plotBefore);
-    });
-});
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "e1",
+                            new StoryWordRange.StoryWordRange(2, 3),
+                            "1.1",
+                            "",
+                            [],
+                            "She finds the door.",
+                        ),
+                        new PlotCell.PlotNode(
+                            "e2",
+                            null,
+                            "1.2",
+                            "h1",
+                            [],
+                            "She opens the door.",
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it(
+            "keeps what was said of the event before, which the page may not have drawn yet",
+            () => {
+                const session = OpenStory.openStory(THE_STORY);
+
+                ChangePlotEvent.ChangePlotEventCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId: "e2",
+                    field: "summary",
+                    said: "She opens it.",
+                }).invoke(session);
+                ChangePlotEvent.ChangePlotEventCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId: "e2",
+                    field: "timestamp",
+                    said: "1.3",
+                }).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "e1",
+                            new StoryWordRange.StoryWordRange(2, 3),
+                            "1.1",
+                            "h1",
+                            [],
+                            "She finds the door.",
+                        ),
+                        new PlotCell.PlotNode(
+                            "e2",
+                            null,
+                            "1.3",
+                            "h1",
+                            [],
+                            "She opens it.",
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it.each([
+            ["the plot has no such event", "e9", "summary"],
+            ["nothing of the kind can be said of an event", "e1", "colour"],
+        ])("changes nothing when %s", (_, nodeId, field) => {
+            const session = OpenStory.openStory(THE_STORY);
+            const plotBefore = session.document.cellWithId("p1");
+
+            ChangePlotEvent.ChangePlotEventCommand.deserialize({
+                annotationCellId: "p1",
+                nodeId,
+                field,
+                said: "red",
+            }).invoke(session);
+
+            Vitest.expect(session.document.cellWithId("p1")).toEqual(
+                plotBefore,
+            );
+        });
+    },
+);

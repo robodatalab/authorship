@@ -1,201 +1,216 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import {
-    ADD_CHARACTER_TO_PLOT,
-    AddCharacterToPlotCommand,
-} from "./add_character_to_plot";
-import {
-    ADD_CHARACTER_TO_PLOT_EVENT,
-    AddCharacterToPlotEventCommand,
-} from "./add_character_to_plot_event";
-import {
-    ADD_CONCEPT_TO_CHARACTER,
-    AddConceptToCharacterCommand,
-} from "./add_concept_to_character";
-import {
-    ADD_CONCEPT_TO_PLOT,
-    AddConceptToPlotCommand,
-} from "./add_concept_to_plot";
-import { ADD_EDGE_TO_PLOT, AddEdgeToPlotCommand } from "./add_edge_to_plot";
-import { ADD_EVENT_TO_PLOT, AddEventToPlotCommand } from "./add_event_to_plot";
-import {
-    ANSWER_THE_STORY_GENERATION,
-    AnswerTheStoryGenerationCommand,
-} from "./answer_the_story_generation";
-import {
-    ASSIGN_STORY_TEXT_TO_PLOT,
-    AssignStoryTextToPlotCommand,
-} from "./assign_story_text_to_plot";
-import {
-    ASSIGN_STORY_TEXT_TO_PLOT_EVENT,
-    AssignStoryTextToPlotEventCommand,
-} from "./assign_story_text_to_plot_event";
-import {
-    ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT,
-    AssignStoryTextToSalientConceptCommand,
-} from "./assign_story_text_to_salient_concept";
-import { CHANGE_PLOT_EVENT, ChangePlotEventCommand } from "./change_plot_event";
-import { CHECK_PROSE, CheckProseCommand } from "./check_prose";
-import { DELETE_CELL, DeleteCellCommand } from "./delete_cell";
-import { DIVIDE_INTO_PARTS, DivideIntoPartsCommand } from "./divide_into_parts";
-import { EXPORT_EPUB, ExportEpubCommand } from "./export_epub";
-import { EXPORT_MARKDOWN, ExportMarkdownCommand } from "./export_markdown";
-import {
-    FIND_IN_THE_DOCUMENT,
-    FindInTheDocumentCommand,
-    REPLACE_FIND_MATCHES,
-    ReplaceFindMatchesCommand,
-} from "./find_in_the_document";
-import { FIX_PROSE, FixProseCommand } from "./fix_prose";
-import { FIX_STYLE, FixStyleCommand } from "./fix_style";
-import { FOLD_ALL, FoldAllCommand, UNFOLD_ALL } from "./fold_all";
-import { FOLD_CELL, FoldCellCommand, UNFOLD_CELL } from "./fold_cell";
-import { GENERATE_STORY, GenerateStoryCommand } from "./generate_story";
-import { IMPORT_MARKDOWN, ImportMarkdownCommand } from "./import_markdown";
-import { INSERT_CELL, InsertCellCommand } from "./insert_cell";
-import {
-    INVOKE_NAMED_COMMAND,
-    InvokeNamedCommand,
-} from "./invoke_named_command";
-import { MOVE_CELL, MoveCellCommand } from "./move_cell";
-import { MOVE_NODE_IN_PLOT, MoveNodeInPlotCommand } from "./move_node_in_plot";
-import { MOVE_PLACE, MovePlaceCommand } from "./move_place";
-import { OPEN_AS_TEXT, OpenAsTextCommand } from "./open_as_text";
-import {
-    QUIT_THE_STORY_GENERATION,
-    QuitTheStoryGenerationCommand,
-} from "./quit_the_story_generation";
-import { REDESCRIBE_PLOT, RedescribePlotCommand } from "./redescribe_plot";
-import {
-    REMOVE_CHARACTER_FROM_PLOT,
-    RemoveCharacterFromPlotCommand,
-} from "./remove_character_from_plot";
-import {
-    REMOVE_CHARACTER_FROM_PLOT_EVENT,
-    RemoveCharacterFromPlotEventCommand,
-} from "./remove_character_from_plot_event";
-import {
-    REMOVE_CONCEPT_FROM_CHARACTER,
-    RemoveConceptFromCharacterCommand,
-} from "./remove_concept_from_character";
-import {
-    REMOVE_CONCEPT_FROM_PLOT,
-    RemoveConceptFromPlotCommand,
-} from "./remove_concept_from_plot";
-import {
-    REMOVE_EDGE_FROM_PLOT,
-    RemoveEdgeFromPlotCommand,
-} from "./remove_edge_from_plot";
-import {
-    REMOVE_NODE_FROM_PLOT,
-    RemoveNodeFromPlotCommand,
-} from "./remove_node_from_plot";
-import {
-    REMOVE_REFERENCE_FROM_SALIENT_CONCEPT,
-    RemoveReferenceFromSalientConceptCommand,
-} from "./remove_reference_from_salient_concept";
-import {
-    REMOVE_STORY_TEXT_FROM_PLOT_EVENT,
-    RemoveStoryTextFromPlotEventCommand,
-} from "./remove_story_text_from_plot_event";
-import { REPLACE_CELL, ReplaceCellCommand } from "./replace_cell";
-import {
-    REVIEW_THE_SUGGESTION,
-    ReviewTheSuggestionCommand,
-} from "./review_the_suggestion";
-import { RUN_ALL, RunAllCommand } from "./run_all";
-import { SEND_DOCUMENT, SendDocumentCommand } from "./send_document";
-import {
-    SET_CELL_BEING_EDITED,
-    SetCellBeingEditedCommand,
-} from "./set_cell_being_edited";
-import { TYPE_IN_CELL, TypeInCellCommand } from "./type_in_cell";
-import { WRITE_BLURB, WriteBlurbCommand } from "./write_blurb";
-import {
-    WRITE_STORY_SO_FAR,
-    WriteStorySoFarCommand,
-} from "./write_story_so_far";
-import {
-    WRITE_TABLE_OF_CONTENTS,
-    WriteTableOfContentsCommand,
-} from "./write_table_of_contents";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as AddCharacterToPlot from "./add_character_to_plot";
+import * as AddCharacterToPlotEvent from "./add_character_to_plot_event";
+import * as AddConceptToCharacter from "./add_concept_to_character";
+import * as AddConceptToPlot from "./add_concept_to_plot";
+import * as AddEdgeToPlot from "./add_edge_to_plot";
+import * as AddEventToPlot from "./add_event_to_plot";
+import * as AnswerTheStoryGeneration from "./answer_the_story_generation";
+import * as AssignStoryTextToPlot from "./assign_story_text_to_plot";
+import * as AssignStoryTextToPlotEvent from "./assign_story_text_to_plot_event";
+import * as AssignStoryTextToSalientConcept from "./assign_story_text_to_salient_concept";
+import * as ChangePlotEvent from "./change_plot_event";
+import * as CheckProse from "./check_prose";
+import * as DeleteCell from "./delete_cell";
+import * as DivideIntoParts from "./divide_into_parts";
+import * as ExportEpub from "./export_epub";
+import * as ExportMarkdown from "./export_markdown";
+import * as FindInTheDocument from "./find_in_the_document";
+import * as FixProse from "./fix_prose";
+import * as FixStyle from "./fix_style";
+import * as FoldAll from "./fold_all";
+import * as FoldCell from "./fold_cell";
+import * as GenerateStory from "./generate_story";
+import * as ImportMarkdown from "./import_markdown";
+import * as InsertCell from "./insert_cell";
+import * as InvokeNamedCommand from "./invoke_named_command";
+import * as MoveCell from "./move_cell";
+import * as MoveNodeInPlot from "./move_node_in_plot";
+import * as MovePlace from "./move_place";
+import * as OpenAsText from "./open_as_text";
+import * as QuitTheStoryGeneration from "./quit_the_story_generation";
+import * as RedescribePlot from "./redescribe_plot";
+import * as RemoveCharacterFromPlot from "./remove_character_from_plot";
+import * as RemoveCharacterFromPlotEvent from "./remove_character_from_plot_event";
+import * as RemoveConceptFromCharacter from "./remove_concept_from_character";
+import * as RemoveConceptFromPlot from "./remove_concept_from_plot";
+import * as RemoveEdgeFromPlot from "./remove_edge_from_plot";
+import * as RemoveNodeFromPlot from "./remove_node_from_plot";
+import * as RemoveReferenceFromSalientConcept from "./remove_reference_from_salient_concept";
+import * as RemoveStoryTextFromPlotEvent from "./remove_story_text_from_plot_event";
+import * as ReplaceCell from "./replace_cell";
+import * as ReviewTheSuggestion from "./review_the_suggestion";
+import * as RunAll from "./run_all";
+import * as SendDocument from "./send_document";
+import * as SetCellBeingEdited from "./set_cell_being_edited";
+import * as TypeInCell from "./type_in_cell";
+import * as WriteBlurb from "./write_blurb";
+import * as WriteStorySoFar from "./write_story_so_far";
+import * as WriteTableOfContents from "./write_table_of_contents";
 
 export interface RuntimeCommand {
-    invoke(session: AuthorFileEditorSession): void | Promise<void>;
+    invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): void | Promise<void>;
 }
 
 const RUNTIME_COMMAND_DESERIALIZERS = new Map<
     string,
     (serialized: Record<string, unknown>) => RuntimeCommand
 >([
-    [ADD_CHARACTER_TO_PLOT, AddCharacterToPlotCommand.deserialize],
-    [ADD_CHARACTER_TO_PLOT_EVENT, AddCharacterToPlotEventCommand.deserialize],
-    [ADD_CONCEPT_TO_CHARACTER, AddConceptToCharacterCommand.deserialize],
-    [ADD_CONCEPT_TO_PLOT, AddConceptToPlotCommand.deserialize],
-    [ADD_EDGE_TO_PLOT, AddEdgeToPlotCommand.deserialize],
-    [ADD_EVENT_TO_PLOT, AddEventToPlotCommand.deserialize],
-    [ANSWER_THE_STORY_GENERATION, AnswerTheStoryGenerationCommand.deserialize],
-    [ASSIGN_STORY_TEXT_TO_PLOT, AssignStoryTextToPlotCommand.deserialize],
     [
-        ASSIGN_STORY_TEXT_TO_PLOT_EVENT,
-        AssignStoryTextToPlotEventCommand.deserialize,
+        AddCharacterToPlot.ADD_CHARACTER_TO_PLOT,
+        AddCharacterToPlot.AddCharacterToPlotCommand.deserialize,
     ],
     [
-        ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT,
-        AssignStoryTextToSalientConceptCommand.deserialize,
-    ],
-    [CHANGE_PLOT_EVENT, ChangePlotEventCommand.deserialize],
-    [CHECK_PROSE, CheckProseCommand.deserialize],
-    [DELETE_CELL, DeleteCellCommand.deserialize],
-    [DIVIDE_INTO_PARTS, DivideIntoPartsCommand.deserialize],
-    [EXPORT_EPUB, ExportEpubCommand.deserialize],
-    [EXPORT_MARKDOWN, ExportMarkdownCommand.deserialize],
-    [FIND_IN_THE_DOCUMENT, FindInTheDocumentCommand.deserialize],
-    [REPLACE_FIND_MATCHES, ReplaceFindMatchesCommand.deserialize],
-    [FIX_PROSE, FixProseCommand.deserialize],
-    [FIX_STYLE, FixStyleCommand.deserialize],
-    [FOLD_ALL, FoldAllCommand.deserializeFoldAll],
-    [UNFOLD_ALL, FoldAllCommand.deserializeUnfoldAll],
-    [FOLD_CELL, FoldCellCommand.deserializeFoldCell],
-    [UNFOLD_CELL, FoldCellCommand.deserializeUnfoldCell],
-    [GENERATE_STORY, GenerateStoryCommand.deserialize],
-    [IMPORT_MARKDOWN, ImportMarkdownCommand.deserialize],
-    [INSERT_CELL, InsertCellCommand.deserialize],
-    [INVOKE_NAMED_COMMAND, deserializeInvokeNamedCommand],
-    [MOVE_CELL, MoveCellCommand.deserialize],
-    [MOVE_NODE_IN_PLOT, MoveNodeInPlotCommand.deserialize],
-    [MOVE_PLACE, MovePlaceCommand.deserialize],
-    [OPEN_AS_TEXT, OpenAsTextCommand.deserialize],
-    [QUIT_THE_STORY_GENERATION, QuitTheStoryGenerationCommand.deserialize],
-    [REDESCRIBE_PLOT, RedescribePlotCommand.deserialize],
-    [REMOVE_CHARACTER_FROM_PLOT, RemoveCharacterFromPlotCommand.deserialize],
-    [
-        REMOVE_CHARACTER_FROM_PLOT_EVENT,
-        RemoveCharacterFromPlotEventCommand.deserialize,
+        AddCharacterToPlotEvent.ADD_CHARACTER_TO_PLOT_EVENT,
+        AddCharacterToPlotEvent.AddCharacterToPlotEventCommand.deserialize,
     ],
     [
-        REMOVE_CONCEPT_FROM_CHARACTER,
-        RemoveConceptFromCharacterCommand.deserialize,
-    ],
-    [REMOVE_CONCEPT_FROM_PLOT, RemoveConceptFromPlotCommand.deserialize],
-    [REMOVE_EDGE_FROM_PLOT, RemoveEdgeFromPlotCommand.deserialize],
-    [REMOVE_NODE_FROM_PLOT, RemoveNodeFromPlotCommand.deserialize],
-    [
-        REMOVE_REFERENCE_FROM_SALIENT_CONCEPT,
-        RemoveReferenceFromSalientConceptCommand.deserialize,
+        AddConceptToCharacter.ADD_CONCEPT_TO_CHARACTER,
+        AddConceptToCharacter.AddConceptToCharacterCommand.deserialize,
     ],
     [
-        REMOVE_STORY_TEXT_FROM_PLOT_EVENT,
-        RemoveStoryTextFromPlotEventCommand.deserialize,
+        AddConceptToPlot.ADD_CONCEPT_TO_PLOT,
+        AddConceptToPlot.AddConceptToPlotCommand.deserialize,
     ],
-    [REPLACE_CELL, ReplaceCellCommand.deserialize],
-    [REVIEW_THE_SUGGESTION, ReviewTheSuggestionCommand.deserialize],
-    [RUN_ALL, RunAllCommand.deserialize],
-    [SEND_DOCUMENT, SendDocumentCommand.deserialize],
-    [SET_CELL_BEING_EDITED, SetCellBeingEditedCommand.deserialize],
-    [TYPE_IN_CELL, TypeInCellCommand.deserialize],
-    [WRITE_BLURB, WriteBlurbCommand.deserialize],
-    [WRITE_STORY_SO_FAR, WriteStorySoFarCommand.deserialize],
-    [WRITE_TABLE_OF_CONTENTS, WriteTableOfContentsCommand.deserialize],
+    [
+        AddEdgeToPlot.ADD_EDGE_TO_PLOT,
+        AddEdgeToPlot.AddEdgeToPlotCommand.deserialize,
+    ],
+    [
+        AddEventToPlot.ADD_EVENT_TO_PLOT,
+        AddEventToPlot.AddEventToPlotCommand.deserialize,
+    ],
+    [
+        AnswerTheStoryGeneration.ANSWER_THE_STORY_GENERATION,
+        AnswerTheStoryGeneration.AnswerTheStoryGenerationCommand.deserialize,
+    ],
+    [
+        AssignStoryTextToPlot.ASSIGN_STORY_TEXT_TO_PLOT,
+        AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize,
+    ],
+    [
+        AssignStoryTextToPlotEvent.ASSIGN_STORY_TEXT_TO_PLOT_EVENT,
+        AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand
+            .deserialize,
+    ],
+    [
+        AssignStoryTextToSalientConcept.ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT,
+        AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand
+            .deserialize,
+    ],
+    [
+        ChangePlotEvent.CHANGE_PLOT_EVENT,
+        ChangePlotEvent.ChangePlotEventCommand.deserialize,
+    ],
+    [CheckProse.CHECK_PROSE, CheckProse.CheckProseCommand.deserialize],
+    [DeleteCell.DELETE_CELL, DeleteCell.DeleteCellCommand.deserialize],
+    [
+        DivideIntoParts.DIVIDE_INTO_PARTS,
+        DivideIntoParts.DivideIntoPartsCommand.deserialize,
+    ],
+    [ExportEpub.EXPORT_EPUB, ExportEpub.ExportEpubCommand.deserialize],
+    [
+        ExportMarkdown.EXPORT_MARKDOWN,
+        ExportMarkdown.ExportMarkdownCommand.deserialize,
+    ],
+    [
+        FindInTheDocument.FIND_IN_THE_DOCUMENT,
+        FindInTheDocument.FindInTheDocumentCommand.deserialize,
+    ],
+    [
+        FindInTheDocument.REPLACE_FIND_MATCHES,
+        FindInTheDocument.ReplaceFindMatchesCommand.deserialize,
+    ],
+    [FixProse.FIX_PROSE, FixProse.FixProseCommand.deserialize],
+    [FixStyle.FIX_STYLE, FixStyle.FixStyleCommand.deserialize],
+    [FoldAll.FOLD_ALL, FoldAll.FoldAllCommand.deserializeFoldAll],
+    [FoldAll.UNFOLD_ALL, FoldAll.FoldAllCommand.deserializeUnfoldAll],
+    [FoldCell.FOLD_CELL, FoldCell.FoldCellCommand.deserializeFoldCell],
+    [FoldCell.UNFOLD_CELL, FoldCell.FoldCellCommand.deserializeUnfoldCell],
+    [
+        GenerateStory.GENERATE_STORY,
+        GenerateStory.GenerateStoryCommand.deserialize,
+    ],
+    [
+        ImportMarkdown.IMPORT_MARKDOWN,
+        ImportMarkdown.ImportMarkdownCommand.deserialize,
+    ],
+    [InsertCell.INSERT_CELL, InsertCell.InsertCellCommand.deserialize],
+    [InvokeNamedCommand.INVOKE_NAMED_COMMAND, deserializeInvokeNamedCommand],
+    [MoveCell.MOVE_CELL, MoveCell.MoveCellCommand.deserialize],
+    [
+        MoveNodeInPlot.MOVE_NODE_IN_PLOT,
+        MoveNodeInPlot.MoveNodeInPlotCommand.deserialize,
+    ],
+    [MovePlace.MOVE_PLACE, MovePlace.MovePlaceCommand.deserialize],
+    [OpenAsText.OPEN_AS_TEXT, OpenAsText.OpenAsTextCommand.deserialize],
+    [
+        QuitTheStoryGeneration.QUIT_THE_STORY_GENERATION,
+        QuitTheStoryGeneration.QuitTheStoryGenerationCommand.deserialize,
+    ],
+    [
+        RedescribePlot.REDESCRIBE_PLOT,
+        RedescribePlot.RedescribePlotCommand.deserialize,
+    ],
+    [
+        RemoveCharacterFromPlot.REMOVE_CHARACTER_FROM_PLOT,
+        RemoveCharacterFromPlot.RemoveCharacterFromPlotCommand.deserialize,
+    ],
+    [
+        RemoveCharacterFromPlotEvent.REMOVE_CHARACTER_FROM_PLOT_EVENT,
+        RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand
+            .deserialize,
+    ],
+    [
+        RemoveConceptFromCharacter.REMOVE_CONCEPT_FROM_CHARACTER,
+        RemoveConceptFromCharacter.RemoveConceptFromCharacterCommand
+            .deserialize,
+    ],
+    [
+        RemoveConceptFromPlot.REMOVE_CONCEPT_FROM_PLOT,
+        RemoveConceptFromPlot.RemoveConceptFromPlotCommand.deserialize,
+    ],
+    [
+        RemoveEdgeFromPlot.REMOVE_EDGE_FROM_PLOT,
+        RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand.deserialize,
+    ],
+    [
+        RemoveNodeFromPlot.REMOVE_NODE_FROM_PLOT,
+        RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize,
+    ],
+    [
+        RemoveReferenceFromSalientConcept.REMOVE_REFERENCE_FROM_SALIENT_CONCEPT,
+        RemoveReferenceFromSalientConcept
+            .RemoveReferenceFromSalientConceptCommand.deserialize,
+    ],
+    [
+        RemoveStoryTextFromPlotEvent.REMOVE_STORY_TEXT_FROM_PLOT_EVENT,
+        RemoveStoryTextFromPlotEvent.RemoveStoryTextFromPlotEventCommand
+            .deserialize,
+    ],
+    [ReplaceCell.REPLACE_CELL, ReplaceCell.ReplaceCellCommand.deserialize],
+    [
+        ReviewTheSuggestion.REVIEW_THE_SUGGESTION,
+        ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize,
+    ],
+    [RunAll.RUN_ALL, RunAll.RunAllCommand.deserialize],
+    [SendDocument.SEND_DOCUMENT, SendDocument.SendDocumentCommand.deserialize],
+    [
+        SetCellBeingEdited.SET_CELL_BEING_EDITED,
+        SetCellBeingEdited.SetCellBeingEditedCommand.deserialize,
+    ],
+    [TypeInCell.TYPE_IN_CELL, TypeInCell.TypeInCellCommand.deserialize],
+    [WriteBlurb.WRITE_BLURB, WriteBlurb.WriteBlurbCommand.deserialize],
+    [
+        WriteStorySoFar.WRITE_STORY_SO_FAR,
+        WriteStorySoFar.WriteStorySoFarCommand.deserialize,
+    ],
+    [
+        WriteTableOfContents.WRITE_TABLE_OF_CONTENTS,
+        WriteTableOfContents.WriteTableOfContentsCommand.deserialize,
+    ],
 ]);
 
 export function deserializeNamedRuntimeCommand(
@@ -212,7 +227,7 @@ export function deserializeNamedRuntimeCommand(
 
 function deserializeInvokeNamedCommand(
     serialized: Record<string, unknown>,
-): InvokeNamedCommand {
+): InvokeNamedCommand.InvokeNamedCommand {
     const commandName = serialized.commandName as string;
     const commandArguments = serialized.commandArguments as Record<
         string,
@@ -222,7 +237,9 @@ function deserializeInvokeNamedCommand(
         commandName,
         commandArguments,
     );
-    const invokeNamedCommand = new InvokeNamedCommand(command);
+    const invokeNamedCommand = new InvokeNamedCommand.InvokeNamedCommand(
+        command,
+    );
     return invokeNamedCommand;
 }
 

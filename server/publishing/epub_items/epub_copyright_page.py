@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+import datetime
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
 
 # What the page says whatever book it stands in, and what it says about this one.
@@ -30,10 +29,10 @@ def copyright_year(date: str) -> str:
     wrote nothing a year can be read from.
     """
     found = _YEAR.search(date)
-    return found.group() if found else str(datetime.now(timezone.utc).year)
+    return found.group() if found else str(datetime.datetime.now(datetime.timezone.utc).year)
 
 
-class EpubCopyrightPage(EpubItem):
+class EpubCopyrightPage(epub_item.EpubItem):
     def __init__(self, id: str, author: str, publisher: str, date: str, version: str, isbn: str, cover_designer: str, language: str) -> None:
         self.id = id
         self.author = author
@@ -45,7 +44,7 @@ class EpubCopyrightPage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, metadata: EpubMetadata) -> EpubCopyrightPage:
+    def create(cls, metadata: epub_metadata.EpubMetadata) -> EpubCopyrightPage:
         copyright_page = cls(
             "copyright",
             metadata.author,

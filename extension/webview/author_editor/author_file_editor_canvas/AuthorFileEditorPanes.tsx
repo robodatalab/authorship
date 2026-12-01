@@ -1,40 +1,29 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
-import { AuthorFileEditorMainMenu } from "../AuthorFileEditorMainMenu";
-import {
-    NO_STORY_ANNOTATION_SELECTED,
-    useAuthorFileEditorSelection,
-} from "../AuthorFileEditorSelectionFence";
-import { AuthorFileEditorPartAndChapterInView } from "../AuthorFileEditorPartAndChapterInView";
-import { AuthorFileEditorStoryGeneration } from "../AuthorFileEditorStoryGeneration";
-import { AuthorFileEditorSuggestionNavigator } from "../AuthorFileEditorSuggestionNavigator";
-import { AuthorFileEditorStoryGraph } from "../AuthorFileEditorStoryGraph";
-import type { StoryGraphPlotNode } from "../StoryGraphLayout";
-import { isDrawnOnCell } from "../AuthorFileEditorCell";
-import {
-    AuthorFileEditorFindBar,
-    useAuthorFileEditorFind,
-} from "../AuthorFileEditorFindBar";
-import { AuthorFileEditorOverviewRuler } from "../AuthorFileEditorOverviewRuler";
-import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
-import type { AuthorFileEditorFindMatch } from "../../../vscode_runtime/runtime_commands/find_in_the_document";
-import type { Cell } from "authordoc/cells/cell";
-import { PLOT } from "authordoc/cells/plot_cell";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import { cellsBySection } from "authordoc/story_sections";
-import { Document } from "authordoc/storydoc";
-import {
-    MarkdownEditorMediator,
-    type ComponentWithCellTextLocation,
-} from "../../markdown/MarkdownEditor";
-import type { AuthorFileEditorCanvasProps } from "./AuthorFileEditorCanvas";
-import { CellZoomController } from "../../controllers/cell_zoom_controller";
-import type { LocateableText } from "../../controllers/cell_zoom_controller";
-import { AuthorFileEditorCellList } from "./AuthorFileEditorCellList";
-import { AuthorFileEditorPaneSplitter } from "./AuthorFileEditorPaneSplitter";
-import { useAuthorFileEditorCellInView } from "./author_file_editor_cell_in_view";
-import { useAuthorFileEditorStoryAnnotations } from "./author_file_editor_story_annotations";
-import { MANUSCRIPT_PANE, METADATA_PANE } from "./pane_of_cell_kind";
+import * as React from "react";
+import * as AuthorFileEditorMainMenu from "../AuthorFileEditorMainMenu";
+import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
+import * as AuthorFileEditorPartAndChapterInView from "../AuthorFileEditorPartAndChapterInView";
+import * as AuthorFileEditorStoryGeneration from "../AuthorFileEditorStoryGeneration";
+import * as AuthorFileEditorSuggestionNavigator from "../AuthorFileEditorSuggestionNavigator";
+import * as AuthorFileEditorStoryGraph from "../AuthorFileEditorStoryGraph";
+import type * as StoryGraphLayout from "../StoryGraphLayout";
+import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
+import * as AuthorFileEditorFindBar from "../AuthorFileEditorFindBar";
+import * as AuthorFileEditorOverviewRuler from "../AuthorFileEditorOverviewRuler";
+import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
+import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
+import type * as Cell from "authordoc/cells/cell";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import * as StorySections from "authordoc/story_sections";
+import * as Storydoc from "authordoc/storydoc";
+import * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import type * as AuthorFileEditorCanvas from "./AuthorFileEditorCanvas";
+import * as CellZoomController from "../../controllers/cell_zoom_controller";
+import * as AuthorFileEditorCellList from "./AuthorFileEditorCellList";
+import * as AuthorFileEditorPaneSplitter from "./AuthorFileEditorPaneSplitter";
+import * as AuthorFileEditorCellInView from "./author_file_editor_cell_in_view";
+import * as AuthorFileEditorStoryAnnotations from "./author_file_editor_story_annotations";
+import * as PaneOfCellKind from "./pane_of_cell_kind";
 
 const CELL_BUTTON_GROUP = "cell";
 
@@ -42,23 +31,28 @@ const INSERT_BUTTON_GROUP = "insert";
 
 const STORY_GRAPH = "Graph";
 
-const WHAT_THE_METADATA_PANE_SHOWS = [METADATA_PANE, STORY_GRAPH];
+const WHAT_THE_METADATA_PANE_SHOWS = [
+    PaneOfCellKind.METADATA_PANE,
+    STORY_GRAPH,
+];
 
 function selectMainMenuCommands(
-    commands: WebviewAuthorDocumentCommandCard[],
-    cells: Cell[],
-): WebviewAuthorDocumentCommandCard[] {
+    commands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[],
+    cells: Cell.Cell[],
+): AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[] {
     function everyCellIsDrawnOn(
-        command: WebviewAuthorDocumentCommandCard,
+        command: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard,
     ): boolean {
         return (
             cells.length > 0 &&
-            cells.every((cell) => isDrawnOnCell(command, cell.folded))
+            cells.every((cell) =>
+                AuthorFileEditorCell.isDrawnOnCell(command, cell.folded),
+            )
         );
     }
 
     function theOneOfItsGroupTheDocumentCallsFor(
-        command: WebviewAuthorDocumentCommandCard,
+        command: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard,
     ): boolean {
         const asksAboutTheCells = commands.filter(
             (other) =>
@@ -86,7 +80,7 @@ export function AuthorFileEditorPanes({
     cellTypes,
     sendMessagesToVscode,
     cellRenderer,
-}: AuthorFileEditorCanvasProps) {
+}: AuthorFileEditorCanvas.AuthorFileEditorCanvasProps) {
     const {
         cells,
         commands,
@@ -99,34 +93,43 @@ export function AuthorFileEditorPanes({
         storyAnnotationsSelected,
         selectTheStoryAnnotation,
         selectThePassage,
-    } = useAuthorFileEditorSelection();
+    } = AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
     const cellCommands = commands.filter(
         (command) => command.buttonGroup === CELL_BUTTON_GROUP,
     );
     const insertCommand = commands.find(
         (command) => command.buttonGroup === INSERT_BUTTON_GROUP,
     );
-    const authorDocument = useMemo(() => Document.fromCells(cells), [cells]);
-    const authorDocumentCells = useMemo(
+    const authorDocument = React.useMemo(
+        () => Storydoc.Document.fromCells(cells),
+        [cells],
+    );
+    const authorDocumentCells = React.useMemo(
         () => [...authorDocument.cells],
         [authorDocument],
     );
-    const sections = useMemo(
-        () => cellsBySection(authorDocumentCells),
+    const sections = React.useMemo(
+        () => StorySections.cellsBySection(authorDocumentCells),
         [authorDocumentCells],
     );
     const {
         storyTextHighlightsByCellId,
         whatTheOverviewRulerShows,
         selectThePassagesClicked,
-    } = useAuthorFileEditorStoryAnnotations(authorDocument);
+    } =
+        AuthorFileEditorStoryAnnotations.useAuthorFileEditorStoryAnnotations(
+            authorDocument,
+        );
 
-    const cellsOnThePage = useRef<HTMLUListElement>(null);
-    const [metadataPaneShows, showInTheMetadataPane] = useState(METADATA_PANE);
-    const metadataOnThePage = useRef<HTMLUListElement>(null);
-    const markdownEditorMediator = useRef<ComponentWithCellTextLocation>(null);
-    useEffect(() => {
-        const locateableText: LocateableText = {
+    const cellsOnThePage = React.useRef<HTMLUListElement>(null);
+    const [metadataPaneShows, showInTheMetadataPane] = React.useState(
+        PaneOfCellKind.METADATA_PANE,
+    );
+    const metadataOnThePage = React.useRef<HTMLUListElement>(null);
+    const markdownEditorMediator =
+        React.useRef<MarkdownEditor.ComponentWithCellTextLocation>(null);
+    React.useEffect(() => {
+        const locateableText: CellZoomController.LocateableText = {
             locationOfRenderedText: (editorId, from, to) => {
                 const textOnScreen =
                     markdownEditorMediator.current?.locationOfRenderedText(
@@ -140,37 +143,48 @@ export function AuthorFileEditorPanes({
                 return textOnScreen.startsAt.top;
             },
         };
-        CellZoomController.registerLocateableText(
-            METADATA_PANE,
+        CellZoomController.CellZoomController.registerLocateableText(
+            PaneOfCellKind.METADATA_PANE,
             locateableText,
         );
-        CellZoomController.registerLocateableText(
-            MANUSCRIPT_PANE,
+        CellZoomController.CellZoomController.registerLocateableText(
+            PaneOfCellKind.MANUSCRIPT_PANE,
             locateableText,
         );
         return () => {
-            CellZoomController.unregisterLocateableText(METADATA_PANE);
-            CellZoomController.unregisterLocateableText(MANUSCRIPT_PANE);
+            CellZoomController.CellZoomController.unregisterLocateableText(
+                PaneOfCellKind.METADATA_PANE,
+            );
+            CellZoomController.CellZoomController.unregisterLocateableText(
+                PaneOfCellKind.MANUSCRIPT_PANE,
+            );
         };
     }, []);
-    const canvasDrawn = useRef<HTMLDivElement>(null);
-    const suggestionShown = useRef<string | null>(null);
-    const [metadataPaneWidth, resizeTheMetadataPane] = useState<number | null>(
-        null,
-    );
+    const canvasDrawn = React.useRef<HTMLDivElement>(null);
+    const suggestionShown = React.useRef<string | null>(null);
+    const [metadataPaneWidth, resizeTheMetadataPane] = React.useState<
+        number | null
+    >(null);
     const columnsOfThePanesResized =
         metadataPaneWidth === null
             ? undefined
             : `${metadataPaneWidth}px auto minmax(0, 1fr) auto`;
-    const cellIdInView = useAuthorFileEditorCellInView(
-        cellsOnThePage,
-        sections,
+    const cellIdInView =
+        AuthorFileEditorCellInView.useAuthorFileEditorCellInView(
+            cellsOnThePage,
+            sections,
+        );
+
+    const find = AuthorFileEditorFindBar.useAuthorFileEditorFind(
+        findMatches,
+        sendMessagesToVscode,
     );
 
-    const find = useAuthorFileEditorFind(findMatches, sendMessagesToVscode);
-
-    const findMatchesByCellId = useMemo(() => {
-        const byCellId = new Map<string, AuthorFileEditorFindMatch[]>();
+    const findMatchesByCellId = React.useMemo(() => {
+        const byCellId = new Map<
+            string,
+            FindInTheDocument.AuthorFileEditorFindMatch[]
+        >();
         for (const match of find.found) {
             byCellId.set(match.cellId, [
                 ...(byCellId.get(match.cellId) ?? []),
@@ -185,19 +199,23 @@ export function AuthorFileEditorPanes({
         authorDocumentCells,
     );
 
-    function showTheEventInTheManuscript(plotNode: StoryGraphPlotNode): void {
-        selectTheStoryAnnotation(PLOT, plotNode.plotId);
-        selectThePassage(PLOT, plotNode.nodeId);
+    function showTheEventInTheManuscript(
+        plotNode: StoryGraphLayout.StoryGraphPlotNode,
+    ): void {
+        selectTheStoryAnnotation(PlotCell.PLOT, plotNode.plotId);
+        selectThePassage(PlotCell.PLOT, plotNode.nodeId);
         if (plotNode.storyWordRange === null) {
             return;
         }
-        const storyWords = new StoryWordsIterator(authorDocument);
+        const storyWords = new StoryWordsIterator.StoryWordsIterator(
+            authorDocument,
+        );
         const storyTextSpans = storyWords.spans(plotNode.storyWordRange);
         const firstSpan = storyTextSpans[0] ?? null;
         if (firstSpan === null) {
             return;
         }
-        CellZoomController.zoomOnCellText(
+        CellZoomController.CellZoomController.zoomOnCellText(
             firstSpan.cellId,
             firstSpan.startCharacterOffsetInCell,
             firstSpan.endCharacterOffsetInCell,
@@ -210,7 +228,7 @@ export function AuthorFileEditorPanes({
             ? shownByTheStoryGeneration.cellKind
             : null;
 
-    useEffect(() => {
+    React.useEffect(() => {
         const firstOfTheKind =
             authorDocumentCells.find(
                 (cell) => cell.kind === cellKindTheAuthorIsToReview,
@@ -218,7 +236,9 @@ export function AuthorFileEditorPanes({
         if (firstOfTheKind === null) {
             return;
         }
-        CellZoomController.zoomOnCell(firstOfTheKind.uniqueId);
+        CellZoomController.CellZoomController.zoomOnCell(
+            firstOfTheKind.uniqueId,
+        );
     }, [storyGeneration?.asked?.stage]);
 
     const cellKindTheAuthorIsToAdd =
@@ -253,15 +273,15 @@ export function AuthorFileEditorPanes({
         if (cellIdOfTheSuggestion === null) {
             return;
         }
-        CellZoomController.zoomOnCell(cellIdOfTheSuggestion);
+        CellZoomController.CellZoomController.zoomOnCell(cellIdOfTheSuggestion);
     }
 
     function cellListOfThePane(
         pane: string,
-        list: RefObject<HTMLUListElement | null>,
-    ): ReactNode {
+        list: React.RefObject<HTMLUListElement | null>,
+    ): React.ReactNode {
         return (
-            <AuthorFileEditorCellList
+            <AuthorFileEditorCellList.AuthorFileEditorCellList
                 pane={pane}
                 list={list}
                 renderState={renderState}
@@ -287,30 +307,30 @@ export function AuthorFileEditorPanes({
             ref={canvasDrawn}
             style={{ gridTemplateColumns: columnsOfThePanesResized }}
         >
-            <AuthorFileEditorMainMenu
+            <AuthorFileEditorMainMenu.AuthorFileEditorMainMenu
                 commands={mainMenuCommands}
                 sendMessagesToVscode={sendMessagesToVscode}
             >
-                <AuthorFileEditorSuggestionNavigator
+                <AuthorFileEditorSuggestionNavigator.AuthorFileEditorSuggestionNavigator
                     suggestionsLeft={suggestions.length}
                     goToThePreviousSuggestion={() =>
                         bringTheSuggestionIntoView(-1)
                     }
                     goToTheNextSuggestion={() => bringTheSuggestionIntoView(1)}
                 />
-                <AuthorFileEditorPartAndChapterInView
+                <AuthorFileEditorPartAndChapterInView.AuthorFileEditorPartAndChapterInView
                     cells={authorDocumentCells}
                     cellIdInView={cellIdInView}
                     wordsInTheDocument={wordsInTheDocument}
                 />
-                <AuthorFileEditorFindBar find={find} />
-                <AuthorFileEditorStoryGeneration
+                <AuthorFileEditorFindBar.AuthorFileEditorFindBar find={find} />
+                <AuthorFileEditorStoryGeneration.AuthorFileEditorStoryGeneration
                     storyGeneration={storyGeneration}
                     suggestionsLeft={suggestions.length}
                     sendMessagesToVscode={sendMessagesToVscode}
                 />
-            </AuthorFileEditorMainMenu>
-            <MarkdownEditorMediator
+            </AuthorFileEditorMainMenu.AuthorFileEditorMainMenu>
+            <MarkdownEditor.MarkdownEditorMediator
                 ref={markdownEditorMediator}
                 onEditingTheCell={(cellId) =>
                     sendMessagesToVscode({ type: "editing", cellId })
@@ -318,7 +338,7 @@ export function AuthorFileEditorPanes({
             >
                 <section
                     className="author-file-editor-pane author-file-editor-metadata-pane"
-                    aria-label={METADATA_PANE}
+                    aria-label={PaneOfCellKind.METADATA_PANE}
                 >
                     <div
                         className="author-file-editor-pane-title author-file-editor-pane-tabs"
@@ -337,38 +357,44 @@ export function AuthorFileEditorPanes({
                             </button>
                         ))}
                     </div>
-                    {metadataPaneShows === METADATA_PANE ? (
-                        cellListOfThePane(METADATA_PANE, metadataOnThePage)
+                    {metadataPaneShows === PaneOfCellKind.METADATA_PANE ? (
+                        cellListOfThePane(
+                            PaneOfCellKind.METADATA_PANE,
+                            metadataOnThePage,
+                        )
                     ) : (
-                        <AuthorFileEditorStoryGraph
+                        <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
                             story={authorDocument}
                             plotEventSelected={
-                                storyAnnotationsSelected[PLOT] ??
-                                NO_STORY_ANNOTATION_SELECTED
+                                storyAnnotationsSelected[PlotCell.PLOT] ??
+                                AuthorFileEditorSelectionFence.NO_STORY_ANNOTATION_SELECTED
                             }
                             onEventChosen={showTheEventInTheManuscript}
                         />
                     )}
                 </section>
-                <AuthorFileEditorPaneSplitter
+                <AuthorFileEditorPaneSplitter.AuthorFileEditorPaneSplitter
                     canvas={canvasDrawn}
                     onMetadataPaneResized={resizeTheMetadataPane}
                 />
                 <section
                     className="author-file-editor-pane author-file-editor-manuscript-pane"
-                    aria-label={MANUSCRIPT_PANE}
+                    aria-label={PaneOfCellKind.MANUSCRIPT_PANE}
                 >
                     <h2 className="author-file-editor-pane-title">
-                        {MANUSCRIPT_PANE}
+                        {PaneOfCellKind.MANUSCRIPT_PANE}
                     </h2>
-                    {cellListOfThePane(MANUSCRIPT_PANE, cellsOnThePage)}
+                    {cellListOfThePane(
+                        PaneOfCellKind.MANUSCRIPT_PANE,
+                        cellsOnThePage,
+                    )}
                 </section>
-                <AuthorFileEditorOverviewRuler
+                <AuthorFileEditorOverviewRuler.AuthorFileEditorOverviewRuler
                     scrolledList={cellsOnThePage}
                     marks={whatTheOverviewRulerShows.marks}
                     arrows={whatTheOverviewRulerShows.arrows}
                 />
-            </MarkdownEditorMediator>
+            </MarkdownEditor.MarkdownEditorMediator>
         </div>
     );
 }

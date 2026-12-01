@@ -1,9 +1,9 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const TYPE_IN_CELL = "typed";
 
-export class TypeInCellCommand implements RuntimeCommand {
+export class TypeInCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly markdown: string,
@@ -16,7 +16,7 @@ export class TypeInCellCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.theAuthorTypedInTheCell(this.cellId, this.markdown);
     }
 }

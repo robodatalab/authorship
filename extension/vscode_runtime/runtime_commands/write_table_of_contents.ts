@@ -1,31 +1,28 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
-import { type Document } from "authordoc/storydoc";
-import type { Cell } from "authordoc/cells/cell";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import { TABLE_OF_CONTENTS } from "authordoc/cells/table_of_contents_cell";
-import {
-    cellsBySection,
-    type CellsInASection,
-} from "authordoc/story_sections";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as Cell from "authordoc/cells/cell";
+import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
+import * as StorySections from "authordoc/story_sections";
 
 const UNTITLED = "Untitled";
 const UNDER_THE_PART = "    ";
 
-function tableOfContentsOf(document: Document): string {
-    return linesOfTheContents(cellsBySection(document.cells), "").join("\n");
+function tableOfContentsOf(document: Storydoc.Document): string {
+    return linesOfTheContents(StorySections.cellsBySection(document.cells), "").join("\n");
 }
 
 function linesOfTheContents(
-    sections: CellsInASection<Cell>[],
+    sections: StorySections.CellsInASection<Cell.Cell>[],
     indent: string,
 ): string[] {
     return sections.flatMap((section) => {
-        if (section.cell instanceof ChapterCell) {
+        if (section.cell instanceof ChapterCell.ChapterCell) {
             return [`${indent}1. ${section.cell.title || UNTITLED}`];
         }
-        if (!(section.cell instanceof PartCell)) {
+        if (!(section.cell instanceof PartCell.PartCell)) {
             return [];
         }
         const listed = `${indent}1. ${section.cell.title || UNTITLED}`;
@@ -39,7 +36,7 @@ function linesOfTheContents(
 
 export const WRITE_TABLE_OF_CONTENTS = "writeTableOfContents";
 
-export class WriteTableOfContentsCommand implements RuntimeCommand {
+export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     static deserialize(
@@ -50,7 +47,7 @@ export class WriteTableOfContentsCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const tableOfContents = tableOfContentsOf(session.document);
         session.changeTheDocument((story) => {
             const cell = story.cellWithId(this.cellId);

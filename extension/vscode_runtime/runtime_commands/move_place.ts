@@ -1,11 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import type { RuntimeCommand } from "./runtime_command";
-import { moveTheSection } from "./move_cell";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import type * as RuntimeCommand from "./runtime_command";
+import * as MoveCell from "./move_cell";
 
 export const MOVE_PLACE = "movePlace";
 
-export class MovePlaceCommand implements RuntimeCommand {
+export class MovePlaceCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly placeCellId: string,
         private readonly beforeCellId: string | null,
@@ -24,15 +24,15 @@ export class MovePlaceCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const place = story.cellWithId(this.placeCellId);
-            if (!(place instanceof PlaceCell)) {
+            if (!(place instanceof PlaceCell.PlaceCell)) {
                 return story;
             }
             const named = story.cellWithId(this.parentCellId);
-            const parent = named instanceof PlaceCell ? named : null;
-            const moved = moveTheSection(
+            const parent = named instanceof PlaceCell.PlaceCell ? named : null;
+            const moved = MoveCell.moveTheSection(
                 story,
                 this.placeCellId,
                 this.beforeCellId,

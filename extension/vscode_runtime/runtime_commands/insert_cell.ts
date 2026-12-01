@@ -1,10 +1,10 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
-import { cellOfKind } from "authordoc/parser";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Parser from "authordoc/parser";
 
 export const INSERT_CELL = "insertCell";
 
-export class InsertCellCommand implements RuntimeCommand {
+export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly beforeCellId: string | null,
         private readonly cellKind: string,
@@ -17,8 +17,8 @@ export class InsertCellCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
-        const blankCell = cellOfKind(this.cellKind);
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+        const blankCell = Parser.cellOfKind(this.cellKind);
         session.changeTheDocument((story) => {
             const cells = [...story.cells];
             const beforeCellIndex = cells.findIndex(

@@ -1,39 +1,26 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellCard,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type {
-    AuthorFileEditorCellCheckbox,
-    AuthorFileEditorCellField,
-} from "../author_editor/AuthorFileEditorCellFields";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    type SendMessagesToVscode,
-} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { IMAGE, ImageCell } from "authordoc/cells/image_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as ImageCell from "authordoc/cells/image_cell";
 import "./ImageCell.css";
 
 interface AuthorFileEditorImageCellProps {
-    cell: ImageCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: ImageCell.ImageCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorImageCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorImageCellProps) {
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Image",
             said: cell.src,
             placeholder: "cover.jpg",
             onSaid: (src) => {
-                const image = new ImageCell(
+                const image = new ImageCell.ImageCell(
                     src,
                     cell.fullPage,
                     cell.source,
@@ -41,55 +28,61 @@ export function AuthorFileEditorImageCell({
                     cell.at,
                     cell.uniqueId,
                 );
-                replaceTheCell(sendMessagesToVscode, image);
+                SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, image);
             },
         },
     ];
-    const checkboxes: AuthorFileEditorCellCheckbox[] = [
-        {
-            label: "On a page of its own",
-            isChecked: cell.fullPage,
-            onChecked: (fullPage) => {
-                const image = new ImageCell(
-                    cell.src,
-                    fullPage,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
-                    cell.uniqueId,
-                );
-                replaceTheCell(sendMessagesToVscode, image);
+    const checkboxes: AuthorFileEditorCellFields.AuthorFileEditorCellCheckbox[] =
+        [
+            {
+                label: "On a page of its own",
+                isChecked: cell.fullPage,
+                onChecked: (fullPage) => {
+                    const image = new ImageCell.ImageCell(
+                        cell.src,
+                        fullPage,
+                        cell.source,
+                        cell.folded,
+                        cell.at,
+                        cell.uniqueId,
+                    );
+                    SendRuntimeCommands.replaceTheCell(
+                        sendMessagesToVscode,
+                        image,
+                    );
+                },
             },
-        },
-    ];
+        ];
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>Image</AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellCard>
-                    <AuthorFileEditorCellFields
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                Image
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                         fields={fields}
                         checkboxes={checkboxes}
                     />
-                </AuthorFileEditorCellCard>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
                 {cell.src ? (
-                    <AuthorFileEditorCellCard>
+                    <AuthorFileEditorCell.AuthorFileEditorCellCard>
                         <img
                             className="image-cell-picture"
                             src={cell.src}
                             alt=""
                         />
-                    </AuthorFileEditorCellCard>
+                    </AuthorFileEditorCell.AuthorFileEditorCellCard>
                 ) : null}
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: IMAGE,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: ImageCell.IMAGE,
     menuLabel: "Image",
     insertMenuGroup: "secondary",
 });

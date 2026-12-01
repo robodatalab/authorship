@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import re
 
-from authordoc.cells.salient_concept_cell import SalientConceptCell
-from authordoc.storydoc import Document
+from authordoc import cells, storydoc
 import cortexgrid
-from cortexgrid_infer import CompletingModel
-from server.story_generator.stage import Stage, StageStep
+import cortexgrid_infer
+from server.story_generator import stage
 
 # Where the author adds the concepts: the metadata pane's button that adds a concept.
 DESCRIPTION_INSTRUCTIONS = """You help an author describe what an interactive story is about: its salient concepts, the ideas a reader should come away understanding, though the story never states them.
@@ -29,15 +28,15 @@ def _read_concepts(written: str) -> list[tuple[str, str]]:
     return concepts
 
 
-class DescribeConceptsStep(StageStep):
+class DescribeConceptsStep(stage.StageStep):
     """The description of every concept the author chose, each written in the
     light of the others, with the concepts put first in the story. No concept is
     added, and none taken out."""
 
-    def __init__(self, model: CompletingModel) -> None:
+    def __init__(self, model: cortexgrid_infer.CompletingModel) -> None:
         self._model = model
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         concepts = document.salient_concepts()
         concepts_under_their_titles = [f"### {concept.title}\n{concept.source}" for concept in concepts]
         chosen = "\n\n".join(concepts_under_their_titles) or "None yet."
@@ -57,21 +56,21 @@ class DescribeConceptsStep(StageStep):
             description = description_of_title.get(concept.title, concept.source)
             concept_described = concept.with_source(description)
             described.append(concept_described)
-        others = [cell for cell in document.cells if not isinstance(cell, SalientConceptCell)]
+        others = [cell for cell in document.cells if not isinstance(cell, cells.SalientConceptCell)]
         with_the_concepts_described = document.with_cells([*described, *others])
         return with_the_concepts_described
 
 
 
 
-class Concepts(Stage):
+class Concepts(stage.Stage):
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel]) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel]) -> None:
         self._deployment = deployment
 
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
         describe_step = DescribeConceptsStep(model)
-        concepts_steps: list[StageStep] = [describe_step]
+        concepts_steps: list[stage.StageStep] = [describe_step]
         return concepts_steps
 

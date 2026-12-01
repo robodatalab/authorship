@@ -1,33 +1,28 @@
 import * as vscode from "vscode";
 
-import {
-    SETTINGS_FILE,
-    SETTINGS_FOLDER,
-    BLANK_SETTINGS,
-    EMPTY_TEMPLATES,
-    readSettings,
-    type Templates,
-} from "./model";
+import * as Model from "./model";
 
 export function settingsUri(document: vscode.Uri): vscode.Uri | undefined {
     const workspaceFolder = vscode.workspace.getWorkspaceFolder(document);
     return workspaceFolder
         ? vscode.Uri.joinPath(
               workspaceFolder.uri,
-              SETTINGS_FOLDER,
-              SETTINGS_FILE,
+              Model.SETTINGS_FOLDER,
+              Model.SETTINGS_FILE,
           )
         : undefined;
 }
 
-export async function loadTemplates(document: vscode.Uri): Promise<Templates> {
+export async function loadTemplates(
+    document: vscode.Uri,
+): Promise<Model.Templates> {
     const settingsFile = settingsUri(document);
     if (!settingsFile) {
-        return EMPTY_TEMPLATES;
+        return Model.EMPTY_TEMPLATES;
     }
     if (!(await fileExists(settingsFile))) {
         await writeEmptySettings(settingsFile);
-        return EMPTY_TEMPLATES;
+        return Model.EMPTY_TEMPLATES;
     }
     let settingsJson: string;
     try {
@@ -35,18 +30,18 @@ export async function loadTemplates(document: vscode.Uri): Promise<Templates> {
             await vscode.workspace.fs.readFile(settingsFile),
         );
     } catch {
-        return EMPTY_TEMPLATES;
+        return Model.EMPTY_TEMPLATES;
     }
     try {
-        return await readSettings(settingsJson, (fileName) =>
+        return await Model.readSettings(settingsJson, (fileName) =>
             proseInFile(vscode.Uri.joinPath(settingsFile, "..", fileName)),
         );
     } catch (unreadable) {
         void vscode.window.showWarningMessage(
-            `${SETTINGS_FOLDER}/${SETTINGS_FILE} could not be read (${whatWentWrong(unreadable)}). ` +
+            `${Model.SETTINGS_FOLDER}/${Model.SETTINGS_FILE} could not be read (${whatWentWrong(unreadable)}). ` +
                 "Authorship is starting these pages empty until it is fixed.",
         );
-        return EMPTY_TEMPLATES;
+        return Model.EMPTY_TEMPLATES;
     }
 }
 
@@ -59,7 +54,10 @@ export function watchSettings(
         return new vscode.Disposable(() => undefined);
     }
     const settingsWatcher = vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(workspaceFolder, `${SETTINGS_FOLDER}/*`),
+        new vscode.RelativePattern(
+            workspaceFolder,
+            `${Model.SETTINGS_FOLDER}/*`,
+        ),
     );
     return vscode.Disposable.from(
         settingsWatcher.onDidCreate(settingsChanged),
@@ -76,7 +74,7 @@ async function writeEmptySettings(settingsFile: vscode.Uri): Promise<void> {
         );
         await vscode.workspace.fs.writeFile(
             settingsFile,
-            new TextEncoder().encode(BLANK_SETTINGS),
+            new TextEncoder().encode(Model.BLANK_SETTINGS),
         );
     } catch {}
 }

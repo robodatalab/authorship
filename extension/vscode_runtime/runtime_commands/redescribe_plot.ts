@@ -1,6 +1,6 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell } from "authordoc/cells/plot_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const REDESCRIBE_PLOT = "redescribePlot";
 
@@ -9,7 +9,7 @@ export const REDESCRIBE_PLOT = "redescribePlot";
  * its events — whatever was said of them since the page last drew the plot —
  * are kept.
  */
-export class RedescribePlotCommand implements RuntimeCommand {
+export class RedescribePlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly overview: string,
@@ -24,10 +24,10 @@ export class RedescribePlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const plotRedescribed = plot.withOverview(this.overview);

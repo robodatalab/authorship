@@ -1,5 +1,5 @@
-import type { Cell } from "authordoc/cells/cell";
-import { Document } from "authordoc/storydoc";
+import type * as Cell from "authordoc/cells/cell";
+import * as Storydoc from "authordoc/storydoc";
 
 export type SendMessagesToVscode = (message: unknown) => void;
 
@@ -21,9 +21,9 @@ export function invokeAuthorDocumentCommand(
 
 export function replaceTheCell(
     sendMessagesToVscode: SendMessagesToVscode,
-    cell: Cell,
+    cell: Cell.Cell,
 ): void {
-    const written = Document.fromCells([cell]);
+    const written = Storydoc.Document.fromCells([cell]);
     invokeAuthorDocumentCommand(sendMessagesToVscode, "replaceCell", {
         cell: written.text,
     });

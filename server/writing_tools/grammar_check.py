@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import re
-from difflib import SequenceMatcher
+import difflib
 
-from cortexgrid_infer import RewritingModel
+import cortexgrid_infer
 
-from server.writing_tools.prose_check import Finding, Passage, sentences
+from server.writing_tools import prose_check
 
 GEC_PREFIX = "gec: "
 CORRECTION_TOKENS = 128
@@ -42,7 +42,7 @@ NOT_NAMES = frozenset(
 
 def names_in(text: str) -> list[str]:
     names: set[str] = set()
-    for at, end in sentences(text):
+    for at, end in prose_check.sentences(text):
         first_word_of_the_sentence = True
         for found in _WORD.finditer(text[at:end]):
             word = found.group()
@@ -82,7 +82,7 @@ def _word_aligned_edits(before: str, after: str) -> list[tuple[int, int, str]]:
     piece_starts.append(at)
 
     found: list[tuple[int, int, str]] = []
-    for change, first_piece, last_piece, first_after, last_after in SequenceMatcher(
+    for change, first_piece, last_piece, first_after, last_after in difflib.SequenceMatcher(
         None, before_pieces, after_pieces, autojunk=False
     ).get_opcodes():
         if change == "equal":
@@ -116,7 +116,7 @@ def _trimmed_of_orphan_quotes(text: str, at: int, end: int) -> tuple[int, int]:
     return at, end
 
 
-def _places_a_sentence_cannot_cross(passage: Passage) -> list[int]:
+def _places_a_sentence_cannot_cross(passage: prose_check.Passage) -> list[int]:
     places = {0, len(passage.text)}
     for at, end in passage.line_spans():
         places.add(at)
@@ -127,11 +127,11 @@ def _places_a_sentence_cannot_cross(passage: Passage) -> list[int]:
     return sorted(places)
 
 
-def _sentences_to_ask_about(passage: Passage) -> list[tuple[int, int]]:
+def _sentences_to_ask_about(passage: prose_check.Passage) -> list[tuple[int, int]]:
     with_quotes_blanked = _QUOTES.sub(" ", passage.text)
     cannot_cross = _places_a_sentence_cannot_cross(passage)
     worth_asking: list[tuple[int, int]] = []
-    for at, end in sentences(with_quotes_blanked):
+    for at, end in prose_check.sentences(with_quotes_blanked):
         crossed = [place for place in cannot_cross if at < place < end]
         for first, last in zip([at, *crossed], [*crossed, end]):
             first, last = _trimmed_of_orphan_quotes(passage.text, first, last)
@@ -170,9 +170,9 @@ def _fault_named(was: str, now: str) -> tuple[str, str]:
 
 
 async def check(
-    model: RewritingModel, prose: list[tuple[int, str]], names_to_protect: list[str]
-) -> list[Finding]:
-    passage = Passage(prose)
+    model: cortexgrid_infer.RewritingModel, prose: list[tuple[int, str]], names_to_protect: list[str]
+) -> list[prose_check.Finding]:
+    passage = prose_check.Passage(prose)
     if not passage.text.strip():
         return []
 
@@ -181,7 +181,7 @@ async def check(
         return []
 
     as_stand_ins, as_names = _name_disguises(names_to_protect)
-    found: list[Finding] = []
+    found: list[prose_check.Finding] = []
 
     for at, end in asking_about:
         original = passage.text[at:end]
@@ -213,7 +213,7 @@ async def check(
             was = original[first:last]
             rule, message = _fault_named(was, now)
             found.append(
-                Finding(
+                prose_check.Finding(
                     rule=f"grammar:{rule}",
                     kind="grammar",
                     message=message,

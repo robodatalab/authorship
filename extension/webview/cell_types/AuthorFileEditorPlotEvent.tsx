@@ -1,43 +1,30 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellCard,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellState,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import type { SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { CellZoomController } from "../controllers/cell_zoom_controller";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import {
-    AuthorFileEditorCellReferences,
-    type AuthorFileEditorCellReferencesWording,
-} from "./AuthorFileEditorCellReferences";
-import { CharacterCell } from "authordoc/cells/character_cell";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import type { PlotNode } from "authordoc/cells/plot_cell";
-import type { StoryWordRangeInTheStory } from "authordoc/iterators/story_annotations_iterator";
-import type { StoryWordRange } from "authordoc/cells/story_word_range";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
-import type { Document } from "authordoc/storydoc";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import type * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as CellZoomController from "../controllers/cell_zoom_controller";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorFileEditorCellReferences from "./AuthorFileEditorCellReferences";
+import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
+import type * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as Storydoc from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
 
 const TOLD_BY_NO_WORDS = "Not told in the story yet";
 const TAKE_THE_NODE_OUT = "Take this event out of the trajectory";
 const ASSIGN_THE_WORDS_SELECTED = "Assign the selected words to this event";
 const DELETE_THE_STORY_TEXT = "Delete the story text of this event";
-const EVENT_PLACE_WORDING: AuthorFileEditorCellReferencesWording = {
+const EVENT_PLACE_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording = {
     heading: "Place",
     referenceOne: "Choose the place the event happens in",
     stopReferencing: "Take the event out of this place",
     noneReferenced: "No place chosen yet",
     untitled: "Untitled place",
 };
-const EVENT_CHARACTERS_WORDING: AuthorFileEditorCellReferencesWording = {
+const EVENT_CHARACTERS_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording = {
     heading: "Characters",
     referenceOne: "Add a character to this event",
     stopReferencing: "Take this character out of the event",
@@ -46,16 +33,16 @@ const EVENT_CHARACTERS_WORDING: AuthorFileEditorCellReferencesWording = {
 };
 
 interface AuthorFileEditorPlotEventProps {
-    story: Document;
+    story: Storydoc.Document;
     plotCellId: string;
-    plotNode: PlotNode;
-    passage: StoryWordRangeInTheStory | null;
+    plotNode: PlotCell.PlotNode;
+    passage: StoryAnnotationsIterator.StoryWordRangeInTheStory | null;
     isSelected: boolean;
-    storyTextSelected: StoryTextSpan | null;
+    storyTextSelected: StoryWordsIterator.StoryTextSpan | null;
     onSelected: () => void;
     onDragStarted: () => void;
     onDragEnded: () => void;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 // An event in a plot's trajectory: what it is, when and where it
@@ -72,16 +59,16 @@ export function AuthorFileEditorPlotEvent({
     onDragEnded,
     sendMessagesToVscode,
 }: AuthorFileEditorPlotEventProps) {
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+    const timesTheHostWroteIt = AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
-    function zoomOnStoryText(storyWordRange: StoryWordRange): void {
-        const storyWords = new StoryWordsIterator(story);
+    function zoomOnStoryText(storyWordRange: StoryWordRange.StoryWordRange): void {
+        const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
         const storyTextSpans = storyWords.spans(storyWordRange);
         const firstSpan = storyTextSpans[0] ?? null;
         if (firstSpan === null) {
             return;
         }
-        CellZoomController.zoomOnCellText(
+        CellZoomController.CellZoomController.zoomOnCellText(
             firstSpan.cellId,
             firstSpan.startCharacterOffsetInCell,
             firstSpan.endCharacterOffsetInCell,
@@ -103,7 +90,7 @@ export function AuthorFileEditorPlotEvent({
         });
     }
 
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Timestamp",
             said: plotNode.timestamp,
@@ -114,14 +101,14 @@ export function AuthorFileEditorPlotEvent({
     const place = plotNode.place(story);
     const placeReferenced = place === undefined ? [] : [place];
     const placesInTheStory = story.cells.filter(
-        (cell) => cell instanceof PlaceCell,
+        (cell) => cell instanceof PlaceCell.PlaceCell,
     );
     const placesToChoose = placesInTheStory.filter(
         (other) => other.uniqueId !== plotNode.placeId,
     );
     const charactersReferenced = plotNode.characters(story);
     const charactersInTheStory = story.cells.filter(
-        (cell) => cell instanceof CharacterCell,
+        (cell) => cell instanceof CharacterCell.CharacterCell,
     );
     const charactersToChoose = charactersInTheStory.filter(
         (character) => !plotNode.characterIds.includes(character.uniqueId),
@@ -150,7 +137,7 @@ export function AuthorFileEditorPlotEvent({
                     : "author-file-editor-plot-event"
             }
         >
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={[]}
                 cellId={plotNode.nodeId}
                 cellIsFolded={false}
@@ -159,7 +146,7 @@ export function AuthorFileEditorPlotEvent({
                 onDragEnded={onDragEnded}
                 sendMessagesToVscode={sendMessagesToVscode}
             >
-                <AuthorFileEditorCell
+                <AuthorFileEditorCell.AuthorFileEditorCell
                     actions={
                         <button
                             type="button"
@@ -181,13 +168,13 @@ export function AuthorFileEditorPlotEvent({
                         </button>
                     }
                 >
-                    <AuthorFileEditorCellHeader>Event</AuthorFileEditorCellHeader>
-                    <AuthorFileEditorCellBody>
-                        <AuthorFileEditorCellCard>
-                            <AuthorFileEditorCellFields fields={fields} />
-                        </AuthorFileEditorCellCard>
-                        <AuthorFileEditorCellCard>
-                            <MarkdownEditor
+                    <AuthorFileEditorCell.AuthorFileEditorCellHeader>Event</AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                    <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                            <AuthorFileEditorCellFields.AuthorFileEditorCellFields fields={fields} />
+                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                            <MarkdownEditor.MarkdownEditor
                                 cellId={plotNode.nodeId}
                                 markdown={plotNode.summary}
                                 timesTheHostWroteIt={timesTheHostWroteIt}
@@ -195,9 +182,9 @@ export function AuthorFileEditorPlotEvent({
                                     sayOfTheEvent("summary", summary)
                                 }
                             />
-                        </AuthorFileEditorCellCard>
-                        <AuthorFileEditorCellCard>
-                            <AuthorFileEditorCellReferences
+                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                            <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                                 className="author-file-editor-plot-event-place"
                                 referencedCells={placeReferenced}
                                 cellsToChoose={placesToChoose}
@@ -209,9 +196,9 @@ export function AuthorFileEditorPlotEvent({
                                     sayOfTheEvent("place", "")
                                 }
                             />
-                        </AuthorFileEditorCellCard>
-                        <AuthorFileEditorCellCard>
-                            <AuthorFileEditorCellReferences
+                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                            <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                                 className="author-file-editor-plot-event-characters"
                                 referencedCells={charactersReferenced}
                                 cellsToChoose={charactersToChoose}
@@ -229,8 +216,8 @@ export function AuthorFileEditorPlotEvent({
                                     )
                                 }
                             />
-                        </AuthorFileEditorCellCard>
-                        <AuthorFileEditorCellCard>
+                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
                             <div className="author-file-editor-story-annotation-passages-heading">
                                 <h4>Story text</h4>
                             </div>
@@ -298,11 +285,11 @@ export function AuthorFileEditorPlotEvent({
                                     )}
                                 </li>
                             </ul>
-                        </AuthorFileEditorCellCard>
-                    </AuthorFileEditorCellBody>
-                    <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-                </AuthorFileEditorCell>
-            </AuthorFileEditorCellState>
+                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    </AuthorFileEditorCell.AuthorFileEditorCellBody>
+                    <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+                </AuthorFileEditorCell.AuthorFileEditorCell>
+            </AuthorFileEditorCell.AuthorFileEditorCellState>
         </div>
     );
 }

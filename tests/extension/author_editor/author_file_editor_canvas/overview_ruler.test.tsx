@@ -1,16 +1,14 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
-import { type StoryAnnotationSelected } from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import { MarkdownEditor } from "../../../../extension/webview/markdown/MarkdownEditor";
-import { PlotCell, PlotEdge, PlotNode } from "authordoc/cells/plot_cell";
-import {
-    SalientConceptCell,
-    SalientConceptReference,
-} from "authordoc/cells/salient_concept_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { markdownCell, mountCanvas } from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as React from "react";
+import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import * as MarkdownEditor from "../../../../extension/webview/markdown/MarkdownEditor";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("the overview ruler beside the story", () => {
+Vitest.describe("the overview ruler beside the story", () => {
     const MARKED =
         "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-0";
     const MARKED_DIMMED =
@@ -21,7 +19,7 @@ describe("the overview ruler beside the story", () => {
         "He heard": [{ left: 10, right: 70, top: 300, bottom: 318 } as DOMRect],
     };
 
-    afterEach(() => vi.restoreAllMocks());
+    Vitest.afterEach(() => vi.restoreAllMocks());
 
     function storyDrawnTwiceAsTallAsTheRuler(): void {
         vi.spyOn(Range.prototype, "getClientRects").mockImplementation(
@@ -43,22 +41,25 @@ describe("the overview ruler beside the story", () => {
     }
 
     async function mountTheStoryOfTheDoor(
-        storyAnnotationsSelected: Record<string, StoryAnnotationSelected>,
+        storyAnnotationsSelected: Record<
+            string,
+            AuthorFileEditorSelectionFence.StoryAnnotationSelected
+        >,
     ): Promise<void> {
-        await mountCanvas({
+        await CanvasTestHarness.mountCanvas({
             cells: [
-                markdownCell("The door opens.", "m1"),
-                markdownCell("He heard it.", "m2"),
-                new SalientConceptCell(
+                CanvasTestHarness.markdownCell("The door opens.", "m1"),
+                CanvasTestHarness.markdownCell("He heard it.", "m2"),
+                new SalientConceptCell.SalientConceptCell(
                     "Hearing",
                     [
-                        new SalientConceptReference(
+                        new SalientConceptCell.SalientConceptReference(
                             "r1",
-                            new StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange(0, 1),
                         ),
-                        new SalientConceptReference(
+                        new SalientConceptCell.SalientConceptReference(
                             "r2",
-                            new StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange(3, 4),
                         ),
                     ],
                     "What he heard.",
@@ -66,55 +67,82 @@ describe("the overview ruler beside the story", () => {
                     null,
                     "k1",
                 ),
-                new PlotCell(
+                new PlotCell.PlotCell(
                     "The door",
                     [
-                        new PlotNode("n1", new StoryWordRange(2, 2)),
-                        new PlotNode("n2", new StoryWordRange(0, 1)),
-                        new PlotNode("n3", new StoryWordRange(3, 4)),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(2, 2),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange(0, 1),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange(3, 4),
+                        ),
                     ],
                     [
-                        new PlotEdge("e1", "n1", "n2"),
-                        new PlotEdge("e2", "n2", "n3"),
+                        new PlotCell.PlotEdge("e1", "n1", "n2"),
+                        new PlotCell.PlotEdge("e2", "n2", "n3"),
                     ],
                     "The door opens to the bell.",
                     false,
                     null,
                     "p1",
                 ),
-                new PlotCell(
+                new PlotCell.PlotCell(
                     "In order",
                     [
-                        new PlotNode("n1", new StoryWordRange(0, 1)),
-                        new PlotNode("n2", new StoryWordRange(2, 2)),
-                        new PlotNode("n3", new StoryWordRange(3, 4)),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(0, 1),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange(2, 2),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange(3, 4),
+                        ),
                     ],
                     [
-                        new PlotEdge("e1", "n1", "n2"),
-                        new PlotEdge("e2", "n2", "n3"),
+                        new PlotCell.PlotEdge("e1", "n1", "n2"),
+                        new PlotCell.PlotEdge("e2", "n2", "n3"),
                     ],
                     "The door opens, then he hears it.",
                     false,
                     null,
                     "p2",
                 ),
-                new PlotCell(
+                new PlotCell.PlotCell(
                     "Told backwards",
                     [
-                        new PlotNode("n1", new StoryWordRange(0, 1)),
-                        new PlotNode("n2", new StoryWordRange(2, 2)),
-                        new PlotNode("n3", new StoryWordRange(3, 4)),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(0, 1),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange(2, 2),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange(3, 4),
+                        ),
                     ],
-                    [new PlotEdge("e1", "n3", "n1")],
+                    [new PlotCell.PlotEdge("e1", "n3", "n1")],
                     "He heard it before the door opened.",
                     false,
                     null,
                     "p3",
                 ),
-                new PlotCell(
+                new PlotCell.PlotCell(
                     "Knocked first",
                     [
-                        new PlotNode(
+                        new PlotCell.PlotNode(
                             "n0",
                             null,
                             "1.1",
@@ -122,11 +150,20 @@ describe("the overview ruler beside the story", () => {
                             [],
                             "Someone knocks.",
                         ),
-                        new PlotNode("n1", new StoryWordRange(0, 1)),
-                        new PlotNode("n2", new StoryWordRange(2, 2)),
-                        new PlotNode("n3", new StoryWordRange(3, 4)),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(0, 1),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange(2, 2),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange(3, 4),
+                        ),
                     ],
-                    [new PlotEdge("e1", "n1", "n3")],
+                    [new PlotCell.PlotEdge("e1", "n1", "n3")],
                     "Someone knocks before the door opens.",
                     false,
                     null,
@@ -135,7 +172,7 @@ describe("the overview ruler beside the story", () => {
             ],
             cellDrawings: {
                 markdown: (cell) => (
-                    <MarkdownEditor
+                    <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         markdown={cell.source}
                         onMarkdownCommitted={() => undefined}
@@ -168,9 +205,12 @@ describe("the overview ruler beside the story", () => {
         return arrows.map((arrow) => arrow.getAttribute("d"));
     }
 
-    it.each<{
+    Vitest.it.each<{
         selected: string;
-        storyAnnotationsSelected: Record<string, StoryAnnotationSelected>;
+        storyAnnotationsSelected: Record<
+            string,
+            AuthorFileEditorSelectionFence.StoryAnnotationSelected
+        >;
         marks: string[][];
         arrows: string[];
     }>([
@@ -387,8 +427,8 @@ describe("the overview ruler beside the story", () => {
 
             await mountTheStoryOfTheDoor(storyAnnotationsSelected);
 
-            expect(marksOnTheRuler()).toEqual(marks);
-            expect(arrowsOnTheRuler()).toEqual(arrows);
+            Vitest.expect(marksOnTheRuler()).toEqual(marks);
+            Vitest.expect(arrowsOnTheRuler()).toEqual(arrows);
         },
     );
 
@@ -402,7 +442,7 @@ describe("the overview ruler beside the story", () => {
         ];
     }
 
-    it("shows the part of the story in view", async () => {
+    Vitest.it("shows the part of the story in view", async () => {
         storyDrawnTwiceAsTallAsTheRuler();
         vi.spyOn(HTMLElement.prototype, "scrollTop", "get").mockReturnValue(
             200,
@@ -413,10 +453,10 @@ describe("the overview ruler beside the story", () => {
 
         await mountTheStoryOfTheDoor({});
 
-        expect(areaInViewOnTheRuler()).toEqual(["100", "200"]);
+        Vitest.expect(areaInViewOnTheRuler()).toEqual(["100", "200"]);
     });
 
-    it("follows the story as the author scrolls it", async () => {
+    Vitest.it("follows the story as the author scrolls it", async () => {
         storyDrawnTwiceAsTallAsTheRuler();
         const scrolledTo = vi
             .spyOn(HTMLElement.prototype, "scrollTop", "get")
@@ -430,10 +470,10 @@ describe("the overview ruler beside the story", () => {
         )!;
 
         scrolledTo.mockReturnValue(600);
-        await act(async () => {
+        await React.act(async () => {
             story.dispatchEvent(new Event("scroll"));
         });
 
-        expect(areaInViewOnTheRuler()).toEqual(["300", "200"]);
+        Vitest.expect(areaInViewOnTheRuler()).toEqual(["300", "200"]);
     });
 });

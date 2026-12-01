@@ -17,28 +17,28 @@
 // without launching an editor. Everything here deals in cells; divide_manuscript.ts
 // turns the parts into files.
 
-import { standsOutsideTheStory } from "authordoc/story_sections";
-import { EXTENSION } from "authordoc/storydoc";
-import { ABOUT } from "authordoc/cells/about_cell";
-import type { Cell } from "authordoc/cells/cell";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import { DISCLAIMER } from "authordoc/cells/disclaimer_cell";
-import { DividerCell } from "authordoc/cells/divider_cell";
-import { ImageCell } from "authordoc/cells/image_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import { TABLE_OF_CONTENTS } from "authordoc/cells/table_of_contents_cell";
-import { TITLE_PAGE, TitlePageCell } from "authordoc/cells/title_page_cell";
+import * as StorySections from "authordoc/story_sections";
+import * as Storydoc from "authordoc/storydoc";
+import * as AboutCell from "authordoc/cells/about_cell";
+import type * as Cell from "authordoc/cells/cell";
+import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as DisclaimerCell from "authordoc/cells/disclaimer_cell";
+import * as DividerCell from "authordoc/cells/divider_cell";
+import * as ImageCell from "authordoc/cells/image_cell";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
+import * as TitlePageCell from "authordoc/cells/title_page_cell";
 
 const KINDS_EVERY_PART_CARRIES = new Set([
-    TITLE_PAGE,
-    TABLE_OF_CONTENTS,
-    DISCLAIMER,
-    ABOUT,
+    TitlePageCell.TITLE_PAGE,
+    TableOfContentsCell.TABLE_OF_CONTENTS,
+    DisclaimerCell.DISCLAIMER,
+    AboutCell.ABOUT,
 ]);
 
 /** The cells of the story that travel together, as one part. */
 export interface Part {
-    cells: Cell[];
+    cells: Cell.Cell[];
     /** The part of the story these cells were taken from, or '' for the
      *  chapters that stand before the first Part. */
     under: string;
@@ -51,18 +51,22 @@ export interface Part {
  * after the last chapter is still after the last chapter in every part.
  */
 export interface PartBoilerplate {
-    front: Cell[];
-    back: Cell[];
+    front: Cell.Cell[];
+    back: Cell.Cell[];
 }
 
 /** What stands before the story and what stands after it. */
-export function partBoilerplateOf(cells: readonly Cell[]): PartBoilerplate {
-    const opens = cells.findIndex((cell) => cell instanceof ChapterCell);
+export function partBoilerplateOf(
+    cells: readonly Cell.Cell[],
+): PartBoilerplate {
+    const opens = cells.findIndex(
+        (cell) => cell instanceof ChapterCell.ChapterCell,
+    );
     // A story with no chapters has nothing for part boilerplate to stand behind.
     const story = opens < 0 ? cells.length : opens;
     const opening = picturesTheStoryOpensWith(cells);
-    const front: Cell[] = [];
-    const back: Cell[] = [];
+    const front: Cell.Cell[] = [];
+    const back: Cell.Cell[] = [];
 
     cells.forEach((cell, at) => {
         if (at < opening || KINDS_EVERY_PART_CARRIES.has(cell.kind)) {
@@ -72,9 +76,9 @@ export function partBoilerplateOf(cells: readonly Cell[]): PartBoilerplate {
     return { front, back };
 }
 
-function picturesTheStoryOpensWith(cells: readonly Cell[]): number {
+function picturesTheStoryOpensWith(cells: readonly Cell.Cell[]): number {
     let opening = 0;
-    while (cells[opening] instanceof ImageCell) {
+    while (cells[opening] instanceof ImageCell.ImageCell) {
         opening += 1;
     }
     return opening;
@@ -101,8 +105,8 @@ function picturesTheStoryOpensWith(cells: readonly Cell[]): number {
  * still a file of it. The Divider itself is written into neither file: it said
  * where to cut, which was the only thing it had to say.
  */
-export function intoParts(cells: readonly Cell[]): Part[] {
-    if (!cells.some((cell) => cell instanceof DividerCell)) {
+export function intoParts(cells: readonly Cell.Cell[]): Part[] {
+    if (!cells.some((cell) => cell instanceof DividerCell.DividerCell)) {
         return [];
     }
     const parts: Part[] = [];
@@ -110,14 +114,14 @@ export function intoParts(cells: readonly Cell[]): Part[] {
     let under = "";
 
     for (const cell of cells.slice(picturesTheStoryOpensWith(cells))) {
-        if (standsOutsideTheStory(cell.kind)) {
+        if (StorySections.standsOutsideTheStory(cell.kind)) {
             continue;
         }
-        if (cell instanceof DividerCell) {
+        if (cell instanceof DividerCell.DividerCell) {
             open = null;
             continue;
         }
-        if (cell instanceof PartCell) {
+        if (cell instanceof PartCell.PartCell) {
             under = cell.title;
         }
         if (!open) {
@@ -134,7 +138,7 @@ export function partCells(
     partBoilerplate: PartBoilerplate,
     number: number,
     part: Part,
-): Cell[] {
+): Cell.Cell[] {
     return [
         ...partBoilerplate.front,
         ...part.cells,
@@ -150,10 +154,10 @@ export function partCells(
  * picture names its art relative to the file naming it, so a part — which sits a
  * folder deeper than the story — has to name it from where it now stands.
  */
-function carried(cell: Cell, number: number, under: string): Cell {
-    if (cell instanceof TitlePageCell) {
+function carried(cell: Cell.Cell, number: number, under: string): Cell.Cell {
+    if (cell instanceof TitlePageCell.TitlePageCell) {
         const title = partTitle(cell.title, number, under);
-        return new TitlePageCell(
+        return new TitlePageCell.TitlePageCell(
             title,
             cell.subtitle,
             cell.author,
@@ -169,7 +173,7 @@ function carried(cell: Cell, number: number, under: string): Cell {
             cell.uniqueId,
         );
     }
-    return cell instanceof ImageCell ? fromTheFolder(cell) : cell;
+    return cell instanceof ImageCell.ImageCell ? fromTheFolder(cell) : cell;
 }
 
 /**
@@ -180,13 +184,13 @@ function carried(cell: Cell, number: number, under: string): Cell {
  * A path that already climbs out of the folder is climbed one further, which is
  * right for the same reason: it was written from where the story stands.
  */
-function fromTheFolder(cell: ImageCell): ImageCell {
+function fromTheFolder(cell: ImageCell.ImageCell): ImageCell.ImageCell {
     const src = cell.src;
     // An absolute path and a URL both already say where they are from.
     if (src === "" || src.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(src)) {
         return cell;
     }
-    return new ImageCell(
+    return new ImageCell.ImageCell(
         `../${src}`,
         cell.fullPage,
         cell.source,
@@ -216,7 +220,7 @@ export function partTitle(title: string, number: number, under = ""): string {
 export const PARTS_FOLDER = "parts";
 
 export function partFileName(number: number): string {
-    return `part_${number}${EXTENSION}`;
+    return `part_${number}${Storydoc.EXTENSION}`;
 }
 
 /**
@@ -227,6 +231,8 @@ export function partFileName(number: number): string {
  * folder is a division's to remove.
  */
 export function partNumber(name: string): number | null {
-    const match = new RegExp(`^part_(\\d+)\\${EXTENSION}$`, "i").exec(name);
+    const match = new RegExp(`^part_(\\d+)\\${Storydoc.EXTENSION}$`, "i").exec(
+        name,
+    );
     return match === null ? null : Number(match[1]);
 }

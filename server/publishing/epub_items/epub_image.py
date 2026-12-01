@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 import mimetypes
-from pathlib import Path
+import pathlib
 
-from server.publishing.epub_items.epub_item import EpubItem
+from server.publishing.epub_items import epub_item
 from server.publishing import tools
 
 
-class EpubImage(EpubItem):
-    def __init__(self, id: str, source: Path, is_cover: bool = False) -> None:
+class EpubImage(epub_item.EpubItem):
+    def __init__(self, id: str, source: pathlib.Path, is_cover: bool = False) -> None:
         self.id = id
         self.source = source
         self.is_cover = is_cover

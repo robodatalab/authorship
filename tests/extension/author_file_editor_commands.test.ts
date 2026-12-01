@@ -1,28 +1,29 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { AuthorFileEditorProvider } from "../../extension/vscode_runtime/author_file_editor_provider";
-import type { AuthorFileEditorSession } from "../../extension/vscode_runtime/author_file_editor_session";
-import { Uri, files, window as vscodeWindow } from "./vscode";
+import * as AuthorFileEditorProvider from "../../extension/vscode_runtime/author_file_editor_provider";
+import type * as AuthorFileEditorSession from "../../extension/vscode_runtime/author_file_editor_session";
+import * as Vscode from "./vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
 
 interface OpenEditor {
-    session: AuthorFileEditorSession;
+    session: AuthorFileEditorSession.AuthorFileEditorSession;
     save(): Promise<void>;
     theAuthorAsksFor(commandName: string): void;
     theAuthorTypes(markdown: string): void;
 }
 
 async function openEditor(text: string): Promise<OpenEditor> {
-    files.clear();
-    files.set(DOCUMENT_PATH, text);
+    Vscode.files.clear();
+    Vscode.files.set(DOCUMENT_PATH, text);
 
-    const provider = new AuthorFileEditorProvider(
-        { extensionUri: Uri.file("/extension") } as never,
-        vscodeWindow.createOutputChannel("Authorship") as never,
+    const provider = new AuthorFileEditorProvider.AuthorFileEditorProvider(
+        { extensionUri: Vscode.Uri.file("/extension") } as never,
+        Vscode.window.createOutputChannel("Authorship") as never,
     );
     const session = await provider.openCustomDocument(
-        Uri.file(DOCUMENT_PATH) as never,
+        Vscode.Uri.file(DOCUMENT_PATH) as never,
         {} as never,
     );
     let receiveFromThePage: (message: unknown) => void = () => undefined;
@@ -62,34 +63,36 @@ function theModelServerNeverAnswers(): void {
 
 let editor: OpenEditor;
 
-beforeEach(async () => {
+Vitest.beforeEach(async () => {
     theModelServerNeverAnswers();
     editor = await openEditor(
         '<!-- cell: markdown id="c1" -->\n\nThe lantern\n',
     );
 });
 
-afterEach(() => vi.unstubAllGlobals());
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("a command still waiting for the model server", () => {
-    it("leaves the author free to go on writing", async () => {
+Vitest.describe("a command still waiting for the model server", () => {
+    Vitest.it("leaves the author free to go on writing", async () => {
         editor.theAuthorAsksFor("checkProse");
 
         editor.theAuthorTypes("The lantern burned");
 
         await vi.waitFor(() =>
-            expect(editor.session.document.text).toContain(
+            Vitest.expect(editor.session.document.text).toContain(
                 "The lantern burned",
             ),
         );
     });
 
-    it("leaves the author free to save", async () => {
+    Vitest.it("leaves the author free to save", async () => {
         editor.theAuthorAsksFor("checkProse");
         editor.theAuthorTypes("The lantern burned");
 
         await editor.save();
 
-        expect(files.get(DOCUMENT_PATH)).toContain("The lantern burned");
+        Vitest.expect(Vscode.files.get(DOCUMENT_PATH)).toContain(
+            "The lantern burned",
+        );
     });
 });

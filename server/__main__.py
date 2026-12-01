@@ -2,8 +2,7 @@ import argparse
 
 import uvicorn
 
-from . import log
-from .api import app
+from . import api, log
 
 
 def main() -> None:
@@ -12,7 +11,7 @@ def main() -> None:
     args = parser.parse_args()
 
     log.setup()
-    uvicorn.run(app, host="127.0.0.1", port=args.port)
+    uvicorn.run(api.app, host="127.0.0.1", port=args.port)
 
 
 if __name__ == "__main__":

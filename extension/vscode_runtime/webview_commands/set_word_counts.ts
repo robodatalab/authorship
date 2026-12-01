@@ -1,9 +1,11 @@
-import type { WebviewCommand } from "./webview_command";
-import type { WebviewRenderState } from "./webview_render_state";
+import type * as WebviewCommand from "./webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 
 export const SET_WORD_COUNTS = "setWordCounts";
 
-export class SetWordCountsWebviewCommand implements WebviewCommand {
+export class SetWordCountsWebviewCommand
+    implements WebviewCommand.WebviewCommand
+{
     constructor(
         readonly wordsInEverySection: Record<string, number>,
         readonly wordsInTheDocument: number,
@@ -32,7 +34,9 @@ export class SetWordCountsWebviewCommand implements WebviewCommand {
         };
     }
 
-    integrate(state: WebviewRenderState): WebviewRenderState {
+    integrate(
+        state: WebviewRenderState.WebviewRenderState,
+    ): WebviewRenderState.WebviewRenderState {
         const newState = state.with({
             wordsInEverySection: this.wordsInEverySection,
             wordsInTheDocument: this.wordsInTheDocument,

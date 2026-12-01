@@ -1,14 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
 
-import { WriteBlurbCommand } from "../../../extension/vscode_runtime/runtime_commands/write_blurb";
-import { parse } from "authordoc/parser";
-import { files } from "../vscode";
-import {
-    forgetWhatTheEditorDid,
-    openStory,
-    sentToThePage,
-    STORY_FILE,
-} from "./open_story";
+import * as WriteBlurb from "../../../extension/vscode_runtime/runtime_commands/write_blurb";
+import * as Parser from "authordoc/parser";
+import * as Vscode from "../vscode";
+import * as OpenStory from "./open_story";
 
 const A_STORY_WITH_A_BLURB_CELL = `
 <!-- cell: blurb id="b1" -->
@@ -18,110 +14,131 @@ const A_STORY_WITH_A_BLURB_CELL = `
 She saw the door.
 `;
 
-beforeEach(forgetWhatTheEditorDid);
-afterEach(() => vi.unstubAllGlobals());
+Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("WriteBlurbCommand — writes the blurb", () => {
-    it("asks the server for a blurb and writes what came back, leaving the file alone", async () => {
-        const asked: { url: string; body: unknown }[] = [];
-        let chaptersRead = 0;
-        vi.stubGlobal("fetch", (url: string, sent?: { body: string }) => {
-            asked.push({ url, body: sent?.body && JSON.parse(sent.body) });
-            const stillReading = url.includes("status") && chaptersRead++ < 1;
-            return Promise.resolve({
-                ok: true,
-                json: () =>
-                    Promise.resolve(
-                        url.includes("status")
-                            ? {
-                                  running: stillReading,
-                                  error: null,
-                                  text: "A woman loses her name.",
-                                  progress: { written: 1, chapters: 2 },
-                              }
-                            : { id: "job-1" },
-                    ),
+Vitest.describe("WriteBlurbCommand — writes the blurb", () => {
+    Vitest.it(
+        "asks the server for a blurb and writes what came back, leaving the file alone",
+        async () => {
+            const asked: { url: string; body: unknown }[] = [];
+            let chaptersRead = 0;
+            vi.stubGlobal("fetch", (url: string, sent?: { body: string }) => {
+                asked.push({ url, body: sent?.body && JSON.parse(sent.body) });
+                const stillReading =
+                    url.includes("status") && chaptersRead++ < 1;
+                return Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve(
+                            url.includes("status")
+                                ? {
+                                      running: stillReading,
+                                      error: null,
+                                      text: "A woman loses her name.",
+                                      progress: { written: 1, chapters: 2 },
+                                  }
+                                : { id: "job-1" },
+                        ),
+                });
             });
-        });
 
-        const session = openStory(A_STORY_WITH_A_BLURB_CELL);
-        const asItStoodWhenAsked = session.document.text;
+            const session = OpenStory.openStory(A_STORY_WITH_A_BLURB_CELL);
+            const asItStoodWhenAsked = session.document.text;
 
-        await WriteBlurbCommand.deserialize({ cellId: "b1" }).invoke(session);
+            await WriteBlurb.WriteBlurbCommand.deserialize({
+                cellId: "b1",
+            }).invoke(session);
 
-        expect(files.get(STORY_FILE)).toBeUndefined();
-        expect(asked[0].url).toContain("/generate/blurb");
-        expect(asked[0].body).toEqual({
-            path: STORY_FILE,
-            text: asItStoodWhenAsked,
-        });
-        expect(asked[1].url).toContain("/generate/blurb/status?id=job-1");
-        expect(session.document.cells[0].source).toBe(
-            "A woman loses her name.",
-        );
-        expect(sentToThePage).toContainEqual({
-            type: "setCellsBeingWritten",
-            cellsBeingWritten: { b1: 0 },
-        });
-        expect(sentToThePage).toContainEqual({
-            type: "setCellsBeingWritten",
-            cellsBeingWritten: { b1: 0.5 },
-        });
-        expect(sentToThePage.at(-1)).toEqual({
-            type: "setCellsBeingWritten",
-            cellsBeingWritten: {},
-        });
-    });
+            Vitest.expect(
+                Vscode.files.get(OpenStory.STORY_FILE),
+            ).toBeUndefined();
+            Vitest.expect(asked[0].url).toContain("/generate/blurb");
+            Vitest.expect(asked[0].body).toEqual({
+                path: OpenStory.STORY_FILE,
+                text: asItStoodWhenAsked,
+            });
+            Vitest.expect(asked[1].url).toContain(
+                "/generate/blurb/status?id=job-1",
+            );
+            Vitest.expect(session.document.cells[0].source).toBe(
+                "A woman loses her name.",
+            );
+            Vitest.expect(OpenStory.sentToThePage).toContainEqual({
+                type: "setCellsBeingWritten",
+                cellsBeingWritten: { b1: 0 },
+            });
+            Vitest.expect(OpenStory.sentToThePage).toContainEqual({
+                type: "setCellsBeingWritten",
+                cellsBeingWritten: { b1: 0.5 },
+            });
+            Vitest.expect(OpenStory.sentToThePage.at(-1)).toEqual({
+                type: "setCellsBeingWritten",
+                cellsBeingWritten: {},
+            });
+        },
+    );
 });
 
-describe("WriteBlurbCommand — while the author keeps working", () => {
-    it("writes the blurb into the cell even when the document was read again while the job ran", async () => {
-        const session = openStory(A_STORY_WITH_A_BLURB_CELL);
-        let statusAskedFor = 0;
-        vi.stubGlobal("fetch", (url: string) => {
-            const stillRunning = url.includes("status") && statusAskedFor++ < 1;
-            if (stillRunning) {
-                session.changeTheDocument((story) => {
-                    const cellsReadAgain = parse(session.document.text);
-                    const storyReadAgain = story.withCells(cellsReadAgain);
-                    return storyReadAgain;
+Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
+    Vitest.it(
+        "writes the blurb into the cell even when the document was read again while the job ran",
+        async () => {
+            const session = OpenStory.openStory(A_STORY_WITH_A_BLURB_CELL);
+            let statusAskedFor = 0;
+            vi.stubGlobal("fetch", (url: string) => {
+                const stillRunning =
+                    url.includes("status") && statusAskedFor++ < 1;
+                if (stillRunning) {
+                    session.changeTheDocument((story) => {
+                        const cellsReadAgain = Parser.parse(
+                            session.document.text,
+                        );
+                        const storyReadAgain = story.withCells(cellsReadAgain);
+                        return storyReadAgain;
+                    });
+                }
+                return Promise.resolve({
+                    ok: true,
+                    json: () =>
+                        Promise.resolve(
+                            url.includes("status")
+                                ? {
+                                      running: stillRunning,
+                                      error: null,
+                                      text: "A woman loses her name.",
+                                      progress: { written: 1, chapters: 2 },
+                                  }
+                                : { id: "job-1" },
+                        ),
                 });
-            }
-            return Promise.resolve({
-                ok: true,
-                json: () =>
-                    Promise.resolve(
-                        url.includes("status")
-                            ? {
-                                  running: stillRunning,
-                                  error: null,
-                                  text: "A woman loses her name.",
-                                  progress: { written: 1, chapters: 2 },
-                              }
-                            : { id: "job-1" },
-                    ),
             });
-        });
 
-        await WriteBlurbCommand.deserialize({ cellId: "b1" }).invoke(session);
+            await WriteBlurb.WriteBlurbCommand.deserialize({
+                cellId: "b1",
+            }).invoke(session);
 
-        expect(session.document.cells[0].source).toBe(
-            "A woman loses her name.",
-        );
-    });
+            Vitest.expect(session.document.cells[0].source).toBe(
+                "A woman loses her name.",
+            );
+        },
+    );
 
-    it("leaves the document alone when the cell it was asked for is not there", async () => {
-        const asked: string[] = [];
-        vi.stubGlobal("fetch", (url: string) => {
-            asked.push(url);
-            return Promise.resolve({ ok: true, json: () => ({}) });
-        });
-        const session = openStory(A_STORY_WITH_A_BLURB_CELL);
+    Vitest.it(
+        "leaves the document alone when the cell it was asked for is not there",
+        async () => {
+            const asked: string[] = [];
+            vi.stubGlobal("fetch", (url: string) => {
+                asked.push(url);
+                return Promise.resolve({ ok: true, json: () => ({}) });
+            });
+            const session = OpenStory.openStory(A_STORY_WITH_A_BLURB_CELL);
 
-        await WriteBlurbCommand.deserialize({ cellId: "nowhere" }).invoke(
-            session,
-        );
+            await WriteBlurb.WriteBlurbCommand.deserialize({
+                cellId: "nowhere",
+            }).invoke(session);
 
-        expect(asked).toEqual([]);
-    });
+            Vitest.expect(asked).toEqual([]);
+        },
+    );
 });

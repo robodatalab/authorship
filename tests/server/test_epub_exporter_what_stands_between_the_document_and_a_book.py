@@ -8,30 +8,21 @@ from a file — because the cover is a path the document points at.
 
 import tempfile
 import unittest
-from pathlib import Path
+import pathlib
 
 from server.publishing import tools
 from authordoc import storydoc
-from authordoc.storydoc import Document
-from authordoc.cells.about_cell import ABOUT, AboutCell
-from authordoc.cells.blurb_cell import BLURB, BlurbCell
-from authordoc.cells.cell import Cell
-from authordoc.cells.chapter_cell import ChapterCell
-from authordoc.cells.table_of_contents_cell import (
-    TABLE_OF_CONTENTS,
-    TableOfContentsCell,
-)
-from authordoc.cells.title_page_cell import TITLE_PAGE, TitlePageCell
+import authordoc.cells
 
 
-def placed(root: Path, *cells: Cell, name: str = "story") -> Document:
+def placed(root: pathlib.Path, *cells: authordoc.cells.Cell, name: str = "story") -> storydoc.Document:
     """A document on disk, so the cover art it points at can be looked for."""
     path = root / f"{name}{storydoc.EXTENSION}"
-    Document.from_cells(list(cells), path).save()
-    return Document.load(path)
+    storydoc.Document.from_cells(list(cells), path).save()
+    return storydoc.Document.load(path)
 
 
-def filled_title_page(**over: str) -> Cell:
+def filled_title_page(**over: str) -> authordoc.cells.Cell:
     said = {
         "title": "Book",
         "subtitle": "A Story",
@@ -40,35 +31,35 @@ def filled_title_page(**over: str) -> Cell:
         "date": "2026-09-02",
     }
     said.update(over)
-    return TitlePageCell(**said)
+    return authordoc.cells.TitlePageCell(**said)
 
 
 class WhatStandsBetweenTheDocumentAndABook(unittest.TestCase):
     def setUp(self) -> None:
         self._dir = tempfile.TemporaryDirectory()
         self.addCleanup(self._dir.cleanup)
-        self.root = Path(self._dir.name)
+        self.root = pathlib.Path(self._dir.name)
 
     def test_a_bare_story_is_missing_all_four(self) -> None:
-        found = tools.can_convert_to_epub(placed(self.root, ChapterCell("One")))
-        self.assertEqual(found.missing_cells, [TITLE_PAGE, TABLE_OF_CONTENTS, BLURB, ABOUT])
+        found = tools.can_convert_to_epub(placed(self.root, authordoc.cells.ChapterCell("One")))
+        self.assertEqual(found.missing_cells, [authordoc.cells.TITLE_PAGE, authordoc.cells.TABLE_OF_CONTENTS, authordoc.cells.BLURB, authordoc.cells.ABOUT])
         self.assertFalse(found.ready_to_export)
 
     def test_a_section_after_the_story_is_not_missing(self) -> None:
         found = tools.can_convert_to_epub(
-            placed(self.root, ChapterCell("One"), filled_title_page())
+            placed(self.root, authordoc.cells.ChapterCell("One"), filled_title_page())
         )
-        self.assertEqual(found.missing_cells, [TABLE_OF_CONTENTS, BLURB, ABOUT])
+        self.assertEqual(found.missing_cells, [authordoc.cells.TABLE_OF_CONTENTS, authordoc.cells.BLURB, authordoc.cells.ABOUT])
 
     def test_a_document_written_back_to_front_is_ready(self) -> None:
         found = tools.can_convert_to_epub(
             placed(
                 self.root,
-                AboutCell(source="I live by the sea."),
-                BlurbCell(source="A lantern, and a stair."),
-                TableOfContentsCell(),
+                authordoc.cells.AboutCell(source="I live by the sea."),
+                authordoc.cells.BlurbCell(source="A lantern, and a stair."),
+                authordoc.cells.TableOfContentsCell(),
                 filled_title_page(),
-                ChapterCell("One"),
+                authordoc.cells.ChapterCell("One"),
             )
         )
         self.assertTrue(found.ready_to_export)
@@ -78,10 +69,10 @@ class WhatStandsBetweenTheDocumentAndABook(unittest.TestCase):
             placed(
                 self.root,
                 filled_title_page(),
-                TableOfContentsCell(),
-                BlurbCell(),  # written in, never filled
-                ChapterCell("One"),
-                AboutCell(source="I live by the sea."),
+                authordoc.cells.TableOfContentsCell(),
+                authordoc.cells.BlurbCell(),  # written in, never filled
+                authordoc.cells.ChapterCell("One"),
+                authordoc.cells.AboutCell(source="I live by the sea."),
             )
         )
         self.assertEqual(found.missing_cells, [])
@@ -92,10 +83,10 @@ class WhatStandsBetweenTheDocumentAndABook(unittest.TestCase):
             placed(
                 self.root,
                 filled_title_page(),
-                TableOfContentsCell(),
-                BlurbCell(source="A lantern, and a stair."),
-                ChapterCell("One"),
-                AboutCell(source="I live by the sea."),
+                authordoc.cells.TableOfContentsCell(),
+                authordoc.cells.BlurbCell(source="A lantern, and a stair."),
+                authordoc.cells.ChapterCell("One"),
+                authordoc.cells.AboutCell(source="I live by the sea."),
             )
         )
         self.assertTrue(found.ready_to_export)

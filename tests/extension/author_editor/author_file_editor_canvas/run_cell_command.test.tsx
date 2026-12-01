@@ -1,51 +1,55 @@
-import { describe, expect, it } from "vitest";
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellRun,
-} from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import { BlurbCell } from "authordoc/cells/blurb_cell";
-import {
-    markdownCell,
-    mountCanvas,
-    click,
-    posted,
-    command,
-} from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("the command that runs a cell", () => {
-    it("goes to the cell of the kind it runs, and to no other", async () => {
-        await mountCanvas({
-            cells: [markdownCell("one"), new BlurbCell("", false, null, "b1")],
-            cellDrawings: {
-                markdown: () => (
-                    <AuthorFileEditorCell
-                        sidebar={<AuthorFileEditorCellRun />}
-                    />
-                ),
-                blurb: () => (
-                    <AuthorFileEditorCell
-                        sidebar={<AuthorFileEditorCellRun />}
-                    />
-                ),
-            },
-            commands: [
-                { ...command("writeBlurb", "run"), runsCellsOfKind: "blurb" },
-            ],
-        });
+Vitest.describe("the command that runs a cell", () => {
+    Vitest.it(
+        "goes to the cell of the kind it runs, and to no other",
+        async () => {
+            await CanvasTestHarness.mountCanvas({
+                cells: [
+                    CanvasTestHarness.markdownCell("one"),
+                    new BlurbCell.BlurbCell("", false, null, "b1"),
+                ],
+                cellDrawings: {
+                    markdown: () => (
+                        <AuthorFileEditorCell.AuthorFileEditorCell
+                            sidebar={
+                                <AuthorFileEditorCell.AuthorFileEditorCellRun />
+                            }
+                        />
+                    ),
+                    blurb: () => (
+                        <AuthorFileEditorCell.AuthorFileEditorCell
+                            sidebar={
+                                <AuthorFileEditorCell.AuthorFileEditorCellRun />
+                            }
+                        />
+                    ),
+                },
+                commands: [
+                    {
+                        ...CanvasTestHarness.command("writeBlurb", "run"),
+                        runsCellsOfKind: "blurb",
+                    },
+                ],
+            });
 
-        const runButtons = document.querySelectorAll(
-            ".author-file-editor-cell-run",
-        );
-        expect(runButtons).toHaveLength(1);
+            const runButtons = document.querySelectorAll(
+                ".author-file-editor-cell-run",
+            );
+            Vitest.expect(runButtons).toHaveLength(1);
 
-        await click(runButtons[0]);
+            await CanvasTestHarness.click(runButtons[0]);
 
-        expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "writeBlurb",
-                commandArguments: { cellId: "b1" },
-            },
-        ]);
-    });
+            Vitest.expect(CanvasTestHarness.posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "writeBlurb",
+                    commandArguments: { cellId: "b1" },
+                },
+            ]);
+        },
+    );
 });

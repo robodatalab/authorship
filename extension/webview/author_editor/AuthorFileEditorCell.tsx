@@ -1,30 +1,27 @@
-import { createContext, useContext } from "react";
-import type { DragEvent, ReactNode } from "react";
-import { invokeAuthorDocumentCommand, type SendMessagesToVscode } from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { type WebviewAuthorDocumentCommandCard } from "./author_file_editor_command_cards";
-import type { ProseCheckError } from "../../vscode_runtime/runtime_commands/check_prose";
-import type { AuthorFileEditorFindHighlight } from "./AuthorFileEditorFind";
-import type { AuthorFileEditorFindMatch } from "../../vscode_runtime/runtime_commands/find_in_the_document";
-import type {
-    MarkdownEditorStoryTextHighlight,
-} from "../markdown/MarkdownEditor";
+import * as React from "react";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as AuthorFileEditorCommandCards from "./author_file_editor_command_cards";
+import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
+import type * as AuthorFileEditorFind from "./AuthorFileEditorFind";
+import type * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
+import type * as MarkdownEditor from "../markdown/MarkdownEditor";
 import "./AuthorFileEditorCell.css";
 
 interface AuthorFileEditorCellProps {
-    sidebar?: ReactNode;
-    actions?: ReactNode;
-    children?: ReactNode;
+    sidebar?: React.ReactNode;
+    actions?: React.ReactNode;
+    children?: React.ReactNode;
 }
 
 interface AuthorFileEditorCellActionsProps {
-    children?: ReactNode;
+    children?: React.ReactNode;
 }
 
 const RUN_RING_RADIUS = 7;
 const RUN_RING_CIRCUMFERENCE = 2 * Math.PI * RUN_RING_RADIUS;
 
 interface AuthorFileEditorCellHeaderProps {
-    children?: ReactNode;
+    children?: React.ReactNode;
 }
 
 interface AuthorFileEditorCellHeaderTitleProps {
@@ -32,38 +29,38 @@ interface AuthorFileEditorCellHeaderTitleProps {
 }
 
 interface AuthorFileEditorCellBodyProps {
-    children?: ReactNode;
+    children?: React.ReactNode;
 }
 
 interface AuthorFileEditorCellFooterProps {
-    children?: ReactNode;
+    children?: React.ReactNode;
 }
 
 interface AuthorFileEditorCellCardProps {
-    children?: ReactNode;
+    children?: React.ReactNode;
 }
 
 interface AuthorFileEditorCellStateProps {
-    cellCommands: WebviewAuthorDocumentCommandCard[];
-    runCommand?: WebviewAuthorDocumentCommandCard;
+    cellCommands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
+    runCommand?: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard;
     cellId: string;
     cellIsFolded: boolean;
     timesTheHostWroteIt: number;
-    proseErrors?: ProseCheckError[];
-    storyTextHighlights?: MarkdownEditorStoryTextHighlight[];
-    findMatches?: AuthorFileEditorFindMatch[];
-    currentFindMatch?: AuthorFileEditorFindMatch | null;
+    proseErrors?: CheckProse.ProseCheckError[];
+    storyTextHighlights?: MarkdownEditor.MarkdownEditorStoryTextHighlight[];
+    findMatches?: FindInTheDocument.AuthorFileEditorFindMatch[];
+    currentFindMatch?: FindInTheDocument.AuthorFileEditorFindMatch | null;
     howFarTheCellHasBeenWritten?: number;
     wordsInTheSection?: number;
     onStoryTextSelected?: (selectedFrom: number, selectedTo: number) => void;
     onStoryTextClicked?: (clickedAt: number) => void;
-    onDragStarted?: (event: DragEvent<HTMLElement>) => void;
+    onDragStarted?: (event: React.DragEvent<HTMLElement>) => void;
     onDragEnded?: () => void;
-    sendMessagesToVscode: SendMessagesToVscode;
-    children?: ReactNode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
+    children?: React.ReactNode;
 }
 
-const AuthorFileEditorCellStateContext = createContext<
+const AuthorFileEditorCellStateContext = React.createContext<
     Omit<AuthorFileEditorCellStateProps, "children">
 >({
     cellCommands: [],
@@ -130,7 +127,7 @@ export function AuthorFileEditorCellState({
 }
 
 export function isDrawnOnCell(
-    command: WebviewAuthorDocumentCommandCard,
+    command: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard,
     cellIsFolded: boolean,
 ): boolean {
     return (
@@ -140,7 +137,7 @@ export function isDrawnOnCell(
 }
 
 export function useAuthorFileEditorCellTimesTheHostWroteIt(): number {
-    return useContext(AuthorFileEditorCellStateContext).timesTheHostWroteIt;
+    return React.useContext(AuthorFileEditorCellStateContext).timesTheHostWroteIt;
 }
 
 export function AuthorFileEditorCellActions({
@@ -153,7 +150,7 @@ export function AuthorFileEditorCellActions({
         onDragStarted,
         onDragEnded,
         sendMessagesToVscode,
-    } = useContext(AuthorFileEditorCellStateContext);
+    } = React.useContext(AuthorFileEditorCellStateContext);
     return (
         <div className="author-file-editor-cell-actions">
             <span
@@ -176,7 +173,7 @@ export function AuthorFileEditorCellActions({
                         title={command.tooltip}
                         aria-label={command.tooltip}
                         onClick={() =>
-                            invokeAuthorDocumentCommand(
+                            SendRuntimeCommands.invokeAuthorDocumentCommand(
                                 sendMessagesToVscode,
                                 command.commandName,
                                 { cellId },
@@ -247,14 +244,14 @@ export function AuthorFileEditorCellCard({
     return <div className="author-file-editor-cell-card">{children}</div>;
 }
 
-export function useAuthorFileEditorCellProseErrors(): ProseCheckError[] {
-    return useContext(AuthorFileEditorCellStateContext).proseErrors ?? [];
+export function useAuthorFileEditorCellProseErrors(): CheckProse.ProseCheckError[] {
+    return React.useContext(AuthorFileEditorCellStateContext).proseErrors ?? [];
 }
 
 export function useAuthorFileEditorCellStoryTextHighlights():
-    | MarkdownEditorStoryTextHighlight[]
+    | MarkdownEditor.MarkdownEditorStoryTextHighlight[]
     | undefined {
-    return useContext(AuthorFileEditorCellStateContext).storyTextHighlights;
+    return React.useContext(AuthorFileEditorCellStateContext).storyTextHighlights;
 }
 
 export function useAuthorFileEditorCellStoryTextSelected(): (
@@ -262,7 +259,7 @@ export function useAuthorFileEditorCellStoryTextSelected(): (
     selectedTo: number,
 ) => void {
     return (
-        useContext(AuthorFileEditorCellStateContext).onStoryTextSelected ??
+        React.useContext(AuthorFileEditorCellStateContext).onStoryTextSelected ??
         (() => undefined)
     );
 }
@@ -271,23 +268,23 @@ export function useAuthorFileEditorCellStoryTextClicked(): (
     clickedAt: number,
 ) => void {
     return (
-        useContext(AuthorFileEditorCellStateContext).onStoryTextClicked ??
+        React.useContext(AuthorFileEditorCellStateContext).onStoryTextClicked ??
         (() => undefined)
     );
 }
 
 function useAuthorFileEditorCellFind(): {
-    matches: AuthorFileEditorFindMatch[];
-    current: AuthorFileEditorFindMatch | null;
+    matches: FindInTheDocument.AuthorFileEditorFindMatch[];
+    current: FindInTheDocument.AuthorFileEditorFindMatch | null;
 } {
-    const { findMatches, currentFindMatch } = useContext(
+    const { findMatches, currentFindMatch } = React.useContext(
         AuthorFileEditorCellStateContext,
     );
     return { matches: findMatches ?? [], current: currentFindMatch ?? null };
 }
 
 /** Where the cell's prose is to be marked, as the markdown editor takes it. */
-export function useAuthorFileEditorCellFindHighlights(): AuthorFileEditorFindHighlight[] {
+export function useAuthorFileEditorCellFindHighlights(): AuthorFileEditorFind.AuthorFileEditorFindHighlight[] {
     const { matches, current } = useAuthorFileEditorCellFind();
     return matches.map((match) => ({
         at: match.startCharacterOffsetInCell,
@@ -297,7 +294,7 @@ export function useAuthorFileEditorCellFindHighlights(): AuthorFileEditorFindHig
 }
 
 export function AuthorFileEditorCellWords() {
-    const { wordsInTheSection } = useContext(AuthorFileEditorCellStateContext);
+    const { wordsInTheSection } = React.useContext(AuthorFileEditorCellStateContext);
 
     if (wordsInTheSection === undefined) {
         return null;
@@ -333,7 +330,7 @@ export function AuthorFileEditorCellRun() {
         cellId,
         howFarTheCellHasBeenWritten,
         sendMessagesToVscode,
-    } = useContext(AuthorFileEditorCellStateContext);
+    } = React.useContext(AuthorFileEditorCellStateContext);
 
     if (!runCommand) {
         return null;
@@ -377,7 +374,7 @@ export function AuthorFileEditorCellRun() {
             title="Write this section"
             aria-label="Write this section"
             onClick={() =>
-                invokeAuthorDocumentCommand(
+                SendRuntimeCommands.invokeAuthorDocumentCommand(
                     sendMessagesToVscode,
                     runCommand.commandName,
                     { cellId },

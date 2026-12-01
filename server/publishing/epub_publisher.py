@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import zipfile
-from pathlib import Path
+import pathlib
 
-from authordoc.storydoc import Document
+from authordoc import storydoc
 
-from server.publishing.document_to_epub_content_converter import convert_document_to_epub
-from server.publishing import tools
+from server.publishing import document_to_epub_content_converter, tools
 
 
-def build_epub(document: Document, out_path: Path) -> None:
+def build_epub(document: storydoc.Document, out_path: pathlib.Path) -> None:
     """Write the document as an EPUB, dressed in what the document says about it."""
-    items_in_export_order = convert_document_to_epub(document)
+    items_in_export_order = document_to_epub_content_converter.convert_document_to_epub(document)
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as epub_file:
         epub_writer = tools.EpubWriter(epub_file)
         for item in items_in_export_order:

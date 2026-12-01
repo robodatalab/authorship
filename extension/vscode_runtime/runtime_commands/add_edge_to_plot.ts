@@ -1,10 +1,10 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell, PlotEdge } from "authordoc/cells/plot_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_EDGE_TO_PLOT = "addEdgeToPlot";
 
-export class AddEdgeToPlotCommand implements RuntimeCommand {
+export class AddEdgeToPlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly fromNodeId: string,
@@ -25,10 +25,10 @@ export class AddEdgeToPlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const nodeIds = plot.nodes.map((node) => node.nodeId);
@@ -49,7 +49,7 @@ export class AddEdgeToPlotCommand implements RuntimeCommand {
                 return story;
             }
             const edgeId = crypto.randomUUID();
-            const edgeAdded = new PlotEdge(
+            const edgeAdded = new PlotCell.PlotEdge(
                 edgeId,
                 this.fromNodeId,
                 this.toNodeId,

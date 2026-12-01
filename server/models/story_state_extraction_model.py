@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import dataclasses
 
 import cortexgrid
 from cortexgrid import serve
-from cortexgrid_infer import Tensor, Text2Text
+import cortexgrid_infer
 import torch
 
 from server import log
 from server.models import cluster
-from server.models.long_context_qwen import LONG_CONTEXT_QWEN_DEPLOYMENT
+import server.models.long_context_qwen
 
 _log = log.logger(__name__)
 
@@ -17,13 +17,13 @@ LONGEST_SCENE_DESCRIPTION_IN_TOKENS = 1024
 
 STANDARD_DEVIATIONS_BETWEEN_THE_MIDDLE_AND_THE_OUTERMOST_LAYERS = 3.0
 
-StoryStateVector = Tensor
+StoryStateVector = cortexgrid_infer.Tensor
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class StoryStateSpaceBasis:
-    origins: Tensor
-    axes: Tensor
+    origins: cortexgrid_infer.Tensor
+    axes: cortexgrid_infer.Tensor
 
     def coordinates_of(self, embedding: torch.Tensor) -> torch.Tensor:
         centred_embeddings = embedding - self.origins
@@ -32,13 +32,13 @@ class StoryStateSpaceBasis:
         return normalized_coordinates
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class SalientConcept:
     name: str
     paragraph_idxs: list[int]
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class StoryState:
 
     characters: list[str]
@@ -76,13 +76,13 @@ def embedding_of_tokens(hidden_states: torch.Tensor, layer_idxs: list[int]) -> t
     return normalized_embedding
 
 
-async def every_layer_idx(model: Text2Text) -> list[int]:
+async def every_layer_idx(model: cortexgrid_infer.Text2Text) -> list[int]:
     architecture = await model.architecture()
     layer_idxs = list(range(1, architecture.layer_count + 1))
     return layer_idxs
 
 
-async def state_embedding(state_description: str, model: Text2Text) -> StoryStateVector:
+async def state_embedding(state_description: str, model: cortexgrid_infer.Text2Text) -> StoryStateVector:
     layer_idxs = await every_layer_idx(model)
     hidden_states = await model.hidden_states_at_layers(
         state_description, layer_idxs
@@ -133,13 +133,13 @@ class StoryStateExtractionModel:
     @classmethod
     def requirements(cls) -> cortexgrid.ModelRequirements:
         return cortexgrid.ModelRequirements(
-            ram_gb=1.0, models=[LONG_CONTEXT_QWEN_DEPLOYMENT]
+            ram_gb=1.0, models=[server.models.long_context_qwen.LONG_CONTEXT_QWEN_DEPLOYMENT]
         )
 
     def __init__(self, deployment: cortexgrid.DeploymentKey) -> None:
         required_models = cortexgrid.required_models(deployment)
         long_context_qwen = required_models[0]
-        self._long_context_qwen: Text2Text = long_context_qwen.client()
+        self._long_context_qwen: cortexgrid_infer.Text2Text = long_context_qwen.client()
 
     @serve.endpoint
     async def encode_basis(

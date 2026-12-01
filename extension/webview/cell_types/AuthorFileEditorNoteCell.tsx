@@ -1,24 +1,14 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { markedText } from "../author_editor/AuthorFileEditorFind";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import {
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import { NOTE, type NoteCell } from "authordoc/cells/note_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as NoteCell from "authordoc/cells/note_cell";
 import "./NotesCell.css";
 
 interface AuthorFileEditorNoteCellProps {
-    cell: NoteCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: NoteCell.NoteCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorNoteCell({
@@ -29,28 +19,33 @@ export function AuthorFileEditorNoteCell({
     // A note's prose is the comment it is written inside, so the matches are
     // placed against that and have to be brought back to where the note starts.
     const noteBegins = cell.source.indexOf(note);
-    const findHighlights = useAuthorFileEditorCellFindHighlights()
-        .map((highlight) => ({
-            ...highlight,
-            at: highlight.at - noteBegins,
-            end: highlight.end - noteBegins,
-        }))
-        .filter(
-            (highlight) => highlight.at >= 0 && highlight.end <= note.length,
-        );
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights()
+            .map((highlight) => ({
+                ...highlight,
+                at: highlight.at - noteBegins,
+                end: highlight.end - noteBegins,
+            }))
+            .filter(
+                (highlight) =>
+                    highlight.at >= 0 && highlight.end <= note.length,
+            );
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>Note</AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <MarkdownEditor
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                Note
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <MarkdownEditor.MarkdownEditor
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
                     markdown={note}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     onMarkdownCommitted={(editedNote) =>
-                        sayTheAuthorTypedInTheCell(
+                        SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                             sendMessagesToVscode,
                             cell.uniqueId,
                             `<!--\n${editedNote}\n-->`,
@@ -59,28 +54,29 @@ export function AuthorFileEditorNoteCell({
                 >
                     {(fencedNote) => (
                         <div className="notes-cell-rendered">
-                            {markedText(fencedNote).map((run, runIndex) =>
-                                run.isMatch ? (
-                                    <mark
-                                        key={runIndex}
-                                        className={
-                                            run.isCurrent
-                                                ? "author-file-editor-find-match author-file-editor-find-match-current"
-                                                : "author-file-editor-find-match"
-                                        }
-                                    >
-                                        {run.text}
-                                    </mark>
-                                ) : (
-                                    run.text
-                                ),
+                            {AuthorFileEditorFind.markedText(fencedNote).map(
+                                (run, runIndex) =>
+                                    run.isMatch ? (
+                                        <mark
+                                            key={runIndex}
+                                            className={
+                                                run.isCurrent
+                                                    ? "author-file-editor-find-match author-file-editor-find-match-current"
+                                                    : "author-file-editor-find-match"
+                                            }
+                                        >
+                                            {run.text}
+                                        </mark>
+                                    ) : (
+                                        run.text
+                                    ),
                             )}
                         </div>
                     )}
-                </MarkdownEditor>
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                </MarkdownEditor.MarkdownEditor>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
@@ -97,8 +93,8 @@ function noteWithinComment(source: string): string {
     return inside.replace(/^\n+/, "").replace(/\n+$/, "");
 }
 
-registerAuthorDocumentCellType({
-    cellKind: NOTE,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: NoteCell.NOTE,
     menuLabel: "Note",
     insertMenuGroup: "primary",
 });

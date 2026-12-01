@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { act } from "react";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import { MarkdownCell } from "authordoc/cells/markdown_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import { mountCanvas, type CellDrawings } from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import * as React from "react";
+import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as PartCell from "authordoc/cells/part_cell";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("the part and the chapter the author is looking at", () => {
-    const CELL_KINDS: CellDrawings = {
+Vitest.describe("the part and the chapter the author is looking at", () => {
+    const CELL_KINDS: CanvasTestHarness.CellDrawings = {
         part: () => <div className="test-cell" />,
         chapter: () => <div className="test-cell" />,
         markdown: () => <div className="test-cell" />,
@@ -24,7 +24,7 @@ describe("the part and the chapter the author is looking at", () => {
     }
 
     async function scrolledTo(...cellIdsInView: string[]): Promise<void> {
-        await act(async () => {
+        await React.act(async () => {
             tellWhatIsInView(
                 cellIdsInView.map(
                     (cellId) =>
@@ -49,29 +49,35 @@ describe("the part and the chapter the author is looking at", () => {
     async function mountTheStory(): Promise<void> {
         (globalThis as Record<string, unknown>).IntersectionObserver =
             ObserverTheTestDrives;
-        await mountCanvas({
+        await CanvasTestHarness.mountCanvas({
             cells: [
-                new PartCell("Book One", "", false, null, "p1"),
-                new ChapterCell("The Door", "", false, null, "c1"),
-                new MarkdownCell("one", false, null, "m1"),
+                new PartCell.PartCell("Book One", "", false, null, "p1"),
+                new ChapterCell.ChapterCell("The Door", "", false, null, "c1"),
+                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
             ],
             cellDrawings: CELL_KINDS,
         });
     }
 
-    it("names the chapter the prose in view stands in, not the part alone", async () => {
-        await mountTheStory();
+    Vitest.it(
+        "names the chapter the prose in view stands in, not the part alone",
+        async () => {
+            await mountTheStory();
 
-        await scrolledTo("p1", "c1", "m1");
+            await scrolledTo("p1", "c1", "m1");
 
-        expect(said()).toBe("Book One / The Door");
-    });
+            Vitest.expect(said()).toBe("Book One / The Door");
+        },
+    );
 
-    it("names the part alone above the first chapter of it", async () => {
-        await mountTheStory();
+    Vitest.it(
+        "names the part alone above the first chapter of it",
+        async () => {
+            await mountTheStory();
 
-        await scrolledTo("p1");
+            await scrolledTo("p1");
 
-        expect(said()).toBe("Book One");
-    });
+            Vitest.expect(said()).toBe("Book One");
+        },
+    );
 });

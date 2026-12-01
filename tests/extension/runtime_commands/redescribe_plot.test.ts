@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { RedescribePlotCommand } from "../../../extension/vscode_runtime/runtime_commands/redescribe_plot";
-import { ChangePlotEventCommand } from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
-import { PlotNode } from "authordoc/cells/plot_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { openStory } from "./open_story";
+import * as RedescribePlot from "../../../extension/vscode_runtime/runtime_commands/redescribe_plot";
+import * as ChangePlotEvent from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as OpenStory from "./open_story";
 
 const THE_STORY = `
 <!-- cell: markdown id="c1" -->
@@ -18,27 +18,27 @@ She saw the door.
 </ol>
 `;
 
-describe("RedescribePlotCommand — gives a plot a new overview", () => {
-    it("keeps its events, and what was said of them since", () => {
-        const session = openStory(THE_STORY);
-        ChangePlotEventCommand.deserialize({
+Vitest.describe("RedescribePlotCommand — gives a plot a new overview", () => {
+    Vitest.it("keeps its events, and what was said of them since", () => {
+        const session = OpenStory.openStory(THE_STORY);
+        ChangePlotEvent.ChangePlotEventCommand.deserialize({
             annotationCellId: "p1",
             nodeId: "e1",
             field: "timestamp",
             said: "2.1",
         }).invoke(session);
 
-        RedescribePlotCommand.deserialize({
+        RedescribePlot.RedescribePlotCommand.deserialize({
             annotationCellId: "p1",
             overview: "She finds a door.",
         }).invoke(session);
 
-        expect(session.document.cellWithId("p1")).toMatchObject({
+        Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
             overview: "She finds a door.",
             nodes: [
-                new PlotNode(
+                new PlotCell.PlotNode(
                     "e1",
-                    new StoryWordRange(2, 3),
+                    new StoryWordRange.StoryWordRange(2, 3),
                     "2.1",
                     "h1",
                     [],

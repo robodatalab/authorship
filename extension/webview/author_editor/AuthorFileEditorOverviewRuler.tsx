@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { useWhereTheMarkdownEditorsDrawTheirText } from "../markdown/MarkdownEditor";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
+import * as React from "react";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import "./AuthorFileEditorOverviewRuler.css";
 
 const OVERVIEW_RULER_COLORS_THE_STYLESHEET_DEFINES = 6;
@@ -13,7 +13,7 @@ const WHERE_AN_ARROW_LEAVES_A_MARK = 0.75;
 const WHERE_AN_ARROW_ARRIVES_AT_A_MARK = 0.25;
 
 export interface AuthorFileEditorOverviewRulerMark {
-    storyText: StoryTextSpan[];
+    storyText: StoryWordsIterator.StoryTextSpan[];
     highlightColor: number;
     dimmed: boolean;
 }
@@ -24,7 +24,7 @@ export interface AuthorFileEditorOverviewRulerArrow {
 }
 
 interface AuthorFileEditorOverviewRulerProps {
-    scrolledList: RefObject<HTMLElement | null>;
+    scrolledList: React.RefObject<HTMLElement | null>;
     marks: AuthorFileEditorOverviewRulerMark[];
     arrows: AuthorFileEditorOverviewRulerArrow[];
 }
@@ -50,17 +50,16 @@ export function AuthorFileEditorOverviewRuler({
     marks,
     arrows,
 }: AuthorFileEditorOverviewRulerProps) {
-    const drawnOn = useRef<HTMLDivElement>(null);
+    const drawnOn = React.useRef<HTMLDivElement>(null);
     const { whereTheTextIsDrawn, timesTheEditorsWereDrawn } =
-        useWhereTheMarkdownEditorsDrawTheirText();
-    const [marksOnTheRuler, placeTheMarks] = useState<
+        MarkdownEditor.useWhereTheMarkdownEditorsDrawTheirText();
+    const [marksOnTheRuler, placeTheMarks] = React.useState<
         (DrawnOnTheRuler | null)[]
     >([]);
-    const [areaInView, showTheAreaInView] = useState<DrawnOnTheRuler | null>(
-        null,
-    );
+    const [areaInView, showTheAreaInView] =
+        React.useState<DrawnOnTheRuler | null>(null);
 
-    useLayoutEffect(() => {
+    React.useLayoutEffect(() => {
         const ruler = drawnOn.current;
         const list = scrolledList.current;
         if (!ruler || !list) {

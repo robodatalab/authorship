@@ -1,17 +1,17 @@
-import { CHARACTER } from "authordoc/cells/character_cell";
-import { PLACE } from "authordoc/cells/place_cell";
-import { PLOT } from "authordoc/cells/plot_cell";
-import { SALIENT_CONCEPT } from "authordoc/cells/salient_concept_cell";
+import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlaceCell from "authordoc/cells/place_cell";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
 
 export const MANUSCRIPT_PANE = "Manuscript";
 
 export const METADATA_PANE = "Metadata";
 
 const KINDS_IN_THE_METADATA_PANE = new Set([
-    PLOT,
-    SALIENT_CONCEPT,
-    CHARACTER,
-    PLACE,
+    PlotCell.PLOT,
+    SalientConceptCell.SALIENT_CONCEPT,
+    CharacterCell.CHARACTER,
+    PlaceCell.PLACE,
 ]);
 
 export function paneHoldingTheKind(kind: string): string {

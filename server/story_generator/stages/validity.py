@@ -2,22 +2,20 @@ from __future__ import annotations
 
 import logging
 import random
-from collections import Counter
-from collections.abc import Sequence
-from dataclasses import dataclass
+import collections
+import collections.abc
+import dataclasses
 
-from authordoc.cells.plot_cell import PlotCell, PlotEdge, PlotNode
-from authordoc.cells.salient_concept_cell import SalientConceptCell
-from authordoc.storydoc import Document
-from server.progress import with_progress
-from server.story_generator.stage import Stage, StageStep
+from authordoc import cells, storydoc
+from server import progress
+from server.story_generator import stage
 
 # How many times every plot is played from its start, taking each option every
 # time.
 PLAYS = 100
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class BreakingPoint:
     """Where a play following a plot to the letter cannot go on."""
 
@@ -26,7 +24,7 @@ class BreakingPoint:
     reason: str
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class UnseenEvents:
     """The events showing a concept that a play following a plot of the concept
     is not shown."""
@@ -38,12 +36,12 @@ class UnseenEvents:
     summaries: list[str]
 
 
-def get_trajectories(plot: PlotCell, exposure: Sequence[PlotNode]) -> list[list[PlotNode]]:
+def get_trajectories(plot: cells.PlotCell, exposure: collections.abc.Sequence[cells.PlotNode]) -> list[list[cells.PlotNode]]:
     """Every trajectory along which the play followed the plot, in the order it
     followed them."""
     event_ids = {event.node_id for event in plot.nodes}
     next_event_ids = {edge.from_node_id: edge.to_node_id for edge in plot.edges}
-    trajectories: list[list[PlotNode]] = []
+    trajectories: list[list[cells.PlotNode]] = []
     for event in exposure:
         if event.node_id not in event_ids:
             continue
@@ -58,7 +56,7 @@ def get_trajectories(plot: PlotCell, exposure: Sequence[PlotNode]) -> list[list[
     return trajectories
 
 
-def get_longest_run(plot: PlotCell, events_seen: list[PlotNode]) -> int:
+def get_longest_run(plot: cells.PlotCell, events_seen: list[cells.PlotNode]) -> int:
     """How many events of the plot the play was shown in its longest consistent
     trajectory, as the plot-following score finds trajectories."""
     trajectories = get_trajectories(plot, events_seen)
@@ -67,8 +65,8 @@ def get_longest_run(plot: PlotCell, events_seen: list[PlotNode]) -> int:
     return longest
 
 
-def get_scenes(document: Document) -> list[list[PlotNode]]:
-    events_of_scene: dict[tuple[str, str], list[PlotNode]] = {}
+def get_scenes(document: storydoc.Document) -> list[list[cells.PlotNode]]:
+    events_of_scene: dict[tuple[str, str], list[cells.PlotNode]] = {}
     for plot in document.plots():
         for event in plot.nodes:
             events = events_of_scene.setdefault((event.timestamp, event.place_id), [])
@@ -77,8 +75,8 @@ def get_scenes(document: Document) -> list[list[PlotNode]]:
     return scenes
 
 
-def get_transitions(document: Document, scene: list[PlotNode]) -> list[PlotEdge]:
-    transitions: list[PlotEdge] = []
+def get_transitions(document: storydoc.Document, scene: list[cells.PlotNode]) -> list[cells.PlotEdge]:
+    transitions: list[cells.PlotEdge] = []
     for event in scene:
         plot = document.get_plot_of_node(event)
         outbound = plot.outbound_edges(event)
@@ -86,7 +84,7 @@ def get_transitions(document: Document, scene: list[PlotNode]) -> list[PlotEdge]
     return transitions
 
 
-def play_following(document: Document, plot_index: int) -> tuple[ExposureTracker, BreakingPoint | None]:
+def play_following(document: storydoc.Document, plot_index: int) -> tuple[ExposureTracker, BreakingPoint | None]:
     """Plays the story from the first event of the plot at `plot_index`, taking at
     every scene the transition that leads on to the plot's next event. Returns what
     the play was shown, and where it broke, if it did."""
@@ -111,7 +109,7 @@ def play_following(document: Document, plot_index: int) -> tuple[ExposureTracker
     return (tracker, None)
 
 
-def get_unseen_events(document: Document, plot: PlotCell, tracker: ExposureTracker) -> list[UnseenEvents]:
+def get_unseen_events(document: storydoc.Document, plot: cells.PlotCell, tracker: ExposureTracker) -> list[UnseenEvents]:
     """For every concept the plot references, the events showing it that the play
     was not shown; a concept whose events were all shown is left out."""
     unseen_events = []
@@ -127,7 +125,7 @@ def get_unseen_events(document: Document, plot: PlotCell, tracker: ExposureTrack
     return unseen_events
 
 
-def play_same_option(document: Document, plot_index: int, option: int) -> list[PlotNode]:
+def play_same_option(document: storydoc.Document, plot_index: int, option: int) -> list[cells.PlotNode]:
     """Plays the story from the first event of the plot at `plot_index`, taking the
     option every time, until a scene offers fewer options or the story ends.
     Returns every event the play was shown, in the order it was shown them."""
@@ -148,13 +146,13 @@ def play_same_option(document: Document, plot_index: int, option: int) -> list[P
     return events_seen
 
 
-class PlotValidityStep(StageStep):
+class PlotValidityStep(stage.StageStep):
     """Plays the story to check the plot at `plot_index`, and logs what it found."""
 
     def __init__(self, plot_index: int) -> None:
         self._plot_index = plot_index
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         logger = logging.getLogger(__name__)
         plots = document.plots()
         plot = plots[self._plot_index]
@@ -178,9 +176,9 @@ class PlotValidityStep(StageStep):
         options_offered = [len(transitions) for transitions in transitions_of_scenes]
         most_offered = max(options_offered, default=0)
         options = range(1, most_offered + 1)
-        longest_runs_of_option: dict[int, Counter[int]] = {option: Counter() for option in options}
+        longest_runs_of_option: dict[int, collections.Counter[int]] = {option: collections.Counter() for option in options}
         option_of_each_play = [option for option in options for _ in range(PLAYS)]
-        for option in with_progress(option_of_each_play, plot.title):
+        for option in progress.with_progress(option_of_each_play, plot.title):
             events_seen = play_same_option(document, self._plot_index, option)
             longest = get_longest_run(plot, events_seen)
             longest_runs_of_option[option][longest] += 1
@@ -199,11 +197,11 @@ class PlotValidityStep(StageStep):
         return document
 
 
-class SceneCountsStep(StageStep):
+class SceneCountsStep(stage.StageStep):
     """Counts the story's scenes, those where plots meet and those that offer a
     single choice, and logs them."""
 
-    async def __call__(self, document: Document) -> Document:
+    async def __call__(self, document: storydoc.Document) -> storydoc.Document:
         logger = logging.getLogger(__name__)
         scenes = get_scenes(document)
         intersections = 0
@@ -223,11 +221,11 @@ class SceneCountsStep(StageStep):
         return document
 
 
-class Validity(Stage):
+class Validity(stage.Stage):
 
-    def run(self, document: Document) -> list[StageStep]:
+    def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         plots = document.plots()
-        plot_steps: list[StageStep] = [PlotValidityStep(plot_index) for plot_index in range(len(plots))]
+        plot_steps: list[stage.StageStep] = [PlotValidityStep(plot_index) for plot_index in range(len(plots))]
         scene_counts_step = SceneCountsStep()
         validity_steps = [*plot_steps, scene_counts_step]
         return validity_steps
@@ -237,17 +235,17 @@ class Validity(Stage):
 class ExposureTracker:
     """Chceks what the player was shown"""
 
-    def __init__(self, doc: Document) -> None:
+    def __init__(self, doc: storydoc.Document) -> None:
         self._doc = doc
         self.concepts = doc.salient_concepts()
-        self.events_seen: list[PlotNode] = []
+        self.events_seen: list[cells.PlotNode] = []
 
-    def see(self, nodes: Sequence[PlotNode]) -> None:
+    def see(self, nodes: collections.abc.Sequence[cells.PlotNode]) -> None:
         self.events_seen.extend(nodes)
 
-    def get_events(self, concept: SalientConceptCell) -> list[PlotNode]:
+    def get_events(self, concept: cells.SalientConceptCell) -> list[cells.PlotNode]:
         """The events that show the concept: those of every plot that references it."""
-        events: list[PlotNode] = []
+        events: list[cells.PlotNode] = []
         for plot in self._doc.plots():
             plot_concepts = plot.concepts(self._doc)
             plot_concept_ids = [plot_concept.unique_id for plot_concept in plot_concepts]
@@ -255,14 +253,14 @@ class ExposureTracker:
                 events.extend(plot.nodes)
         return events
 
-    def get_seen_events(self, concept: SalientConceptCell) -> list[PlotNode]:
+    def get_seen_events(self, concept: cells.SalientConceptCell) -> list[cells.PlotNode]:
         """The events that show the concept and were seen."""
         seen_ids = {event.node_id for event in self.events_seen}
         events = self.get_events(concept)
         seen = [event for event in events if event.node_id in seen_ids]
         return seen
 
-    def get_exposure(self, concept: SalientConceptCell) -> float:
+    def get_exposure(self, concept: cells.SalientConceptCell) -> float:
         """The share of the events that show the concept that were seen; 0 for a
         concept no plot shows."""
         events = self.get_events(concept)
@@ -277,14 +275,14 @@ class ExposureTracker:
 
 class StoryPlayer:
 
-    def __init__(self, doc: Document, exposure_tracker: ExposureTracker, plot_index: int) -> None:
+    def __init__(self, doc: storydoc.Document, exposure_tracker: ExposureTracker, plot_index: int) -> None:
         self._doc = doc
         self._exposure_tracker = exposure_tracker
         plots = doc.plots()
         followed_plot = plots[plot_index]
         self._current_event = followed_plot.nodes[0]
 
-    def get_transitions(self) -> list[PlotEdge]:
+    def get_transitions(self) -> list[cells.PlotEdge]:
         scene = [
             event
             for plot in self._doc.plots()
@@ -297,6 +295,6 @@ class StoryPlayer:
         random.shuffle(transitions)
         return transitions
 
-    def take_transition(self, transition: PlotEdge) -> None:
+    def take_transition(self, transition: cells.PlotEdge) -> None:
         plot = self._doc.get_plot_of_edge(transition)
         self._current_event = plot.get_node_by_id(transition.to_node_id)

@@ -1,6 +1,6 @@
-import { Fragment } from "react";
-import type { SendMessagesToVscode } from "./AuthorshipPanelCanvas";
-import { timeItHasTaken } from "../elapsed_time";
+import * as React from "react";
+import type * as AuthorshipPanelCanvas from "./AuthorshipPanelCanvas";
+import * as ElapsedTime from "../elapsed_time";
 import "./AuthorshipPanelAsyncJobs.css";
 
 export interface AsyncJobStatus {
@@ -15,7 +15,7 @@ export interface AsyncJobStatus {
 
 interface AuthorshipPanelAsyncJobsProps {
     jobs: AsyncJobStatus[] | null;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: AuthorshipPanelCanvas.SendMessagesToVscode;
 }
 
 /** null means the server did not answer; a list is the work it has in hand. */
@@ -43,7 +43,7 @@ export function AuthorshipPanelAsyncJobs({
     return (
         <div className="authorship-panel-jobs">
             {jobs.map((job) => (
-                <Fragment key={job.path}>
+                <React.Fragment key={job.path}>
                     <div className="authorship-panel-job-what" title={job.name}>
                         <span className="authorship-panel-job-kind">
                             {job.kind}
@@ -56,7 +56,7 @@ export function AuthorshipPanelAsyncJobs({
                         className={`authorship-panel-job-elapsed authorship-panel-job-${job.status}`}
                         title={job.status}
                     >
-                        {timeItHasTaken(job.secondsRunning)}
+                        {ElapsedTime.timeItHasTaken(job.secondsRunning)}
                     </span>
                     <button
                         type="button"
@@ -71,7 +71,7 @@ export function AuthorshipPanelAsyncJobs({
                     >
                         <i />
                     </button>
-                </Fragment>
+                </React.Fragment>
             ))}
         </div>
     );

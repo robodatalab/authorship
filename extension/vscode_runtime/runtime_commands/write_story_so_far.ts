@@ -1,11 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import type { RuntimeCommand } from "./runtime_command";
-import { awaitServerJob, startServerJob, type ServerJob } from "../server/jobs";
-import { RECAP, RecapCell } from "authordoc/cells/recap_cell";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Jobs from "../server/jobs";
+import * as RecapCell from "authordoc/cells/recap_cell";
 
-interface WrittenSection extends ServerJob {
+interface WrittenSection extends Jobs.ServerJob {
     text: string;
     progress: { written: number; chapters: number };
 }
@@ -18,7 +18,7 @@ function howFarAlong(section: WrittenSection): number {
 
 export const WRITE_STORY_SO_FAR = "writeStorySoFar";
 
-export class WriteStorySoFarCommand implements RuntimeCommand {
+export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     static deserialize(
@@ -29,9 +29,11 @@ export class WriteStorySoFarCommand implements RuntimeCommand {
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         const cell = session.document.cellWithId(this.cellId);
-        if (!(cell instanceof RecapCell)) {
+        if (!(cell instanceof RecapCell.RecapCell)) {
             return;
         }
         const documents = cell.documents
@@ -47,12 +49,12 @@ export class WriteStorySoFarCommand implements RuntimeCommand {
 
         try {
             session?.writingCell(this.cellId, 0);
-            const jobId = await startServerJob("/generate/recap", {
+            const jobId = await Jobs.startServerJob("/generate/recap", {
                 path: session.document.path,
                 text: session.document.text,
                 documents,
             });
-            const storySoFar = await awaitServerJob<WrittenSection>(
+            const storySoFar = await Jobs.awaitServerJob<WrittenSection>(
                 "/generate/recap/status",
                 jobId,
                 (written) =>

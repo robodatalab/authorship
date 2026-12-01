@@ -1,15 +1,19 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import { openAuthorFileEditorSession } from "../../../extension/vscode_runtime/author_file_editor_session";
-import { RemoveNodeFromPlotCommand } from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
-import { PlotEdge, PlotNode, type PlotCell } from "authordoc/cells/plot_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { STORY_FILE, openStory } from "./open_story";
+import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as OpenStory from "./open_story";
 
-describe("RemoveNodeFromPlotCommand — takes a node out of a plot's trajectory", () => {
-    it("removes the node it was asked to, and the lines that reach it", () => {
-        const session = openStory(`
+Vitest.describe(
+    "RemoveNodeFromPlotCommand — takes a node out of a plot's trajectory",
+    () => {
+        Vitest.it(
+            "removes the node it was asked to, and the lines that reach it",
+            () => {
+                const session = OpenStory.openStory(`
 <!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -19,22 +23,31 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-        RemoveNodeFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "n2",
-        }).invoke(session);
+                RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId: "n2",
+                }).invoke(session);
 
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            nodes: [
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n3", new StoryWordRange(0, 0)),
-            ],
-            edges: [new PlotEdge("e2", "n3", "n1")],
-        });
-    });
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(2, 3),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange(0, 0),
+                        ),
+                    ],
+                    edges: [new PlotCell.PlotEdge("e2", "n3", "n1")],
+                });
+            },
+        );
 
-    it("keeps a node holding the same words as the one it removes", () => {
-        const session = openStory(`
+        Vitest.it(
+            "keeps a node holding the same words as the one it removes",
+            () => {
+                const session = OpenStory.openStory(`
 <!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -44,23 +57,29 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-        RemoveNodeFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "n2",
-        }).invoke(session);
+                RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
+                    annotationCellId: "p1",
+                    nodeId: "n2",
+                }).invoke(session);
 
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            nodes: [new PlotNode("n1", new StoryWordRange(2, 3))],
-        });
-    });
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange(2, 3),
+                        ),
+                    ],
+                });
+            },
+        );
 
-    it("brings the node back when its removal is undone", () => {
-        const edits: { undo(): void }[] = [];
-        const edited = new vscode.EventEmitter<{ undo(): void }>();
-        edited.event((edit) => edits.push(edit));
-        const session = openAuthorFileEditorSession(
-            vscode.Uri.file(STORY_FILE),
-            `<!-- cell: markdown id="c1" -->
+        Vitest.it("brings the node back when its removal is undone", () => {
+            const edits: { undo(): void }[] = [];
+            const edited = new vscode.EventEmitter<{ undo(): void }>();
+            edited.event((edit) => edits.push(edit));
+            const session = AuthorFileEditorSession.openAuthorFileEditorSession(
+                vscode.Uri.file(OpenStory.STORY_FILE),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
@@ -68,25 +87,31 @@ She saw the door. He heard the bell.
 
 She finds the door.
 `,
-            edited as never,
-        );
-        RemoveNodeFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "n2",
-        }).invoke(session);
+                edited as never,
+            );
+            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
+                annotationCellId: "p1",
+                nodeId: "n2",
+            }).invoke(session);
 
-        edits[0].undo();
+            edits[0].undo();
 
-        expect(session.document.cellWithId("p1")).toMatchObject({
-            nodes: [
-                new PlotNode("n1", new StoryWordRange(2, 3)),
-                new PlotNode("n2", new StoryWordRange(6, 7)),
-            ],
+            Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                nodes: [
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange(2, 3),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange(6, 7),
+                    ),
+                ],
+            });
         });
-    });
 
-    it("keeps the concepts the plot references", () => {
-        const session = openStory(`
+        Vitest.it("keeps the concepts the plot references", () => {
+            const session = OpenStory.openStory(`
 <!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -100,14 +125,15 @@ A mother puts her child first.
 She finds the door.
 `);
 
-        RemoveNodeFromPlotCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "n2",
-        }).invoke(session);
+            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
+                annotationCellId: "p1",
+                nodeId: "n2",
+            }).invoke(session);
 
-        const plot = session.document.cellWithId("p1") as PlotCell;
-        const concepts = plot.concepts(session.document);
-        const motherhood = session.document.cellWithId("k1");
-        expect(concepts).toEqual([motherhood]);
-    });
-});
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            const concepts = plot.concepts(session.document);
+            const motherhood = session.document.cellWithId("k1");
+            Vitest.expect(concepts).toEqual([motherhood]);
+        });
+    },
+);

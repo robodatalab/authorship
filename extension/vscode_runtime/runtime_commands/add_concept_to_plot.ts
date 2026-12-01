@@ -1,11 +1,11 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell } from "authordoc/cells/plot_cell";
-import { SalientConceptCell } from "authordoc/cells/salient_concept_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CONCEPT_TO_PLOT = "addConceptToPlot";
 
-export class AddConceptToPlotCommand implements RuntimeCommand {
+export class AddConceptToPlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly conceptCellId: string,
@@ -23,14 +23,14 @@ export class AddConceptToPlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const concept = story.cellWithId(this.conceptCellId);
-            if (!(concept instanceof SalientConceptCell)) {
+            if (!(concept instanceof SalientConceptCell.SalientConceptCell)) {
                 return story;
             }
             const referenced = plot.concepts(story);

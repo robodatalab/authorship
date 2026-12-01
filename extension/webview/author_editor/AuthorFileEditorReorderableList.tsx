@@ -1,10 +1,4 @@
-import {
-    useLayoutEffect,
-    useRef,
-    useState,
-    type DragEvent as ReactDragEvent,
-    type ReactNode,
-} from "react";
+import * as React from "react";
 import "./AuthorFileEditorReorderableList.css";
 
 export interface AuthorFileEditorReorderableListItemDragging {
@@ -18,12 +12,12 @@ interface AuthorFileEditorReorderableListProps {
     drawTheItem: (
         itemId: string,
         dragging: AuthorFileEditorReorderableListItemDragging,
-    ) => ReactNode;
+    ) => React.ReactNode;
     drawBesideTheItems: (
         itemIdsShown: readonly string[],
         itemIdDragged: string | null,
         heightOfEachItem: readonly number[],
-    ) => ReactNode;
+    ) => React.ReactNode;
 }
 
 export function AuthorFileEditorReorderableList({
@@ -32,13 +26,13 @@ export function AuthorFileEditorReorderableList({
     drawTheItem,
     drawBesideTheItems,
 }: AuthorFileEditorReorderableListProps) {
-    const itemsDrawn = useRef<HTMLUListElement>(null);
-    const [itemIdDragged, dragTheItem] = useState<string | null>(null);
-    const [positionDraggedOver, dragOverThePosition] = useState<
+    const itemsDrawn = React.useRef<HTMLUListElement>(null);
+    const [itemIdDragged, dragTheItem] = React.useState<string | null>(null);
+    const [positionDraggedOver, dragOverThePosition] = React.useState<
         number | null
     >(null);
-    const [itemIdEntered, enterTheItem] = useState<string | null>(null);
-    const [heightOfEachItemMeasured, measureTheItems] = useState<
+    const [itemIdEntered, enterTheItem] = React.useState<string | null>(null);
+    const [heightOfEachItemMeasured, measureTheItems] = React.useState<
         readonly number[]
     >([]);
     const itemIdsShown =
@@ -59,7 +53,7 @@ export function AuthorFileEditorReorderableList({
         heightOfEachItem,
     );
 
-    useLayoutEffect(() => {
+    React.useLayoutEffect(() => {
         const list = itemsDrawn.current;
         if (list === null) {
             return;
@@ -100,7 +94,7 @@ export function AuthorFileEditorReorderableList({
         dragOverThePosition(position);
     }
 
-    function letTheItemDraggedBeDropped(event: ReactDragEvent): void {
+    function letTheItemDraggedBeDropped(event: React.DragEvent): void {
         if (itemIdDragged !== null) {
             event.preventDefault();
         }

@@ -1,4 +1,4 @@
-import { PanelActionExecutor } from "./panel_action_executor";
+import * as PanelActionExecutor from "./panel_action_executor";
 
 export interface Scrollable {
     locationOnScreen(): number;
@@ -31,12 +31,13 @@ export class CellZoomController {
     >();
 
     private constructor(
-        private readonly panelActionExecutor: PanelActionExecutor,
+        private readonly panelActionExecutor: PanelActionExecutor.PanelActionExecutor,
     ) {}
 
     private static getInstance(): CellZoomController {
         if (CellZoomController.instance === null) {
-            const panelActionExecutor = new PanelActionExecutor();
+            const panelActionExecutor =
+                new PanelActionExecutor.PanelActionExecutor();
             CellZoomController.instance = new CellZoomController(
                 panelActionExecutor,
             );

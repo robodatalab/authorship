@@ -1,10 +1,12 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell } from "authordoc/cells/plot_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_EDGE_FROM_PLOT = "removeEdgeFromPlot";
 
-export class RemoveEdgeFromPlotCommand implements RuntimeCommand {
+export class RemoveEdgeFromPlotCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly edgeId: string,
@@ -19,10 +21,10 @@ export class RemoveEdgeFromPlotCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const edgesKept = plot.edges.filter(

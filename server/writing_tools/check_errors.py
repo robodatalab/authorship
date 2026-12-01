@@ -4,26 +4,26 @@ from __future__ import annotations
 
 import asyncio
 
-from pathlib import Path
-from typing import Any
+import pathlib
+import typing
 
 import cortexgrid
-from cortexgrid_infer import RewritingModel
+import cortexgrid_infer
 
-from server.jobs import Job
-from authordoc.iterators.story_lines_iterator import StoryLinesIterator
-from authordoc.storydoc import Document
+from server import jobs
+from authordoc.iterators import story_lines_iterator
+from authordoc import storydoc
 from server.writing_tools import grammar_check, prose_check
 
 
-def _check_target(path: Path, selection: tuple[int, int] | None) -> str:
+def _check_target(path: pathlib.Path, selection: tuple[int, int] | None) -> str:
     where = "all" if selection is None else f"{selection[0]}-{selection[1]}"
     return f"{path}#{where}"
 
 
 def _errors_of(
-    document: Document, finding: prose_check.Finding
-) -> list[dict[str, Any]]:
+    document: storydoc.Document, finding: prose_check.Finding
+) -> list[dict[str, typing.Any]]:
     errors = []
     for at, end in [(finding.at, finding.end), *finding.related]:
         cell = document.cell_at(at.line)
@@ -51,7 +51,7 @@ def _errors_of(
     return errors
 
 
-class CheckErrorsJob(Job):
+class CheckErrorsJob(jobs.Job):
     """The rules and then the grammar model, over the same passage.
 
     The rules are a hundred times faster than the model, so what they found is
@@ -63,8 +63,8 @@ class CheckErrorsJob(Job):
 
     def __init__(
         self,
-        deployment: cortexgrid.Deployment[RewritingModel],
-        path: Path,
+        deployment: cortexgrid.Deployment[cortexgrid_infer.RewritingModel],
+        path: pathlib.Path,
         story: str,
         selection: tuple[int, int] | None,
     ) -> None:
@@ -73,18 +73,18 @@ class CheckErrorsJob(Job):
         self._path = path
         self._story = story
         self._selection = selection
-        self.findings: list[dict[str, Any]] = []
+        self.findings: list[dict[str, typing.Any]] = []
 
     async def execute(self) -> None:
         model = self._deployment.client_async()
-        document = Document(self._story, self._path)
+        document = storydoc.Document(self._story, self._path)
         start, end = self._selection or (0, len(document.lines) - 1)
         crutches = (
-            prose_check.crutch_lemmas(list(StoryLinesIterator(document)))
+            prose_check.crutch_lemmas(list(story_lines_iterator.StoryLinesIterator(document)))
             if self._selection is None
             else frozenset()
         )
-        passage = list(StoryLinesIterator(document, start, end))
+        passage = list(story_lines_iterator.StoryLinesIterator(document, start, end))
         by_the_rules = [
             error
             for finding in await asyncio.to_thread(prose_check.check, passage, crutches)
@@ -99,5 +99,5 @@ class CheckErrorsJob(Job):
             for error in _errors_of(document, finding)
         ]
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         return {"findings": self.findings}

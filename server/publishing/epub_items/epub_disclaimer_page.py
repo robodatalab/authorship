@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
 
 
-class EpubDisclaimerPage(EpubItem):
+class EpubDisclaimerPage(epub_item.EpubItem):
     def __init__(self, id: str, title: str, source: str, language: str) -> None:
         self.id = id
         self.title = title
@@ -13,7 +12,7 @@ class EpubDisclaimerPage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, title: str, source: str, metadata: EpubMetadata) -> EpubDisclaimerPage:
+    def create(cls, title: str, source: str, metadata: epub_metadata.EpubMetadata) -> EpubDisclaimerPage:
         disclaimer_page = cls("disclaimer", title, source, metadata.language)
         return disclaimer_page
 

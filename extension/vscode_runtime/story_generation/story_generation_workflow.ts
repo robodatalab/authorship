@@ -1,23 +1,18 @@
 import * as vscode from "vscode";
 
-import type { Cell } from "authordoc/cells/cell";
-import { CHARACTER, CharacterCell } from "authordoc/cells/character_cell";
-import { PLOT } from "authordoc/cells/plot_cell";
-import { SALIENT_CONCEPT } from "authordoc/cells/salient_concept_cell";
-import { UnknownCell } from "authordoc/cells/unknown_cell";
-import { AuthorDocDiff } from "authordoc/diff";
-import { parse } from "authordoc/parser";
-import { Document } from "authordoc/storydoc";
-import { Suggestion } from "authordoc/suggestion";
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { fetchFromServer } from "../server/fetch";
-import { awaitServerJob, startServerJob } from "../server/jobs";
-import type {
-    StoryGeneration,
-    StoryGenerationShown,
-    StoryGenerationStageJob,
-    StoryGenerationWorkflowStage,
-} from "./story_generation";
+import type * as Cell from "authordoc/cells/cell";
+import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as UnknownCell from "authordoc/cells/unknown_cell";
+import * as Diff from "authordoc/diff";
+import * as Parser from "authordoc/parser";
+import * as Storydoc from "authordoc/storydoc";
+import * as Suggestion from "authordoc/suggestion";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as Fetch from "../server/fetch";
+import * as Jobs from "../server/jobs";
+import type * as StoryGeneration from "./story_generation";
 
 const STAGES_IN_ORDER = [
     "concept titles",
@@ -30,16 +25,16 @@ const STAGES_IN_ORDER = [
     "validity",
 ];
 
-const SHOWN_BY_THE_STAGE: Readonly<Record<string, StoryGenerationShown>> = {
+const SHOWN_BY_THE_STAGE: Readonly<Record<string, StoryGeneration.StoryGenerationShown>> = {
     "concept titles": {
         kind: "command",
-        cellKind: SALIENT_CONCEPT,
+        cellKind: SalientConceptCell.SALIENT_CONCEPT,
         commandName: "insertCell",
     },
-    concepts: { kind: "cells", cellKind: SALIENT_CONCEPT },
-    cast: { kind: "command", cellKind: CHARACTER, commandName: "insertCell" },
-    plots: { kind: "cells", cellKind: PLOT },
-    mesh: { kind: "cells", cellKind: PLOT },
+    concepts: { kind: "cells", cellKind: SalientConceptCell.SALIENT_CONCEPT },
+    cast: { kind: "command", cellKind: CharacterCell.CHARACTER, commandName: "insertCell" },
+    plots: { kind: "cells", cellKind: PlotCell.PLOT },
+    mesh: { kind: "cells", cellKind: PlotCell.PLOT },
     scenes: { kind: "editor" },
     choices: { kind: "editor" },
     validity: { kind: "editor" },
@@ -62,9 +57,9 @@ const STAGE_NOT_DONE = "False";
 
 const PROPOSED_BY_THE_STAGE = "proposed by the stage: ";
 
-function whatTheCastLeavesUndone(document: Document): string | null {
+function whatTheCastLeavesUndone(document: Storydoc.Document): string | null {
     const characters = document.cells.filter(
-        (cell): cell is CharacterCell => cell instanceof CharacterCell,
+        (cell): cell is CharacterCell.CharacterCell => cell instanceof CharacterCell.CharacterCell,
     );
     if (characters.length === 0) {
         return "Add the characters of the story before continuing: the cast has none.";
@@ -81,19 +76,19 @@ function whatTheCastLeavesUndone(document: Document): string | null {
 
 const LEFT_UNDONE_BY_THE_STAGE: ReadonlyMap<
     string,
-    (document: Document) => string | null
+    (document: Storydoc.Document) => string | null
 > = new Map([["cast", whatTheCastLeavesUndone]]);
 
-function emptyCellWithTheIdOf(cell: Cell): Cell {
+function emptyCellWithTheIdOf(cell: Cell.Cell): Cell.Cell {
     const marker = `<!-- cell: ${cell.kind} id="${cell.uniqueId}" -->\n`;
-    const [emptyCell] = parse(marker);
+    const [emptyCell] = Parser.parse(marker);
     return emptyCell;
 }
 
 function cellsProposedByTheStage(
-    storyBeforeTheStage: Document,
-    storyTheStageLeaves: Document,
-): Cell[] {
+    storyBeforeTheStage: Storydoc.Document,
+    storyTheStageLeaves: Storydoc.Document,
+): Cell.Cell[] {
     const cellsProposed = storyTheStageLeaves.cells.filter(
         (cell) =>
             cell.kind !== CHECKPOINT &&
@@ -103,9 +98,9 @@ function cellsProposedByTheStage(
 }
 
 function withTheCellsProposedEmpty(
-    storyBeforeTheStage: Document,
-    storyTheStageLeaves: Document,
-): Cell[] {
+    storyBeforeTheStage: Storydoc.Document,
+    storyTheStageLeaves: Storydoc.Document,
+): Cell.Cell[] {
     const cells = [...storyBeforeTheStage.cells];
     let whereTheNextCellProposedGoes = 0;
     for (const cell of storyTheStageLeaves.cells) {
@@ -126,21 +121,21 @@ function withTheCellsProposedEmpty(
     return cells;
 }
 
-function suggestionOfTheStage(cellBefore: Cell, cell: Cell): Suggestion | null {
-    const documentBefore = Document.fromCells([cellBefore]);
-    const documentAfter = Document.fromCells([cell]);
-    const diff = AuthorDocDiff.diff(documentBefore, documentAfter);
+function suggestionOfTheStage(cellBefore: Cell.Cell, cell: Cell.Cell): Suggestion.Suggestion | null {
+    const documentBefore = Storydoc.Document.fromCells([cellBefore]);
+    const documentAfter = Storydoc.Document.fromCells([cell]);
+    const diff = Diff.AuthorDocDiff.diff(documentBefore, documentAfter);
     if (diff.empty()) {
         return null;
     }
-    const suggestion = new Suggestion(cell.uniqueId, diff);
+    const suggestion = new Suggestion.Suggestion(cell.uniqueId, diff);
     return suggestion;
 }
 
 function withTheSuggestionsOfTheStage(
-    storyBeforeTheStage: Document,
-    storyTheStageLeaves: Document,
-): Document {
+    storyBeforeTheStage: Storydoc.Document,
+    storyTheStageLeaves: Storydoc.Document,
+): Storydoc.Document {
     const cells = withTheCellsProposedEmpty(
         storyBeforeTheStage,
         storyTheStageLeaves,
@@ -153,7 +148,7 @@ function withTheSuggestionsOfTheStage(
         const suggestion = suggestionOfTheStage(cellBefore, cell);
         return suggestion === null ? [] : [suggestion];
     });
-    const documentWithTheSuggestions = Document.fromCells(
+    const documentWithTheSuggestions = Storydoc.Document.fromCells(
         cells,
         storyBeforeTheStage.path,
         suggestions,
@@ -161,8 +156,8 @@ function withTheSuggestionsOfTheStage(
     return documentWithTheSuggestions;
 }
 
-function idsProposedInTheCheckpoint(document: Document): string[] {
-    const checkpoint = document.getCell(UnknownCell, CHECKPOINT);
+function idsProposedInTheCheckpoint(document: Storydoc.Document): string[] {
+    const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const lines = checkpoint?.source.split("\n") ?? [];
     const line = lines.find((written) =>
         written.startsWith(PROPOSED_BY_THE_STAGE),
@@ -176,9 +171,9 @@ function idsProposedInTheCheckpoint(document: Document): string[] {
 }
 
 function stateOfEachStageInTheCheckpoint(
-    document: Document,
+    document: Storydoc.Document,
 ): Map<string, string> {
-    const checkpoint = document.getCell(UnknownCell, CHECKPOINT);
+    const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const lines = checkpoint?.source.split("\n") ?? [];
     const stateOfEachStage = new Map<string, string>();
     for (const line of lines) {
@@ -194,7 +189,7 @@ function stateOfEachStageInTheCheckpoint(
     return stateOfEachStage;
 }
 
-function stagesOf(document: Document): StoryGenerationWorkflowStage[] {
+function stagesOf(document: Storydoc.Document): StoryGeneration.StoryGenerationWorkflowStage[] {
     const stateOfEachStage = stateOfEachStageInTheCheckpoint(document);
     const stages = STAGES_IN_ORDER.map((name) => {
         const done = stateOfEachStage.get(name) === STAGE_DONE;
@@ -203,7 +198,7 @@ function stagesOf(document: Document): StoryGenerationWorkflowStage[] {
     return stages;
 }
 
-function stageAwaitingReview(document: Document): string | undefined {
+function stageAwaitingReview(document: Storydoc.Document): string | undefined {
     const stateOfEachStage = stateOfEachStageInTheCheckpoint(document);
     const stageAwaiting = STAGES_IN_ORDER.find(
         (name) => stateOfEachStage.get(name) === STAGE_AWAITING_REVIEW,
@@ -212,10 +207,10 @@ function stageAwaitingReview(document: Document): string | undefined {
 }
 
 function withTheStageIn(
-    document: Document,
+    document: Storydoc.Document,
     stageChanged: string,
     stateOfTheStage: string,
-): Document {
+): Storydoc.Document {
     const lines = stageLinesWithTheStageIn(
         document,
         stageChanged,
@@ -229,10 +224,10 @@ function withTheStageIn(
 }
 
 function withTheStageAwaitingReview(
-    document: Document,
+    document: Storydoc.Document,
     stageAwaiting: string,
-    cellsProposed: Cell[],
-): Document {
+    cellsProposed: Cell.Cell[],
+): Storydoc.Document {
     const stageLines = stageLinesWithTheStageIn(
         document,
         stageAwaiting,
@@ -250,8 +245,8 @@ function withTheStageAwaitingReview(
     return documentWithTheIdsProposed;
 }
 
-function withTheIdsProposed(document: Document, idsProposed: string[]): Document {
-    const checkpoint = document.getCell(UnknownCell, CHECKPOINT);
+function withTheIdsProposed(document: Storydoc.Document, idsProposed: string[]): Storydoc.Document {
+    const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const lines = checkpoint?.source.split("\n") ?? [];
     const otherLines = lines.filter(
         (line) => !line.startsWith(PROPOSED_BY_THE_STAGE),
@@ -269,7 +264,7 @@ function withTheIdsProposed(document: Document, idsProposed: string[]): Document
 }
 
 function stageLinesWithTheStageIn(
-    document: Document,
+    document: Storydoc.Document,
     stageChanged: string,
     stateOfTheStage: string,
 ): string[] {
@@ -284,12 +279,12 @@ function stageLinesWithTheStageIn(
     return lines;
 }
 
-function withTheCheckpointWritten(document: Document, lines: string[]): Document {
+function withTheCheckpointWritten(document: Storydoc.Document, lines: string[]): Storydoc.Document {
     const source = lines.join("\n");
-    const held = document.getCell(UnknownCell, CHECKPOINT);
+    const held = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const checkpoint =
         held === undefined
-            ? new UnknownCell(CHECKPOINT, {}, source)
+            ? new UnknownCell.UnknownCell(CHECKPOINT, {}, source)
             : held.withSource(source);
     const others = document.cells.filter(
         (cell) => cell.uniqueId !== checkpoint.uniqueId,
@@ -301,8 +296,8 @@ function withTheCheckpointWritten(document: Document, lines: string[]): Document
     return documentWithTheCheckpoint;
 }
 
-function withoutTheCheckpoint(document: Document): Document {
-    const checkpoint = document.getCell(UnknownCell, CHECKPOINT);
+function withoutTheCheckpoint(document: Storydoc.Document): Storydoc.Document {
+    const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const others = document.cells.filter(
         (cell) => cell.uniqueId !== checkpoint?.uniqueId,
     );
@@ -311,9 +306,9 @@ function withoutTheCheckpoint(document: Document): Document {
 }
 
 export function storyGenerationOf(
-    document: Document,
-    progressOfTheStageRunning: StoryGenerationStageJob["progress"] | null,
-): StoryGeneration | null {
+    document: Storydoc.Document,
+    progressOfTheStageRunning: StoryGeneration.StoryGenerationStageJob["progress"] | null,
+): StoryGeneration.StoryGeneration | null {
     const stages = stagesOf(document);
     if (progressOfTheStageRunning !== null) {
         return {
@@ -354,7 +349,7 @@ function showTheFailureToGenerate(failure: unknown): void {
 }
 
 export class StoryGenerationWorkflow {
-    constructor(private readonly session: AuthorFileEditorSession) {}
+    constructor(private readonly session: AuthorFileEditorSession.AuthorFileEditorSession) {}
 
     async runTheNextStage(): Promise<void> {
         const stages = stagesOf(this.session.document);
@@ -376,7 +371,7 @@ export class StoryGenerationWorkflow {
             return;
         }
         try {
-            await startServerJob("/generate/story", {
+            await Jobs.startServerJob("/generate/story", {
                 path: this.session.document.path,
                 story: this.session.document.text,
                 stage: nextStage.name,
@@ -467,9 +462,9 @@ export class StoryGenerationWorkflow {
 
     async showWhereItStands(): Promise<void> {
         const path = this.session.uri.fsPath;
-        let stageJob: StoryGenerationStageJob;
+        let stageJob: StoryGeneration.StoryGenerationStageJob;
         try {
-            stageJob = await fetchFromServer<StoryGenerationStageJob>(
+            stageJob = await Fetch.fetchFromServer<StoryGeneration.StoryGenerationStageJob>(
                 `/generate/story/status?id=${encodeURIComponent(path)}`,
             );
         } catch {
@@ -508,11 +503,11 @@ export class StoryGenerationWorkflow {
     ): Promise<number> {
         const bytes = await vscode.workspace.fs.readFile(this.session.uri);
         const storyBeforeTheStage = new TextDecoder().decode(bytes);
-        const documentBeforeTheStage = new Document(
+        const documentBeforeTheStage = new Storydoc.Document(
             storyBeforeTheStage,
             this.session.document.path,
         );
-        const documentTheStageLeaves = new Document(
+        const documentTheStageLeaves = new Storydoc.Document(
             storyTheStageLeaves,
             this.session.document.path,
         );
@@ -537,7 +532,7 @@ export class StoryGenerationWorkflow {
 
     private async followTheStage(path: string): Promise<void> {
         try {
-            await awaitServerJob<StoryGenerationStageJob>(
+            await Jobs.awaitServerJob<StoryGeneration.StoryGenerationStageJob>(
                 "/generate/story/status",
                 path,
                 (stageJob) => this.session.showTheStageRunning(stageJob.progress),
@@ -550,7 +545,7 @@ export class StoryGenerationWorkflow {
 
     private async dropWhatTheStageAsks(): Promise<void> {
         try {
-            await fetchFromServer("/jobs/cancel", {
+            await Fetch.fetchFromServer("/jobs/cancel", {
                 path: this.session.document.path,
             });
         } catch {}
@@ -559,7 +554,7 @@ export class StoryGenerationWorkflow {
     // Brings what the generation asks into view: the story as a stage leaves it,
     // to review, in the editor, which draws the part of authorship the stage
     // worked in itself.
-    private showWhatTheStageAsks(storyAwaitingReview: Document): void {
+    private showWhatTheStageAsks(storyAwaitingReview: Storydoc.Document): void {
         const serialized = storyAwaitingReview.serialize();
         this.session.importDocumentFromText(serialized);
     }

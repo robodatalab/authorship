@@ -1,12 +1,14 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { PlotCell } from "authordoc/cells/plot_cell";
-import { StoryWordsIterator } from "authordoc/iterators/story_words_iterator";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ASSIGN_STORY_TEXT_TO_PLOT_EVENT = "assignStoryTextToPlotEvent";
 
 /** Makes the selected words the story text that tells one event of a plot. */
-export class AssignStoryTextToPlotEventCommand implements RuntimeCommand {
+export class AssignStoryTextToPlotEventCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
@@ -35,16 +37,19 @@ export class AssignStoryTextToPlotEventCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
-            const storyWords = new StoryWordsIterator(story);
+            const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
             const wordsAssigned = storyWords.rangeBetween(
                 this.cellId,
                 this.startCharacterOffsetInCell,
                 this.endCharacterOffsetInCell,
             );
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell) || wordsAssigned === null) {
+            if (
+                !(plot instanceof PlotCell.PlotCell) ||
+                wordsAssigned === null
+            ) {
                 return story;
             }
             const event = plot.nodes.find(

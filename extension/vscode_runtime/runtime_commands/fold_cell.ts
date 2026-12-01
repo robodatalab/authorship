@@ -1,10 +1,10 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const FOLD_CELL = "foldCell";
 export const UNFOLD_CELL = "unfoldCell";
 
-export class FoldCellCommand implements RuntimeCommand {
+export class FoldCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly folded: boolean,
@@ -26,7 +26,7 @@ export class FoldCellCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const cell = story.cellWithId(this.cellId);
             if (!cell) {

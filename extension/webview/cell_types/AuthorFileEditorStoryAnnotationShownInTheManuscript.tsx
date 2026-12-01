@@ -1,4 +1,4 @@
-import { useAuthorFileEditorSelection } from "../author_editor/AuthorFileEditorSelectionFence";
+import * as AuthorFileEditorSelectionFence from "../author_editor/AuthorFileEditorSelectionFence";
 import "./StoryAnnotationCells.css";
 
 const SHOW_IN_THE_MANUSCRIPT = "Highlight its words in the manuscript";
@@ -15,7 +15,7 @@ export function AuthorFileEditorStoryAnnotationShownInTheManuscript({
     annotationCellId,
     isShown,
 }: AuthorFileEditorStoryAnnotationShownInTheManuscriptProps) {
-    const { selectTheStoryAnnotation } = useAuthorFileEditorSelection();
+    const { selectTheStoryAnnotation } = AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
     const said = isShown ? STOP_SHOWING_IN_THE_MANUSCRIPT : SHOW_IN_THE_MANUSCRIPT;
 
     return (

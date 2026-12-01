@@ -1,25 +1,20 @@
-import { describe, expect, it } from "vitest";
-import { MarkdownCell } from "authordoc/cells/markdown_cell";
-import {
-    markdownCell,
-    suggestionThatFolds,
-    mountCanvas,
-    listItems,
-} from "./canvas_test_harness";
+import * as Vitest from "vitest";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as CanvasTestHarness from "./canvas_test_harness";
 
-describe("a folded cell", () => {
-    it("is drawn folded, also when it is suggested", async () => {
-        await mountCanvas({
+Vitest.describe("a folded cell", () => {
+    Vitest.it("is drawn folded, also when it is suggested", async () => {
+        await CanvasTestHarness.mountCanvas({
             cells: [
-                markdownCell("one"),
-                new MarkdownCell("two", true, null, "two"),
-                new MarkdownCell("three", true, null, "three"),
+                CanvasTestHarness.markdownCell("one"),
+                new MarkdownCell.MarkdownCell("two", true, null, "two"),
+                new MarkdownCell.MarkdownCell("three", true, null, "three"),
             ],
-            suggestions: [suggestionThatFolds("three")],
+            suggestions: [CanvasTestHarness.suggestionThatFolds("three")],
         });
 
-        expect(
-            listItems().map((item) =>
+        Vitest.expect(
+            CanvasTestHarness.listItems().map((item) =>
                 item.classList.contains("author-file-editor-cell-folded"),
             ),
         ).toEqual([false, false, true, true]);

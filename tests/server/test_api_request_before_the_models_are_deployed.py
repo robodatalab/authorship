@@ -1,15 +1,15 @@
 import unittest
 
-from fastapi.testclient import TestClient
+import fastapi.testclient
 
-from server.api import app
+from server import api
 
 
 class RequestBeforeTheModelsAreDeployed(unittest.TestCase):
     def test_is_told_the_models_are_still_being_deployed(self) -> None:
-        app.state.causal_deployment = None
+        api.app.state.causal_deployment = None
 
-        response = TestClient(app).post(
+        response = fastapi.testclient.TestClient(api.app).post(
             "/generate/blurb", json={"path": "manuscript.author", "text": ""}
         )
 

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from server.publishing.epub_items.epub_item import EpubItem
-from server.publishing.epub_items.epub_metadata import EpubMetadata
+from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
 
 # Prose the author left standing outside every chapter — a dedication, an
@@ -10,7 +9,7 @@ from server.publishing import tools
 LOOSE = "page_"
 
 
-class EpubProsePage(EpubItem):
+class EpubProsePage(epub_item.EpubItem):
     def __init__(self, id: str, lines: list[str], book_title: str, language: str) -> None:
         self.id = id
         self.lines = lines
@@ -18,7 +17,7 @@ class EpubProsePage(EpubItem):
         self.language = language
 
     @classmethod
-    def create(cls, number: int, lines: list[str], metadata: EpubMetadata) -> EpubProsePage:
+    def create(cls, number: int, lines: list[str], metadata: epub_metadata.EpubMetadata) -> EpubProsePage:
         prose_page = cls(f"{LOOSE}{number:03d}", lines, metadata.title, metadata.language)
         return prose_page
 

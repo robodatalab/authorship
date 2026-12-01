@@ -1,17 +1,17 @@
-import { useState } from "react";
-import type { AuthorDocumentCellType } from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import { AuthorFileEditorInsertCellMenuButton } from "./AuthorFileEditorInsertCellMenuButton";
-import type { SendMessagesToVscode } from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type { WebviewAuthorDocumentCommandCard } from "../author_file_editor_command_cards";
+import * as React from "react";
+import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as AuthorFileEditorInsertCellMenuButton from "./AuthorFileEditorInsertCellMenuButton";
+import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 
 const PRIMARY_INSERT_MENU_GROUP = "primary";
 
 interface AuthorFileEditorInsertCellMenuProps {
-    insertCommand?: WebviewAuthorDocumentCommandCard;
-    cellTypes: AuthorDocumentCellType[];
+    insertCommand?: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard;
+    cellTypes: AuthorDocumentCellTypes.AuthorDocumentCellType[];
     cellKindHighlighted: string | null;
     insertBeforeCellId: string | null;
-    sendMessagesToVscode: SendMessagesToVscode;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorInsertCellMenu({
@@ -21,7 +21,7 @@ export function AuthorFileEditorInsertCellMenu({
     insertBeforeCellId,
     sendMessagesToVscode,
 }: AuthorFileEditorInsertCellMenuProps) {
-    const [everyKindIsShown, showEveryKind] = useState(false);
+    const [everyKindIsShown, showEveryKind] = React.useState(false);
 
     if (!insertCommand) {
         return null;
@@ -47,7 +47,7 @@ export function AuthorFileEditorInsertCellMenu({
             }
         >
             {cellTypesAlwaysShown.map((cellType) => (
-                <AuthorFileEditorInsertCellMenuButton
+                <AuthorFileEditorInsertCellMenuButton.AuthorFileEditorInsertCellMenuButton
                     key={cellType.cellKind}
                     insertCommand={insertCommand}
                     cellType={cellType}
@@ -71,7 +71,7 @@ export function AuthorFileEditorInsertCellMenu({
                     {everyKindIsShown && (
                         <div className="author-file-editor-insert-cell-menu-dropdown">
                             {cellTypesBehindTheEllipsis.map((cellType) => (
-                                <AuthorFileEditorInsertCellMenuButton
+                                <AuthorFileEditorInsertCellMenuButton.AuthorFileEditorInsertCellMenuButton
                                     key={cellType.cellKind}
                                     insertCommand={insertCommand}
                                     cellType={cellType}

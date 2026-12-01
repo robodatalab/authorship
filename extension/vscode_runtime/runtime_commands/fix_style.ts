@@ -1,9 +1,9 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
-import type { RuntimeCommand } from "./runtime_command";
-import { awaitServerJob, startServerJob, type ServerJob } from "../server/jobs";
-import { MARKDOWN } from "authordoc/cells/markdown_cell";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Jobs from "../server/jobs";
+import * as MarkdownCell from "authordoc/cells/markdown_cell";
 
 const STYLE_FIX_STATUS = "/fix/style/status";
 
@@ -17,13 +17,13 @@ interface SectionLeftAlone {
     why: string;
 }
 
-interface StyleFixJob extends ServerJob {
+interface StyleFixJob extends Jobs.ServerJob {
     leftAlone: SectionLeftAlone[];
     sections: CorrectedSection[];
 }
 
 function putCorrectedSectionsIn(
-    session: AuthorFileEditorSession,
+    session: AuthorFileEditorSession.AuthorFileEditorSession,
     corrected: CorrectedSection[],
 ): void {
     let anySectionChanged = false;
@@ -37,7 +37,7 @@ function putCorrectedSectionsIn(
                 continue;
             }
             const cell = cells[cellIndex];
-            if (cell.kind === MARKDOWN && cell.source !== source) {
+            if (cell.kind === MarkdownCell.MARKDOWN && cell.source !== source) {
                 cells[cellIndex] = cell.withSource(source);
                 anySectionChanged = true;
             }
@@ -66,19 +66,21 @@ function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
 
 export const FIX_STYLE = "fixStyle";
 
-export class FixStyleCommand implements RuntimeCommand {
+export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
     static deserialize(): FixStyleCommand {
         const command = new FixStyleCommand();
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         try {
-            const jobId = await startServerJob("/fix/style", {
+            const jobId = await Jobs.startServerJob("/fix/style", {
                 path: session.document.path,
                 text: session.document.text,
             });
-            const pass = await awaitServerJob<StyleFixJob>(
+            const pass = await Jobs.awaitServerJob<StyleFixJob>(
                 STYLE_FIX_STATUS,
                 jobId,
                 (sofar) => putCorrectedSectionsIn(session, sofar.sections),

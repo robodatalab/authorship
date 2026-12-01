@@ -1,19 +1,23 @@
 import * as vscode from "vscode";
 
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as RuntimeCommand from "./runtime_command";
 
 const QUIT_THE_GENERATION = "Quit the Generation";
 
 export const QUIT_THE_STORY_GENERATION = "quitTheStoryGeneration";
 
-export class QuitTheStoryGenerationCommand implements RuntimeCommand {
+export class QuitTheStoryGenerationCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     static deserialize(): QuitTheStoryGenerationCommand {
         const command = new QuitTheStoryGenerationCommand();
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession): Promise<void> {
+    async invoke(
+        session: AuthorFileEditorSession.AuthorFileEditorSession,
+    ): Promise<void> {
         const answer = await vscode.window.showWarningMessage(
             "Quit the story generation altogether?",
             {

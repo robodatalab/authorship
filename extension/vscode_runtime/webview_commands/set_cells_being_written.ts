@@ -1,9 +1,11 @@
-import type { WebviewCommand } from "./webview_command";
-import type { WebviewRenderState } from "./webview_render_state";
+import type * as WebviewCommand from "./webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 
 export const SET_CELLS_BEING_WRITTEN = "setCellsBeingWritten";
 
-export class SetCellsBeingWrittenWebviewCommand implements WebviewCommand {
+export class SetCellsBeingWrittenWebviewCommand
+    implements WebviewCommand.WebviewCommand
+{
     constructor(readonly cellsBeingWritten: Record<string, number>) {}
 
     static deserialize(
@@ -26,7 +28,9 @@ export class SetCellsBeingWrittenWebviewCommand implements WebviewCommand {
         };
     }
 
-    integrate(state: WebviewRenderState): WebviewRenderState {
+    integrate(
+        state: WebviewRenderState.WebviewRenderState,
+    ): WebviewRenderState.WebviewRenderState {
         const newState = state.with({
             cellsBeingWritten: this.cellsBeingWritten,
         });

@@ -1,29 +1,29 @@
 import type * as vscode from "vscode";
 
-import { Document } from "authordoc/storydoc";
-import type { DocumentListener } from "../author_file_editor_session";
-import type {
-    StoryGeneration,
-    StoryGenerationStageJob,
-} from "../story_generation/story_generation";
-import { storyGenerationOf } from "../story_generation/story_generation_workflow";
-import { SetCellsBeingWrittenWebviewCommand } from "../webview_commands/set_cells_being_written";
-import { SetStoryGenerationWebviewCommand } from "../webview_commands/set_story_generation";
+import * as Storydoc from "authordoc/storydoc";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as StoryGeneration from "../story_generation/story_generation";
+import * as StoryGenerationWorkflow from "../story_generation/story_generation_workflow";
+import * as SetCellsBeingWritten from "../webview_commands/set_cells_being_written";
+import * as SetStoryGeneration from "../webview_commands/set_story_generation";
 
-export class AsyncJobStates implements DocumentListener {
+export class AsyncJobStates
+    implements AuthorFileEditorSession.DocumentListener
+{
     private readonly cellProgress = new Map<string, number>();
-    private stageProgress: StoryGenerationStageJob["progress"] | null = null;
-    private document = new Document("");
+    private stageProgress:
+        StoryGeneration.StoryGenerationStageJob["progress"] | null = null;
+    private document = new Storydoc.Document("");
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
-    onDocument(document: Document): void {
+    onDocument(document: Storydoc.Document): void {
         this.document = document;
         this.sendStoryGeneration();
     }
 
-    get storyGeneration(): StoryGeneration | null {
-        const storyGeneration = storyGenerationOf(
+    get storyGeneration(): StoryGeneration.StoryGeneration | null {
+        const storyGeneration = StoryGenerationWorkflow.storyGenerationOf(
             this.document,
             this.stageProgress,
         );
@@ -40,7 +40,9 @@ export class AsyncJobStates implements DocumentListener {
         this.sendCellProgress();
     }
 
-    setStageProgress(progress: StoryGenerationStageJob["progress"]): void {
+    setStageProgress(
+        progress: StoryGeneration.StoryGenerationStageJob["progress"],
+    ): void {
         this.stageProgress = progress;
         this.sendStoryGeneration();
     }
@@ -52,16 +54,19 @@ export class AsyncJobStates implements DocumentListener {
 
     sendStoryGeneration(): void {
         const storyGeneration = this.storyGeneration;
-        const command = new SetStoryGenerationWebviewCommand(storyGeneration);
+        const command = new SetStoryGeneration.SetStoryGenerationWebviewCommand(
+            storyGeneration,
+        );
         const message = command.serialize();
         void this.panel.webview.postMessage(message);
     }
 
     private sendCellProgress(): void {
         const cellsBeingWritten = Object.fromEntries(this.cellProgress);
-        const command = new SetCellsBeingWrittenWebviewCommand(
-            cellsBeingWritten,
-        );
+        const command =
+            new SetCellsBeingWritten.SetCellsBeingWrittenWebviewCommand(
+                cellsBeingWritten,
+            );
         const message = command.serialize();
         void this.panel.webview.postMessage(message);
     }

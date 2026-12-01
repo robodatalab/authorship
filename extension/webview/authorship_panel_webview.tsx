@@ -1,16 +1,15 @@
-import { createRoot } from "react-dom/client";
-import {
-    AuthorshipPanelCanvas,
-    type SendMessagesToVscode,
-} from "./panel/AuthorshipPanelCanvas";
-import type { ModelServingStatus } from "./panel/AuthorshipPanelServingStatus";
-import type { AsyncJobStatus } from "./panel/AuthorshipPanelAsyncJobs";
+import * as ReactDomClient from "react-dom/client";
+import * as AuthorshipPanelCanvas from "./panel/AuthorshipPanelCanvas";
+import type * as AuthorshipPanelServingStatus from "./panel/AuthorshipPanelServingStatus";
+import type * as AuthorshipPanelAsyncJobs from "./panel/AuthorshipPanelAsyncJobs";
 
-declare function acquireVsCodeApi(): { postMessage: SendMessagesToVscode };
+declare function acquireVsCodeApi(): {
+    postMessage: AuthorshipPanelCanvas.SendMessagesToVscode;
+};
 
 interface WhatThePanelDraws {
-    models?: ModelServingStatus[] | null;
-    jobs?: AsyncJobStatus[] | null;
+    models?: AuthorshipPanelServingStatus.ModelServingStatus[] | null;
+    jobs?: AuthorshipPanelAsyncJobs.AsyncJobStatus[] | null;
 }
 
 function processMessageFromVscode(
@@ -18,9 +17,11 @@ function processMessageFromVscode(
     drawn: WhatThePanelDraws,
 ): boolean {
     if (message.data?.type === "models") {
-        drawn.models = message.data.models as ModelServingStatus[] | null;
+        drawn.models = message.data.models as
+            AuthorshipPanelServingStatus.ModelServingStatus[] | null;
     } else if (message.data?.type === "jobs") {
-        drawn.jobs = message.data.jobs as AsyncJobStatus[] | null;
+        drawn.jobs = message.data.jobs as
+            AuthorshipPanelAsyncJobs.AsyncJobStatus[] | null;
     } else {
         return false;
     }
@@ -28,14 +29,16 @@ function processMessageFromVscode(
 }
 
 function openTheAuthorshipPanel(): void {
-    const sendMessagesToVscode: SendMessagesToVscode =
+    const sendMessagesToVscode: AuthorshipPanelCanvas.SendMessagesToVscode =
         acquireVsCodeApi().postMessage;
-    const root = createRoot(document.getElementById("authorship-panel-root")!);
+    const root = ReactDomClient.createRoot(
+        document.getElementById("authorship-panel-root")!,
+    );
     const drawn: WhatThePanelDraws = {};
 
     function drawThePanel(): void {
         root.render(
-            <AuthorshipPanelCanvas
+            <AuthorshipPanelCanvas.AuthorshipPanelCanvas
                 models={drawn.models}
                 jobs={drawn.jobs}
                 sendMessagesToVscode={sendMessagesToVscode}

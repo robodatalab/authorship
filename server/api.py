@@ -1,12 +1,12 @@
 """Backend API."""
 
 import threading
-from contextlib import asynccontextmanager
-from pathlib import Path
-from typing import Any, AsyncGenerator
+import contextlib
+import pathlib
+import typing
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+import fastapi
+import pydantic
 
 import cortexgrid
 import cortexgrid_infer
@@ -15,8 +15,8 @@ from server import jobs, log, models, publishing, story_generator, writing_tools
 
 _log = log.logger(__name__)
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+@contextlib.asynccontextmanager
+async def lifespan(app: fastapi.FastAPI) -> typing.AsyncGenerator[None, None]:
     app.state.inference_models = {}
     app.state.jobs = jobs.ParallelJobsManager()
     threading.Thread(target=models.deploy_inference_models, args=(app,), daemon=True).start()
@@ -25,16 +25,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     _log.info("FastAPI server terminated")
 
 
-app = FastAPI(lifespan=lifespan)
+app = fastapi.FastAPI(lifespan=lifespan)
 
 
 @app.get("/health")
-def health() -> dict[str, Any]:
+def health() -> dict[str, typing.Any]:
     return {}
 
 
 @app.get("/models")
-def get_models() -> dict[str, Any]:
+def get_models() -> dict[str, typing.Any]:
     return {
         "models": [
             {"model": name, "status": cortexgrid.model_serving_status(key).phase}
@@ -43,43 +43,43 @@ def get_models() -> dict[str, Any]:
     }
 
 
-def _deployed(deployment_name: str) -> Any:
+def _deployed(deployment_name: str) -> typing.Any:
     deployment = getattr(app.state, deployment_name, None)
     if deployment is None:
-        raise HTTPException(
+        raise fastapi.HTTPException(
             status_code=503, detail="The models are still being deployed"
         )
     return deployment
 
 
 @app.get("/jobs")
-def get_jobs() -> dict[str, Any]:
+def get_jobs() -> dict[str, typing.Any]:
     in_flight = app.state.jobs.in_flight()
     return {"jobs": in_flight}
 
 
-class JobCancelRequest(BaseModel):
+class JobCancelRequest(pydantic.BaseModel):
     path: str
 
 
 @app.post("/jobs/cancel")
-def cancel_job(request: JobCancelRequest) -> dict[str, Any]:
+def cancel_job(request: JobCancelRequest) -> dict[str, typing.Any]:
     job = app.state.jobs.get(request.path)
     if job is None:
-        raise HTTPException(status_code=404, detail=f"No job for {request.path}")
+        raise fastapi.HTTPException(status_code=404, detail=f"No job for {request.path}")
     app.state.jobs.cancel(request.path)
     return {"cancelling": job.target}
 
 
-class EpubExportRequest(BaseModel):
+class EpubExportRequest(pydantic.BaseModel):
     path: str
     text: str
     force: bool = False
 
 
 @app.post("/export/epub")
-def export_epub(request: EpubExportRequest) -> dict[str, Any]:
-    document = storydoc.Document(request.text, Path(request.path))
+def export_epub(request: EpubExportRequest) -> dict[str, typing.Any]:
+    document = storydoc.Document(request.text, pathlib.Path(request.path))
     found = publishing.tools.can_convert_to_epub(document)
     if not (found.ready_to_export or request.force):
         return {
@@ -116,7 +116,7 @@ class WritingJob(jobs.Job):
     def reached(self, written: int, chapters: int) -> None:
         self.written, self.chapters = written, chapters
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         return {
             "kind": self.cell_kind,
             "text": self.text,
@@ -124,7 +124,7 @@ class WritingJob(jobs.Job):
         }
 
 
-class BlurbRequest(BaseModel):
+class BlurbRequest(pydantic.BaseModel):
     # Path of the document to write a blurb for.
     path: str
     text: str
@@ -133,7 +133,7 @@ class BlurbRequest(BaseModel):
 class BlurbJob(WritingJob):
     kind = "blurb"
 
-    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: Path, story: str) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: pathlib.Path, story: str) -> None:
         super().__init__(cells.BLURB, str(path))
         self._deployment = deployment
         self._path = path
@@ -147,7 +147,7 @@ class BlurbJob(WritingJob):
         )
 
 
-class RecapRequest(BaseModel):
+class RecapRequest(pydantic.BaseModel):
     path: str
     text: str
     documents: list[str]
@@ -156,7 +156,7 @@ class RecapRequest(BaseModel):
 class RecapJob(WritingJob):
     kind = "recap"
 
-    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: Path, earlier: list[Path]) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: pathlib.Path, earlier: list[pathlib.Path]) -> None:
         super().__init__(cells.RECAP, str(path))
         self._deployment = deployment
         self._earlier = earlier
@@ -172,26 +172,26 @@ class RecapJob(WritingJob):
 @jobs.job_endpoint(app, post="/generate/blurb", get="/generate/blurb/status")
 def generate_blurb(request: BlurbRequest) -> BlurbJob:
     """Start writing the story's blurb; poll /generate/blurb/status for it."""
-    job = BlurbJob(_deployed("causal_deployment"), Path(request.path), request.text)
+    job = BlurbJob(_deployed("causal_deployment"), pathlib.Path(request.path), request.text)
     return job
 
 
 @jobs.job_endpoint(app, post="/generate/recap", get="/generate/recap/status")
 def generate_recap(request: RecapRequest) -> RecapJob:
     if not request.documents:
-        raise HTTPException(
+        raise fastapi.HTTPException(
             status_code=400,
             detail="That section names no documents to summarise.",
         )
-    earlier = writing_tools.volumes_in_reading_order(Path(request.path).parent, request.documents)
+    earlier = writing_tools.volumes_in_reading_order(pathlib.Path(request.path).parent, request.documents)
     for volume in earlier:
         if not volume.is_file():
-            raise HTTPException(status_code=400, detail=f"No such document: {volume}")
-    job = RecapJob(_deployed("causal_deployment"), Path(request.path), earlier)
+            raise fastapi.HTTPException(status_code=400, detail=f"No such document: {volume}")
+    job = RecapJob(_deployed("causal_deployment"), pathlib.Path(request.path), earlier)
     return job
 
 
-class StoryGenerationRequest(BaseModel):
+class StoryGenerationRequest(pydantic.BaseModel):
     # Path of the .author file to generate the story into.
     path: str
     story: str
@@ -204,30 +204,30 @@ def generate_story(request: StoryGenerationRequest) -> story_generator.StoryGene
     /generate/story/status for the story it generates."""
     make_the_stage = story_generator.STAGES_BY_NAME.get(request.stage)
     if make_the_stage is None:
-        raise HTTPException(status_code=400, detail=f"No stage {request.stage}")
+        raise fastapi.HTTPException(status_code=400, detail=f"No stage {request.stage}")
     deployment = _deployed("writing_deployment")
     stage = make_the_stage(deployment)
-    job = story_generator.StoryGenerationJob(request.stage, stage, Path(request.path), request.story)
+    job = story_generator.StoryGenerationJob(request.stage, stage, pathlib.Path(request.path), request.story)
     return job
 
 
-class StyleFixRequest(BaseModel):
+class StyleFixRequest(pydantic.BaseModel):
     path: str
     text: str
 
 
 @jobs.job_endpoint(app, post="/fix/style", get="/fix/style/status")
 def fix_style_endpoint(request: StyleFixRequest) -> writing_tools.StyleFixJob:
-    job = writing_tools.StyleFixJob(_deployed("style_deployment"), Path(request.path), request.text)
+    job = writing_tools.StyleFixJob(_deployed("style_deployment"), pathlib.Path(request.path), request.text)
     return job
 
 
-class LineSelection(BaseModel):
+class LineSelection(pydantic.BaseModel):
     start: int
     end: int
 
 
-class CheckErrorsRequest(BaseModel):
+class CheckErrorsRequest(pydantic.BaseModel):
     path: str
     text: str
     selection: LineSelection | None = None
@@ -245,5 +245,5 @@ def check_errors(request: CheckErrorsRequest) -> writing_tools.CheckErrorsJob:
     selection = (
         (request.selection.start, request.selection.end) if request.selection else None
     )
-    job = writing_tools.CheckErrorsJob(_deployed("gec_deployment"), Path(request.path), request.text, selection)
+    job = writing_tools.CheckErrorsJob(_deployed("gec_deployment"), pathlib.Path(request.path), request.text, selection)
     return job

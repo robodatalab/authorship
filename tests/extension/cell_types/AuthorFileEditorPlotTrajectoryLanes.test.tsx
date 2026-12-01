@@ -1,20 +1,21 @@
-import { describe, expect, it, vi, type Mock } from "vitest";
-import { act } from "react";
-import { createRoot } from "react-dom/client";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as React from "react";
+import * as ReactDomClient from "react-dom/client";
 
-import { PlotEdge } from "authordoc/cells/plot_cell";
-import { AuthorFileEditorPlotTrajectoryLanes } from "../../../extension/webview/cell_types/AuthorFileEditorPlotTrajectoryLanes";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import * as AuthorFileEditorPlotTrajectoryLanes from "../../../extension/webview/cell_types/AuthorFileEditorPlotTrajectoryLanes";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe("the lanes drawn beside a plot's trajectory", () => {
-    let onNodeClicked: Mock;
-    let onConnected: Mock;
-    let onDisconnected: Mock;
+Vitest.describe("the lanes drawn beside a plot's trajectory", () => {
+    let onNodeClicked: Vitest.Mock;
+    let onConnected: Vitest.Mock;
+    let onDisconnected: Vitest.Mock;
 
     async function mountTheLanes(
         nodeIds: string[],
-        edges: PlotEdge[],
+        edges: PlotCell.PlotEdge[],
         heightOfEachRow: number[],
     ): Promise<void> {
         onNodeClicked = vi.fn();
@@ -23,10 +24,10 @@ describe("the lanes drawn beside a plot's trajectory", () => {
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
-        const root = createRoot(container);
-        await act(async () => {
+        const root = ReactDomClient.createRoot(container);
+        await React.act(async () => {
             root.render(
-                <AuthorFileEditorPlotTrajectoryLanes
+                <AuthorFileEditorPlotTrajectoryLanes.AuthorFileEditorPlotTrajectoryLanes
                     nodeIds={nodeIds}
                     edges={edges}
                     heightOfEachRow={heightOfEachRow}
@@ -42,12 +43,12 @@ describe("the lanes drawn beside a plot's trajectory", () => {
 
     async function dispatch(element: Element, eventType: string): Promise<void> {
         const event = new MouseEvent(eventType, { bubbles: true });
-        await act(async () => {
+        await React.act(async () => {
             element.dispatchEvent(event);
         });
     }
 
-    it("draws each node in the middle of its row, however tall the rows above it", async () => {
+    Vitest.it("draws each node in the middle of its row, however tall the rows above it", async () => {
         await mountTheLanes(["n1", "n2", "n3"], [], [100, 50, 20]);
 
         const nodesDrawnAt = [
@@ -55,18 +56,18 @@ describe("the lanes drawn beside a plot's trajectory", () => {
                 ".author-file-editor-plot-trajectory-node",
             ),
         ].map((node) => node.getAttribute("cy"));
-        expect(nodesDrawnAt).toEqual(["50", "125", "160"]);
+        Vitest.expect(nodesDrawnAt).toEqual(["50", "125", "160"]);
     });
 
-    it.each([
+    Vitest.it.each([
         {
             edge: "to a node in a later row",
-            edges: [new PlotEdge("e1", "n1", "n2")],
+            edges: [new PlotCell.PlotEdge("e1", "n1", "n2")],
             arrowhead: "M 3.5 19.5 L 10.5 19.5 L 7 24.5 Z",
         },
         {
             edge: "back to a node in an earlier row",
-            edges: [new PlotEdge("e1", "n2", "n1")],
+            edges: [new PlotCell.PlotEdge("e1", "n2", "n1")],
             arrowhead: "M 3.5 24.5 L 10.5 24.5 L 7 19.5 Z",
         },
     ])(
@@ -77,11 +78,11 @@ describe("the lanes drawn beside a plot's trajectory", () => {
             const arrowheadDrawn = document
                 .querySelector(".author-file-editor-plot-trajectory-edge-arrowhead")
                 ?.getAttribute("d");
-            expect(arrowheadDrawn).toBe(arrowhead);
+            Vitest.expect(arrowheadDrawn).toBe(arrowhead);
         },
     );
 
-    it("asks for the node clicked", async () => {
+    Vitest.it("asks for the node clicked", async () => {
         await mountTheLanes(["n1", "n2"], [], [22, 22]);
         const secondNode = document.querySelectorAll(
             ".author-file-editor-plot-trajectory-node",
@@ -89,10 +90,10 @@ describe("the lanes drawn beside a plot's trajectory", () => {
 
         await dispatch(secondNode, "click");
 
-        expect(onNodeClicked.mock.calls).toEqual([["n2"]]);
+        Vitest.expect(onNodeClicked.mock.calls).toEqual([["n2"]]);
     });
 
-    it.each([
+    Vitest.it.each([
         { letGoOn: "its row", target: ".author-file-editor-plot-trajectory-row-let-go-on" },
         { letGoOn: "its node", target: ".author-file-editor-plot-trajectory-node" },
     ])(
@@ -107,11 +108,11 @@ describe("the lanes drawn beside a plot's trajectory", () => {
             const firstTarget = document.querySelectorAll(target)[0];
             await dispatch(firstTarget, "mouseup");
 
-            expect(onConnected.mock.calls).toEqual([["n2", "n1"]]);
+            Vitest.expect(onConnected.mock.calls).toEqual([["n2", "n1"]]);
         },
     );
 
-    it("connects nothing when let go on the node it was pressed on", async () => {
+    Vitest.it("connects nothing when let go on the node it was pressed on", async () => {
         await mountTheLanes(["n1", "n2"], [], [22, 22]);
         const firstNode = document.querySelectorAll(
             ".author-file-editor-plot-trajectory-node",
@@ -120,10 +121,10 @@ describe("the lanes drawn beside a plot's trajectory", () => {
         await dispatch(firstNode, "mousedown");
         await dispatch(firstNode, "mouseup");
 
-        expect(onConnected).not.toHaveBeenCalled();
+        Vitest.expect(onConnected).not.toHaveBeenCalled();
     });
 
-    it("connects nothing once let go outside the lanes", async () => {
+    Vitest.it("connects nothing once let go outside the lanes", async () => {
         await mountTheLanes(["n1", "n2"], [], [22, 22]);
         const nodes = document.querySelectorAll(
             ".author-file-editor-plot-trajectory-node",
@@ -133,13 +134,13 @@ describe("the lanes drawn beside a plot's trajectory", () => {
         await dispatch(document.body, "mouseup");
         await dispatch(nodes[1], "mouseup");
 
-        expect(onConnected).not.toHaveBeenCalled();
+        Vitest.expect(onConnected).not.toHaveBeenCalled();
     });
 
-    it("asks for the nodes whose line is clicked to be disconnected", async () => {
+    Vitest.it("asks for the nodes whose line is clicked to be disconnected", async () => {
         await mountTheLanes(
             ["n1", "n2"],
-            [new PlotEdge("e1", "n1", "n2")],
+            [new PlotCell.PlotEdge("e1", "n1", "n2")],
             [22, 22],
         );
         const edge = document.querySelector(
@@ -148,6 +149,6 @@ describe("the lanes drawn beside a plot's trajectory", () => {
 
         await dispatch(edge, "click");
 
-        expect(onDisconnected.mock.calls).toEqual([["e1"]]);
+        Vitest.expect(onDisconnected.mock.calls).toEqual([["e1"]]);
     });
 });

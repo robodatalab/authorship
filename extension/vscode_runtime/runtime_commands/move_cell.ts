@@ -1,23 +1,19 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import {
-    cellsBySection,
-    cellsWithinASection,
-    whereACellStands,
-} from "authordoc/story_sections";
-import type { Document } from "authordoc/storydoc";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as StorySections from "authordoc/story_sections";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as RuntimeCommand from "./runtime_command";
 
 export function moveTheSection(
-    story: Document,
+    story: Storydoc.Document,
     cellId: string,
     beforeCellId: string | null,
-): Document {
-    const sections = cellsBySection(story.cells);
-    const standing = whereACellStands(sections, cellId);
+): Storydoc.Document {
+    const sections = StorySections.cellsBySection(story.cells);
+    const standing = StorySections.whereACellStands(sections, cellId);
     if (!standing) {
         return story;
     }
-    const cellsHeld = cellsWithinASection(standing.section);
+    const cellsHeld = StorySections.cellsWithinASection(standing.section);
     const idsHeld = cellsHeld.map((held) => held.uniqueId);
     if (beforeCellId !== null && idsHeld.includes(beforeCellId)) {
         return story;
@@ -41,7 +37,7 @@ export function moveTheSection(
 
 export const MOVE_CELL = "moveCell";
 
-export class MoveCellCommand implements RuntimeCommand {
+export class MoveCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly beforeCellId: string | null,
@@ -54,7 +50,7 @@ export class MoveCellCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) =>
             moveTheSection(story, this.cellId, this.beforeCellId),
         );

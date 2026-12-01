@@ -1,11 +1,13 @@
-import type { AuthorFileEditorSession } from "../author_file_editor_session";
-import { CharacterCell } from "authordoc/cells/character_cell";
-import { PlotCell } from "authordoc/cells/plot_cell";
-import type { RuntimeCommand } from "./runtime_command";
+import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CHARACTER_TO_PLOT_EVENT = "addCharacterToPlotEvent";
 
-export class AddCharacterToPlotEventCommand implements RuntimeCommand {
+export class AddCharacterToPlotEventCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
@@ -26,10 +28,10 @@ export class AddCharacterToPlotEventCommand implements RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession): void {
+    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         session.changeTheDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
-            if (!(plot instanceof PlotCell)) {
+            if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
             const event = plot.nodes.find(
@@ -39,7 +41,7 @@ export class AddCharacterToPlotEventCommand implements RuntimeCommand {
                 return story;
             }
             const character = story.cellWithId(this.characterCellId);
-            if (!(character instanceof CharacterCell)) {
+            if (!(character instanceof CharacterCell.CharacterCell)) {
                 return story;
             }
             const referenced = event.characters(story);
