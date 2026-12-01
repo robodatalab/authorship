@@ -13,7 +13,7 @@ import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import type * as FindInTheDocument from "../runtime_commands/find_in_the_document";
 import * as SetFindMatches from "../webview_commands/set_find_matches";
 
-export class FindMatchesSynchronizer
+export class FindResultsHighlightsSynchronizer
     implements AuthorFileEditorSession.DiffListener
 {
     private readonly findMatches: FindInTheDocument.AuthorFileEditorFindMatch[] =
