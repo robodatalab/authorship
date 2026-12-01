@@ -32,7 +32,7 @@ export class AssignStoryTextToPlotCommand implements RuntimeCommand.RuntimeComma
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
             const wordsAssigned = storyWords.rangeBetween(
                 this.cellId,

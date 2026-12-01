@@ -359,7 +359,7 @@ export class StoryGenerationWorkflow {
             return;
         }
         if (STAGES_DONE_BY_THE_AUTHOR.has(nextStage.name)) {
-            this.session.changeTheDocument((document) => {
+            this.session.modifyDocument((document) => {
                 const documentAwaitingTheAuthor = withTheStageAwaitingReview(
                     document,
                     nextStage.name,
@@ -399,7 +399,7 @@ export class StoryGenerationWorkflow {
             void vscode.window.showErrorMessage(leftUndone);
             return;
         }
-        this.session.changeTheDocument((document) => {
+        this.session.modifyDocument((document) => {
             const documentWithTheStageDone = withTheStageIn(
                 document,
                 stageAwaiting,
@@ -419,7 +419,7 @@ export class StoryGenerationWorkflow {
         for (const suggestion of this.session.document.suggestions) {
             this.session.rejectTheSuggestion(suggestion.cellId);
         }
-        this.session.changeTheDocument((document) => {
+        this.session.modifyDocument((document) => {
             const documentWithTheStageNotDone = withTheStageIn(
                 document,
                 stageAwaiting,
@@ -436,7 +436,7 @@ export class StoryGenerationWorkflow {
         if (!idsProposed.includes(cellId)) {
             return;
         }
-        this.session.changeTheDocument((document) => {
+        this.session.modifyDocument((document) => {
             const cellsKept = document.cells.filter(
                 (cell) => cell.uniqueId !== cellId,
             );
@@ -455,7 +455,7 @@ export class StoryGenerationWorkflow {
         for (const suggestion of this.session.document.suggestions) {
             this.session.rejectTheSuggestion(suggestion.cellId);
         }
-        this.session.changeTheDocument(withoutTheCheckpoint);
+        this.session.modifyDocument(withoutTheCheckpoint);
         this.session.showNoStageRunning();
         await this.session.writeTheDocumentToItsFile();
     }

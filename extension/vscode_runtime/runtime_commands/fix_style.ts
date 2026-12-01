@@ -27,7 +27,7 @@ function putCorrectedSectionsIn(
     corrected: CorrectedSection[],
 ): void {
     let anySectionChanged = false;
-    session.changeTheDocument((story) => {
+    session.modifyDocument((story) => {
         const cells = [...story.cells];
         for (const { cellId, source } of corrected) {
             const cellIndex = cells.findIndex(

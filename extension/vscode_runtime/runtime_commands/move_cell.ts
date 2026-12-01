@@ -51,7 +51,7 @@ export class MoveCellCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) =>
+        session.modifyDocument((story) =>
             moveTheSection(story, this.cellId, this.beforeCellId),
         );
     }

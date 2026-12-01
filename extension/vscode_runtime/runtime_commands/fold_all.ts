@@ -18,7 +18,7 @@ export class FoldAllCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cellsFolded = story.cells.map((cell) =>
                 cell.withFolded(this.folded),
             );

@@ -49,7 +49,7 @@ export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeComman
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const tableOfContents = tableOfContentsOf(session.document);
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);
             if (!cell) {
                 return story;

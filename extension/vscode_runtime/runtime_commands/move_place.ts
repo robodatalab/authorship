@@ -25,7 +25,7 @@ export class MovePlaceCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const place = story.cellWithId(this.placeCellId);
             if (!(place instanceof PlaceCell.PlaceCell)) {
                 return story;

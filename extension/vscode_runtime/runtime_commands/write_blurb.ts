@@ -47,7 +47,7 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
                 (written) =>
                     session?.writingCell(this.cellId, howFarAlong(written)),
             );
-            session?.changeTheDocument((story) => {
+            session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
                 if (!cell) {
                     return story;

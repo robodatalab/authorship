@@ -27,7 +27,7 @@ export class FoldCellCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);
             if (!cell) {
                 return story;

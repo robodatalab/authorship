@@ -55,7 +55,7 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
         }
 
         if (standing.section.within.length === 0) {
-            session?.changeTheDocument((story) => {
+            session?.modifyDocument((story) => {
                 const cellsKept = story.cells.filter(
                     (cell) => cell.uniqueId !== this.cellId,
                 );
@@ -71,12 +71,12 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
             return;
         }
         if (withEverythingUnderIt) {
-            session?.changeTheDocument((story) =>
+            session?.modifyDocument((story) =>
                 StorySections.removeTheSection(story, this.cellId),
             );
             return;
         }
-        session?.changeTheDocument((story) => {
+        session?.modifyDocument((story) => {
             const cellsKept = story.cells.filter(
                 (cell) => cell.uniqueId !== this.cellId,
             );

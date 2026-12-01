@@ -81,7 +81,7 @@ Vitest.describe("what a change to the document records", () => {
     Vitest.it("records nothing when the change touches no cell at all", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
 
-        session.changeTheDocument((story) => story);
+        session.modifyDocument((story) => story);
 
         Vitest.expect(editsRecorded).toEqual([]);
     });
@@ -125,7 +125,7 @@ Vitest.describe("what a change to the document records", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
 
         typing(session, "c1", "She saw the door.", "!!");
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter] = story.cells;
             const chapterFolded = chapter.withFolded(true);
             const storyFolded = story.withCell(chapterFolded);
@@ -223,7 +223,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
         const asItStood = session.document.text;
 
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter, sheSaw, heHeard] = story.cells;
             const note = new NoteCell.NoteCell();
             const storyWithTheNote = story.withCells([chapter, note, sheSaw, heHeard]);
@@ -245,7 +245,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
         const asItStood = session.document.text;
 
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter, , heHeard] = story.cells;
             const storyWithoutTheCell = story.withCells([chapter, heHeard]);
             return storyWithoutTheCell;
@@ -270,7 +270,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
         const asItStood = session.document.text;
 
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter, sheSaw, heHeard] = story.cells;
             const storyReordered = story.withCells([heHeard, chapter, sheSaw]);
             return storyReordered;
@@ -297,7 +297,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
         const asItStood = session.document.text;
 
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter] = story.cells;
             const chapterFolded = chapter.withFolded(true);
             const storyFolded = story.withCell(chapterFolded);
@@ -319,18 +319,18 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const asItStood = session.document.text;
 
         session.theAuthorTypedInTheCell("c1", "She saw the gate.");
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [chapter, sheSaw, heHeard] = story.cells;
             const note = new NoteCell.NoteCell();
             const storyWithTheNote = story.withCells([chapter, sheSaw, note, heHeard]);
             return storyWithTheNote;
         });
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [, sheSaw, note, heHeard] = story.cells;
             const storyWithoutTheChapter = story.withCells([sheSaw, note, heHeard]);
             return storyWithoutTheChapter;
         });
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const [sheSaw, note, heHeard] = story.cells;
             const storyReordered = story.withCells([note, sheSaw, heHeard]);
             return storyReordered;
@@ -434,7 +434,7 @@ Vitest.describe("the suggestions the document holds", () => {
     Vitest.it("take a change to a cell with a suggestion into its diff, leaving the cell as it stands", () => {
         const { session } = openSession(THE_STORY_WITH_A_SUGGESTION);
 
-        session.changeTheDocument((document) => {
+        session.modifyDocument((document) => {
             const cellShown = document.cellWithId("c1")!;
             const cellChanged = cellShown.withSource("She saw the door at last, once.");
             const documentChanged = document.withCell(cellChanged);
@@ -461,7 +461,7 @@ Vitest.describe("the suggestions the document holds", () => {
         const emptyDiff = new Diff.AuthorDocDiff([]);
         const suggestion = new Suggestion.Suggestion("c2", emptyDiff);
 
-        session.changeTheDocument((document) => {
+        session.modifyDocument((document) => {
             const documentWithTheSuggestion = document.withSuggestion(suggestion);
             return documentWithTheSuggestion;
         });
@@ -500,7 +500,7 @@ Vitest.describe("the suggestions the document holds", () => {
         Vitest.it("take back a change a command made to a suggestion, and make it again", () => {
             const { session, editsRecorded } = openSession(THE_STORY_WITH_A_SUGGESTION);
 
-            session.changeTheDocument((document) => {
+            session.modifyDocument((document) => {
                 const cellShown = document.cellWithId("c1")!;
                 const cellChanged = cellShown.withSource("She saw the door at last, once.");
                 const documentChanged = document.withCell(cellChanged);
@@ -520,7 +520,7 @@ Vitest.describe("the suggestions the document holds", () => {
         Vitest.it("take back, as one edit, a change to a cell with a suggestion and to a cell without one", () => {
             const { session, editsRecorded } = openSession(THE_STORY_WITH_A_SUGGESTION);
 
-            session.changeTheDocument((document) => {
+            session.modifyDocument((document) => {
                 const sheSaw = document.cellWithId("c1")!;
                 const heHeard = document.cellWithId("c2")!;
                 const sheSawChanged = sheSaw.withSource("She saw the door at last, once.");

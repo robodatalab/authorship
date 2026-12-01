@@ -75,7 +75,7 @@ export class ReplaceFindMatchesCommand
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const findMatches = this.findMatches;
         const findMatchesFromTheLast = [...findMatches].reverse();
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cells = [...story.cells];
             // Backwards, so that writing over one match does not move the next.
             for (const findMatch of findMatchesFromTheLast) {

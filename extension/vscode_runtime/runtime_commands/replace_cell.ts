@@ -17,7 +17,7 @@ export class ReplaceCellCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const [cellReplacing] = Parser.parse(this.cell);
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const storyChanged = story.withCell(cellReplacing);
             return storyChanged;
         });

@@ -26,7 +26,7 @@ export class AddConceptToCharacterCommand
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const character = story.cellWithId(this.characterCellId);
             if (!(character instanceof CharacterCell.CharacterCell)) {
                 return story;

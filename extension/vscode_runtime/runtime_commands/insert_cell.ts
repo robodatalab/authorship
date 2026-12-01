@@ -19,7 +19,7 @@ export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
         const blankCell = Parser.cellOfKind(this.cellKind);
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cells = [...story.cells];
             const beforeCellIndex = cells.findIndex(
                 (cell) => cell.uniqueId === this.beforeCellId,

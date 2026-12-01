@@ -99,7 +99,7 @@ Vitest.describe("RunAllCommand — while it runs", () => {
                 A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
             );
             const asked = serverThatWritesEveryBlurb(() =>
-                session.changeTheDocument((story) => {
+                session.modifyDocument((story) => {
                     const tableOfContentsAt = story.cells.findIndex(
                         (cell) => cell.uniqueId === "toc",
                     );
@@ -128,7 +128,7 @@ Vitest.describe("RunAllCommand — while it runs", () => {
             A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS,
         );
         const asked = serverThatWritesEveryBlurb(() =>
-            session.changeTheDocument((story) => {
+            session.modifyDocument((story) => {
                 const cellsKept = story.cells.filter(
                     (cell) => cell.uniqueId !== "b2",
                 );

@@ -26,7 +26,7 @@ export class RemoveReferenceFromSalientConceptCommand
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const annotation = story.cellWithId(this.annotationCellId);
             if (
                 !(annotation instanceof SalientConceptCell.SalientConceptCell)

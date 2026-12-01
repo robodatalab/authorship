@@ -14,7 +14,7 @@ export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const cell = story.cellWithId(this.error.cellId);
             if (!cell || this.error.correctVersion === "") {
                 return story;

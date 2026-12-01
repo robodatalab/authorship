@@ -60,7 +60,7 @@ export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
                 (written) =>
                     session?.writingCell(this.cellId, howFarAlong(written)),
             );
-            session?.changeTheDocument((story) => {
+            session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
                 if (!cell) {
                     return story;

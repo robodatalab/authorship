@@ -26,7 +26,7 @@ export class RemoveStoryTextFromPlotEventCommand
     }
 
     invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
-        session.changeTheDocument((story) => {
+        session.modifyDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
             if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
