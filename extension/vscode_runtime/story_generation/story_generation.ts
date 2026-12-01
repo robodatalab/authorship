@@ -1,4 +1,4 @@
-import type * as Jobs from "../server/jobs";
+import type * as Jobs from "../async_jobs/jobs";
 
 // The cells of a kind, in the editor's metadata pane.
 export interface StoryGenerationCellsShown {

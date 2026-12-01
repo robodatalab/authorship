@@ -2,7 +2,7 @@ import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
-import * as Jobs from "../server/jobs";
+import * as Jobs from "../async_jobs/jobs";
 import * as RecapCell from "authordoc/cells/recap_cell";
 
 interface WrittenSection extends Jobs.ServerJob {

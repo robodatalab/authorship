@@ -11,7 +11,7 @@ import * as Storydoc from "authordoc/storydoc";
 import * as Suggestion from "authordoc/suggestion";
 import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as Fetch from "../server/fetch";
-import * as Jobs from "../server/jobs";
+import * as Jobs from "../async_jobs/jobs";
 import type * as StoryGeneration from "./story_generation";
 
 const STAGES_IN_ORDER = [

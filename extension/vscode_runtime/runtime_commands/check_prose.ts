@@ -2,7 +2,7 @@ import type * as AuthorFileEditorSession from "../author_file_editor_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
-import * as Jobs from "../server/jobs";
+import * as Jobs from "../async_jobs/jobs";
 import type * as CharacterRangeSynchronizer from "authordoc/synchronizers/character_range_synchronizer";
 
 export interface ProseCheckError
