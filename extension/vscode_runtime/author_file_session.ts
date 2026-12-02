@@ -4,11 +4,15 @@ import { AuthorDocDiff } from "authordoc/diff";
 import { Document } from "authordoc/storydoc";
 
 export interface DocumentListener {
+    onAttached(): void;
     onDocument(document: Document): void;
+    onDetached(): void;
 }
 
 export interface DiffListener {
+    onAttached(): void;
     onDiff(baseline: Document, baselineDiff: AuthorDocDiff): void;
+    onDetached(): void;
 }
 
 export class AuthorFileSession implements vscode.CustomDocument {
@@ -33,19 +37,23 @@ export class AuthorFileSession implements vscode.CustomDocument {
 
     subscribeToDocument(listener: DocumentListener): vscode.Disposable {
         this.documentListeners.push(listener);
+        listener.onAttached();
         listener.onDocument(this.document);
         const subscription = new vscode.Disposable(() => {
             const index = this.documentListeners.indexOf(listener);
             this.documentListeners.splice(index, 1);
+            listener.onDetached();
         });
         return subscription;
     }
 
     subscribeToDiffs(listener: DiffListener): vscode.Disposable {
         this.diffListeners.push(listener);
+        listener.onAttached();
         const subscription = new vscode.Disposable(() => {
             const index = this.diffListeners.indexOf(listener);
             this.diffListeners.splice(index, 1);
+            listener.onDetached();
         });
         return subscription;
     }

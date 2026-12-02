@@ -18,6 +18,10 @@ export class ProseErrors implements AuthorFileSession.DiffListener {
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
+    onAttached(): void {}
+
+    onDetached(): void {}
+
     set(proseErrors: CheckProse.ProseCheckError[]): void {
         this.proseErrors.splice(0, this.proseErrors.length, ...proseErrors);
         this.send();

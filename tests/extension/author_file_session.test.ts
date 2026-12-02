@@ -190,6 +190,8 @@ He heard the bell.
             );
             let documentReceived = "";
             session.subscribeToDocument({
+                onAttached: () => undefined,
+                onDetached: () => undefined,
                 onDocument: (document: Storydoc.Document) => {
                     documentReceived = document.serialize();
                 },
@@ -236,6 +238,8 @@ He heard the bell.
             );
             let documentReceived = "";
             session.subscribeToDocument({
+                onAttached: () => undefined,
+                onDetached: () => undefined,
                 onDocument: (document: Storydoc.Document) => {
                     documentReceived = document.serialize();
                 },
@@ -291,6 +295,8 @@ He heard the bell.
         ]);
         let documentReceived = "";
         session.subscribeToDocument({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDocument: (document: Storydoc.Document) => {
                 documentReceived = document.serialize();
             },
@@ -334,6 +340,8 @@ He heard the bell.
         ]);
         let documentReceived = "";
         session.subscribeToDocument({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDocument: (document: Storydoc.Document) => {
                 documentReceived = document.serialize();
             },
@@ -368,6 +376,8 @@ He heard the bell.
             diff: Diff.AuthorDocDiff;
         }[] = [];
         session.subscribeToDiffs({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDiff: (
                 documentBefore: Storydoc.Document,
                 diff: Diff.AuthorDocDiff,
@@ -427,6 +437,8 @@ He heard the bell.
             diff: Diff.AuthorDocDiff;
         }[] = [];
         session.subscribeToDiffs({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDiff: (
                 documentBefore: Storydoc.Document,
                 diff: Diff.AuthorDocDiff,
@@ -515,6 +527,8 @@ He heard the bell.
         let documentBeforeReceived = "";
         let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDiff: (
                 documentBefore: Storydoc.Document,
                 diffFromTheSession: Diff.AuthorDocDiff,
@@ -578,6 +592,8 @@ He heard the bell.
         let documentBeforeReceived = "";
         let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
+            onAttached: () => undefined,
+            onDetached: () => undefined,
             onDiff: (
                 documentBefore: Storydoc.Document,
                 diffFromTheSession: Diff.AuthorDocDiff,
@@ -752,6 +768,72 @@ She saw the door.
 He heard the bell.
 `,
             );
+        },
+    );
+});
+
+Vitest.describe("attaching and detaching a listener", () => {
+    Vitest.it(
+        "tells a document listener when it is attached and when it is detached",
+        () => {
+            const storyFile = Vscode.Uri.file("/stories/the_door.author");
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                storyFile as never,
+                `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+            );
+            const notifications: string[] = [];
+            const subscription = session.subscribeToDocument({
+                onAttached: () => {
+                    notifications.push("attached");
+                },
+                onDocument: () => {
+                    notifications.push("document");
+                },
+                onDetached: () => {
+                    notifications.push("detached");
+                },
+            });
+
+            subscription.dispose();
+
+            Vitest.expect(notifications).toEqual([
+                "attached",
+                "document",
+                "detached",
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "tells a diff listener when it is attached and when it is detached",
+        () => {
+            const storyFile = Vscode.Uri.file("/stories/the_door.author");
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                storyFile as never,
+                `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+            );
+            const notifications: string[] = [];
+            const subscription = session.subscribeToDiffs({
+                onAttached: () => {
+                    notifications.push("attached");
+                },
+                onDiff: () => {
+                    notifications.push("diff");
+                },
+                onDetached: () => {
+                    notifications.push("detached");
+                },
+            });
+
+            subscription.dispose();
+
+            Vitest.expect(notifications).toEqual(["attached", "detached"]);
         },
     );
 });

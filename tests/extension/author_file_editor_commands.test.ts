@@ -3,6 +3,8 @@ import { vi } from "vitest";
 
 import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
 import type * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
+import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as Diff from "authordoc/diff";
 import * as Vscode from "./vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
@@ -11,7 +13,6 @@ interface OpenEditor {
     session: AuthorFileSession.AuthorFileSession;
     save(): Promise<void>;
     theAuthorAsksFor(commandName: string): void;
-    theAuthorTypes(markdown: string): void;
 }
 
 async function openEditor(text: string): Promise<OpenEditor> {
@@ -52,8 +53,6 @@ async function openEditor(text: string): Promise<OpenEditor> {
                 commandName,
                 commandArguments: {},
             }),
-        theAuthorTypes: (markdown: string) =>
-            receiveFromThePage({ type: "typed", cellId: "c1", markdown }),
     };
 }
 
@@ -73,21 +72,15 @@ Vitest.beforeEach(async () => {
 Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe("a command still waiting for the model server", () => {
-    Vitest.it("leaves the author free to go on writing", async () => {
-        editor.theAuthorAsksFor("checkProse");
-
-        editor.theAuthorTypes("The lantern burned");
-
-        await vi.waitFor(() =>
-            Vitest.expect(editor.session.document.text).toContain(
-                "The lantern burned",
-            ),
-        );
-    });
-
     Vitest.it("leaves the author free to save", async () => {
         editor.theAuthorAsksFor("checkProse");
-        editor.theAuthorTypes("The lantern burned");
+        const textTyped = CellTextChanged.CellTextChanged.between(
+            "c1",
+            "The lantern",
+            "The lantern burned",
+        );
+        const diff = new Diff.AuthorDocDiff([textTyped]);
+        editor.session.applyDiffFromWebview(diff);
 
         await editor.save();
 

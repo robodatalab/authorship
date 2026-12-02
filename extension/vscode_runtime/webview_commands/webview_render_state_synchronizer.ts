@@ -26,6 +26,10 @@ export class WebviewRenderStateSynchronizer
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
+    onAttached(): void {}
+
+    onDetached(): void {}
+
     setTypedCell(cellId: string, markdown: string): void {
         this.typedCell = { cellId, markdown };
     }

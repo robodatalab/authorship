@@ -3,6 +3,6 @@ import type * as RuntimeCommand from "./runtime_command";
 
 export class SaveDocumentCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        await session.writeTheDocumentToItsFile();
+        await session.save(session.uri);
     }
 }

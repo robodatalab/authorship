@@ -83,9 +83,15 @@ export const workspace = {
         return {
             onDidChange: (listener: () => void | Promise<void>) => {
                 watching = listener;
-                return { dispose: () => undefined };
+                return {
+                    dispose: () => {
+                        watching = () => undefined;
+                    },
+                };
             },
-            dispose: () => undefined,
+            dispose: () => {
+                watching = () => undefined;
+            },
         };
     },
     fs: {

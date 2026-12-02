@@ -12,6 +12,10 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
         >,
     ) {}
 
+    onAttached(): void {}
+
+    onDetached(): void {}
+
     onDiff(
         _documentBaseline: Storydoc.Document,
         diff: Diff.AuthorDocDiff,

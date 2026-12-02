@@ -1,7 +1,9 @@
 import * as Vitest from "vitest";
 
 import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileWatcher from "../../extension/vscode_runtime/change_tracking/author_file_watcher";
 import * as VscodeUndoTracker from "../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
+import * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
 import * as NoteCell from "authordoc/cells/note_cell";
 import * as Diff from "authordoc/diff";
 import * as Suggestion from "authordoc/suggestion";
@@ -43,44 +45,11 @@ function openSession(text: string): OpenSession {
     };
 }
 
-function typing(
-    session: AuthorFileSession.AuthorFileSession,
-    cellId: string,
-    markdownItStoodAs: string,
-    typed: string,
-): void {
-    let markdown = markdownItStoodAs;
-    for (const character of typed) {
-        markdown += character;
-        session.theAuthorTypedInTheCell(cellId, markdown);
-    }
-}
-
 function cellsOf(session: AuthorFileSession.AuthorFileSession): string[] {
     return session.document.cells.map(
         (cell) => `${cell.uniqueId}:${cell.kind}:${cell.source}`,
     );
 }
-
-Vitest.describe("what a change to the document records", () => {
-    Vitest.it("begins another edit when the author leaves the cell and comes back", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
-
-        typing(session, "c1", "She saw the door.", "!!");
-        session.theAuthorIsEditingTheCell(null);
-        typing(session, "c1", "She saw the door.!!", "!!");
-
-        Vitest.expect(editsRecorded).toHaveLength(2);
-    });
-
-    Vitest.it("does not let one run of typing grow without end", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
-
-        typing(session, "c1", "She saw the door.", "!".repeat(60));
-
-        Vitest.expect(editsRecorded).toHaveLength(2);
-    });
-});
 
 Vitest.describe("undoing and redoing what the author did", () => {
     Vitest.it("takes back a cell the author put in, and puts it back where it stood", () => {
@@ -177,26 +146,97 @@ Vitest.describe("undoing and redoing what the author did", () => {
         Vitest.expect(session.document.cellWithId("c0")?.folded).toBe(true);
     });
 
-    Vitest.it("undoes what the edit changed and leaves alone what the file changed since", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
+    Vitest.it("external file changes are registered as new undo steps", async () => {
+        Vscode.watchersOnTheFiles.length = 0;
+        const storyFile = Vscode.Uri.file("/stories/the_door.author");
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            storyFile as never,
+            `<!-- cell: markdown id="c1" -->
 
-        session.theAuthorIsEditingTheCell("c1");
-        session.theAuthorTypedInTheCell("c1", "She saw the gate.");
-        session.importTheFileLeavingTheCellTheAuthorIsEditing(
-            THE_CHAPTER +
-                "\n" +
-                SHE_SAW +
-                "\n" +
-                '<!-- cell: markdown id="c2" -->\n\nHe heard a bell.\n',
+1 2 3 4 5
+`,
+        );
+        const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
+            session,
+            edited as never,
+        );
+        session.subscribeToDiffs(undoTracker);
+        const log = Vscode.window.createOutputChannel("Authorship");
+        const commandExecutor = new VscodeCommandExecutor.VsCodeCommandExecutor(
+            session,
+            log as never,
+        );
+        AuthorFileWatcher.watchTheAuthorFileForChanges(session, commandExecutor);
+        Vscode.files.set(
+            "/stories/the_door.author",
+            `<!-- cell: markdown id="c1" -->
+
+6 7 8 9 10
+`,
         );
 
-        editsRecorded[0].undo();
+        await Vscode.watchersOnTheFiles[0].theFileChanged();
 
-        Vitest.expect(cellsOf(session)).toEqual([
-            "c0:chapter:",
-            "c1:markdown:She saw the door.",
-            "c2:markdown:He heard a bell.",
+        editsRecorded[0].undo();
+        await session.save(storyFile as never);
+        const undone = Vscode.files.get("/stories/the_door.author");
+        editsRecorded[0].redo();
+        await session.save(storyFile as never);
+        const redone = Vscode.files.get("/stories/the_door.author");
+        Vitest.expect([undone, redone]).toEqual([
+            `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+            `<!-- cell: markdown id="c1" -->
+
+6 7 8 9 10
+`,
         ]);
+    });
+
+    Vitest.it("external file changes are ignored once the file watcher is detached", async () => {
+        Vscode.watchersOnTheFiles.length = 0;
+        const storyFile = Vscode.Uri.file("/stories/the_door.author");
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            storyFile as never,
+            `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+        );
+        const log = Vscode.window.createOutputChannel("Authorship");
+        const commandExecutor = new VscodeCommandExecutor.VsCodeCommandExecutor(
+            session,
+            log as never,
+        );
+        const subscription = AuthorFileWatcher.watchTheAuthorFileForChanges(
+            session,
+            commandExecutor,
+        );
+        subscription.dispose();
+        Vscode.files.set(
+            "/stories/the_door.author",
+            `<!-- cell: markdown id="c1" -->
+
+6 7 8 9 10
+`,
+        );
+
+        await Vscode.watchersOnTheFiles[0].theFileChanged();
+
+        const savedFile = Vscode.Uri.file("/stories/saved.author");
+        await session.save(savedFile as never);
+        const saved = Vscode.files.get("/stories/saved.author");
+        Vitest.expect(saved).toBe(
+            `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+        );
     });
 });
 

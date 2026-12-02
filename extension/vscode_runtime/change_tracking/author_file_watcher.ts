@@ -1,28 +1,61 @@
 import * as vscode from "vscode";
 
+import * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
-import * as ImportChangedFile from "../runtime_commands/import_changed_file";
 import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export function watchTheAuthorFileForChanges(
     session: AuthorFileSession.AuthorFileSession,
-    commandExecutor: VscodeCommandExecutor.VsCodeCommandExecutor,
+    _commandExecutor: VscodeCommandExecutor.VsCodeCommandExecutor,
 ): vscode.Disposable {
-    const watcher = vscode.workspace.createFileSystemWatcher(
-        new vscode.RelativePattern(
-            vscode.Uri.joinPath(session.uri, ".."),
-            session.uri.path.split("/").pop() ?? "",
-        ),
-    );
-    const changed = watcher.onDidChange(async () => {
-        const bytes = await vscode.workspace.fs.readFile(session.uri);
+    const documentTextListener = new DocumentTextListener(session);
+    const subscription = session.subscribeToDocument(documentTextListener);
+    return subscription;
+}
+
+class DocumentTextListener implements AuthorFileSession.DocumentListener {
+    private text = "";
+    private fileWatcherDisposable: vscode.Disposable | null = null;
+
+    constructor(
+        private readonly session: AuthorFileSession.AuthorFileSession,
+    ) {}
+
+    onAttached(): void {
+        const folder = vscode.Uri.joinPath(this.session.uri, "..");
+        const pathSegments = this.session.uri.path.split("/");
+        const fileName = pathSegments.pop() ?? "";
+        const filePattern = new vscode.RelativePattern(folder, fileName);
+        const fileWatcher =
+            vscode.workspace.createFileSystemWatcher(filePattern);
+        const fileChangeSubscription = fileWatcher.onDidChange(() =>
+            this.onFileChanged(),
+        );
+        this.fileWatcherDisposable = vscode.Disposable.from(
+            fileChangeSubscription,
+            fileWatcher,
+        );
+    }
+
+    onDocument(document: Storydoc.Document): void {
+        this.text = document.serialize();
+    }
+
+    onDetached(): void {
+        this.fileWatcherDisposable?.dispose();
+        this.fileWatcherDisposable = null;
+    }
+
+    private async onFileChanged(): Promise<void> {
+        const bytes = await vscode.workspace.fs.readFile(this.session.uri);
         const savedText = new TextDecoder().decode(bytes);
-        if (savedText === session.document.text) {
+        if (savedText === this.text) {
             return;
         }
-        await commandExecutor.processCommand(
-            new ImportChangedFile.ImportChangedFileCommand(savedText),
+        const reloadedDocument = new Storydoc.Document(
+            savedText,
+            this.session.uri.fsPath,
         );
-    });
-    return vscode.Disposable.from(changed, watcher);
+        this.session.modifyDocument(() => reloadedDocument);
+    }
 }

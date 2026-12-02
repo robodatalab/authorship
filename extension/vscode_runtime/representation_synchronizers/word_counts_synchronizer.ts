@@ -10,6 +10,10 @@ import * as SetWordCounts from "../webview_commands/set_word_counts";
 export class WordCounts implements AuthorFileSession.DocumentListener {
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
+    onAttached(): void {}
+
+    onDetached(): void {}
+
     onDocument(document: Storydoc.Document): void {
         const sections = StorySections.cellsBySection(document.cells);
         const wordsInEverySection = wordsInTheSections(sections);

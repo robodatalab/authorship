@@ -21,6 +21,10 @@ export class FindResultsHighlightsSynchronizer
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
+    onAttached(): void {}
+
+    onDetached(): void {}
+
     set(findMatches: FindInTheDocument.AuthorFileEditorFindMatch[]): void {
         this.findMatches.splice(0, this.findMatches.length, ...findMatches);
         this.send();
