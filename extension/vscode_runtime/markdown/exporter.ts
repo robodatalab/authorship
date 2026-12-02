@@ -31,6 +31,8 @@ function insideAnHtmlComment(prose: string): string {
     return `<!--\n${prose.replace(/-->/g, "--&gt;")}\n-->`;
 }
 
+// TODO: authordoc is sunsetting its cell visitors, so this class will need to
+// be refactored into a different construct.
 class ManuscriptMarkdown implements CellVisitor.CellVisitor<string[]> {
     visitMarkdown(cell: MarkdownCell.MarkdownCell): string[] {
         return cell.source ? [cell.source] : [];

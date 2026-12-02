@@ -36,6 +36,8 @@ import * as AuthorFileEditorSalientConceptCell from "../cell_types/AuthorFileEdi
 import * as AuthorFileEditorTableOfContentsCell from "../cell_types/AuthorFileEditorTableOfContentsCell";
 import * as AuthorFileEditorTitlePageCell from "../cell_types/AuthorFileEditorTitlePageCell";
 
+// TODO: authordoc is sunsetting its cell visitors, so this class will need to
+// be refactored into a different construct.
 export class AuthorFileEditorCellRenderer implements CellVisitor.CellVisitor<React.ReactNode> {
     constructor(
         private readonly sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode,

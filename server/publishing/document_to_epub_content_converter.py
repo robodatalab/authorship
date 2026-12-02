@@ -82,6 +82,8 @@ def _opening_art(document_cells: list[cells.Cell]) -> set[int]:
     return art
 
 
+# TODO: authordoc is sunsetting its cell visitors, so this class will need to
+# be refactored into a different construct.
 class _BookBinding(cells.CellVisitor[None]):
     def __init__(self, metadata: epub_items.EpubMetadata, root: pathlib.Path) -> None:
         self.metadata = metadata

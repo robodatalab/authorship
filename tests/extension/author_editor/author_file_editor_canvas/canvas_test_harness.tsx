@@ -106,6 +106,8 @@ export function selectionShown(): unknown {
     );
 }
 
+// TODO: authordoc is sunsetting its cell visitors, so this class will need to
+// be refactored into a different construct.
 class CellsDrawnAs implements CellVisitor.CellVisitor<React.ReactNode> {
     constructor(
         private readonly drawings: CellDrawings,
