@@ -3,10 +3,10 @@ import * as Vitest from "vitest";
 import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import * as FindHighlightsSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/find_results_highlights_synchronizer";
+import * as FindResultsHighlightsSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/find_results_highlights_synchronizer";
 import * as Vscode from "../vscode";
 
-Vitest.describe("FindHighlightsSynchronizer", () => {
+Vitest.describe("FindResultsHighlightsSynchronizer", () => {
     Vitest.it(
         "moves a find match after a change to a document without suggestions",
         () => {
@@ -30,7 +30,7 @@ He heard the bell.
                 },
             };
             const findHighlightsSynchronizer =
-                new FindHighlightsSynchronizer.FindHighlightsSynchronizer(
+                new FindResultsHighlightsSynchronizer.FindResultsHighlightsSynchronizer(
                     panel as never,
                 );
             session.subscribeToDiffs(findHighlightsSynchronizer);
@@ -94,7 +94,7 @@ He heard the bell.
                 },
             };
             const findHighlightsSynchronizer =
-                new FindHighlightsSynchronizer.FindHighlightsSynchronizer(
+                new FindResultsHighlightsSynchronizer.FindResultsHighlightsSynchronizer(
                     panel as never,
                 );
             session.subscribeToDiffs(findHighlightsSynchronizer);

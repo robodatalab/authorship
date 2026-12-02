@@ -22,10 +22,28 @@ export class ReviewTheSuggestionCommand
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         if (this.verdict === "accept") {
-            session.acceptTheSuggestion(this.cellId);
+            session.modifyDocument((document) => {
+                const suggestion = document.suggestionFor(this.cellId);
+                if (suggestion === undefined) {
+                    return document;
+                }
+                const suggestionDiff = suggestion.diff();
+                const documentPatched = suggestionDiff.applyTheDiff(document);
+                const documentWithThePatch = document.withCells(
+                    documentPatched.cells,
+                );
+                const documentWithoutTheSuggestion =
+                    documentWithThePatch.withoutSuggestion(this.cellId);
+                return documentWithoutTheSuggestion;
+            });
         } else {
-            session.rejectTheSuggestion(this.cellId);
+            session.modifyDocument((document) => {
+                const documentWithoutTheSuggestion = document.withoutSuggestion(
+                    this.cellId,
+                );
+                return documentWithoutTheSuggestion;
+            });
         }
-        await session.writeTheDocumentToItsFile();
+        await session.save(session.uri);
     }
 }

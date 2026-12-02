@@ -4,6 +4,7 @@ import { vi } from "vitest";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as ReviewTheSuggestion from "../../../extension/vscode_runtime/runtime_commands/review_the_suggestion";
+import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runtime/webview_commands/webview_render_state_synchronizer";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -75,13 +76,26 @@ He heard the bell.
 
         Vitest.it("tells the page the suggestions left", async () => {
             const session = OpenStory.openStory(THE_STORY_WITH_TWO_SUGGESTIONS);
+            const messagesSent: unknown[] = [];
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        messagesSent.push(message);
+                    },
+                },
+            };
+            const webviewRenderStateSynchronizer =
+                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDocument(webviewRenderStateSynchronizer);
 
             await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
                 cellId: "c1",
                 verdict: "reject",
             }).invoke(session);
 
-            Vitest.expect(OpenStory.sentToThePage).toContainEqual({
+            Vitest.expect(messagesSent).toContainEqual({
                 type: "setSuggestions",
                 suggestions:
                     '<!-- suggestion: id="c2" -->\n<!-- change: text from="17" removed="" written=" twice" -->\n',
@@ -94,6 +108,19 @@ He heard the bell.
                 const session = OpenStory.openStory(
                     THE_STORY_WITH_TWO_SUGGESTIONS,
                 );
+                const messagesSent: unknown[] = [];
+                const panel = {
+                    webview: {
+                        postMessage: (message: unknown) => {
+                            messagesSent.push(message);
+                        },
+                    },
+                };
+                const webviewRenderStateSynchronizer =
+                    new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                        panel as never,
+                    );
+                session.subscribeToDocument(webviewRenderStateSynchronizer);
 
                 await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize(
                     {
@@ -102,7 +129,7 @@ He heard the bell.
                     },
                 ).invoke(session);
 
-                Vitest.expect(OpenStory.sentToThePage).toContainEqual({
+                Vitest.expect(messagesSent).toContainEqual({
                     type: "updateCells",
                     cells: [
                         '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
@@ -118,10 +145,22 @@ He heard the bell.
                 const session = OpenStory.openStory(
                     THE_STORY_WITH_TWO_SUGGESTIONS,
                 );
+                const messagesSent: unknown[] = [];
+                const panel = {
+                    webview: {
+                        postMessage: (message: unknown) => {
+                            messagesSent.push(message);
+                        },
+                    },
+                };
+                const webviewRenderStateSynchronizer =
+                    new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                        panel as never,
+                    );
 
-                session.sendDocument();
+                session.subscribeToDocument(webviewRenderStateSynchronizer);
 
-                Vitest.expect(OpenStory.sentToThePage[0]).toEqual({
+                Vitest.expect(messagesSent[0]).toEqual({
                     type: "setAllCells",
                     cells: [
                         '<!-- cell: markdown id="c1" -->\n\nShe saw the door at last.\n',
