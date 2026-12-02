@@ -4,7 +4,7 @@ import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 
 import * as React from "react";
 
-import * as AuthorFileEditorProvider from "../../../extension/vscode_runtime/author_file_editor_provider";
+import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
 import * as Vscode from "../vscode";
 import type * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
 import * as StoryWordRange from "authordoc/cells/story_word_range";
@@ -48,7 +48,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
     answersFromTheHost.length = 0;
     MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
 
-    const provider = new AuthorFileEditorProvider.AuthorFileEditorProvider(
+    const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
         { extensionUri: Vscode.Uri.file("/extension") } as never,
         Vscode.window.createOutputChannel("Authorship") as never,
     );

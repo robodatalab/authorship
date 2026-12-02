@@ -5,7 +5,7 @@ import * as CellRemoved from "authordoc/changes/cell_removed";
 import * as CellsMoved from "authordoc/changes/cells_moved";
 import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as Vscode from "../vscode";
 
@@ -13,10 +13,9 @@ Vitest.describe("undoing and redoing a change", () => {
     Vitest.it(
         "takes back a change to a cell without a suggestion, and makes it again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -27,7 +26,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -89,10 +88,9 @@ He heard the bell twice.
     Vitest.it(
         "takes back a change that landed in a suggestion, and makes it again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -103,7 +101,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -167,10 +165,9 @@ Vitest.describe("undoing and redoing several changes", () => {
     Vitest.it(
         "restores a document without suggestions after several changes are undone newest first, and redoes them in order",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -178,7 +175,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -244,10 +241,9 @@ He heard the bell twice.
     Vitest.it(
         "restores a document with suggestions after several changes are undone newest first, and redoes them in order",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -258,7 +254,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -332,10 +328,9 @@ Vitest.describe("undoing a change back to the cell as it stands", () => {
     Vitest.it(
         "brings back the suggestion of a cell typed back to how it stands, and takes it away again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -346,7 +341,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -409,10 +404,9 @@ Vitest.describe("undoing a deleted cell", () => {
     Vitest.it(
         "restores a document without suggestions after deleting its first cell is undone, and deletes it again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -420,7 +414,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -476,10 +470,9 @@ He heard the bell.
     Vitest.it(
         "restores a document with suggestions after deleting its first cell is undone, and deletes it again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -490,7 +483,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -551,10 +544,9 @@ Vitest.describe("undoing moved cells", () => {
     Vitest.it(
         "restores a document without suggestions after swapping its cells is undone, and swaps them again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -562,7 +554,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;
@@ -614,10 +606,9 @@ She saw the door.
     Vitest.it(
         "restores a document with suggestions after swapping its cells is undone, and swaps them again",
         async () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -628,7 +619,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             const edited = new Vscode.EventEmitter<{
                 undo(): void;
                 redo(): void;

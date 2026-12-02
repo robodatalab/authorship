@@ -1,7 +1,8 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as AddCharacterToPlotEvent from "../../../extension/vscode_runtime/runtime_commands/add_character_to_plot_event";
 import type * as PlotCell from "authordoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
@@ -25,7 +26,7 @@ Her daughter.
 `;
 
 function charactersOfTheEvent(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    session: AuthorFileSession.AuthorFileSession,
     nodeId: string,
 ): string[] {
     const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
@@ -87,12 +88,15 @@ Vitest.describe(
                     redo(): void;
                 }>();
                 edited.event((edit) => edits.push(edit));
-                const session =
-                    AuthorFileEditorSession.openAuthorFileEditorSession(
-                        vscode.Uri.file(OpenStory.STORY_FILE),
-                        THE_STORY,
-                        edited as never,
-                    );
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file(OpenStory.STORY_FILE),
+                    THE_STORY,
+                );
+                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
+                    session,
+                    edited as never,
+                );
+                session.subscribeToDiffs(undoTracker);
                 AddCharacterToPlotEvent.AddCharacterToPlotEventCommand.deserialize(
                     {
                         annotationCellId: "p1",

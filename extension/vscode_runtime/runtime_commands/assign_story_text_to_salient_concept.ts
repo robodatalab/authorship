@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as RuntimeCommand from "./runtime_command";
@@ -34,7 +34,7 @@ export class AssignStoryTextToSalientConceptCommand
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
             const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
             const wordsAssigned = storyWords.rangeBetween(

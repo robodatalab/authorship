@@ -9,7 +9,7 @@ import * as Diff from "authordoc/diff";
 import * as Parser from "authordoc/parser";
 import * as Storydoc from "authordoc/storydoc";
 import * as Suggestion from "authordoc/suggestion";
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as Fetch from "../server/fetch";
 import * as Jobs from "../async_jobs/jobs";
 import type * as StoryGeneration from "./story_generation";
@@ -349,7 +349,7 @@ function showTheFailureToGenerate(failure: unknown): void {
 }
 
 export class StoryGenerationWorkflow {
-    constructor(private readonly session: AuthorFileEditorSession.AuthorFileEditorSession) {}
+    constructor(private readonly session: AuthorFileSession.AuthorFileSession) {}
 
     async runTheNextStage(): Promise<void> {
         const stages = stagesOf(this.session.document);

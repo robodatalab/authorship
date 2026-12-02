@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
@@ -20,9 +20,7 @@ export class ReviewTheSuggestionCommand
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         if (this.verdict === "accept") {
             session.acceptTheSuggestion(this.cellId);
         } else {

@@ -1,6 +1,7 @@
 import * as Vitest from "vitest";
 
-import * as AuthorFileEditorSession from "../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
+import * as VscodeUndoTracker from "../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as NoteCell from "authordoc/cells/note_cell";
 import * as Diff from "authordoc/diff";
 import * as Suggestion from "authordoc/suggestion";
@@ -19,7 +20,7 @@ interface RecordedEdit {
 }
 
 interface OpenSession {
-    session: AuthorFileEditorSession.AuthorFileEditorSession;
+    session: AuthorFileSession.AuthorFileSession;
     editsRecorded: RecordedEdit[];
     undoEverythingRecorded(): void;
     redoEverythingRecorded(): void;
@@ -29,11 +30,15 @@ function openSession(text: string): OpenSession {
     const edited = new Vscode.EventEmitter<RecordedEdit>();
     const editsRecorded: RecordedEdit[] = [];
     edited.event((edit) => editsRecorded.push(edit));
-    const session = AuthorFileEditorSession.openAuthorFileEditorSession(
+    const session = AuthorFileSession.AuthorFileSession.fromText(
         Vscode.Uri.file(DOCUMENT_PATH) as never,
         text,
+    );
+    const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
+        session,
         edited as never,
     );
+    session.subscribeToDiffs(undoTracker);
     return {
         session,
         editsRecorded,
@@ -51,7 +56,7 @@ function openSession(text: string): OpenSession {
 }
 
 function typing(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    session: AuthorFileSession.AuthorFileSession,
     cellId: string,
     markdownItStoodAs: string,
     typed: string,
@@ -63,7 +68,7 @@ function typing(
     }
 }
 
-function cellsOf(session: AuthorFileEditorSession.AuthorFileEditorSession): string[] {
+function cellsOf(session: AuthorFileSession.AuthorFileSession): string[] {
     return session.document.cells.map(
         (cell) => `${cell.uniqueId}:${cell.kind}:${cell.source}`,
     );

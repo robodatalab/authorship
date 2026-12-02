@@ -5,7 +5,7 @@
 // where the matches are, and what a cell says once one is replaced. Free of the
 // DOM, so it can be unit tested without a page.
 
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as CharacterRangeSynchronizer from "authordoc/synchronizers/character_range_synchronizer";
 import type * as RuntimeCommand from "./runtime_command";
@@ -40,7 +40,7 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
         session.showFindMatches(findMatches);
     }
@@ -72,7 +72,7 @@ export class ReplaceFindMatchesCommand
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = this.findMatches;
         const findMatchesFromTheLast = [...findMatches].reverse();
         session.modifyDocument((story) => {

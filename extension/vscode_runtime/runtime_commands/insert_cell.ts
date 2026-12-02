@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 import * as Parser from "authordoc/parser";
 
@@ -17,7 +17,7 @@ export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         const blankCell = Parser.cellOfKind(this.cellKind);
         session.modifyDocument((story) => {
             const cells = [...story.cells];

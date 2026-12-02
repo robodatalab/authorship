@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as RuntimeCommand from "./runtime_command";
@@ -50,7 +50,7 @@ export class MoveCellCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) =>
             moveTheSection(story, this.cellId, this.beforeCellId),
         );

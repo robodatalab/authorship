@@ -2,13 +2,13 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as ImportMarkdown from "../../../extension/vscode_runtime/runtime_commands/import_markdown";
-import type * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
 Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 
-function theStoryOpenInTheEditor(): AuthorFileEditorSession.AuthorFileEditorSession {
+function theStoryOpenInTheEditor(): AuthorFileSession.AuthorFileSession {
     return OpenStory.storyOfThreeCells();
 }
 

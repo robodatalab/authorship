@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as AuthorFileEditorProvider from "../../../extension/vscode_runtime/author_file_editor_provider";
+import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
 import type * as Cell from "authordoc/cells/cell";
 import * as Parser from "authordoc/parser";
 import * as Vscode from "../vscode";
@@ -22,7 +22,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
     Vscode.files.set(DOCUMENT_PATH, text);
     Vscode.watchersOnTheFiles.length = 0;
 
-    const provider = new AuthorFileEditorProvider.AuthorFileEditorProvider(
+    const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
         { extensionUri: Vscode.Uri.file("/extension") } as never,
         Vscode.window.createOutputChannel("Authorship") as never,
     );

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import type * as AuthorFileEditorSession from "./author_file_editor_session";
+import type * as AuthorFileSession from "./author_file_session";
 import * as RuntimeCommand from "./runtime_commands/runtime_command";
 
 export class VsCodeCommandExecutor {
@@ -8,7 +8,7 @@ export class VsCodeCommandExecutor {
     private commandsStillWaiting = 0;
 
     constructor(
-        private readonly session: AuthorFileEditorSession.AuthorFileEditorSession,
+        private readonly session: AuthorFileSession.AuthorFileSession,
         private readonly log: vscode.LogOutputChannel,
     ) {}
 

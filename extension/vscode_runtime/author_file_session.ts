@@ -11,7 +11,7 @@ export interface DiffListener {
     onDiff(baseline: Document, baselineDiff: AuthorDocDiff): void;
 }
 
-export class AuthorFileEditorSession implements vscode.CustomDocument {
+export class AuthorFileSession implements vscode.CustomDocument {
     private readonly documentListeners: DocumentListener[] = [];
     private readonly diffListeners: DiffListener[] = [];
     private document: Document;
@@ -23,9 +23,9 @@ export class AuthorFileEditorSession implements vscode.CustomDocument {
         this.document = document;
     }
 
-    static fromText(uri: vscode.Uri, text: string): AuthorFileEditorSession {
+    static fromText(uri: vscode.Uri, text: string): AuthorFileSession {
         const document = new Document(text, uri.fsPath);
-        const session = new AuthorFileEditorSession(uri, document);
+        const session = new AuthorFileSession(uri, document);
         return session;
     }
 

@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const FOLD_CELL = "foldCell";
@@ -26,7 +26,7 @@ export class FoldCellCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);
             if (!cell) {

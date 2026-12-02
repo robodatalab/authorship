@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -21,7 +21,7 @@ export class RemoveNodeFromPlotCommand
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
             const plot = story.cellWithId(this.annotationCellId);
             if (!(plot instanceof PlotCell.PlotCell)) {

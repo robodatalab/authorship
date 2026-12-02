@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as OpenStory from "./open_story";
 
 const A_STYLE_ERROR = {

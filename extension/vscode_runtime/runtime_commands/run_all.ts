@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as BlurbCell from "authordoc/cells/blurb_cell";
 import * as RecapCell from "authordoc/cells/recap_cell";
 import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
@@ -31,9 +31,7 @@ export class RunAllCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const queued: {
             cellId: string;
             command: RuntimeCommand.RuntimeCommand;

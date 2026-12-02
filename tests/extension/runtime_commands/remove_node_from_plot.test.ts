@@ -1,7 +1,8 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
 import * as PlotCell from "authordoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/cells/story_word_range";
@@ -77,7 +78,7 @@ She finds the door.
             const edits: { undo(): void }[] = [];
             const edited = new vscode.EventEmitter<{ undo(): void }>();
             edited.event((edit) => edits.push(edit));
-            const session = AuthorFileEditorSession.openAuthorFileEditorSession(
+            const session = AuthorFileSession.AuthorFileSession.fromText(
                 vscode.Uri.file(OpenStory.STORY_FILE),
                 `<!-- cell: markdown id="c1" -->
 
@@ -87,8 +88,12 @@ She saw the door. He heard the bell.
 
 She finds the door.
 `,
+            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
+                session,
                 edited as never,
             );
+            session.subscribeToDiffs(undoTracker);
             RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
                 annotationCellId: "p1",
                 nodeId: "n2",

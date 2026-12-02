@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as CheckProse from "./check_prose";
 
@@ -13,7 +13,7 @@ export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
             const cell = story.cellWithId(this.error.cellId);
             if (!cell || this.error.correctVersion === "") {

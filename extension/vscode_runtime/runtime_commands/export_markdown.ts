@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
@@ -18,9 +18,7 @@ export class ExportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const manuscript = markdownFileBeside(session.uri);
         await vscode.workspace.fs.writeFile(
             manuscript,

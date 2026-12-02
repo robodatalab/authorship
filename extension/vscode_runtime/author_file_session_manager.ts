@@ -3,7 +3,7 @@ import {
     authorFileEditorPage,
     whereTheWebviewMayReadFrom,
 } from "./author_file_editor_page";
-import { AuthorFileEditorSession } from "./author_file_editor_session";
+import { AuthorFileSession } from "./author_file_session";
 import { AsyncJobStates } from "./async_jobs/async_job_states";
 import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
 import { FindResultsHighlightsSynchronizer } from "./representation_synchronizers/find_results_highlights_synchronizer";
@@ -19,11 +19,11 @@ import { loadTemplates, watchSettings } from "./settings/file";
 import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watcher";
 import { useTemplates } from "./settings/model";
 
-export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<AuthorFileEditorSession> {
+export class AuthorFileSessionManager implements vscode.CustomEditorProvider<AuthorFileSession> {
     public static readonly viewType = "authorship.authorEditor";
 
     private readonly edited = new vscode.EventEmitter<
-        vscode.CustomDocumentEditEvent<AuthorFileEditorSession>
+        vscode.CustomDocumentEditEvent<AuthorFileSession>
     >();
     private readonly commandExecutors = new Map<
         string,
@@ -39,25 +39,18 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
     async openCustomDocument(
         uri: vscode.Uri,
         openContext: vscode.CustomDocumentOpenContext,
-    ): Promise<AuthorFileEditorSession> {
+    ): Promise<AuthorFileSession> {
         const fileToOpen = openContext.backupId
             ? vscode.Uri.parse(openContext.backupId)
             : uri;
         const bytes = await vscode.workspace.fs.readFile(fileToOpen);
         const text = new TextDecoder().decode(bytes);
-        const session = AuthorFileEditorSession.fromText(uri, text);
+        const session = AuthorFileSession.fromText(uri, text);
         return session;
     }
 
     resolveCustomEditor(
-        session: AuthorFileEditorSession,
-        panel: vscode.WebviewPanel,
-    ): void {
-        this.initAuthorEditorProvider(session, panel);
-    }
-
-    private initAuthorEditorProvider(
-        session: AuthorFileEditorSession,
+        session: AuthorFileSession,
         panel: vscode.WebviewPanel,
     ): void {
         panel.webview.options = {
@@ -128,7 +121,7 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
     }
 
     private deleteAuthorEditorProvider(
-        session: AuthorFileEditorSession,
+        session: AuthorFileSession,
         disposables: vscode.Disposable[],
     ): void {
         for (const disposable of disposables) {
@@ -137,14 +130,14 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
         this.commandExecutors.delete(session.uri.toString());
     }
 
-    async saveCustomDocument(session: AuthorFileEditorSession): Promise<void> {
+    async saveCustomDocument(session: AuthorFileSession): Promise<void> {
         await this.commandExecutors
             .get(session.uri.toString())
             ?.processCommand(new SaveDocumentCommand());
     }
 
     async saveCustomDocumentAs(
-        session: AuthorFileEditorSession,
+        session: AuthorFileSession,
         destination: vscode.Uri,
     ): Promise<void> {
         await this.commandExecutors
@@ -152,16 +145,14 @@ export class AuthorFileEditorProvider implements vscode.CustomEditorProvider<Aut
             ?.processCommand(new SaveDocumentAsCommand(destination));
     }
 
-    async revertCustomDocument(
-        session: AuthorFileEditorSession,
-    ): Promise<void> {
+    async revertCustomDocument(session: AuthorFileSession): Promise<void> {
         await this.commandExecutors
             .get(session.uri.toString())
             ?.processCommand(new RevertDocumentCommand());
     }
 
     async backupCustomDocument(
-        session: AuthorFileEditorSession,
+        session: AuthorFileSession,
         context: vscode.CustomDocumentBackupContext,
     ): Promise<vscode.CustomDocumentBackup> {
         await this.commandExecutors

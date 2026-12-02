@@ -1,14 +1,14 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as AuthorFileEditorProvider from "../../extension/vscode_runtime/author_file_editor_provider";
-import type * as AuthorFileEditorSession from "../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
+import type * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "./vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
 
 interface OpenEditor {
-    session: AuthorFileEditorSession.AuthorFileEditorSession;
+    session: AuthorFileSession.AuthorFileSession;
     save(): Promise<void>;
     theAuthorAsksFor(commandName: string): void;
     theAuthorTypes(markdown: string): void;
@@ -18,7 +18,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
     Vscode.files.clear();
     Vscode.files.set(DOCUMENT_PATH, text);
 
-    const provider = new AuthorFileEditorProvider.AuthorFileEditorProvider(
+    const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
         { extensionUri: Vscode.Uri.file("/extension") } as never,
         Vscode.window.createOutputChannel("Authorship") as never,
     );

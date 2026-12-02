@@ -9,12 +9,12 @@ import type * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import type * as CellsMoved from "authordoc/changes/cells_moved";
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as FindInTheDocument from "../runtime_commands/find_in_the_document";
 import * as SetFindMatches from "../webview_commands/set_find_matches";
 
 export class FindResultsHighlightsSynchronizer
-    implements AuthorFileEditorSession.DiffListener
+    implements AuthorFileSession.DiffListener
 {
     private readonly findMatches: FindInTheDocument.AuthorFileEditorFindMatch[] =
         [];

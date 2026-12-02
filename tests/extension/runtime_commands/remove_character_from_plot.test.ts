@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as RemoveCharacterFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_character_from_plot";
-import type * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import type * as PlotCell from "authordoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
 
@@ -19,7 +19,7 @@ She finds the door.
 `;
 
 function charactersOfThePlot(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    session: AuthorFileSession.AuthorFileSession,
 ): string[] {
     const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
     const characters = plot.characters(session.document);

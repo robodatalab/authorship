@@ -4,10 +4,10 @@ import type * as Cell from "authordoc/cells/cell";
 import * as MarkdownCell from "authordoc/cells/markdown_cell";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as SetWordCounts from "../webview_commands/set_word_counts";
 
-export class WordCounts implements AuthorFileEditorSession.DocumentListener {
+export class WordCounts implements AuthorFileSession.DocumentListener {
     constructor(private readonly panel: vscode.WebviewPanel) {}
 
     onDocument(document: Storydoc.Document): void {

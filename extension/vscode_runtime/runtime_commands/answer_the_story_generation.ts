@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ANSWER_THE_STORY_GENERATION = "answerTheStoryGeneration";
@@ -18,9 +18,7 @@ export class AnswerTheStoryGenerationCommand
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         if (this.verdict === "accept") {
             await session.storyGenerationWorkflow.accept();
             return;

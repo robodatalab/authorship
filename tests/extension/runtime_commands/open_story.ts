@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 
 import * as Vscode from "../vscode";
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 
 export const STORY_FILE = "/stories/story.author";
 
@@ -9,32 +9,11 @@ export const sentToThePage: unknown[] = [];
 
 const closingTheStoryEditor: (() => void)[] = [];
 
-export function openStory(
-    text: string,
-): AuthorFileEditorSession.AuthorFileEditorSession {
-    const session = AuthorFileEditorSession.openAuthorFileEditorSession(
+export function openStory(text: string): AuthorFileSession.AuthorFileSession {
+    const session = AuthorFileSession.AuthorFileSession.fromText(
         vscode.Uri.file(STORY_FILE) as never,
         text.replace(/^\n/, ""),
-        new vscode.EventEmitter() as never,
     );
-    let closed = false;
-    session.showOn({
-        get webview() {
-            if (closed) {
-                throw new Error("Webview is disposed");
-            }
-            return {
-                postMessage: (message: unknown) => sentToThePage.push(message),
-            };
-        },
-        onDidDispose: (whenClosed: () => void) => {
-            closingTheStoryEditor.push(() => {
-                closed = true;
-                whenClosed();
-            });
-            return { dispose: () => undefined };
-        },
-    } as never);
     return session;
 }
 
@@ -44,7 +23,7 @@ export function closeTheStoryEditor(): void {
     }
 }
 
-export function storyOfThreeCells(): AuthorFileEditorSession.AuthorFileEditorSession {
+export function storyOfThreeCells(): AuthorFileSession.AuthorFileSession {
     return openStory(`
 <!-- cell: chapter title="One" id="c1" -->
 

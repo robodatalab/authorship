@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/cells/cell";
@@ -47,7 +47,7 @@ export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeComman
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         const tableOfContents = tableOfContentsOf(session.document);
         session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);

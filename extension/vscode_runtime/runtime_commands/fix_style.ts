@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
@@ -23,7 +23,7 @@ interface StyleFixJob extends Jobs.ServerJob {
 }
 
 function putCorrectedSectionsIn(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    session: AuthorFileSession.AuthorFileSession,
     corrected: CorrectedSection[],
 ): void {
     let anySectionChanged = false;
@@ -72,9 +72,7 @@ export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         try {
             const jobId = await Jobs.startServerJob("/fix/style", {
                 path: session.document.path,

@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
@@ -27,9 +27,7 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const cell = session.document.cellWithId(this.cellId);
         if (!cell) {
             return;

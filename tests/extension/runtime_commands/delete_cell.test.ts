@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as DeleteCell from "../../../extension/vscode_runtime/runtime_commands/delete_cell";
-import type * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -17,9 +17,7 @@ She saw the door.
 <!-- cell: chapter title="The Bell" id="c2" -->
 `;
 
-function cellIds(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
-): string[] {
+function cellIds(session: AuthorFileSession.AuthorFileSession): string[] {
     return session.document.cells.map((cell) => cell.uniqueId);
 }
 

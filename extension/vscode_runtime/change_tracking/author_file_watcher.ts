@@ -1,11 +1,11 @@
 import * as vscode from "vscode";
 
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as ImportChangedFile from "../runtime_commands/import_changed_file";
 import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export function watchTheAuthorFileForChanges(
-    session: AuthorFileEditorSession.AuthorFileEditorSession,
+    session: AuthorFileSession.AuthorFileSession,
     commandExecutor: VscodeCommandExecutor.VsCodeCommandExecutor,
 ): vscode.Disposable {
     const watcher = vscode.workspace.createFileSystemWatcher(

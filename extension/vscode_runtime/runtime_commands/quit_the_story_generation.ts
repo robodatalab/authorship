@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 
 const QUIT_THE_GENERATION = "Quit the Generation";
@@ -15,9 +15,7 @@ export class QuitTheStoryGenerationCommand
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const answer = await vscode.window.showWarningMessage(
             "Quit the story generation altogether?",
             {

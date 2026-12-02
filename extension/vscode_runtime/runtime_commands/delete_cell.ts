@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as Storydoc from "authordoc/storydoc";
@@ -43,9 +43,7 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const standing = StorySections.whereACellStands(
             StorySections.cellsBySection(session.documentAsSuggested.cells),
             this.cellId,

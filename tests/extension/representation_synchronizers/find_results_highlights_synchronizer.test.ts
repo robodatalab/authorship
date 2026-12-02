@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 
 import * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
-import * as AuthorFileEditorSession from "../../../extension/vscode_runtime/author_file_editor_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as FindHighlightsSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/find_results_highlights_synchronizer";
 import * as Vscode from "../vscode";
 
@@ -10,10 +10,9 @@ Vitest.describe("FindHighlightsSynchronizer", () => {
     Vitest.it(
         "moves a find match after a change to a document without suggestions",
         () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -21,7 +20,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
@@ -72,10 +71,9 @@ He heard the bell.
     Vitest.it(
         "moves a find match after a change to a document with suggestions",
         () => {
-            const session =
-                AuthorFileEditorSession.AuthorFileEditorSession.fromText(
-                    Vscode.Uri.file("/stories/the_door.author") as never,
-                    `<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -86,7 +84,7 @@ She saw the door.
 
 He heard the bell.
 `,
-                );
+            );
             let lastMessageSent: unknown;
             const panel = {
                 webview: {

@@ -3,7 +3,7 @@ import type * as vscode from "vscode";
 import type * as Cell from "authordoc/cells/cell";
 import * as Parser from "authordoc/parser";
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileEditorSession from "../author_file_editor_session";
+import * as AuthorFileSession from "../author_file_session";
 import * as SetAllCells from "./set_all_cells";
 import * as SetSuggestions from "./set_suggestions";
 import * as UpdateCells from "./update_cells";
@@ -19,7 +19,7 @@ interface TypedCell {
  * to update it.
  */
 export class WebviewRenderStateSynchronizer
-    implements AuthorFileEditorSession.DocumentListener
+    implements AuthorFileSession.DocumentListener
 {
     private document = new Storydoc.Document("");
     private typedCell: TypedCell | null = null;
@@ -31,7 +31,7 @@ export class WebviewRenderStateSynchronizer
     }
 
     onDocument(documentWithSuggestions: Storydoc.Document): void {
-        const document = AuthorFileEditorSession.applyEverySuggestion(
+        const document = AuthorFileSession.applyEverySuggestion(
             documentWithSuggestions,
         );
         const previousDocument = this.document;

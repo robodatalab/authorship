@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as CharacterCell from "authordoc/cells/character_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -24,7 +24,7 @@ export class RemoveConceptFromCharacterCommand
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
             const character = story.cellWithId(this.characterCellId);
             if (!(character instanceof CharacterCell.CharacterCell)) {

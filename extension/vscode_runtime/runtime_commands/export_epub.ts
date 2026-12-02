@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
@@ -21,12 +21,12 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    async invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): Promise<void> {
+    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         await this.bindTheBook(session, false);
     }
 
     private async bindTheBook(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
+        session: AuthorFileSession.AuthorFileSession,
         bindWhateverIsThere: boolean,
     ): Promise<void> {
         try {
@@ -53,7 +53,7 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     private async askWhatToDoAboutIt(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
+        session: AuthorFileSession.AuthorFileSession,
         report: BookLayoutReport.BookLayoutReport,
     ): Promise<void> {
         const fileName = fileNameOf(session.uri);

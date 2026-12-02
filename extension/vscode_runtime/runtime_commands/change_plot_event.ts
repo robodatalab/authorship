@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as PlaceCell from "authordoc/cells/place_cell";
 import * as PlotCell from "authordoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
@@ -55,7 +55,7 @@ export class ChangePlotEventCommand implements RuntimeCommand.RuntimeCommand {
         return command;
     }
 
-    invoke(session: AuthorFileEditorSession.AuthorFileEditorSession): void {
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
         const sayIt = SAID_OF_AN_EVENT[this.field];
         if (sayIt === undefined) {
             return;

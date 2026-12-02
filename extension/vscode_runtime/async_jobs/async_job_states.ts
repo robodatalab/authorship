@@ -1,15 +1,13 @@
 import type * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as StoryGeneration from "../story_generation/story_generation";
 import * as StoryGenerationWorkflow from "../story_generation/story_generation_workflow";
 import * as SetCellsBeingWritten from "../webview_commands/set_cells_being_written";
 import * as SetStoryGeneration from "../webview_commands/set_story_generation";
 
-export class AsyncJobStates
-    implements AuthorFileEditorSession.DocumentListener
-{
+export class AsyncJobStates implements AuthorFileSession.DocumentListener {
     private readonly cellProgress = new Map<string, number>();
     private stageProgress:
         StoryGeneration.StoryGenerationStageJob["progress"] | null = null;

@@ -9,11 +9,11 @@ import type * as CellTextChanged from "authordoc/changes/cell_text_changed";
 import type * as CellsMoved from "authordoc/changes/cells_moved";
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as CheckProse from "../runtime_commands/check_prose";
 import * as SetProseErrors from "../webview_commands/set_prose_errors";
 
-export class ProseErrors implements AuthorFileEditorSession.DiffListener {
+export class ProseErrors implements AuthorFileSession.DiffListener {
     private readonly proseErrors: CheckProse.ProseCheckError[] = [];
 
     constructor(private readonly panel: vscode.WebviewPanel) {}

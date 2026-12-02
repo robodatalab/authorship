@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import * as AuthorFileEditorProvider from "./author_file_editor_provider";
+import * as AuthorFileSessionManager from "./author_file_session_manager";
 import * as AuthorshipPanelProvider from "./authorship_panel_provider";
 import * as StatusBar from "./llm/status_bar";
 import * as Process from "./server/process";
@@ -17,10 +17,10 @@ export function activate(context: vscode.ExtensionContext) {
         context,
     );
     const authorFileEditor =
-        new AuthorFileEditorProvider.AuthorFileEditorProvider(context, log);
+        new AuthorFileSessionManager.AuthorFileSessionManager(context, log);
     context.subscriptions.push(
         vscode.window.registerCustomEditorProvider(
-            AuthorFileEditorProvider.AuthorFileEditorProvider.viewType,
+            AuthorFileSessionManager.AuthorFileSessionManager.viewType,
             authorFileEditor,
             {
                 webviewOptions: { retainContextWhenHidden: true },

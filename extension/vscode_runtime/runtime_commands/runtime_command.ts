@@ -1,4 +1,4 @@
-import type * as AuthorFileEditorSession from "../author_file_editor_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as AddCharacterToPlot from "./add_character_to_plot";
 import * as AddCharacterToPlotEvent from "./add_character_to_plot_event";
 import * as AddConceptToCharacter from "./add_concept_to_character";
@@ -49,9 +49,7 @@ import * as WriteStorySoFar from "./write_story_so_far";
 import * as WriteTableOfContents from "./write_table_of_contents";
 
 export interface RuntimeCommand {
-    invoke(
-        session: AuthorFileEditorSession.AuthorFileEditorSession,
-    ): void | Promise<void>;
+    invoke(session: AuthorFileSession.AuthorFileSession): void | Promise<void>;
 }
 
 const RUNTIME_COMMAND_DESERIALIZERS = new Map<
