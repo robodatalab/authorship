@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 
 interface AuthorFileEditorChapterCellProps {
     cell: ChapterCell.ChapterCell;
@@ -20,9 +20,8 @@ export function AuthorFileEditorChapterCell({
             onSaid: (title) => {
                 const retitled = new ChapterCell.ChapterCell(
                     title,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.chapterText,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
                 SendRuntimeCommands.replaceTheCell(

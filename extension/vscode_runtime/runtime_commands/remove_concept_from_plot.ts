@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_CONCEPT_FROM_PLOT = "removeConceptFromPlot";
@@ -34,9 +34,8 @@ export class RemoveConceptFromPlotCommand
             const conceptsKept = referenced.filter(
                 (concept) => concept.uniqueId !== this.conceptCellId,
             );
-            const plotKept = plot.withConcepts(conceptsKept);
-            const storyChanged = story.withCell(plotKept);
-            return storyChanged;
+            plot.setConcepts(conceptsKept);
+            return story;
         });
     }
 }

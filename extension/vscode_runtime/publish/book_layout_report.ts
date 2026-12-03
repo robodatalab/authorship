@@ -1,5 +1,6 @@
-import type * as Cell from "authordoc/cells/cell";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as Storydoc from "authordoc/storydoc";
 
 const NEEDS_TEXT = "text";
 
@@ -19,7 +20,18 @@ export function cellsWithMissingCellsAppended(
     cells: readonly Cell.Cell[],
     missingCells: string[],
 ): Cell.Cell[] {
-    const blanks = missingCells.map((kind) => Parser.cellOfKind(kind));
+    const blanks = missingCells.flatMap((kind) => {
+        const blankCellId = crypto.randomUUID();
+        const blankCellText = Parser.serializeCell(
+            kind,
+            blankCellId,
+            {},
+            false,
+            "",
+        );
+        const blankCellDocument = Storydoc.Document.deserialize(blankCellText);
+        return blankCellDocument.cells;
+    });
     return [...cells, ...blanks];
 }
 

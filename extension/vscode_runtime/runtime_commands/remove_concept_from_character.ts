@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as CharacterCell from "authordoc/cells/character_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_CONCEPT_FROM_CHARACTER = "removeConceptFromCharacter";
@@ -34,9 +34,8 @@ export class RemoveConceptFromCharacterCommand
             const conceptsKept = referenced.filter(
                 (concept) => concept.uniqueId !== this.conceptCellId,
             );
-            const characterKept = character.withConcepts(conceptsKept);
-            const storyChanged = story.withCell(characterKept);
-            return storyChanged;
+            character.setConcepts(conceptsKept);
+            return story;
         });
     }
 }

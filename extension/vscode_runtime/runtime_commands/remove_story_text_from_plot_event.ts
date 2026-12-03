@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_STORY_TEXT_FROM_PLOT_EVENT = "removeStoryTextFromPlotEvent";
@@ -37,10 +37,8 @@ export class RemoveStoryTextFromPlotEventCommand
             if (event === undefined) {
                 return story;
             }
-            const eventUntold = event.withStoryWordRange(null);
-            const plotUntold = plot.withNode(eventUntold);
-            const storyChanged = story.withCell(plotUntold);
-            return storyChanged;
+            event.setStoryWordRange(null);
+            return story;
         });
     }
 }

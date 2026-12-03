@@ -2,8 +2,8 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as OpenStory from "./open_story";
 
 Vitest.describe(
@@ -36,7 +36,7 @@ She finds the door.
                     nodes: [
                         new PlotCell.PlotNode(
                             "3f1c0e2a-0000-4000-8000-000000000001",
-                            new StoryWordRange.StoryWordRange(1, 3),
+                            new StoryWordRange.StoryWordRange("c1", 4, 17),
                         ),
                     ],
                 });
@@ -49,7 +49,7 @@ She finds the door.
 
 She saw the door.
 
-<!-- cell: plot title="The door" nodes="n1:1-3" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:4-17" id="p1" -->
 
 She finds the door.
 `);
@@ -65,7 +65,7 @@ She finds the door.
                 nodes: [
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(1, 3),
+                        new StoryWordRange.StoryWordRange("c1", 4, 17),
                     ),
                 ],
             });

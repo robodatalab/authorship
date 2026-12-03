@@ -2,6 +2,7 @@ import * as Vitest from "vitest";
 
 import * as FoldAll from "../../../extension/vscode_runtime/runtime_commands/fold_all";
 import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as OpenStory from "./open_story";
 
 const FOLD_ALL = new FoldAll.FoldAllCommand(true);
@@ -14,7 +15,7 @@ Vitest.describe("FoldAllCommand — folds and unfolds the whole document", () =>
         FOLD_ALL.invoke(session);
 
         Vitest.expect(
-            session.document.cells.map((cell) => cell.folded),
+            session.document.cells.map((cell) => cell.getFolded()),
         ).toEqual([true, true, true]);
     });
 
@@ -26,7 +27,7 @@ Vitest.describe("FoldAllCommand — folds and unfolds the whole document", () =>
         UNFOLD_ALL.invoke(session);
 
         Vitest.expect(
-            session.document.cells.map((cell) => cell.folded),
+            session.document.cells.map((cell) => cell.getFolded()),
         ).toEqual([false, false]);
     });
 
@@ -35,9 +36,10 @@ Vitest.describe("FoldAllCommand — folds and unfolds the whole document", () =>
 
         FOLD_ALL.invoke(session);
 
-        Vitest.expect(session.document.cellWithId("c2")?.source).toBe(
-            "She saw the door.",
-        );
+        const cell = session.document.cellWithId(
+            "c2",
+        ) as MarkdownCell.MarkdownCell;
+        Vitest.expect(cell.markdownText).toBe("She saw the door.");
     });
 
     Vitest.it("does nothing to a document with no cells at all", () => {

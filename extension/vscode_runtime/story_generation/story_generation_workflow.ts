@@ -1,14 +1,12 @@
 import * as vscode from "vscode";
 
-import type * as Cell from "authordoc/cells/cell";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as UnknownCell from "authordoc/cells/unknown_cell";
-import * as Diff from "authordoc/diff";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as UnknownCell from "authordoc/storydoc/cells/unknown_cell";
+import * as Parser from "authordoc/storydoc/parser";
 import * as Storydoc from "authordoc/storydoc";
-import * as Suggestion from "authordoc/suggestion";
 import type * as AuthorFileSession from "../author_file_session";
 import * as Fetch from "../server/fetch";
 import * as Jobs from "../async_jobs/jobs";
@@ -57,6 +55,8 @@ const STAGE_NOT_DONE = "False";
 
 const PROPOSED_BY_THE_STAGE = "proposed by the stage: ";
 
+const SUGGESTION = "suggestion";
+
 function whatTheCastLeavesUndone(document: Storydoc.Document): string | null {
     const characters = document.cells.filter(
         (cell): cell is CharacterCell.CharacterCell => cell instanceof CharacterCell.CharacterCell,
@@ -80,9 +80,22 @@ const LEFT_UNDONE_BY_THE_STAGE: ReadonlyMap<
 > = new Map([["cast", whatTheCastLeavesUndone]]);
 
 function emptyCellWithTheIdOf(cell: Cell.Cell): Cell.Cell {
-    const marker = `<!-- cell: ${cell.kind} id="${cell.uniqueId}" -->\n`;
-    const [emptyCell] = Parser.parse(marker);
+    const cellAsWritten = cell.serialize();
+    const kind = Parser.deserializeKind(cellAsWritten);
+    const emptyCellAsWritten = Parser.serializeCell(
+        kind,
+        cell.uniqueId,
+        {},
+        false,
+        "",
+    );
+    const emptyDocument = Storydoc.Document.deserialize(emptyCellAsWritten);
+    const [emptyCell] = emptyDocument.cells;
     return emptyCell;
+}
+
+function isCheckpoint(cell: Cell.Cell): boolean {
+    return cell instanceof UnknownCell.UnknownCell && cell.kind === CHECKPOINT;
 }
 
 function cellsProposedByTheStage(
@@ -91,7 +104,7 @@ function cellsProposedByTheStage(
 ): Cell.Cell[] {
     const cellsProposed = storyTheStageLeaves.cells.filter(
         (cell) =>
-            cell.kind !== CHECKPOINT &&
+            !isCheckpoint(cell) &&
             storyBeforeTheStage.cellWithId(cell.uniqueId) === undefined,
     );
     return cellsProposed;
@@ -104,7 +117,7 @@ function withTheCellsProposedEmpty(
     const cells = [...storyBeforeTheStage.cells];
     let whereTheNextCellProposedGoes = 0;
     for (const cell of storyTheStageLeaves.cells) {
-        if (cell.kind === CHECKPOINT) {
+        if (isCheckpoint(cell)) {
             continue;
         }
         const standing = cells.findIndex(
@@ -121,15 +134,32 @@ function withTheCellsProposedEmpty(
     return cells;
 }
 
-function suggestionOfTheStage(cellBefore: Cell.Cell, cell: Cell.Cell): Suggestion.Suggestion | null {
-    const documentBefore = Storydoc.Document.fromCells([cellBefore]);
-    const documentAfter = Storydoc.Document.fromCells([cell]);
-    const diff = Diff.AuthorDocDiff.diff(documentBefore, documentAfter);
-    if (diff.empty()) {
-        return null;
+function cellWithTheSuggestionOfTheStage(cellBefore: Cell.Cell, cell: Cell.Cell): Cell.Cell {
+    const cellBeforeAsWritten = cellBefore.serialize();
+    const cellAsWritten = cell.serialize();
+    if (cellBeforeAsWritten === cellAsWritten) {
+        return cellBefore;
     }
-    const suggestion = new Suggestion.Suggestion(cell.uniqueId, diff);
-    return suggestion;
+    const kind = Parser.deserializeKind(cellAsWritten);
+    const attributes = Parser.deserializeAttributes(cellAsWritten);
+    const folded = Parser.deserializeFolded(cellAsWritten);
+    const source = Parser.deserializeSource(cellAsWritten);
+    const attributesWithTheSuggestion = {
+        ...attributes,
+        [SUGGESTION]: cellBeforeAsWritten,
+    };
+    const cellWithTheSuggestionAsWritten = Parser.serializeCell(
+        kind,
+        cell.uniqueId,
+        attributesWithTheSuggestion,
+        folded,
+        source,
+    );
+    const documentOfTheCell = Storydoc.Document.deserialize(
+        cellWithTheSuggestionAsWritten,
+    );
+    const [cellWithTheSuggestion] = documentOfTheCell.cells;
+    return cellWithTheSuggestion;
 }
 
 function withTheSuggestionsOfTheStage(
@@ -140,25 +170,30 @@ function withTheSuggestionsOfTheStage(
         storyBeforeTheStage,
         storyTheStageLeaves,
     );
-    const suggestions = cells.flatMap((cellBefore) => {
+    const cellsWithTheSuggestions = cells.map((cellBefore) => {
         const cell = storyTheStageLeaves.cellWithId(cellBefore.uniqueId);
-        if (cell === undefined || cell.kind === CHECKPOINT) {
-            return [];
+        if (cell === undefined || isCheckpoint(cell)) {
+            return cellBefore;
         }
-        const suggestion = suggestionOfTheStage(cellBefore, cell);
-        return suggestion === null ? [] : [suggestion];
+        const cellWithTheSuggestion = cellWithTheSuggestionOfTheStage(
+            cellBefore,
+            cell,
+        );
+        return cellWithTheSuggestion;
     });
     const documentWithTheSuggestions = Storydoc.Document.fromCells(
-        cells,
+        cellsWithTheSuggestions,
         storyBeforeTheStage.path,
-        suggestions,
     );
     return documentWithTheSuggestions;
 }
 
 function idsProposedInTheCheckpoint(document: Storydoc.Document): string[] {
     const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
-    const lines = checkpoint?.source.split("\n") ?? [];
+    const lines =
+        checkpoint instanceof UnknownCell.UnknownCell
+            ? checkpoint.bodyText.split("\n")
+            : [];
     const line = lines.find((written) =>
         written.startsWith(PROPOSED_BY_THE_STAGE),
     );
@@ -174,7 +209,10 @@ function stateOfEachStageInTheCheckpoint(
     document: Storydoc.Document,
 ): Map<string, string> {
     const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
-    const lines = checkpoint?.source.split("\n") ?? [];
+    const lines =
+        checkpoint instanceof UnknownCell.UnknownCell
+            ? checkpoint.bodyText.split("\n")
+            : [];
     const stateOfEachStage = new Map<string, string>();
     for (const line of lines) {
         if (!line.startsWith(STAGE_IN_THE_CHECKPOINT)) {
@@ -247,7 +285,10 @@ function withTheStageAwaitingReview(
 
 function withTheIdsProposed(document: Storydoc.Document, idsProposed: string[]): Storydoc.Document {
     const checkpoint = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
-    const lines = checkpoint?.source.split("\n") ?? [];
+    const lines =
+        checkpoint instanceof UnknownCell.UnknownCell
+            ? checkpoint.bodyText.split("\n")
+            : [];
     const otherLines = lines.filter(
         (line) => !line.startsWith(PROPOSED_BY_THE_STAGE),
     );
@@ -283,17 +324,15 @@ function withTheCheckpointWritten(document: Storydoc.Document, lines: string[]):
     const source = lines.join("\n");
     const held = document.getCell(UnknownCell.UnknownCell, CHECKPOINT);
     const checkpoint =
-        held === undefined
-            ? new UnknownCell.UnknownCell(CHECKPOINT, {}, source)
-            : held.withSource(source);
+        held instanceof UnknownCell.UnknownCell
+            ? held
+            : new UnknownCell.UnknownCell(CHECKPOINT);
+    checkpoint.setBodyText(source);
     const others = document.cells.filter(
         (cell) => cell.uniqueId !== checkpoint.uniqueId,
     );
-    const documentWithTheCheckpoint = document.withCells([
-        ...others,
-        checkpoint,
-    ]);
-    return documentWithTheCheckpoint;
+    document.setCells([...others, checkpoint]);
+    return document;
 }
 
 function withoutTheCheckpoint(document: Storydoc.Document): Storydoc.Document {
@@ -301,8 +340,8 @@ function withoutTheCheckpoint(document: Storydoc.Document): Storydoc.Document {
     const others = document.cells.filter(
         (cell) => cell.uniqueId !== checkpoint?.uniqueId,
     );
-    const documentWithoutTheCheckpoint = document.withCells(others);
-    return documentWithoutTheCheckpoint;
+    document.setCells(others);
+    return document;
 }
 
 export function storyGenerationOf(
@@ -385,8 +424,10 @@ export class StoryGenerationWorkflow {
 
     async accept(): Promise<void> {
         const stageAwaiting = stageAwaitingReview(this.session.document);
-        const suggestionsLeft = this.session.document.suggestions;
-        if (stageAwaiting === undefined || suggestionsLeft.length > 0) {
+        const cellsWithASuggestion = this.session.document.cells.filter(
+            (cell) => cell.hasSuggestion(),
+        );
+        if (stageAwaiting === undefined || cellsWithASuggestion.length > 0) {
             return;
         }
         const whatTheStageLeavesUndone =
@@ -416,8 +457,11 @@ export class StoryGenerationWorkflow {
         if (stageAwaiting === undefined) {
             return;
         }
-        for (const suggestion of this.session.document.suggestions) {
-            this.session.rejectTheSuggestion(suggestion.cellId);
+        const cellsWithASuggestion = this.session.document.cells.filter(
+            (cell) => cell.hasSuggestion(),
+        );
+        for (const cell of cellsWithASuggestion) {
+            this.session.rejectTheSuggestion(cell.uniqueId);
         }
         this.session.modifyDocument((document) => {
             const documentWithTheStageNotDone = withTheStageIn(
@@ -440,10 +484,10 @@ export class StoryGenerationWorkflow {
             const cellsKept = document.cells.filter(
                 (cell) => cell.uniqueId !== cellId,
             );
-            const documentWithoutTheCell = document.withCells(cellsKept);
+            document.setCells(cellsKept);
             const idsStillProposed = idsProposed.filter((id) => id !== cellId);
             const documentWithTheIdsStillProposed = withTheIdsProposed(
-                documentWithoutTheCell,
+                document,
                 idsStillProposed,
             );
             return documentWithTheIdsStillProposed;
@@ -452,8 +496,11 @@ export class StoryGenerationWorkflow {
 
     async quit(): Promise<void> {
         await this.dropWhatTheStageAsks();
-        for (const suggestion of this.session.document.suggestions) {
-            this.session.rejectTheSuggestion(suggestion.cellId);
+        const cellsWithASuggestion = this.session.document.cells.filter(
+            (cell) => cell.hasSuggestion(),
+        );
+        for (const cell of cellsWithASuggestion) {
+            this.session.rejectTheSuggestion(cell.uniqueId);
         }
         this.session.modifyDocument(withoutTheCheckpoint);
         this.session.showNoStageRunning();
@@ -503,11 +550,11 @@ export class StoryGenerationWorkflow {
     ): Promise<number> {
         const bytes = await vscode.workspace.fs.readFile(this.session.uri);
         const storyBeforeTheStage = new TextDecoder().decode(bytes);
-        const documentBeforeTheStage = new Storydoc.Document(
+        const documentBeforeTheStage = Storydoc.Document.deserialize(
             storyBeforeTheStage,
             this.session.document.path,
         );
-        const documentTheStageLeaves = new Storydoc.Document(
+        const documentTheStageLeaves = Storydoc.Document.deserialize(
             storyTheStageLeaves,
             this.session.document.path,
         );
@@ -527,7 +574,10 @@ export class StoryGenerationWorkflow {
         this.showWhatTheStageAsks(storyAwaitingReview);
         await this.session.writeTheDocumentToItsFile();
         await this.dropWhatTheStageAsks();
-        return storyAwaitingReview.suggestions.length;
+        const cellsWithASuggestion = storyAwaitingReview.cells.filter((cell) =>
+            cell.hasSuggestion(),
+        );
+        return cellsWithASuggestion.length;
     }
 
     private async followTheStage(path: string): Promise<void> {

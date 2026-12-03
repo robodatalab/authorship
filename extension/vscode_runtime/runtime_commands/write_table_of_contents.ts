@@ -1,10 +1,10 @@
 import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as PartCell from "authordoc/cells/part_cell";
-import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 import * as StorySections from "authordoc/story_sections";
 
 const UNTITLED = "Untitled";
@@ -15,7 +15,7 @@ function tableOfContentsOf(document: Storydoc.Document): string {
 }
 
 function linesOfTheContents(
-    sections: StorySections.CellsInASection<Cell.Cell>[],
+    sections: StorySections.Section<Cell.Cell>[],
     indent: string,
 ): string[] {
     return sections.flatMap((section) => {
@@ -27,7 +27,7 @@ function linesOfTheContents(
         }
         const listed = `${indent}1. ${section.cell.title || UNTITLED}`;
         const listedWithin = linesOfTheContents(
-            section.within,
+            section.subsections,
             `${indent}${UNDER_THE_PART}`,
         );
         return [listed, ...listedWithin];
@@ -51,12 +51,13 @@ export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeComman
         const tableOfContents = tableOfContentsOf(session.document);
         session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);
-            if (!cell) {
+            if (
+                !(cell instanceof TableOfContentsCell.TableOfContentsCell)
+            ) {
                 return story;
             }
-            const cellRewritten = cell.withSource(tableOfContents);
-            const storyChanged = story.withCell(cellRewritten);
-            return storyChanged;
+            cell.setTableOfContentsText(tableOfContents);
+            return story;
         });
     }
 }

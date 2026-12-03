@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 
 import * as MoveNodeInPlot from "../../../extension/vscode_runtime/runtime_commands/move_node_in_plot";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as OpenStory from "./open_story";
 
 Vitest.describe(
@@ -16,15 +16,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                 ],
             },
@@ -35,15 +35,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                 ],
             },
@@ -54,15 +54,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                 ],
             },
@@ -73,15 +73,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                 ],
             },
@@ -92,15 +92,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                 ],
             },
@@ -111,15 +111,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                 ],
             },
@@ -130,15 +130,15 @@ Vitest.describe(
                 nodesAfter: [
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                     new PlotCell.PlotNode(
                         "n3",
-                        new StoryWordRange.StoryWordRange(0, 0),
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
                     ),
                 ],
             },
@@ -150,7 +150,7 @@ Vitest.describe(
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7, n3:0-0" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
 
 She finds the door.
 `);
@@ -173,7 +173,7 @@ She finds the door.
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7, n3:0-0" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
 
 She finds the door.
 `);

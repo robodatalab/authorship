@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import html
 
-from authordoc import cells
+from authordoc.storydoc import cells
 
 from server.publishing.epub_items import epub_item, epub_metadata
 from server.publishing import tools
@@ -28,7 +28,7 @@ class EpubAboutPage(epub_item.EpubItem):
             cell.kdp,
             cell.website,
             cell.substack,
-            cell.source,
+            cell.authors_bio,
             portrait,
             metadata.author,
             metadata.language,

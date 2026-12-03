@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REDESCRIBE_PLOT = "redescribePlot";
@@ -30,9 +30,8 @@ export class RedescribePlotCommand implements RuntimeCommand.RuntimeCommand {
             if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
-            const plotRedescribed = plot.withOverview(this.overview);
-            const storyChanged = story.withCell(plotRedescribed);
-            return storyChanged;
+            plot.setOverview(this.overview);
+            return story;
         });
     }
 }

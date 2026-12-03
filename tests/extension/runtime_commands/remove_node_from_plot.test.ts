@@ -4,8 +4,8 @@ import * as vscode from "vscode";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as OpenStory from "./open_story";
 
 Vitest.describe(
@@ -19,7 +19,7 @@ Vitest.describe(
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7, n3:0-0" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
 
 She finds the door.
 `);
@@ -33,11 +33,11 @@ She finds the door.
                     nodes: [
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(2, 3),
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
                         ),
                         new PlotCell.PlotNode(
                             "n3",
-                            new StoryWordRange.StoryWordRange(0, 0),
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
                         ),
                     ],
                     edges: [new PlotCell.PlotEdge("e2", "n3", "n1")],
@@ -53,7 +53,7 @@ She finds the door.
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:2-3" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:8-17" id="p1" -->
 
 She finds the door.
 `);
@@ -67,7 +67,7 @@ She finds the door.
                     nodes: [
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(2, 3),
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
                         ),
                     ],
                 });
@@ -84,7 +84,7 @@ She finds the door.
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
 
 She finds the door.
 `,
@@ -105,11 +105,11 @@ She finds the door.
                 nodes: [
                     new PlotCell.PlotNode(
                         "n1",
-                        new StoryWordRange.StoryWordRange(2, 3),
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
                     ),
                     new PlotCell.PlotNode(
                         "n2",
-                        new StoryWordRange.StoryWordRange(6, 7),
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
                     ),
                 ],
             });
@@ -125,7 +125,7 @@ She saw the door. He heard the bell.
 
 A mother puts her child first.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" concepts="k1" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" concepts="k1" id="p1" -->
 
 She finds the door.
 `);

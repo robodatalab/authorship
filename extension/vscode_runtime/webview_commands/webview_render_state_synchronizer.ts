@@ -1,11 +1,10 @@
 import type * as vscode from "vscode";
 
-import type * as Cell from "authordoc/cells/cell";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Parser from "authordoc/storydoc/parser";
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as SetAllCells from "./set_all_cells";
-import * as SetSuggestions from "./set_suggestions";
 import * as UpdateCells from "./update_cells";
 
 interface TypedCell {
@@ -21,7 +20,7 @@ interface TypedCell {
 export class WebviewRenderStateSynchronizer
     implements AuthorFileSession.DocumentListener
 {
-    private document = new Storydoc.Document("");
+    private document = new Storydoc.Document([]);
     private typedCell: TypedCell | null = null;
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
@@ -34,10 +33,7 @@ export class WebviewRenderStateSynchronizer
         this.typedCell = { cellId, markdown };
     }
 
-    onDocument(documentWithSuggestions: Storydoc.Document): void {
-        const document = AuthorFileSession.applyEverySuggestion(
-            documentWithSuggestions,
-        );
+    onDocument(document: Storydoc.Document): void {
         const previousDocument = this.document;
         const typedCell = this.typedCell;
         this.document = document;
@@ -54,13 +50,18 @@ export class WebviewRenderStateSynchronizer
         }
         const changedCells = document.cells.filter((cell, index) => {
             const previousCell = previousDocument.cells[index];
-            const previousText = cellText(previousCell);
-            const text = cellText(cell);
+            const previousText = previousCell.serialize();
+            const text = cell.serialize();
             return text !== previousText;
         });
-        const typedByTheWebview = (cell: Cell.Cell): boolean =>
-            typedCell?.cellId === cell.uniqueId &&
-            typedCell.markdown === cell.source;
+        const typedByTheWebview = (cell: Cell.Cell): boolean => {
+            const cellText = cell.serialize();
+            const markdown = Parser.deserializeSource(cellText);
+            return (
+                typedCell?.cellId === cell.uniqueId &&
+                typedCell.markdown === markdown
+            );
+        };
         const cellsWrittenByTheHost = changedCells.filter(
             (cell) => !typedByTheWebview(cell),
         );
@@ -73,14 +74,6 @@ export class WebviewRenderStateSynchronizer
             const message = command.serialize();
             void this.panel.webview.postMessage(message);
         }
-        const previousSuggestions = Parser.serialize(
-            [],
-            previousDocument.suggestions,
-        );
-        const suggestions = Parser.serialize([], document.suggestions);
-        if (suggestions !== previousSuggestions) {
-            this.sendSuggestions();
-        }
     }
 
     sendAllCells(): void {
@@ -89,19 +82,5 @@ export class WebviewRenderStateSynchronizer
         );
         const message = command.serialize();
         void this.panel.webview.postMessage(message);
-        this.sendSuggestions();
     }
-
-    private sendSuggestions(): void {
-        const command = new SetSuggestions.SetSuggestionsWebviewCommand(
-            this.document.suggestions,
-        );
-        const message = command.serialize();
-        void this.panel.webview.postMessage(message);
-    }
-}
-
-function cellText(cell: Cell.Cell): string {
-    const cellDocument = Storydoc.Document.fromCells([cell]);
-    return cellDocument.text;
 }

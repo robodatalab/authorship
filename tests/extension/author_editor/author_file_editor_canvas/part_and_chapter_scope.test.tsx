@@ -1,9 +1,9 @@
 import * as Vitest from "vitest";
-import * as AboutCell from "authordoc/cells/about_cell";
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as PartCell from "authordoc/cells/part_cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the scope of a part and of a chapter", () => {
@@ -30,9 +30,9 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "draws a chapter inside the scope of its part, and the prose inside the chapter's",
         async () => {
             await mountStory([
-                new PartCell.PartCell("", "", false, null, "p1"),
-                new ChapterCell.ChapterCell("", "", false, null, "c1"),
-                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
+                new PartCell.PartCell("", "", false, "p1"),
+                new ChapterCell.ChapterCell("", "", false, "c1"),
+                new MarkdownCell.MarkdownCell("one", false, "m1"),
             ]);
 
             Vitest.expect(cellsWithin("author-file-editor-part-scope")).toEqual(
@@ -48,9 +48,9 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "holds every kind of section inside the chapter it stands in",
         async () => {
             await mountStory([
-                new ChapterCell.ChapterCell("", "", false, null, "c1"),
-                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
-                new PartCell.PartCell("", "", false, null, "p1"),
+                new ChapterCell.ChapterCell("", "", false, "c1"),
+                new MarkdownCell.MarkdownCell("one", false, "m1"),
+                new PartCell.PartCell("", "", false, "p1"),
             ]);
 
             Vitest.expect(
@@ -68,9 +68,9 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "leaves what stands before any part or chapter at the top",
         async () => {
             await mountStory([
-                new MarkdownCell.MarkdownCell("front", false, null, "m0"),
-                new PartCell.PartCell("", "", false, null, "p1"),
-                new MarkdownCell.MarkdownCell("under", false, null, "m1"),
+                new MarkdownCell.MarkdownCell("front", false, "m0"),
+                new PartCell.PartCell("", "", false, "p1"),
+                new MarkdownCell.MarkdownCell("under", false, "m1"),
             ]);
 
             Vitest.expect(
@@ -89,20 +89,11 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         async () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
-                    new PartCell.PartCell("", "", false, null, "p1"),
-                    new ChapterCell.ChapterCell("", "", false, null, "c1"),
-                    new MarkdownCell.MarkdownCell("one", false, null, "m1"),
-                    new AboutCell.AboutCell(
-                        "",
-                        "",
-                        "",
-                        "",
-                        "",
-                        false,
-                        null,
-                        "a1",
-                    ),
-                    new MarkdownCell.MarkdownCell("beside", false, null, "m2"),
+                    new PartCell.PartCell("", "", false, "p1"),
+                    new ChapterCell.ChapterCell("", "", false, "c1"),
+                    new MarkdownCell.MarkdownCell("one", false, "m1"),
+                    new AboutCell.AboutCell("", "", "", "", "", false, "a1"),
+                    new MarkdownCell.MarkdownCell("beside", false, "m2"),
                 ],
                 cellDrawings: {
                     ...CELL_KINDS,
@@ -125,9 +116,9 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "marks the end of the line of a section nothing of its kind follows",
         async () => {
             await mountStory([
-                new PartCell.PartCell("", "", false, null, "p1"),
-                new ChapterCell.ChapterCell("", "", false, null, "c1"),
-                new ChapterCell.ChapterCell("", "", false, null, "c2"),
+                new PartCell.PartCell("", "", false, "p1"),
+                new ChapterCell.ChapterCell("", "", false, "c1"),
+                new ChapterCell.ChapterCell("", "", false, "c2"),
             ]);
 
             const scopes = [
@@ -143,9 +134,9 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "inserts past the contents a folded section holds, not in front of them",
         async () => {
             await mountStory([
-                new ChapterCell.ChapterCell("", "", true, null, "c1"),
-                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
-                new ChapterCell.ChapterCell("", "", false, null, "c2"),
+                new ChapterCell.ChapterCell("", "", true, "c1"),
+                new MarkdownCell.MarkdownCell("one", false, "m1"),
+                new ChapterCell.ChapterCell("", "", false, "c2"),
             ]);
 
             const menu = document.querySelector(
@@ -164,8 +155,8 @@ Vitest.describe("the scope of a part and of a chapter", () => {
         "opens the scope with the menu that inserts before the section's first cell",
         async () => {
             await mountStory([
-                new PartCell.PartCell("", "", false, null, "p1"),
-                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
+                new PartCell.PartCell("", "", false, "p1"),
+                new MarkdownCell.MarkdownCell("one", false, "m1"),
             ]);
 
             const menu = document.querySelector(

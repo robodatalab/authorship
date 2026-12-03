@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_EVENT_TO_PLOT = "addEventToPlot";
@@ -35,9 +35,8 @@ export class AddEventToPlotCommand implements RuntimeCommand.RuntimeCommand {
             }
             const eventAdded = new PlotCell.PlotNode(this.nodeId, null);
             const nodes = [...plot.nodes, eventAdded];
-            const plotGrown = plot.withNodes(nodes);
-            const storyChanged = story.withCell(plotGrown);
-            return storyChanged;
+            plot.setNodes(nodes);
+            return story;
         });
     }
 }

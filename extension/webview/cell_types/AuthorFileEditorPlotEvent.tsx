@@ -4,11 +4,11 @@ import type * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands
 import * as CellZoomController from "../controllers/cell_zoom_controller";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorFileEditorCellReferences from "./AuthorFileEditorCellReferences";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
-import type * as StoryWordRange from "authordoc/cells/story_word_range";
+import type * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as Storydoc from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
@@ -36,7 +36,7 @@ interface AuthorFileEditorPlotEventProps {
     story: Storydoc.Document;
     plotCellId: string;
     plotNode: PlotCell.PlotNode;
-    passage: StoryAnnotationsIterator.StoryWordRangeInTheStory | null;
+    passage: StoryAnnotationsIterator.StoryPassage | null;
     isSelected: boolean;
     storyTextSelected: StoryWordsIterator.StoryTextSpan | null;
     onSelected: () => void;
@@ -231,13 +231,13 @@ export function AuthorFileEditorPlotEvent({
                                         <button
                                             type="button"
                                             className="author-file-editor-story-annotation-passage-shown"
-                                            title={passage.wordsItCovers}
+                                            title={passage.coveredText}
                                             onClick={() => {
                                                 onSelected();
                                                 zoomOnStoryText(passage);
                                             }}
                                         >
-                                            {passage.wordsItCovers}
+                                            {passage.coveredText}
                                         </button>
                                     )}
                                     <button

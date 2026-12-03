@@ -7,8 +7,8 @@ import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import * as AuthorFileEditorStoryAnnotationShownInTheManuscript from "./AuthorFileEditorStoryAnnotationShownInTheManuscript";
 import * as AuthorFileEditorSelectionFence from "../author_editor/AuthorFileEditorSelectionFence";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import type * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import type * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as Storydoc from "authordoc/storydoc";
@@ -83,9 +83,8 @@ export function AuthorFileEditorSalientConceptCell({
                 const retitled = new SalientConceptCell.SalientConceptCell(
                     title,
                     cell.references,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.description,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
                 SendRuntimeCommands.replaceTheCell(
@@ -132,7 +131,7 @@ export function AuthorFileEditorSalientConceptCell({
                     <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.description}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         onMarkdownCommitted={(description) =>
                             SendRuntimeCommands.sayTheAuthorTypedInTheCell(
@@ -186,7 +185,7 @@ export function AuthorFileEditorSalientConceptCell({
                                     <button
                                         type="button"
                                         className="author-file-editor-story-annotation-passage-shown"
-                                        title={storyWordRange.wordsItCovers}
+                                        title={storyWordRange.coveredText}
                                         aria-pressed={
                                             storyWordRange.passageId ===
                                             referenceIdSelected
@@ -198,7 +197,7 @@ export function AuthorFileEditorSalientConceptCell({
                                             zoomOnStoryText(storyWordRange);
                                         }}
                                     >
-                                        {storyWordRange.wordsItCovers}
+                                        {storyWordRange.coveredText}
                                     </button>
                                     <button
                                         type="button"

@@ -1,5 +1,5 @@
 import * as Vitest from "vitest";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("invoking a main menu command", () => {
@@ -86,12 +86,11 @@ Vitest.describe("invoking a main menu command", () => {
                     ?.getAttribute("title"),
             ).toBe("foldAll");
 
+            const two = CanvasTestHarness.markdownCell("two");
+            two.startSuggestion();
+            two.setFolded(true);
             await CanvasTestHarness.mountCanvas({
-                cells: [
-                    new MarkdownCell.MarkdownCell("one", true, null, "one"),
-                    new MarkdownCell.MarkdownCell("two", true, null, "two"),
-                ],
-                suggestions: [CanvasTestHarness.suggestionThatFolds("two")],
+                cells: [new MarkdownCell.MarkdownCell("one", true, "one"), two],
                 commands: [foldAll, unfoldAll],
             });
             Vitest.expect(
@@ -107,7 +106,7 @@ Vitest.describe("invoking a main menu command", () => {
         async () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
-                    new MarkdownCell.MarkdownCell("one", true, null, "one"),
+                    new MarkdownCell.MarkdownCell("one", true, "one"),
                     CanvasTestHarness.markdownCell("two"),
                 ],
                 commands: [

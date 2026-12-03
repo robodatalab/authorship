@@ -2,7 +2,8 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as WriteStorySoFar from "../../../extension/vscode_runtime/runtime_commands/write_story_so_far";
-import * as Parser from "authordoc/parser";
+import type * as RecapCell from "authordoc/storydoc/cells/recap_cell";
+import * as Storydoc from "authordoc/storydoc";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -55,9 +56,8 @@ Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
             Vitest.expect(asked[1].url).toContain(
                 "/generate/recap/status?id=job-1",
             );
-            Vitest.expect(session.document.cells[0].source).toBe(
-                "She had lost her name.",
-            );
+            const recap = session.document.cells[0] as RecapCell.RecapCell;
+            Vitest.expect(recap.recapText).toBe("She had lost her name.");
         },
     );
 
@@ -99,11 +99,11 @@ Vitest.describe(
                         url.includes("status") && statusAskedFor++ < 1;
                     if (stillRunning) {
                         session.modifyDocument((story) => {
-                            const cellsReadAgain = Parser.parse(
-                                session.document.text,
-                            );
                             const storyReadAgain =
-                                story.withCells(cellsReadAgain);
+                                Storydoc.Document.deserialize(
+                                    session.document.text,
+                                    story.path,
+                                );
                             return storyReadAgain;
                         });
                     }
@@ -127,9 +127,8 @@ Vitest.describe(
                     cellId: "r1",
                 }).invoke(session);
 
-                Vitest.expect(session.document.cells[0].source).toBe(
-                    "She had lost her name.",
-                );
+                const recap = session.document.cells[0] as RecapCell.RecapCell;
+                Vitest.expect(recap.recapText).toBe("She had lost her name.");
             },
         );
     },

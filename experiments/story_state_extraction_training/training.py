@@ -10,6 +10,7 @@ import cortexgrid_train
 
 from experiments.story_state_extraction_training import dataset, loss
 from authordoc import storydoc
+from authordoc.iterators import salient_concepts_iterator
 from server.models import cluster
 import server.models.story_state_extraction_model
 
@@ -65,11 +66,11 @@ def save_annotated_stories_dataset() -> None:
         if path.is_file()
     ]
     story_documents = [storydoc.Document.load(path) for path in author_files]
-    annotated_story_files = [
-        path
-        for path, document in zip(author_files, story_documents)
-        if document.salient_concepts()
-    ]
+    annotated_story_files: list[pathlib.Path] = []
+    for path, document in zip(author_files, story_documents):
+        salient_concepts = salient_concepts_iterator.SalientConceptsIterator(document)
+        if any(salient_concepts):
+            annotated_story_files.append(path)
     with tempfile.TemporaryDirectory() as annotated_stories_dir:
         staging_root = pathlib.Path(annotated_stories_dir)
         for annotated_story_file in annotated_story_files:

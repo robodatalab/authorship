@@ -39,7 +39,7 @@ const CHARACTERS: (readonly [string, string, number])[] = [
 
 Vitest.describe("the layout of a story graph", () => {
     Vitest.it("meets the events of different plots at the same moment and place in one event", () => {
-        const layout = new StoryGraphLayout.StoryGraphLayout(new Storydoc.Document(THE_STORY), PLOTS, (event) => event.plotIds);
+        const layout = new StoryGraphLayout.StoryGraphLayout(Storydoc.Document.deserialize(THE_STORY), PLOTS, (event) => event.plotIds);
 
         Vitest.expect(
             layout.events.map((event) => [event.eventId, event.summary, event.plotIds, event.characterIds]),
@@ -51,7 +51,7 @@ Vitest.describe("the layout of a story graph", () => {
     });
 
     Vitest.it("gives every moment a column, in order, the way the story writes it first", () => {
-        const layout = new StoryGraphLayout.StoryGraphLayout(new Storydoc.Document(THE_STORY), PLOTS, (event) => event.plotIds);
+        const layout = new StoryGraphLayout.StoryGraphLayout(Storydoc.Document.deserialize(THE_STORY), PLOTS, (event) => event.plotIds);
 
         Vitest.expect(layout.columns.map((column) => [column.momentWritten, column.middle])).toEqual([
             ["1", 230],
@@ -94,7 +94,7 @@ Vitest.describe("the layout of a story graph", () => {
     ] as const)(
         "lays out the %s as rails, each event on the rail of everything it belongs to, connected along the plots",
         (_, rails, railIdsOf, expectedRails, expectedBoxes, expectedPaths) => {
-            const layout = new StoryGraphLayout.StoryGraphLayout(new Storydoc.Document(THE_STORY), rails, railIdsOf);
+            const layout = new StoryGraphLayout.StoryGraphLayout(Storydoc.Document.deserialize(THE_STORY), rails, railIdsOf);
 
             Vitest.expect([
                 layout.rails.map((rail) => [rail.railId, rail.title, rail.top, rail.height]),
@@ -105,7 +105,7 @@ Vitest.describe("the layout of a story graph", () => {
     );
 
     Vitest.it("puts an event on a rail of none when it belongs to none of the rails", () => {
-        const layout = new StoryGraphLayout.StoryGraphLayout(new Storydoc.Document(THE_STORY), [["v1", "Varn", 0]], (event) => event.characterIds);
+        const layout = new StoryGraphLayout.StoryGraphLayout(Storydoc.Document.deserialize(THE_STORY), [["v1", "Varn", 0]], (event) => event.characterIds);
 
         Vitest.expect(layout.rails.map((rail) => [rail.railId, rail.title])).toEqual([
             ["v1", "Varn"],
@@ -114,7 +114,7 @@ Vitest.describe("the layout of a story graph", () => {
     });
 
     Vitest.it("gives an event with no moment a column of its own, after the others", () => {
-        const story = new Storydoc.Document(
+        const story = Storydoc.Document.deserialize(
             '<!-- cell: plot id="p1" title="Love" -->\n\n<ol>\n<li id="e1" timestamp="1">Varn asks.</li>\n<li id="e2">Lia waits.</li>\n</ol>\n',
         );
 
@@ -124,14 +124,14 @@ Vitest.describe("the layout of a story graph", () => {
     });
 
     Vitest.it("is as wide as its columns and as tall as its rails", () => {
-        const layout = new StoryGraphLayout.StoryGraphLayout(new Storydoc.Document(THE_STORY), PLOTS, (event) => event.plotIds);
+        const layout = new StoryGraphLayout.StoryGraphLayout(Storydoc.Document.deserialize(THE_STORY), PLOTS, (event) => event.plotIds);
 
         Vitest.expect([layout.width, layout.height]).toEqual([500, 132]);
     });
 
     Vitest.it("encloses the rails nested in a rail, set in by how deep they are nested", () => {
         const layout = new StoryGraphLayout.StoryGraphLayout(
-            new Storydoc.Document(THE_STORY),
+            Storydoc.Document.deserialize(THE_STORY),
             [
                 ["h0", "England", 0],
                 ["h2", "The court", 1],

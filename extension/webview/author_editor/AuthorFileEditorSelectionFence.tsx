@@ -1,6 +1,6 @@
 import * as React from "react";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 
 export const STORY_ANNOTATION_KINDS = [

@@ -2,7 +2,9 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as RunAll from "../../../extension/vscode_runtime/runtime_commands/run_all";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import type * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 import * as OpenStory from "./open_story";
 
 const A_STORY_OF_TWO_BLURBS_AND_A_TABLE_OF_CONTENTS = `
@@ -65,18 +67,22 @@ Vitest.describe("RunAllCommand — runs every cell that writes itself", () => {
         await new RunAll.RunAllCommand().invoke(session);
 
         Vitest.expect(blurbsAsked(asked)).toBe(2);
-        Vitest.expect(session.document.cellWithId("b1")?.source).toBe(
-            "A woman loses her name.",
-        );
-        Vitest.expect(session.document.cellWithId("b2")?.source).toBe(
-            "A woman loses her name.",
-        );
-        Vitest.expect(session.document.cellWithId("toc")?.source).toBe(
-            "1. One",
-        );
-        Vitest.expect(session.document.cellWithId("c2")?.source).toBe(
-            "She saw the door.",
-        );
+        const firstBlurb = session.document.cellWithId(
+            "b1",
+        ) as BlurbCell.BlurbCell;
+        const secondBlurb = session.document.cellWithId(
+            "b2",
+        ) as BlurbCell.BlurbCell;
+        const tableOfContents = session.document.cellWithId(
+            "toc",
+        ) as TableOfContentsCell.TableOfContentsCell;
+        const prose = session.document.cellWithId(
+            "c2",
+        ) as MarkdownCell.MarkdownCell;
+        Vitest.expect(firstBlurb.blurbText).toBe("A woman loses her name.");
+        Vitest.expect(secondBlurb.blurbText).toBe("A woman loses her name.");
+        Vitest.expect(tableOfContents.tableOfContentsText).toBe("1. One");
+        Vitest.expect(prose.markdownText).toBe("She saw the door.");
     });
 
     Vitest.it("runs nothing at all when no cell writes itself", async () => {
@@ -103,23 +109,21 @@ Vitest.describe("RunAllCommand — while it runs", () => {
                     const tableOfContentsAt = story.cells.findIndex(
                         (cell) => cell.uniqueId === "toc",
                     );
-                    const blurbAdded = new BlurbCell.BlurbCell(
-                        "",
-                        false,
-                        null,
-                        "b3",
-                    );
+                    const blurbAdded = new BlurbCell.BlurbCell("", false, "b3");
                     const cells = [...story.cells];
                     cells.splice(tableOfContentsAt, 0, blurbAdded);
-                    const storyWithTheBlurb = story.withCells(cells);
-                    return storyWithTheBlurb;
+                    story.setCells(cells);
+                    return story;
                 }),
             );
 
             await new RunAll.RunAllCommand().invoke(session);
 
             Vitest.expect(blurbsAsked(asked)).toBe(2);
-            Vitest.expect(session.document.cellWithId("b3")?.source).toBe("");
+            const blurbLeft = session.document.cellWithId(
+                "b3",
+            ) as BlurbCell.BlurbCell;
+            Vitest.expect(blurbLeft.blurbText).toBe("");
         },
     );
 
@@ -132,8 +136,8 @@ Vitest.describe("RunAllCommand — while it runs", () => {
                 const cellsKept = story.cells.filter(
                     (cell) => cell.uniqueId !== "b2",
                 );
-                const storyKept = story.withCells(cellsKept);
-                return storyKept;
+                story.setCells(cellsKept);
+                return story;
             }),
         );
 
@@ -141,8 +145,9 @@ Vitest.describe("RunAllCommand — while it runs", () => {
 
         Vitest.expect(blurbsAsked(asked)).toBe(1);
         Vitest.expect(session.document.cellWithId("b2")).toBeUndefined();
-        Vitest.expect(session.document.cellWithId("toc")?.source).toBe(
-            "1. One",
-        );
+        const tableOfContents = session.document.cellWithId(
+            "toc",
+        ) as TableOfContentsCell.TableOfContentsCell;
+        Vitest.expect(tableOfContents.tableOfContentsText).toBe("1. One");
     });
 });

@@ -11,7 +11,7 @@ export class AsyncJobStates implements AuthorFileSession.DocumentListener {
     private readonly cellProgress = new Map<string, number>();
     private stageProgress:
         StoryGeneration.StoryGenerationStageJob["progress"] | null = null;
-    private document = new Storydoc.Document("");
+    private document = new Storydoc.Document([]);
 
     constructor(private readonly panel: vscode.WebviewPanel) {}
 

@@ -1,6 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as WriteTableOfContents from "../../../extension/vscode_runtime/runtime_commands/write_table_of_contents";
+import type * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 import * as OpenStory from "./open_story";
 
 const A_STORY_WITH_A_TABLE_OF_CONTENTS_CELL = `
@@ -29,7 +30,9 @@ Vitest.describe(
                 cellId: "toc",
             }).invoke(session);
 
-            Vitest.expect(session.document.cells[0].source).toBe(
+            const tableOfContents = session.document
+                .cells[0] as TableOfContentsCell.TableOfContentsCell;
+            Vitest.expect(tableOfContents.tableOfContentsText).toBe(
                 "1. The Door\n1. The Bell",
             );
         });
@@ -43,7 +46,11 @@ Vitest.describe(
                 cellId: "toc",
             }).invoke(session);
 
-            Vitest.expect(session.document.cells[0].source).toBe("1. Untitled");
+            const tableOfContents = session.document
+                .cells[0] as TableOfContentsCell.TableOfContentsCell;
+            Vitest.expect(tableOfContents.tableOfContentsText).toBe(
+                "1. Untitled",
+            );
         });
 
         Vitest.it("lists a part above the chapters written under it", () => {
@@ -63,7 +70,9 @@ Vitest.describe(
                 cellId: "toc",
             }).invoke(session);
 
-            Vitest.expect(session.document.cells[0].source).toBe(
+            const tableOfContents = session.document
+                .cells[0] as TableOfContentsCell.TableOfContentsCell;
+            Vitest.expect(tableOfContents.tableOfContentsText).toBe(
                 "1. Book One\n    1. The Door\n1. Book Two\n    1. The Bell",
             );
         });
@@ -85,7 +94,9 @@ Vitest.describe(
                     cellId: "toc",
                 }).invoke(session);
 
-                Vitest.expect(session.document.cells[0].source).toBe(
+                const tableOfContents = session.document
+                    .cells[0] as TableOfContentsCell.TableOfContentsCell;
+                Vitest.expect(tableOfContents.tableOfContentsText).toBe(
                     "1. The Door\n1. The Bell",
                 );
             },
@@ -100,7 +111,9 @@ Vitest.describe(
                 cellId: "toc",
             }).invoke(session);
 
-            Vitest.expect(session.document.cells[0].source).toBe("");
+            const tableOfContents = session.document
+                .cells[0] as TableOfContentsCell.TableOfContentsCell;
+            Vitest.expect(tableOfContents.tableOfContentsText).toBe("");
         });
 
         Vitest.it("writes nothing when there is no cell at that index", () => {
@@ -110,7 +123,9 @@ Vitest.describe(
             WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
                 cellId: "nowhere",
             }).invoke(session);
-            Vitest.expect(session.document.cells[0].source).toBe("");
+            const tableOfContents = session.document
+                .cells[0] as TableOfContentsCell.TableOfContentsCell;
+            Vitest.expect(tableOfContents.tableOfContentsText).toBe("");
         });
     },
 );

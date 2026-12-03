@@ -10,7 +10,8 @@ import cortexgrid_infer
 import fastapi.testclient
 
 from server import api, jobs
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 
 DEFAULT_REPLY = (
@@ -51,12 +52,12 @@ class GenerateBlurb(unittest.TestCase):
             [
                 cells.TitlePageCell(title="Veriona"),
                 cells.ChapterCell("One"),
-                cells.MarkdownCell(_unique_id="lantern", source="The lantern had gone out."),
+                cells.MarkdownCell(unique_id="lantern", markdown_text="The lantern had gone out."),
                 cells.ChapterCell("Two"),
-                cells.MarkdownCell(_unique_id="door", source="The door stood open."),
+                cells.MarkdownCell(unique_id="door", markdown_text="The door stood open."),
                 cells.BlurbCell(),
             ]
-        ).text
+        ).serialize()
         self.document.write_text(self.written, encoding="utf-8")
 
         def _restore_model():

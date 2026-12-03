@@ -5,8 +5,9 @@ import dataclasses
 
 import torch.utils.data
 
-from authordoc import cells, storydoc
-from authordoc.iterators import story_words_iterator
+from authordoc import storydoc
+from authordoc.storydoc import cells
+from authordoc.iterators import salient_concepts_iterator, story_words_iterator
 
 UNRELATED_TEXTS_PER_CONCEPT = 8
 FEWEST_EXAMPLES = 1
@@ -27,18 +28,20 @@ class SalientConceptTexts:
 
 
 def distinct_ranges(word_ranges: list[cells.StoryWordRange]) -> list[cells.StoryWordRange]:
-    ranges_by_words = {
-        (word_range.first_word, word_range.last_word): word_range for word_range in word_ranges
+    ranges_by_place = {
+        (word_range.cell_id, word_range.start, word_range.end): word_range
+        for word_range in word_ranges
     }
-    words_in_reading_order = sorted(ranges_by_words)
-    ranges = [ranges_by_words[words] for words in words_in_reading_order]
+    places_in_order = sorted(ranges_by_place)
+    ranges = [ranges_by_place[place] for place in places_in_order]
     return ranges
 
 
 def concept_covers(concept: cells.SalientConceptCell, span: cells.StoryWordRange) -> bool:
     return any(
-        reference.story_word_range.first_word <= span.first_word
-        and span.last_word <= reference.story_word_range.last_word
+        reference.story_word_range.cell_id == span.cell_id
+        and reference.story_word_range.start <= span.start
+        and span.end <= reference.story_word_range.end
         for reference in concept.references
     )
 
@@ -63,7 +66,7 @@ def salient_concept_texts(
         for r in distinct_ranges_of_the_story
         if not concept_covers(concept, r)
     ]
-    texts = SalientConceptTexts(concept.source, examples, unrelated_texts)
+    texts = SalientConceptTexts(concept.description, examples, unrelated_texts)
     return texts
 
 
@@ -73,7 +76,8 @@ class SalientConceptsDataset(torch.utils.data.Dataset[SalientConceptExamples]):
         self._rng = rng
         self._concepts: list[SalientConceptTexts] = []
         for story in annotated_stories:
-            concepts_of_the_story = story.salient_concepts()
+            salient_concepts = salient_concepts_iterator.SalientConceptsIterator(story)
+            concepts_of_the_story = list(salient_concepts)
             for concept in concepts_of_the_story:
                 texts = salient_concept_texts(story, concept, concepts_of_the_story)
                 if len(texts.examples) >= FEWEST_EXAMPLES and texts.unrelated_texts:

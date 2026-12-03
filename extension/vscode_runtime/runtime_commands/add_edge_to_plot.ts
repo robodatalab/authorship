@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_EDGE_TO_PLOT = "addEdgeToPlot";
@@ -55,9 +55,8 @@ export class AddEdgeToPlotCommand implements RuntimeCommand.RuntimeCommand {
                 this.toNodeId,
             );
             const edges = [...plot.edges, edgeAdded];
-            const plotConnected = plot.withEdges(edges);
-            const storyChanged = story.withCell(plotConnected);
-            return storyChanged;
+            plot.setEdges(edges);
+            return story;
         });
     }
 }

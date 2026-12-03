@@ -1,11 +1,11 @@
 import * as Vitest from "vitest";
 
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as CellAdded from "authordoc/changes/cell_added";
-import * as CellHeaderChanged from "authordoc/changes/cell_header_changed";
-import * as CellRemoved from "authordoc/changes/cell_removed";
-import * as CellsMoved from "authordoc/changes/cells_moved";
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as CellAdded from "authordoc/diff/changes/cell_added";
+import * as CellHeaderChanged from "authordoc/diff/changes/cell_header_changed";
+import * as CellRemoved from "authordoc/diff/changes/cell_removed";
+import * as CellsMoved from "authordoc/diff/changes/cells_moved";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
@@ -17,12 +17,9 @@ Vitest.describe("undoing and redoing a change", () => {
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -41,7 +38,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell twice.",
@@ -61,23 +58,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -92,12 +83,9 @@ He heard the bell twice.
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -116,7 +104,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door at last, slowly.",
@@ -136,23 +124,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last, slowly" -->
+She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
@@ -190,14 +172,14 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstDiff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door, slowly.",
                 ),
             ]);
             const secondDiff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell twice.",
@@ -245,12 +227,9 @@ He heard the bell twice.
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -269,14 +248,14 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstDiff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door at last, slowly.",
                 ),
             ]);
             const secondDiff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell twice.",
@@ -299,23 +278,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last, slowly" -->
+She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
@@ -332,12 +305,9 @@ Vitest.describe("undoing a change back to the cell as it stands", () => {
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -356,7 +326,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door.",
@@ -376,22 +346,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door.
-
-<!-- suggestion: id="c1" -->
 
 <!-- cell: markdown id="c2" -->
 
@@ -434,7 +399,6 @@ He heard the bell.
                     new MarkdownCell.MarkdownCell(
                         "She saw the door.",
                         false,
-                        null,
                         "c1",
                     ),
                 ),
@@ -474,12 +438,9 @@ He heard the bell.
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -497,16 +458,15 @@ He heard the bell.
                 edited as never,
             );
             session.subscribeToDiffs(undoTracker);
+            const sheSaw = new MarkdownCell.MarkdownCell(
+                "She saw the door.",
+                false,
+                "c1",
+            );
+            sheSaw.startSuggestion();
+            sheSaw.setMarkdownText("She saw the door at last.");
             const diff = new Diff.AuthorDocDiff([
-                new CellRemoved.CellRemoved(
-                    0,
-                    new MarkdownCell.MarkdownCell(
-                        "She saw the door at last.",
-                        false,
-                        null,
-                        "c1",
-                    ),
-                ),
+                new CellRemoved.CellRemoved(0, sheSaw),
             ]);
             session.applyDiffFromWebview(diff);
 
@@ -522,12 +482,9 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -610,12 +567,9 @@ She saw the door.
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -650,27 +604,21 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c2" -->
+                String.raw`<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 
-<!-- cell: markdown id="c1" -->
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 `,
             ]);
         },
@@ -707,7 +655,6 @@ He heard the bell.
             const cellAdded = new MarkdownCell.MarkdownCell(
                 "It opened.",
                 false,
-                null,
                 "c3",
             );
             const cellAddedChange = new CellAdded.CellAdded(1, cellAdded);
@@ -752,12 +699,9 @@ He heard the bell.
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -778,7 +722,6 @@ He heard the bell.
             const cellAdded = new MarkdownCell.MarkdownCell(
                 "It opened.",
                 false,
-                null,
                 "c3",
             );
             const cellAddedChange = new CellAdded.CellAdded(1, cellAdded);
@@ -793,23 +736,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c3" -->
 
@@ -854,13 +791,11 @@ He heard the bell.
             const cellUnfolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",
                 false,
-                null,
                 "c2",
             );
             const cellFolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",
                 true,
-                null,
                 "c2",
             );
             const cellFoldedChange = new CellHeaderChanged.CellHeaderChanged(
@@ -904,12 +839,9 @@ He heard the bell.
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -930,13 +862,11 @@ He heard the bell.
             const cellUnfolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",
                 false,
-                null,
                 "c2",
             );
             const cellFolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",
                 true,
-                null,
                 "c2",
             );
             const cellFoldedChange = new CellHeaderChanged.CellHeaderChanged(
@@ -954,23 +884,17 @@ He heard the bell.
             const redone = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" folded="true" -->
 
@@ -1008,7 +932,7 @@ He heard the bell.
                 edited as never,
             );
             session.subscribeToDiffs(undoTracker);
-            const sameTextChange = CellTextChanged.CellTextChanged.between(
+            const sameTextChange = CellTextChanged.CellTextChanged.fromTexts(
                 "c1",
                 "She saw the door.",
                 "She saw the door.",
@@ -1078,7 +1002,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door.!",
@@ -1087,7 +1011,7 @@ He heard the bell.
                 firstKeystrokeChange,
             ]);
             const secondKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!",
                     "She saw the door.!!",
@@ -1096,7 +1020,7 @@ He heard the bell.
                 secondKeystrokeChange,
             ]);
             const thirdKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!!",
                     "She saw the door.!!!",
@@ -1119,12 +1043,9 @@ He heard the bell.
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -1143,7 +1064,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door at last.!",
@@ -1152,7 +1073,7 @@ He heard the bell.
                 firstKeystrokeChange,
             ]);
             const secondKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.!",
                     "She saw the door at last.!!",
@@ -1161,7 +1082,7 @@ He heard the bell.
                 secondKeystrokeChange,
             ]);
             const thirdKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.!!",
                     "She saw the door at last.!!!",
@@ -1202,29 +1123,30 @@ He heard the bell.
             edited as never,
         );
         session.subscribeToDiffs(undoTracker);
-        const firstKeystrokeChange = CellTextChanged.CellTextChanged.between(
+        const firstKeystrokeChange = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "She saw the door.",
             "She saw the door.!",
         );
         const firstKeystroke = new Diff.AuthorDocDiff([firstKeystrokeChange]);
-        const secondKeystrokeChange = CellTextChanged.CellTextChanged.between(
+        const secondKeystrokeChange = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "She saw the door.!",
             "She saw the door.!!",
         );
         const secondKeystroke = new Diff.AuthorDocDiff([secondKeystrokeChange]);
-        const spaceKeystrokeChange = CellTextChanged.CellTextChanged.between(
+        const spaceKeystrokeChange = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "She saw the door.!!",
             "She saw the door.!! ",
         );
         const spaceKeystroke = new Diff.AuthorDocDiff([spaceKeystrokeChange]);
-        const nextWordKeystrokeChange = CellTextChanged.CellTextChanged.between(
-            "c1",
-            "She saw the door.!! ",
-            "She saw the door.!! T",
-        );
+        const nextWordKeystrokeChange =
+            CellTextChanged.CellTextChanged.fromTexts(
+                "c1",
+                "She saw the door.!! ",
+                "She saw the door.!! T",
+            );
         const nextWordKeystroke = new Diff.AuthorDocDiff([
             nextWordKeystrokeChange,
         ]);
@@ -1264,7 +1186,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeInTheDoorChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door.!",
@@ -1273,7 +1195,7 @@ He heard the bell.
                 firstKeystrokeInTheDoorChange,
             ]);
             const secondKeystrokeInTheDoorChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!",
                     "She saw the door.!!",
@@ -1282,7 +1204,7 @@ He heard the bell.
                 secondKeystrokeInTheDoorChange,
             ]);
             const firstKeystrokeInTheBellChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell.!",
@@ -1291,7 +1213,7 @@ He heard the bell.
                 firstKeystrokeInTheBellChange,
             ]);
             const secondKeystrokeInTheBellChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.!",
                     "He heard the bell.!!",
@@ -1336,7 +1258,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door.!",
@@ -1345,7 +1267,7 @@ He heard the bell.
                 firstKeystrokeChange,
             ]);
             const secondKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!",
                     "She saw the door.!!",
@@ -1354,7 +1276,7 @@ He heard the bell.
                 secondKeystrokeChange,
             ]);
             const thirdKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!!",
                     "She saw the door.!!!",
@@ -1363,7 +1285,7 @@ He heard the bell.
                 thirdKeystrokeChange,
             ]);
             const fourthKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!!!",
                     "She saw the door.!!!!",
@@ -1376,9 +1298,8 @@ He heard the bell.
             session.applyDiffFromWebview(secondKeystroke);
             session.modifyDocument((document) => {
                 const [, heHeard] = document.cells;
-                const heHeardFolded = heHeard.withFolded(true);
-                const documentFolded = document.withCell(heHeardFolded);
-                return documentFolded;
+                heHeard.setFolded(true);
+                return document;
             });
             session.applyDiffFromWebview(thirdKeystroke);
             session.applyDiffFromWebview(fourthKeystroke);
@@ -1414,7 +1335,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door.!",
@@ -1423,7 +1344,7 @@ He heard the bell.
                 firstKeystrokeChange,
             ]);
             const secondKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!",
                     "She saw the door.!!",
@@ -1432,7 +1353,7 @@ He heard the bell.
                 secondKeystrokeChange,
             ]);
             const thirdKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!!",
                     "She saw the door.!!!",
@@ -1441,7 +1362,7 @@ He heard the bell.
                 thirdKeystrokeChange,
             ]);
             const fourthKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.!!!",
                     "She saw the door.!!!!",
@@ -1484,13 +1405,13 @@ He heard the bell.
             edited as never,
         );
         session.subscribeToDiffs(undoTracker);
-        const firstKeystrokeChange = CellTextChanged.CellTextChanged.between(
+        const firstKeystrokeChange = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "She saw the door.",
             "She saw the door.!",
         );
         const firstKeystroke = new Diff.AuthorDocDiff([firstKeystrokeChange]);
-        const secondKeystrokeChange = CellTextChanged.CellTextChanged.between(
+        const secondKeystrokeChange = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "She saw the door.!",
             "She saw the door.!!",
@@ -1535,7 +1456,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door.w",
@@ -1544,7 +1465,7 @@ He heard the bell.
                 firstKeystrokeChange,
             ]);
             const secondKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.w",
                     "She saw the door.wa",
@@ -1553,7 +1474,7 @@ He heard the bell.
                 secondKeystrokeChange,
             ]);
             const thirdKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.wa",
                     "She saw the door.way",
@@ -1620,7 +1541,7 @@ He heard the bell.
             );
             session.subscribeToDiffs(undoTracker);
             const firstSpaceKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door.",
                     "She saw the door. ",
@@ -1629,7 +1550,7 @@ He heard the bell.
                 firstSpaceKeystrokeChange,
             ]);
             const firstWordKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door. ",
                     "She saw the door. I",
@@ -1638,7 +1559,7 @@ He heard the bell.
                 firstWordKeystrokeChange,
             ]);
             const secondSpaceKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door. I",
                     "She saw the door. I ",
@@ -1647,7 +1568,7 @@ He heard the bell.
                 secondSpaceKeystrokeChange,
             ]);
             const secondWordKeystrokeChange =
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door. I ",
                     "She saw the door. I o",

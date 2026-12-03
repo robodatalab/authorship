@@ -6,7 +6,7 @@ import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtim
 import * as RemoveEdgeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_edge_from_plot";
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
 import type * as RuntimeCommand from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: markdown id="c1" -->
@@ -73,7 +73,7 @@ Vitest.describe("the commands that change a plot's events and edges", () => {
             void command.invoke(session);
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
-            Vitest.expect([plot._concepts, plot._characters]).toEqual([
+            Vitest.expect([plot.conceptIds, plot.characterIds]).toEqual([
                 ["k1"],
                 ["v1"],
             ]);

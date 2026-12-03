@@ -1,24 +1,24 @@
 import type * as React from "react";
 import type * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type * as AboutCell from "authordoc/cells/about_cell";
-import type * as BlurbCell from "authordoc/cells/blurb_cell";
-import type * as CellVisitor from "authordoc/cells/cell_visitor";
-import type * as ChapterCell from "authordoc/cells/chapter_cell";
-import type * as CharacterCell from "authordoc/cells/character_cell";
-import type * as DisclaimerCell from "authordoc/cells/disclaimer_cell";
-import type * as DividerCell from "authordoc/cells/divider_cell";
-import type * as ImageCell from "authordoc/cells/image_cell";
-import type * as MarkdownCell from "authordoc/cells/markdown_cell";
-import type * as NoteCell from "authordoc/cells/note_cell";
-import type * as PartCell from "authordoc/cells/part_cell";
-import type * as PlaceCell from "authordoc/cells/place_cell";
-import type * as PlotCell from "authordoc/cells/plot_cell";
-import type * as RecapCell from "authordoc/cells/recap_cell";
-import type * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import type * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
-import type * as TitlePageCell from "authordoc/cells/title_page_cell";
-import type * as UnknownCell from "authordoc/cells/unknown_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as DisclaimerCell from "authordoc/storydoc/cells/disclaimer_cell";
+import * as DividerCell from "authordoc/storydoc/cells/divider_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as NoteCell from "authordoc/storydoc/cells/note_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 import type * as Storydoc from "authordoc/storydoc";
+import type * as AuthorFileEditorCanvas from "./author_file_editor_canvas/AuthorFileEditorCanvas";
 import * as AuthorFileEditorAboutCell from "../cell_types/AuthorFileEditorAboutCell";
 import * as AuthorFileEditorBlurbCell from "../cell_types/AuthorFileEditorBlurbCell";
 import * as AuthorFileEditorChapterCell from "../cell_types/AuthorFileEditorChapterCell";
@@ -36,161 +36,141 @@ import * as AuthorFileEditorSalientConceptCell from "../cell_types/AuthorFileEdi
 import * as AuthorFileEditorTableOfContentsCell from "../cell_types/AuthorFileEditorTableOfContentsCell";
 import * as AuthorFileEditorTitlePageCell from "../cell_types/AuthorFileEditorTitlePageCell";
 
-// TODO: authordoc is sunsetting its cell visitors, so this class will need to
-// be refactored into a different construct.
-export class AuthorFileEditorCellRenderer implements CellVisitor.CellVisitor<React.ReactNode> {
+export class AuthorFileEditorCellRenderer
+    implements AuthorFileEditorCanvas.CellRenderer
+{
     constructor(
         private readonly sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode,
         private readonly story: Storydoc.Document,
     ) {}
 
-    visitMarkdown(cell: MarkdownCell.MarkdownCell): React.ReactNode {
-        return (
-            <AuthorFileEditorMarkdownCell.AuthorFileEditorMarkdownCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitChapter(cell: ChapterCell.ChapterCell): React.ReactNode {
-        return (
-            <AuthorFileEditorChapterCell.AuthorFileEditorChapterCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitPart(cell: PartCell.PartCell): React.ReactNode {
-        return (
-            <AuthorFileEditorPartCell.AuthorFileEditorPartCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitDivider(_cell: DividerCell.DividerCell): React.ReactNode {
-        return <AuthorFileEditorDividerCell.AuthorFileEditorDividerCell />;
-    }
-
-    visitTitlePage(cell: TitlePageCell.TitlePageCell): React.ReactNode {
-        return (
-            <AuthorFileEditorTitlePageCell.AuthorFileEditorTitlePageCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitImage(cell: ImageCell.ImageCell): React.ReactNode {
-        return (
-            <AuthorFileEditorImageCell.AuthorFileEditorImageCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitTableOfContents(
-        cell: TableOfContentsCell.TableOfContentsCell,
-    ): React.ReactNode {
-        return (
-            <AuthorFileEditorTableOfContentsCell.AuthorFileEditorTableOfContentsCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitDisclaimer(cell: DisclaimerCell.DisclaimerCell): React.ReactNode {
-        return (
-            <AuthorFileEditorDisclaimerCell.AuthorFileEditorDisclaimerCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitAbout(cell: AboutCell.AboutCell): React.ReactNode {
-        return (
-            <AuthorFileEditorAboutCell.AuthorFileEditorAboutCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitBlurb(cell: BlurbCell.BlurbCell): React.ReactNode {
-        return (
-            <AuthorFileEditorBlurbCell.AuthorFileEditorBlurbCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitNote(cell: NoteCell.NoteCell): React.ReactNode {
-        return (
-            <AuthorFileEditorNoteCell.AuthorFileEditorNoteCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitRecap(cell: RecapCell.RecapCell): React.ReactNode {
-        return (
-            <AuthorFileEditorRecapCell.AuthorFileEditorRecapCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitSalientConcept(
-        cell: SalientConceptCell.SalientConceptCell,
-    ): React.ReactNode {
-        return (
-            <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
-                cell={cell}
-                story={this.story}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitPlot(cell: PlotCell.PlotCell): React.ReactNode {
-        return (
-            <AuthorFileEditorPlotCell.AuthorFileEditorPlotCell
-                cell={cell}
-                story={this.story}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitCharacter(cell: CharacterCell.CharacterCell): React.ReactNode {
-        return (
-            <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
-                cell={cell}
-                story={this.story}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitPlace(cell: PlaceCell.PlaceCell): React.ReactNode {
-        return (
-            <AuthorFileEditorPlaceCell.AuthorFileEditorPlaceCell
-                cell={cell}
-                sendMessagesToVscode={this.sendMessagesToVscode}
-            />
-        );
-    }
-
-    visitUnknown(_cell: UnknownCell.UnknownCell): React.ReactNode {
+    render(cell: Cell.Cell): React.ReactNode {
+        if (cell instanceof MarkdownCell.MarkdownCell) {
+            return (
+                <AuthorFileEditorMarkdownCell.AuthorFileEditorMarkdownCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof ChapterCell.ChapterCell) {
+            return (
+                <AuthorFileEditorChapterCell.AuthorFileEditorChapterCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof PartCell.PartCell) {
+            return (
+                <AuthorFileEditorPartCell.AuthorFileEditorPartCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof DividerCell.DividerCell) {
+            return <AuthorFileEditorDividerCell.AuthorFileEditorDividerCell />;
+        }
+        if (cell instanceof TitlePageCell.TitlePageCell) {
+            return (
+                <AuthorFileEditorTitlePageCell.AuthorFileEditorTitlePageCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof ImageCell.ImageCell) {
+            return (
+                <AuthorFileEditorImageCell.AuthorFileEditorImageCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof TableOfContentsCell.TableOfContentsCell) {
+            return (
+                <AuthorFileEditorTableOfContentsCell.AuthorFileEditorTableOfContentsCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof DisclaimerCell.DisclaimerCell) {
+            return (
+                <AuthorFileEditorDisclaimerCell.AuthorFileEditorDisclaimerCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof AboutCell.AboutCell) {
+            return (
+                <AuthorFileEditorAboutCell.AuthorFileEditorAboutCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof BlurbCell.BlurbCell) {
+            return (
+                <AuthorFileEditorBlurbCell.AuthorFileEditorBlurbCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof NoteCell.NoteCell) {
+            return (
+                <AuthorFileEditorNoteCell.AuthorFileEditorNoteCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof RecapCell.RecapCell) {
+            return (
+                <AuthorFileEditorRecapCell.AuthorFileEditorRecapCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof SalientConceptCell.SalientConceptCell) {
+            return (
+                <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
+                    cell={cell}
+                    story={this.story}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof PlotCell.PlotCell) {
+            return (
+                <AuthorFileEditorPlotCell.AuthorFileEditorPlotCell
+                    cell={cell}
+                    story={this.story}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof CharacterCell.CharacterCell) {
+            return (
+                <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
+                    cell={cell}
+                    story={this.story}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
+        if (cell instanceof PlaceCell.PlaceCell) {
+            return (
+                <AuthorFileEditorPlaceCell.AuthorFileEditorPlaceCell
+                    cell={cell}
+                    sendMessagesToVscode={this.sendMessagesToVscode}
+                />
+            );
+        }
         return null;
     }
 }

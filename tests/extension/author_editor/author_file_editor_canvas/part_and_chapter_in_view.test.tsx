@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import * as React from "react";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as PartCell from "authordoc/cells/part_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the part and the chapter the author is looking at", () => {
@@ -51,9 +51,9 @@ Vitest.describe("the part and the chapter the author is looking at", () => {
             ObserverTheTestDrives;
         await CanvasTestHarness.mountCanvas({
             cells: [
-                new PartCell.PartCell("Book One", "", false, null, "p1"),
-                new ChapterCell.ChapterCell("The Door", "", false, null, "c1"),
-                new MarkdownCell.MarkdownCell("one", false, null, "m1"),
+                new PartCell.PartCell("Book One", "", false, "p1"),
+                new ChapterCell.ChapterCell("The Door", "", false, "c1"),
+                new MarkdownCell.MarkdownCell("one", false, "m1"),
             ],
             cellDrawings: CELL_KINDS,
         });

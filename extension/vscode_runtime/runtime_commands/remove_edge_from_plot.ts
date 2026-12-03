@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_EDGE_FROM_PLOT = "removeEdgeFromPlot";
@@ -30,9 +30,8 @@ export class RemoveEdgeFromPlotCommand
             const edgesKept = plot.edges.filter(
                 (edge) => edge.edgeId !== this.edgeId,
             );
-            const plotKept = plot.withEdges(edgesKept);
-            const storyChanged = story.withCell(plotKept);
-            return storyChanged;
+            plot.setEdges(edgesKept);
+            return story;
         });
     }
 }

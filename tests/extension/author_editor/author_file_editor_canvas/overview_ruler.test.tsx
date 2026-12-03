@@ -3,9 +3,10 @@ import { vi } from "vitest";
 import * as React from "react";
 import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 import * as MarkdownEditor from "../../../../extension/webview/markdown/MarkdownEditor";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the overview ruler beside the story", () => {
@@ -55,16 +56,15 @@ Vitest.describe("the overview ruler beside the story", () => {
                     [
                         new SalientConceptCell.SalientConceptReference(
                             "r1",
-                            new StoryWordRange.StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange("m1", 0, 8),
                         ),
                         new SalientConceptCell.SalientConceptReference(
                             "r2",
-                            new StoryWordRange.StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange("m2", 0, 8),
                         ),
                     ],
                     "What he heard.",
                     false,
-                    null,
                     "k1",
                 ),
                 new PlotCell.PlotCell(
@@ -72,15 +72,15 @@ Vitest.describe("the overview ruler beside the story", () => {
                     [
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(2, 2),
+                            new StoryWordRange.StoryWordRange("m1", 9, 15),
                         ),
                         new PlotCell.PlotNode(
                             "n2",
-                            new StoryWordRange.StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange("m1", 0, 8),
                         ),
                         new PlotCell.PlotNode(
                             "n3",
-                            new StoryWordRange.StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange("m2", 0, 8),
                         ),
                     ],
                     [
@@ -89,7 +89,6 @@ Vitest.describe("the overview ruler beside the story", () => {
                     ],
                     "The door opens to the bell.",
                     false,
-                    null,
                     "p1",
                 ),
                 new PlotCell.PlotCell(
@@ -97,15 +96,15 @@ Vitest.describe("the overview ruler beside the story", () => {
                     [
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange("m1", 0, 8),
                         ),
                         new PlotCell.PlotNode(
                             "n2",
-                            new StoryWordRange.StoryWordRange(2, 2),
+                            new StoryWordRange.StoryWordRange("m1", 9, 15),
                         ),
                         new PlotCell.PlotNode(
                             "n3",
-                            new StoryWordRange.StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange("m2", 0, 8),
                         ),
                     ],
                     [
@@ -114,7 +113,6 @@ Vitest.describe("the overview ruler beside the story", () => {
                     ],
                     "The door opens, then he hears it.",
                     false,
-                    null,
                     "p2",
                 ),
                 new PlotCell.PlotCell(
@@ -122,21 +120,20 @@ Vitest.describe("the overview ruler beside the story", () => {
                     [
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange("m1", 0, 8),
                         ),
                         new PlotCell.PlotNode(
                             "n2",
-                            new StoryWordRange.StoryWordRange(2, 2),
+                            new StoryWordRange.StoryWordRange("m1", 9, 15),
                         ),
                         new PlotCell.PlotNode(
                             "n3",
-                            new StoryWordRange.StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange("m2", 0, 8),
                         ),
                     ],
                     [new PlotCell.PlotEdge("e1", "n3", "n1")],
                     "He heard it before the door opened.",
                     false,
-                    null,
                     "p3",
                 ),
                 new PlotCell.PlotCell(
@@ -152,32 +149,34 @@ Vitest.describe("the overview ruler beside the story", () => {
                         ),
                         new PlotCell.PlotNode(
                             "n1",
-                            new StoryWordRange.StoryWordRange(0, 1),
+                            new StoryWordRange.StoryWordRange("m1", 0, 8),
                         ),
                         new PlotCell.PlotNode(
                             "n2",
-                            new StoryWordRange.StoryWordRange(2, 2),
+                            new StoryWordRange.StoryWordRange("m1", 9, 15),
                         ),
                         new PlotCell.PlotNode(
                             "n3",
-                            new StoryWordRange.StoryWordRange(3, 4),
+                            new StoryWordRange.StoryWordRange("m2", 0, 8),
                         ),
                     ],
                     [new PlotCell.PlotEdge("e1", "n1", "n3")],
                     "Someone knocks before the door opens.",
                     false,
-                    null,
                     "p4",
                 ),
             ],
             cellDrawings: {
-                markdown: (cell) => (
-                    <MarkdownEditor.MarkdownEditor
-                        cellId={cell.uniqueId}
-                        markdown={cell.source}
-                        onMarkdownCommitted={() => undefined}
-                    />
-                ),
+                markdown: (cell) => {
+                    const markdownCell = cell as MarkdownCell.MarkdownCell;
+                    return (
+                        <MarkdownEditor.MarkdownEditor
+                            cellId={markdownCell.uniqueId}
+                            markdown={markdownCell.markdownText}
+                            onMarkdownCommitted={() => undefined}
+                        />
+                    );
+                },
             },
             storyAnnotationsSelected,
         });

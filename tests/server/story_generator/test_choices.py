@@ -2,8 +2,9 @@ import unittest
 import collections.abc
 from unittest import mock
 
-from authordoc import cells, storydoc
-from authordoc.iterators import story_words_iterator
+from authordoc import storydoc
+from authordoc.storydoc import cells
+from authordoc.iterators import plots_iterator, story_words_iterator
 import cortexgrid_infer
 from server.story_generator import stages
 from server.story_generator.stages import choices
@@ -15,42 +16,37 @@ async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer
 
 class ChoicesRun(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        # The story's words: the meeting, "Dax(0) ... close.(9)", which both plots
-        # leave, then "Varn(10) ... cup.(16)" and "Dax(17) ... them.(22)", where
-        # each of them ends.
         varn = cells.PlotCell(
             "Motherhood",
             [
-                cells.PlotNode("e1", cells.StoryWordRange(0, 9), "1", "b1", [], "Dax takes the water from Varn and her son."),
-                cells.PlotNode("e2", cells.StoryWordRange(10, 16), "2", "r1", [], "Varn shares her water with her son."),
+                cells.PlotNode("e1", cells.StoryWordRange("s1", 0, 49), "1", "b1", [], "Dax takes the water from Varn and her son."),
+                cells.PlotNode("e2", cells.StoryWordRange("s2", 0, 31), "2", "r1", [], "Varn shares her water with her son."),
             ],
             [cells.PlotEdge("x1", "e1", "e2")],
             "",
             False,
-            None,
             "p1",
         )
         dax = cells.PlotCell(
             "Brutal father",
             [
-                cells.PlotNode("f1", cells.StoryWordRange(0, 9), "1", "b1", [], "Dax takes the water from Varn and her son."),
-                cells.PlotNode("f2", cells.StoryWordRange(17, 22), "2.5", "b1", [], "Dax drinks in front of the thirsty."),
+                cells.PlotNode("f1", cells.StoryWordRange("s1", 0, 49), "1", "b1", [], "Dax takes the water from Varn and her son."),
+                cells.PlotNode("f2", cells.StoryWordRange("s3", 0, 27), "2.5", "b1", [], "Dax drinks in front of the thirsty."),
             ],
             [cells.PlotEdge("x2", "f1", "f2")],
             "",
             False,
-            None,
             "p2",
         )
         self.document = storydoc.Document.from_cells(
             [
-                cells.PlaceCell("mars, the base", "", False, None, "b1"),
-                cells.PlaceCell("mars, Varn's room", "", False, None, "r1"),
+                cells.PlaceCell("mars, the base", "", False, "b1"),
+                cells.PlaceCell("mars, Varn's room", "", False, "r1"),
                 varn,
                 dax,
-                cells.MarkdownCell("Dax took the water while Varn held her son close.", False, None, "s1"),
-                cells.MarkdownCell("Varn gave her son the last cup.", False, None, "s2"),
-                cells.MarkdownCell("Dax drank in front of them.", False, None, "s3"),
+                cells.MarkdownCell("Dax took the water while Varn held her son close.", False, "s1"),
+                cells.MarkdownCell("Varn gave her son the last cup.", False, "s2"),
+                cells.MarkdownCell("Dax drank in front of them.", False, "s3"),
             ]
         )
         self.model = mock.Mock()
@@ -65,7 +61,7 @@ class ChoicesRun(unittest.IsolatedAsyncioTestCase):
 
         meeting = with_the_choices.cell_with_id("s1")
         self.assertEqual(
-            meeting.source,
+            meeting.markdown_text,
             "Dax took the water while Varn held her son close.\n\n"
             "1. Varn followed the water to her room.\n"
             "2. Dax raised his cup to the crowd.",
@@ -77,7 +73,7 @@ class ChoicesRun(unittest.IsolatedAsyncioTestCase):
         with_the_choices = await where_they_meet(self.document)
 
         story_words = story_words_iterator.StoryWordsIterator(with_the_choices)
-        varn, dax = with_the_choices.plots()
+        varn, dax = plots_iterator.PlotsIterator(with_the_choices)
         meeting_of_varn, varns_room = varn.nodes
         meeting_of_dax, dax_drinks = dax.nodes
         self.assertEqual(story_words.text(meeting_of_varn.story_word_range), "Dax took the water while Varn held her son close.")

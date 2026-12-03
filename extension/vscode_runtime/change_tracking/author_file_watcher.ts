@@ -52,7 +52,7 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
         if (savedText === this.text) {
             return;
         }
-        const reloadedDocument = new Storydoc.Document(
+        const reloadedDocument = Storydoc.Document.deserialize(
             savedText,
             this.session.uri.fsPath,
         );

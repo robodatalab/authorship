@@ -4,7 +4,6 @@ import * as SetAllCells from "./set_all_cells";
 import * as SetFindMatches from "./set_find_matches";
 import * as SetProseErrors from "./set_prose_errors";
 import * as SetStoryGeneration from "./set_story_generation";
-import * as SetSuggestions from "./set_suggestions";
 import type * as WebviewRenderState from "./webview_render_state";
 import * as SetWordCounts from "./set_word_counts";
 
@@ -46,10 +45,6 @@ const WEBVIEW_COMMAND_DESERIALIZERS = new Map<
     [
         SetStoryGeneration.SET_STORY_GENERATION,
         SetStoryGeneration.SetStoryGenerationWebviewCommand.deserialize,
-    ],
-    [
-        SetSuggestions.SET_SUGGESTIONS,
-        SetSuggestions.SetSuggestionsWebviewCommand.deserialize,
     ],
 ]);
 

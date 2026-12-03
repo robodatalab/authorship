@@ -9,7 +9,7 @@ import * as vscode from "vscode";
 
 import * as ManuscriptParts from "./manuscript_parts";
 import * as Storydoc from "authordoc/storydoc";
-import type * as Cell from "authordoc/cells/cell";
+import type * as Cell from "authordoc/storydoc/cell";
 
 /** What a division came to. */
 export interface DividedManuscript {

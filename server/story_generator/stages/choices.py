@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import re
 
-from authordoc import cells, storydoc
-from authordoc.iterators import story_words_iterator
+from authordoc import passages_synchronizer, storydoc
+from authordoc.storydoc import cells
+from authordoc.iterators import plots_iterator, story_words_iterator
 import cortexgrid
 import cortexgrid_infer
 from server.story_generator import stage
@@ -35,18 +36,20 @@ class ChoicesStep(stage.StageStep):
         self._model = model
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        scene_cell = document.cell_with_id(self._scene_cell_id)
+        document_with_the_choices = document.clone()
+        scene_cell = document_with_the_choices.cell_with_id(self._scene_cell_id)
+        assert isinstance(scene_cell, cells.MarkdownCell)
         story_words = story_words_iterator.StoryWordsIterator(document)
         could_happen = []
         for number, edge in enumerate(self._edges, start=1):
-            plot = document.get_plot_of_edge(edge)
+            plot = plots_iterator.get_plot_of_edge(document, edge)
             next_event = plot.get_node_by_id(edge.to_node_id)
             next_scene_text = story_words.text(next_event.story_word_range)
             next_place = next_event.place(document)
             next_place_name = "" if next_place is None else next_place.title
             could_happen.append(f"{number}. {next_place_name}: {next_event.summary}\n{next_scene_text}")
         written_could_happen = "\n\n".join(could_happen)
-        request = f"The scene:\n{scene_cell.source}\n\nWhat could happen next:\n{written_could_happen}"
+        request = f"The scene:\n{scene_cell.markdown_text}\n\nWhat could happen next:\n{written_could_happen}"
         messages = [{"role": "system", "content": CHOICES_INSTRUCTIONS}, {"role": "user", "content": request}]
         streamed = self._model.complete(messages)
         chunks = [chunk.content async for chunk in streamed]
@@ -55,9 +58,9 @@ class ChoicesStep(stage.StageStep):
         choices = _parse_choices_returned_by_llm(written)
         numbered_choices = [f"{number}. {choice}" for number, choice in enumerate(choices, start=1)]
         choices_list = "\n".join(numbered_choices)
-        scene_with_the_choices = scene_cell.with_source(f"{scene_cell.source}\n\n{choices_list}")
-        document_with_the_choices = document.with_cell(scene_with_the_choices)
-        return document_with_the_choices
+        scene_cell.set_markdown_text(f"{scene_cell.markdown_text}\n\n{choices_list}")
+        synchronized_document = passages_synchronizer.with_synchronized_passages(document, document_with_the_choices)
+        return synchronized_document
 
 
 class Choices(stage.Stage):
@@ -69,7 +72,8 @@ class Choices(stage.Stage):
         model = self._deployment.client_async()
         story_words = story_words_iterator.StoryWordsIterator(document)
         events_of_scene: dict[tuple[str, str], list[cells.PlotNode]] = {}
-        for plot in document.plots():
+        plots = plots_iterator.PlotsIterator(document)
+        for plot in plots:
             for event in plot.nodes:
                 events = events_of_scene.setdefault((event.timestamp, event.place_id), [])
                 events.append(event)
@@ -78,7 +82,7 @@ class Choices(stage.Stage):
         for events in events_of_scene.values():
             edges: list[cells.PlotEdge] = []
             for event in events:
-                plot = document.get_plot_of_node(event)
+                plot = plots_iterator.get_plot_of_node(document, event)
                 outbound = plot.outbound_edges(event)
                 edges.extend(outbound)
             # The story ends at a scene no edge leaves: it has no choices.

@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -46,9 +46,9 @@ export class AssignStoryTextToPlotCommand implements RuntimeCommand.RuntimeComma
             if (
                 plot.nodes.some(
                     (node) =>
-                        node.storyWordRange?.firstWord ===
-                            wordsAssigned.firstWord &&
-                        node.storyWordRange?.lastWord === wordsAssigned.lastWord,
+                        node.storyWordRange?.cellId === wordsAssigned.cellId &&
+                        node.storyWordRange?.start === wordsAssigned.start &&
+                        node.storyWordRange?.end === wordsAssigned.end,
                 )
             ) {
                 return story;
@@ -56,9 +56,8 @@ export class AssignStoryTextToPlotCommand implements RuntimeCommand.RuntimeComma
             const nodeId = crypto.randomUUID();
             const nodeAdded = new PlotCell.PlotNode(nodeId, wordsAssigned);
             const nodes = [...plot.nodes, nodeAdded];
-            const plotTold = plot.withNodes(nodes);
-            const storyChanged = story.withCell(plotTold);
-            return storyChanged;
+            plot.setNodes(nodes);
+            return story;
         });
     }
 }

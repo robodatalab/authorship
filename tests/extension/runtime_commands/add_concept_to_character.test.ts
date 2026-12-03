@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 
 import * as AddConceptToCharacter from "../../../extension/vscode_runtime/runtime_commands/add_concept_to_character";
 import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import type * as CharacterCell from "authordoc/cells/character_cell";
+import type * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: salient-concept id="k1" title="Motherhood" -->

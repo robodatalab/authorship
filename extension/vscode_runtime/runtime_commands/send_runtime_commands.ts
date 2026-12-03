@@ -1,4 +1,4 @@
-import type * as Cell from "authordoc/cells/cell";
+import type * as Cell from "authordoc/storydoc/cell";
 import * as Storydoc from "authordoc/storydoc";
 
 export type SendMessagesToVscode = (message: unknown) => void;

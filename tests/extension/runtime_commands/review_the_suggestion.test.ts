@@ -8,20 +8,14 @@ import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runti
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
-const THE_STORY_WITH_TWO_SUGGESTIONS = `
-<!-- cell: markdown id="c1" -->
+const THE_STORY_WITH_TWO_SUGGESTIONS = String.raw`
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
+She saw the door at last.
 
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
 
-<!-- cell: markdown id="c2" -->
-
-He heard the bell.
-
-<!-- suggestion: id="c2" -->
-<!-- change: text from="17" removed="" written=" twice" -->
+He heard the bell twice.
 `;
 
 Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
@@ -34,31 +28,25 @@ Vitest.describe(
             [
                 "accepting patches the cell with the suggestion's diff, and drops the suggestion",
                 "accept",
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" -->
 
 She saw the door at last.
 
-<!-- cell: markdown id="c2" -->
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
 
-He heard the bell.
-
-<!-- suggestion: id="c2" -->
-<!-- change: text from="17" removed="" written=" twice" -->
+He heard the bell twice.
 `,
             ],
             [
                 "rejecting drops the suggestion, leaving the cell as it is",
                 "reject",
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
-<!-- cell: markdown id="c2" -->
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
 
-He heard the bell.
-
-<!-- suggestion: id="c2" -->
-<!-- change: text from="17" removed="" written=" twice" -->
+He heard the bell twice.
 `,
             ],
         ])("%s", async (_, verdict, expected) => {
@@ -72,34 +60,6 @@ He heard the bell.
             Vitest.expect(Vscode.files.get(OpenStory.STORY_FILE)).toBe(
                 expected,
             );
-        });
-
-        Vitest.it("tells the page the suggestions left", async () => {
-            const session = OpenStory.openStory(THE_STORY_WITH_TWO_SUGGESTIONS);
-            const messagesSent: unknown[] = [];
-            const panel = {
-                webview: {
-                    postMessage: (message: unknown) => {
-                        messagesSent.push(message);
-                    },
-                },
-            };
-            const webviewRenderStateSynchronizer =
-                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
-                    panel as never,
-                );
-            session.subscribeToDocument(webviewRenderStateSynchronizer);
-
-            await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
-                cellId: "c1",
-                verdict: "reject",
-            }).invoke(session);
-
-            Vitest.expect(messagesSent).toContainEqual({
-                type: "setSuggestions",
-                suggestions:
-                    '<!-- suggestion: id="c2" -->\n<!-- change: text from="17" removed="" written=" twice" -->\n',
-            });
         });
 
         Vitest.it(
@@ -132,7 +92,7 @@ He heard the bell.
                 Vitest.expect(messagesSent).toContainEqual({
                     type: "updateCells",
                     cells: [
-                        '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
+                        '<!-- cell: markdown id="c1" -->\n\nShe saw the door.',
                     ],
                     cellsThePageTyped: [],
                 });
@@ -163,8 +123,12 @@ He heard the bell.
                 Vitest.expect(messagesSent[0]).toEqual({
                     type: "setAllCells",
                     cells: [
-                        '<!-- cell: markdown id="c1" -->\n\nShe saw the door at last.\n',
-                        '<!-- cell: markdown id="c2" -->\n\nHe heard the bell twice.\n',
+                        String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.`,
+                        String.raw`<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
+
+He heard the bell twice.`,
                     ],
                 });
             },
@@ -176,12 +140,9 @@ He heard the bell.
                 const storyFile = Vscode.Uri.file("/stories/the_door.author");
                 const session = AuthorFileSession.AuthorFileSession.fromText(
                     storyFile as never,
-                    `<!-- cell: markdown id="c1" -->
+                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -214,12 +175,9 @@ He heard the bell.
                 const redone = Vscode.files.get("/stories/the_door.author");
 
                 Vitest.expect([undone, redone]).toEqual([
-                    `<!-- cell: markdown id="c1" -->
+                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -243,12 +201,9 @@ He heard the bell.
                 const storyFile = Vscode.Uri.file("/stories/the_door.author");
                 const session = AuthorFileSession.AuthorFileSession.fromText(
                     storyFile as never,
-                    `<!-- cell: markdown id="c1" -->
+                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -281,12 +236,9 @@ He heard the bell.
                 const redone = Vscode.files.get("/stories/the_door.author");
 
                 Vitest.expect([undone, redone]).toEqual([
-                    `<!-- cell: markdown id="c1" -->
+                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 

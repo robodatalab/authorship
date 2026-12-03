@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-import * as RecapCell from "authordoc/cells/recap_cell";
+import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 
 interface WrittenSection extends Jobs.ServerJob {
     text: string;
@@ -60,12 +60,11 @@ export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
             );
             session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
-                if (!cell) {
+                if (!(cell instanceof RecapCell.RecapCell)) {
                     return story;
                 }
-                const cellRewritten = cell.withSource(storySoFar.text);
-                const storyChanged = story.withCell(cellRewritten);
-                return storyChanged;
+                cell.setRecapText(storySoFar.text);
+                return story;
             });
         } catch (failure) {
             void vscode.window.showErrorMessage(

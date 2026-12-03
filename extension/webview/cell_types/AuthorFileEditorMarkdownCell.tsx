@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 
 interface AuthorFileEditorMarkdownCellProps {
     cell: MarkdownCell.MarkdownCell;
@@ -40,7 +40,7 @@ export function AuthorFileEditorMarkdownCell({
                     storyTextHighlights={storyTextHighlights}
                     onTextSelected={storyTextSelected}
                     onTextClicked={storyTextClicked}
-                    markdown={cell.source}
+                    markdown={cell.markdownText}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     errors={proseErrors}
                     onFixAsked={(proseError) =>

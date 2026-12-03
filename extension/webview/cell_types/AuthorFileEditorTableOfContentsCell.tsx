@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 
 interface AuthorFileEditorTableOfContentsCellProps {
     cell: TableOfContentsCell.TableOfContentsCell;
@@ -29,7 +29,7 @@ export function AuthorFileEditorTableOfContentsCell({
                 <MarkdownEditor.MarkdownEditor
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
-                    markdown={cell.source}
+                    markdown={cell.tableOfContentsText}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     onMarkdownCommitted={(markdown) =>
                         SendRuntimeCommands.sayTheAuthorTypedInTheCell(

@@ -19,15 +19,16 @@
 
 import * as StorySections from "authordoc/story_sections";
 import * as Storydoc from "authordoc/storydoc";
-import * as AboutCell from "authordoc/cells/about_cell";
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as DisclaimerCell from "authordoc/cells/disclaimer_cell";
-import * as DividerCell from "authordoc/cells/divider_cell";
-import * as ImageCell from "authordoc/cells/image_cell";
-import * as PartCell from "authordoc/cells/part_cell";
-import * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
-import * as TitlePageCell from "authordoc/cells/title_page_cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as DisclaimerCell from "authordoc/storydoc/cells/disclaimer_cell";
+import * as DividerCell from "authordoc/storydoc/cells/divider_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 
 const KINDS_EVERY_PART_CARRIES = new Set([
     TitlePageCell.TITLE_PAGE,
@@ -69,7 +70,9 @@ export function partBoilerplateOf(
     const back: Cell.Cell[] = [];
 
     cells.forEach((cell, at) => {
-        if (at < opening || KINDS_EVERY_PART_CARRIES.has(cell.kind)) {
+        const cellText = cell.serialize();
+        const cellKind = Parser.deserializeKind(cellText);
+        if (at < opening || KINDS_EVERY_PART_CARRIES.has(cellKind)) {
             (at < story ? front : back).push(cell);
         }
     });
@@ -114,7 +117,9 @@ export function intoParts(cells: readonly Cell.Cell[]): Part[] {
     let under = "";
 
     for (const cell of cells.slice(picturesTheStoryOpensWith(cells))) {
-        if (StorySections.standsOutsideTheStory(cell.kind)) {
+        const cellText = cell.serialize();
+        const cellKind = Parser.deserializeKind(cellText);
+        if (StorySections.isOutsideStory(cellKind)) {
             continue;
         }
         if (cell instanceof DividerCell.DividerCell) {
@@ -167,9 +172,8 @@ function carried(cell: Cell.Cell, number: number, under: string): Cell.Cell {
             cell.isbn,
             cell.coverDesigner,
             cell.language,
-            cell.source,
-            cell.folded,
-            cell.at,
+            cell.titlePageText,
+            cell.getFolded(),
             cell.uniqueId,
         );
     }
@@ -193,9 +197,8 @@ function fromTheFolder(cell: ImageCell.ImageCell): ImageCell.ImageCell {
     return new ImageCell.ImageCell(
         `../${src}`,
         cell.fullPage,
-        cell.source,
-        cell.folded,
-        cell.at,
+        cell.imageText,
+        cell.getFolded(),
         cell.uniqueId,
     );
 }

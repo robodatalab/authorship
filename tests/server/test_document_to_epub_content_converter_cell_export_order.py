@@ -1,13 +1,13 @@
 import unittest
 
 from server.publishing import document_to_epub_content_converter
-from authordoc import cells
+from authordoc.storydoc import cells
 
 
 class CellExportOrder(unittest.TestCase):
     def test_the_front_matter_opens_the_book_and_the_about_page_closes_it(self) -> None:
-        about = cells.AboutCell(source="I live by the sea.")
-        blurb = cells.BlurbCell(source="A lantern, and a stair.")
+        about = cells.AboutCell(authors_bio="I live by the sea.")
+        blurb = cells.BlurbCell(blurb_text="A lantern, and a stair.")
         contents = cells.TableOfContentsCell()
         title_page = cells.TitlePageCell(title="Book")
         chapter = cells.ChapterCell("One")
@@ -36,7 +36,7 @@ class CellExportOrder(unittest.TestCase):
 
     def test_the_disclaimer_keeps_the_place_the_author_gave_it(self) -> None:
         chapter = cells.ChapterCell("One")
-        disclaimer = cells.DisclaimerCell(source="All fiction.")
+        disclaimer = cells.DisclaimerCell(disclaimer_text="All fiction.")
         title_page = cells.TitlePageCell(title="Book")
 
         in_export_order = document_to_epub_content_converter.cell_export_order_of([chapter, disclaimer, title_page])

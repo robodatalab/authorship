@@ -7,28 +7,9 @@ import * as WebviewRenderState from "../../../../extension/vscode_runtime/webvie
 import type * as StoryGeneration from "../../../../extension/vscode_runtime/story_generation/story_generation";
 import type * as AuthorDocumentCellTypes from "../../../../extension/vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as AuthorFileEditorCommandCards from "../../../../extension/webview/author_editor/author_file_editor_command_cards";
-import * as AboutCell from "authordoc/cells/about_cell";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
-import type * as Cell from "authordoc/cells/cell";
-import type * as CellVisitor from "authordoc/cells/cell_visitor";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import type * as DisclaimerCell from "authordoc/cells/disclaimer_cell";
-import type * as DividerCell from "authordoc/cells/divider_cell";
-import type * as ImageCell from "authordoc/cells/image_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import type * as NoteCell from "authordoc/cells/note_cell";
-import * as PartCell from "authordoc/cells/part_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import type * as RecapCell from "authordoc/cells/recap_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import type * as TableOfContentsCell from "authordoc/cells/table_of_contents_cell";
-import type * as TitlePageCell from "authordoc/cells/title_page_cell";
-import type * as UnknownCell from "authordoc/cells/unknown_cell";
-import * as CellHeaderChanged from "authordoc/changes/cell_header_changed";
-import * as Diff from "authordoc/diff";
-import * as Suggestion from "authordoc/suggestion";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as Parser from "authordoc/storydoc/parser";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -44,19 +25,7 @@ export function markdownCell(
     source: string,
     id = source,
 ): MarkdownCell.MarkdownCell {
-    return new MarkdownCell.MarkdownCell(source, false, null, id);
-}
-
-export function suggestionThatFolds(source: string): Suggestion.Suggestion {
-    const unfolded = markdownCell(source);
-    const folded = new MarkdownCell.MarkdownCell(source, true, null, source);
-    const headerChanged = new CellHeaderChanged.CellHeaderChanged(
-        unfolded,
-        folded,
-    );
-    const diff = new Diff.AuthorDocDiff([headerChanged]);
-    const suggestion = new Suggestion.Suggestion(source, diff);
-    return suggestion;
+    return new MarkdownCell.MarkdownCell(source, false, id);
 }
 
 export type CellDrawings = Partial<
@@ -106,9 +75,7 @@ export function selectionShown(): unknown {
     );
 }
 
-// TODO: authordoc is sunsetting its cell visitors, so this class will need to
-// be refactored into a different construct.
-class CellsDrawnAs implements CellVisitor.CellVisitor<React.ReactNode> {
+class CellsDrawnAs implements AuthorFileEditorCanvas.CellRenderer {
     constructor(
         private readonly drawings: CellDrawings,
         private readonly storyAnnotationsSelected: Record<
@@ -117,80 +84,10 @@ class CellsDrawnAs implements CellVisitor.CellVisitor<React.ReactNode> {
         >,
     ) {}
 
-    visitMarkdown(cell: MarkdownCell.MarkdownCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitChapter(cell: ChapterCell.ChapterCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitPart(cell: PartCell.PartCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitDivider(cell: DividerCell.DividerCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitTitlePage(cell: TitlePageCell.TitlePageCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitImage(cell: ImageCell.ImageCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitTableOfContents(
-        cell: TableOfContentsCell.TableOfContentsCell,
-    ): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitDisclaimer(cell: DisclaimerCell.DisclaimerCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitAbout(cell: AboutCell.AboutCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitBlurb(cell: BlurbCell.BlurbCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitNote(cell: NoteCell.NoteCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitRecap(cell: RecapCell.RecapCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitSalientConcept(
-        cell: SalientConceptCell.SalientConceptCell,
-    ): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitPlot(cell: PlotCell.PlotCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitCharacter(cell: CharacterCell.CharacterCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitPlace(cell: PlaceCell.PlaceCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    visitUnknown(cell: UnknownCell.UnknownCell): React.ReactNode {
-        return this.drawn(cell);
-    }
-
-    private drawn(cell: Cell.Cell): React.ReactNode {
-        const drawing = this.drawings[cell.kind];
+    render(cell: Cell.Cell): React.ReactNode {
+        const cellAsWritten = cell.serialize();
+        const cellKind = Parser.deserializeKind(cellAsWritten);
+        const drawing = this.drawings[cellKind];
         if (!drawing) {
             return null;
         }
@@ -206,7 +103,11 @@ class CellsDrawnAs implements CellVisitor.CellVisitor<React.ReactNode> {
 }
 
 const CELL_DRAWINGS: CellDrawings = {
-    markdown: (cell) => <div className="test-cell">{cell.source}</div>,
+    markdown: (cell) => {
+        const cellAsWritten = cell.serialize();
+        const cellText = Parser.deserializeSource(cellAsWritten);
+        return <div className="test-cell">{cellText}</div>;
+    },
 };
 
 export function command(
@@ -244,7 +145,6 @@ export async function mountCanvas(options: {
         AuthorFileEditorSelectionFence.StoryAnnotationSelected
     >;
     storyGeneration?: StoryGeneration.StoryGeneration | null;
-    suggestions?: Suggestion.Suggestion[];
 }): Promise<void> {
     posted.length = 0;
     document.body.innerHTML = "";
@@ -254,7 +154,6 @@ export async function mountCanvas(options: {
         cells: options.cells ?? [],
         commands: options.commands ?? [INSERT_COMMAND],
         storyGeneration: options.storyGeneration ?? null,
-        suggestions: options.suggestions ?? [],
     });
     await React.act(async () => {
         ReactDomClient.createRoot(container).render(

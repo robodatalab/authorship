@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -58,10 +58,8 @@ export class AssignStoryTextToPlotEventCommand
             if (event === undefined) {
                 return story;
             }
-            const eventTold = event.withStoryWordRange(wordsAssigned);
-            const plotTold = plot.withNode(eventTold);
-            const storyChanged = story.withCell(plotTold);
-            return storyChanged;
+            event.setStoryWordRange(wordsAssigned);
+            return story;
         });
     }
 }

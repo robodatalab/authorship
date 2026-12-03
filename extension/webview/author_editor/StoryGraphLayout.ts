@@ -1,4 +1,5 @@
-import type * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotsIterator from "authordoc/iterators/plots_iterator";
+import type * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import type * as Storydoc from "authordoc/storydoc";
 
 const RAIL_TITLE_WIDTH = 140;
@@ -101,7 +102,8 @@ function nodeKey(plotId: string, nodeId: string): string {
 function eventsOfTheStory(story: Storydoc.Document): StoryGraphEventsOfTheStory {
     const eventOfEachMeeting = new Map<string, StoryGraphEvent>();
     const eventIdOfEachNode = new Map<string, string>();
-    for (const plot of story.plots()) {
+    const plots = new PlotsIterator.PlotsIterator(story);
+    for (const plot of plots) {
         for (const node of plot.nodes) {
             const moment = momentOf(node.timestamp);
             const meeting =
@@ -149,7 +151,8 @@ function edgesBetweenTheEvents(
     eventIdOfEachNode: Map<string, string>,
 ): (readonly [string, string])[] {
     const edgeOfEachPair = new Map<string, readonly [string, string]>();
-    for (const plot of story.plots()) {
+    const plots = new PlotsIterator.PlotsIterator(story);
+    for (const plot of plots) {
         for (const edge of plot.edges) {
             const fromKey = nodeKey(plot.uniqueId, edge.fromNodeId);
             const toKey = nodeKey(plot.uniqueId, edge.toNodeId);

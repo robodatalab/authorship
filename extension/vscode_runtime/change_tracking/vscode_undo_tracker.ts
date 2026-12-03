@@ -26,13 +26,13 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
             undo: () => {
                 this.session.modifyDocument((document: Storydoc.Document) => {
                     const inverseDiff = diff.invert();
-                    const undoneDocument = inverseDiff.applyTheDiff(document);
+                    const undoneDocument = inverseDiff.apply(document);
                     return undoneDocument;
                 });
             },
             redo: () => {
                 this.session.modifyDocument((document: Storydoc.Document) => {
-                    const redoneDocument = diff.applyTheDiff(document);
+                    const redoneDocument = diff.apply(document);
                     return redoneDocument;
                 });
             },

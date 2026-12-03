@@ -1,6 +1,6 @@
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
-import * as DividerCell from "authordoc/cells/divider_cell";
+import * as DividerCell from "authordoc/storydoc/cells/divider_cell";
 import "./DividerCell.css";
 
 export function AuthorFileEditorDividerCell() {

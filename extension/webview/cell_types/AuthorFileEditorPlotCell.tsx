@@ -10,8 +10,9 @@ import * as AuthorFileEditorPlotEvent from "./AuthorFileEditorPlotEvent";
 import * as AuthorFileEditorPlotTrajectoryLanes from "./AuthorFileEditorPlotTrajectoryLanes";
 import * as AuthorFileEditorStoryAnnotationShownInTheManuscript from "./AuthorFileEditorStoryAnnotationShownInTheManuscript";
 import * as AuthorFileEditorSelectionFence from "../author_editor/AuthorFileEditorSelectionFence";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptsIterator from "authordoc/iterators/salient_concepts_iterator";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import type * as Storydoc from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
@@ -78,9 +79,11 @@ export function AuthorFileEditorPlotCell({
     const conceptIdsReferenced = conceptsReferenced.map(
         (concept) => concept.uniqueId,
     );
-    const conceptsToChoose = story
-        .salientConcepts()
-        .filter((concept) => !conceptIdsReferenced.includes(concept.uniqueId));
+    const conceptsInTheStory =
+        new SalientConceptsIterator.SalientConceptsIterator(story);
+    const conceptsToChoose = [...conceptsInTheStory].filter(
+        (concept) => !conceptIdsReferenced.includes(concept.uniqueId),
+    );
     const charactersFollowed = cell.characters(story);
     const characterIdsFollowed = charactersFollowed.map(
         (character) => character.uniqueId,
@@ -96,7 +99,8 @@ export function AuthorFileEditorPlotCell({
             label: "Title",
             said: cell.title,
             onSaid: (title) => {
-                const retitled = cell.withTitle(title);
+                const retitled = cell.clone();
+                retitled.setTitle(title);
                 SendRuntimeCommands.replaceTheCell(
                     sendMessagesToVscode,
                     retitled,

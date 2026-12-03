@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
@@ -148,7 +148,7 @@ She saw the door.
         const wordCounts = new WordCounts.WordCounts(panel as never);
         session.subscribeToDocument(wordCounts);
         const diff = new Diff.AuthorDocDiff([
-            CellTextChanged.CellTextChanged.between(
+            CellTextChanged.CellTextChanged.fromTexts(
                 "m1",
                 "She saw the door.",
                 "She saw the door open.",
@@ -186,7 +186,7 @@ She saw the door.
         session.subscribeToDocument(wordCounts);
 
         session.modifyDocument(() => {
-            const documentWithoutTheChapter = new Storydoc.Document(
+            const documentWithoutTheChapter = Storydoc.Document.deserialize(
                 `<!-- cell: markdown id="m1" -->
 
 She saw the door.

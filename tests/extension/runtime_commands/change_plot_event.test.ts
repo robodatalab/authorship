@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 
 import * as ChangePlotEvent from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as OpenStory from "./open_story";
 
 const THE_STORY = `
@@ -19,7 +19,7 @@ She saw the door.
 <!-- cell: plot title="The door" id="p1" -->
 
 <ol title="She finds the door.">
-<li id="e1" timestamp="1.1" place="h1" words="2-3">She finds the door.</li>
+<li id="e1" timestamp="1.1" place="h1" words="c1:8-17">She finds the door.</li>
 <li id="e2" timestamp="1.2" place="h1">She opens the door.</li>
 </ol>
 `;
@@ -33,7 +33,7 @@ Vitest.describe(
                 "She finds the red door.",
                 new PlotCell.PlotNode(
                     "e1",
-                    new StoryWordRange.StoryWordRange(2, 3),
+                    new StoryWordRange.StoryWordRange("c1", 8, 17),
                     "1.1",
                     "h1",
                     [],
@@ -45,7 +45,7 @@ Vitest.describe(
                 "2.1",
                 new PlotCell.PlotNode(
                     "e1",
-                    new StoryWordRange.StoryWordRange(2, 3),
+                    new StoryWordRange.StoryWordRange("c1", 8, 17),
                     "2.1",
                     "h1",
                     [],
@@ -57,7 +57,7 @@ Vitest.describe(
                 "h2",
                 new PlotCell.PlotNode(
                     "e1",
-                    new StoryWordRange.StoryWordRange(2, 3),
+                    new StoryWordRange.StoryWordRange("c1", 8, 17),
                     "1.1",
                     "h2",
                     [],
@@ -109,7 +109,7 @@ Vitest.describe(
                     nodes: [
                         new PlotCell.PlotNode(
                             "e1",
-                            new StoryWordRange.StoryWordRange(2, 3),
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
                             "1.1",
                             "",
                             [],
@@ -150,7 +150,7 @@ Vitest.describe(
                     nodes: [
                         new PlotCell.PlotNode(
                             "e1",
-                            new StoryWordRange.StoryWordRange(2, 3),
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
                             "1.1",
                             "h1",
                             [],

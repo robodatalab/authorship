@@ -1,9 +1,10 @@
 import type * as vscode from "vscode";
 
-import type * as Cell from "authordoc/cells/cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
+import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
 import * as SetWordCounts from "../webview_commands/set_word_counts";
 
@@ -28,17 +29,18 @@ export class WordCounts implements AuthorFileSession.DocumentListener {
 }
 
 function wordsInTheSections(
-    sections: StorySections.CellsInASection<Cell.Cell>[],
+    sections: StorySections.Section<Cell.Cell>[],
 ): Record<string, number> {
     const wordsInEverySection: Record<string, number> = {};
     for (const section of sections) {
-        if (StorySections.opensASection(section.cell.kind)) {
-            const cellsInTheSection =
-                StorySections.cellsWithinASection(section);
+        const cellText = section.cell.serialize();
+        const cellKind = Parser.deserializeKind(cellText);
+        if (StorySections.isSectionStart(cellKind)) {
+            const cellsInTheSection = StorySections.sectionCells(section);
             const wordsInTheSection = wordsInTheCells(cellsInTheSection);
             wordsInEverySection[section.cell.uniqueId] = wordsInTheSection;
         }
-        const wordsInTheSubsections = wordsInTheSections(section.within);
+        const wordsInTheSubsections = wordsInTheSections(section.subsections);
         Object.assign(wordsInEverySection, wordsInTheSubsections);
     }
     return wordsInEverySection;
@@ -46,10 +48,10 @@ function wordsInTheSections(
 
 function wordsInTheCells(cells: readonly Cell.Cell[]): number {
     const markdownCells = cells.filter(
-        (cell) => cell.kind === MarkdownCell.MARKDOWN,
+        (cell) => cell instanceof MarkdownCell.MarkdownCell,
     );
     const words = markdownCells.reduce((wordsSoFar, cell) => {
-        const wordsInTheCell = numberOfWords(cell.source);
+        const wordsInTheCell = numberOfWords(cell.markdownText);
         return wordsSoFar + wordsInTheCell;
     }, 0);
     return words;

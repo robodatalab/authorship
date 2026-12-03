@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import pathlib
 
-from authordoc import cells, story_sections, storydoc
+from authordoc import story_sections, storydoc
+from authordoc.storydoc import cells
 
 from server.publishing import epub_items, tools
 
@@ -31,7 +32,7 @@ def convert_document_to_epub(document: storydoc.Document) -> list[epub_items.Epu
     binding = _BookBinding(metadata, root)
     cells_in_export_order = cell_export_order_of(document.cells)
     for cell in cells_in_export_order:
-        cell.accept(binding)
+        binding.bind(cell)
 
     _name_apart(binding.documents)
     sections = story_sections.cells_by_section(cells_in_export_order)
@@ -60,7 +61,7 @@ def convert_document_to_epub(document: storydoc.Document) -> list[epub_items.Epu
     return items_in_export_order
 
 
-def cell_export_order_of(document_cells: list[cells.Cell]) -> list[cells.Cell]:
+def cell_export_order_of(document_cells: list[storydoc.Cell]) -> list[storydoc.Cell]:
     found = tools.find_required_cell_indexes(document_cells)
     claimed = set(found.values())
     art = _opening_art(document_cells)
@@ -73,18 +74,16 @@ def cell_export_order_of(document_cells: list[cells.Cell]) -> list[cells.Cell]:
 
 
 
-def _opening_art(document_cells: list[cells.Cell]) -> set[int]:
+def _opening_art(document_cells: list[storydoc.Cell]) -> set[int]:
     art: set[int] = set()
     for at, cell in enumerate(document_cells):
-        if cell.kind != cells.IMAGE:
+        if not isinstance(cell, cells.ImageCell):
             break
         art.add(at)
     return art
 
 
-# TODO: authordoc is sunsetting its cell visitors, so this class will need to
-# be refactored into a different construct.
-class _BookBinding(cells.CellVisitor[None]):
+class _BookBinding:
     def __init__(self, metadata: epub_items.EpubMetadata, root: pathlib.Path) -> None:
         self.metadata = metadata
         self.root = root
@@ -96,29 +95,51 @@ class _BookBinding(cells.CellVisitor[None]):
         self.chapters = 0
         self.parts = 0
 
-    def visit_markdown(self, cell: cells.MarkdownCell) -> None:
-        if cell.source:
-            _add_lines(self.documents, cell.source.splitlines(), self.metadata)
+    def bind(self, cell: storydoc.Cell) -> None:
+        if isinstance(cell, cells.MarkdownCell):
+            self._bind_markdown(cell)
+        elif isinstance(cell, cells.ChapterCell):
+            self._bind_chapter(cell)
+        elif isinstance(cell, cells.PartCell):
+            self._bind_part(cell)
+        elif isinstance(cell, cells.TitlePageCell):
+            self._bind_title_page(cell)
+        elif isinstance(cell, cells.ImageCell):
+            self._bind_image(cell)
+        elif isinstance(cell, cells.TableOfContentsCell):
+            self._bind_table_of_contents(cell)
+        elif isinstance(cell, cells.DisclaimerCell):
+            self._bind_disclaimer(cell)
+        elif isinstance(cell, cells.AboutCell):
+            self._bind_about(cell)
+        elif isinstance(cell, cells.UnknownCell):
+            self._bind_unknown(cell)
+        # A cell whose text is neither a page of the book nor part of one: built from the
+        # document, or kept beside it and published nowhere.
 
-    def visit_chapter(self, cell: cells.ChapterCell) -> None:
+    def _bind_markdown(self, cell: cells.MarkdownCell) -> None:
+        if cell.markdown_text:
+            _add_lines(self.documents, cell.markdown_text.splitlines(), self.metadata)
+
+    def _bind_chapter(self, cell: cells.ChapterCell) -> None:
         chapter = epub_items.EpubChapter.create(self.chapters, cell.title, self.metadata)
         self.documents.append(chapter)
         self.page_by_cell_id[cell.unique_id] = chapter
         self.chapters += 1
 
-    def visit_part(self, cell: cells.PartCell) -> None:
+    def _bind_part(self, cell: cells.PartCell) -> None:
         part = epub_items.EpubPartPage.create(self.parts, cell.title, self.metadata)
         self.documents.append(part)
         self.page_by_cell_id[cell.unique_id] = part
         self.parts += 1
 
-    def visit_title_page(self, cell: cells.TitlePageCell) -> None:
+    def _bind_title_page(self, cell: cells.TitlePageCell) -> None:
         title_page = epub_items.EpubTitlePage.create(self.metadata)
         copyright_page = epub_items.EpubCopyrightPage.create(self.metadata)
         self.documents.append(title_page)
         self.documents.append(copyright_page)
 
-    def visit_image(self, cell: cells.ImageCell) -> None:
+    def _bind_image(self, cell: cells.ImageCell) -> None:
         source = _art_file(self.root, cell.src)
         if source is None:
             return
@@ -138,21 +159,21 @@ class _BookBinding(cells.CellVisitor[None]):
             image_page = epub_items.EpubImagePage.create(picture, self.metadata)
             self.documents.append(image_page)
 
-    def visit_table_of_contents(self, cell: cells.TableOfContentsCell) -> None:
+    def _bind_table_of_contents(self, cell: cells.TableOfContentsCell) -> None:
         # Built here rather than taken from the cell: on the page a table of
         # contents is a list of names, in a book it is a list of links.
         if self.contents_page_position is None:
             self.contents_page_position = len(self.documents)
 
-    def visit_disclaimer(self, cell: cells.DisclaimerCell) -> None:
-        if not cell.source.strip():
+    def _bind_disclaimer(self, cell: cells.DisclaimerCell) -> None:
+        if not cell.disclaimer_text.strip():
             return
-        disclaimer_page = epub_items.EpubDisclaimerPage.create(cell.title, cell.source, self.metadata)
+        disclaimer_page = epub_items.EpubDisclaimerPage.create(cell.title, cell.disclaimer_text, self.metadata)
         self.documents.append(disclaimer_page)
 
-    def visit_about(self, cell: cells.AboutCell) -> None:
+    def _bind_about(self, cell: cells.AboutCell) -> None:
         has_links = cell.kdp or cell.website or cell.substack
-        if not has_links and not cell.source.strip():
+        if not has_links and not cell.authors_bio.strip():
             return
         portrait = _art_file(self.root, cell.portrait)
         drawn = (
@@ -165,35 +186,9 @@ class _BookBinding(cells.CellVisitor[None]):
         about_page = epub_items.EpubAboutPage.create(cell, drawn.href if drawn else "", self.metadata)
         self.documents.append(about_page)
 
-    def visit_unknown(self, cell: cells.UnknownCell) -> None:
-        if cell.source:
-            _add_lines(self.documents, cell.source.splitlines(), self.metadata)
-
-    # A cell whose text is neither a page of the book nor part of one: built from the
-    # document, or kept beside it and published nowhere.
-    def visit_divider(self, cell: cells.DividerCell) -> None:
-        pass
-
-    def visit_blurb(self, cell: cells.BlurbCell) -> None:
-        pass
-
-    def visit_note(self, cell: cells.NoteCell) -> None:
-        pass
-
-    def visit_recap(self, cell: cells.RecapCell) -> None:
-        pass
-
-    def visit_salient_concept(self, cell: cells.SalientConceptCell) -> None:
-        pass
-
-    def visit_plot(self, cell: cells.PlotCell) -> None:
-        pass
-
-    def visit_character(self, cell: cells.CharacterCell) -> None:
-        pass
-
-    def visit_place(self, cell: cells.PlaceCell) -> None:
-        pass
+    def _bind_unknown(self, cell: cells.UnknownCell) -> None:
+        if cell.body_text:
+            _add_lines(self.documents, cell.body_text.splitlines(), self.metadata)
 
 
 def _add_lines(

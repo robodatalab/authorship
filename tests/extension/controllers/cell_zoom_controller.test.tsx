@@ -3,7 +3,8 @@ import { vi } from "vitest";
 
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as CanvasTestHarness from "../author_editor/author_file_editor_canvas/canvas_test_harness";
 
 Vitest.describe("CellZoomController.zoomOnCellText", () => {
@@ -472,24 +473,19 @@ Vitest.describe("zooming on a cell's text in the canvas", () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
                     CanvasTestHarness.markdownCell("She saw the door.", "c1"),
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p1",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p1"),
                 ],
                 cellDrawings: {
-                    markdown: (cell) => (
-                        <MarkdownEditor.MarkdownEditor
-                            cellId={cell.uniqueId}
-                            markdown={cell.source}
-                            onMarkdownCommitted={() => undefined}
-                        />
-                    ),
+                    markdown: (cell) => {
+                        const markdownCell = cell as MarkdownCell.MarkdownCell;
+                        return (
+                            <MarkdownEditor.MarkdownEditor
+                                cellId={markdownCell.uniqueId}
+                                markdown={markdownCell.markdownText}
+                                onMarkdownCommitted={() => undefined}
+                            />
+                        );
+                    },
                     plot: (cell) => (
                         <div className="test-cell">{cell.uniqueId}</div>
                     ),
@@ -527,15 +523,7 @@ Vitest.describe("zooming on a cell's text in the canvas", () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
                     CanvasTestHarness.markdownCell("one", "c2"),
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p2",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p2"),
                 ],
                 cellDrawings: {
                     markdown: (cell) => (
@@ -579,17 +567,7 @@ Vitest.describe("zooming on a cell's text in the canvas", () => {
                 "getBoundingClientRect",
             ).mockReturnValue({ top: 100 } as DOMRect);
             await CanvasTestHarness.mountCanvas({
-                cells: [
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p3",
-                    ),
-                ],
+                cells: [new PlotCell.PlotCell("Bell", [], [], "", false, "p3")],
                 cellDrawings: {
                     plot: (cell) => (
                         <MarkdownEditor.MarkdownEditor
@@ -814,15 +792,7 @@ Vitest.describe("CellZoomController.zoomOnCell", () => {
                 cells: [
                     CanvasTestHarness.markdownCell("one", "c5"),
                     CanvasTestHarness.markdownCell("two", "c6"),
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p5",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p5"),
                 ],
             });
             const manuscript = document.querySelector(

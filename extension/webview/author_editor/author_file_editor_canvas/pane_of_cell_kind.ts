@@ -1,7 +1,7 @@
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 
 export const MANUSCRIPT_PANE = "Manuscript";
 

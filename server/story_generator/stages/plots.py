@@ -3,7 +3,9 @@ from __future__ import annotations
 import re
 import uuid
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import plots_iterator, salient_concepts_iterator
+from authordoc.storydoc import cells
 import cortexgrid
 import cortexgrid_infer
 from server.story_generator import stage
@@ -51,7 +53,7 @@ def _parse_events_table_returned_by_llm(table: str) -> list[tuple[str, str, list
 
 
 def _write_under_their_titles(characters: list[cells.CharacterCell]) -> str:
-    characters_under_their_titles = [f"### {character.title}\n{character.source}" for character in characters]
+    characters_under_their_titles = [f"### {character.title}\n{character.backstory}" for character in characters]
     written = "\n\n".join(characters_under_their_titles) or "None yet."
     return written
 
@@ -87,7 +89,8 @@ async def _with_the_event_told(
     document_with_the_place = document
     if place is None:
         place = cells.PlaceCell(place_name)
-        document_with_the_place = document.with_cells([*document.cells, place])
+        document_with_the_place = document.clone()
+        document_with_the_place.set_cells([*document_with_the_place.cells, place])
     document_with_the_characters, characters = await with_the_characters_named(
         document_with_the_place, names_in_what_happens, f"The event:\n{summary}", model
     )
@@ -101,13 +104,15 @@ async def _with_the_event_told(
         summary=summary,
     )
     generated = [character for character in characters if document_with_the_place.cell_with_id(character.unique_id) is None]
-    tied = [character.with_concepts([concept]) for character in generated]
-    document_with_them_tied = document_with_the_characters
+    tied = [character.clone() for character in generated]
+    document_with_them_tied = document_with_the_characters.clone()
     for character in tied:
-        document_with_them_tied = document_with_them_tied.with_cell(character)
+        character.set_concepts([concept])
+        document_with_them_tied.set_cell(character)
     main_characters = plot.characters(document_with_them_tied)
-    plot_following_them = plot.with_characters([*main_characters, *tied])
-    plot_with_the_event = plot_following_them.with_node(event)
+    plot_with_the_event = plot.clone()
+    plot_with_the_event.set_characters([*main_characters, *tied])
+    plot_with_the_event.set_node(event)
     return document_with_them_tied, plot_with_the_event
 
 
@@ -118,7 +123,9 @@ class LayOutPlotsStep(stage.StageStep):
         self._plots = plots
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        document_with_plots = document.with_cells([*document.cells, *self._plots])
+        plots_laid_out = [plot.clone() for plot in self._plots]
+        document_with_plots = document.clone()
+        document_with_plots.set_cells([*document_with_plots.cells, *plots_laid_out])
         return document_with_plots
 
 
@@ -134,10 +141,10 @@ class PlotEndsStep(stage.StageStep):
         self._model = model
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        plot = document.get_plot_of_node(self._first)
+        plot = plots_iterator.get_plot_of_node(document, self._first)
         main_characters = plot.characters(document)
         main_characters_written = _write_under_their_titles(main_characters)
-        request = f"{self._concept.title}: {self._concept.source}\n\nThe main characters:\n{main_characters_written}"
+        request = f"{self._concept.title}: {self._concept.description}\n\nThe main characters:\n{main_characters_written}"
         messages = [{"role": "system", "content": ENDS_INSTRUCTIONS}, {"role": "user", "content": request}]
         streamed = self._model.complete(messages)
         chunks = [chunk.content async for chunk in streamed]
@@ -149,8 +156,8 @@ class PlotEndsStep(stage.StageStep):
         document_with_both_ends, plot_with_the_ends = await _with_the_event_told(
             document_with_the_start, plot_with_the_start, self._concept, self._last.node_id, end, self._model
         )
-        document_with_the_ends = document_with_both_ends.with_cell(plot_with_the_ends)
-        return document_with_the_ends
+        document_with_both_ends.set_cell(plot_with_the_ends)
+        return document_with_both_ends
 
 
 class InBetweenStep(stage.StageStep):
@@ -165,7 +172,7 @@ class InBetweenStep(stage.StageStep):
         self._model = model
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        plot = document.get_plot_of_node(self._at)
+        plot = plots_iterator.get_plot_of_node(document, self._at)
         event_before = plot.get_node_by_id(self._before.node_id)
         event_after = plot.get_node_by_id(self._after.node_id)
         written_before = _write_event(document, event_before)
@@ -173,7 +180,7 @@ class InBetweenStep(stage.StageStep):
         main_characters = plot.characters(document)
         main_characters_written = _write_under_their_titles(main_characters)
         request = (
-            f"{self._concept.title}: {self._concept.source}\n\n"
+            f"{self._concept.title}: {self._concept.description}\n\n"
             f"The main characters:\n{main_characters_written}\n\n"
             f"The event before:\n{written_before}\n\n"
             f"The event after:\n{written_after}"
@@ -186,7 +193,7 @@ class InBetweenStep(stage.StageStep):
         document_with_the_event, plot_with_the_event = await _with_the_event_told(
             document, plot, self._concept, self._at.node_id, event_written, self._model
         )
-        document_with_the_event = document_with_the_event.with_cell(plot_with_the_event)
+        document_with_the_event.set_cell(plot_with_the_event)
         return document_with_the_event
 
 
@@ -197,7 +204,8 @@ class Plots(stage.Stage):
 
     def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
-        concepts = document.salient_concepts()
+        concepts_of_the_story = salient_concepts_iterator.SalientConceptsIterator(document)
+        concepts = list(concepts_of_the_story)
         plot_length = EVENTS_FOR_EVERY_PLOT * len(concepts)
 
         # Every concept's plot, laid out as a trajectory of placeholder events,
@@ -208,10 +216,10 @@ class Plots(stage.Stage):
         for concept in concepts:
             placeholders = [cells.PlotNode(str(uuid.uuid4()), None) for _ in range(plot_length)]
             edges = [cells.PlotEdge(str(uuid.uuid4()), cause.node_id, effect.node_id) for cause, effect in zip(placeholders, placeholders[1:])]
-            plot_laid_out = cells.PlotCell(concept.title, placeholders, edges, "", False, None, str(uuid.uuid4()))
-            plot_of_the_concept = plot_laid_out.with_concepts([concept])
+            plot = cells.PlotCell(concept.title, placeholders, edges, "", False, str(uuid.uuid4()))
+            plot.set_concepts([concept])
             main_characters = [character for character in characters if concept in character.concepts(document)]
-            plot = plot_of_the_concept.with_characters(main_characters)
+            plot.set_characters(main_characters)
             plots.append(plot)
             trajectories.append((concept, placeholders))
         lay_out_step = LayOutPlotsStep(plots)
@@ -257,6 +265,7 @@ async def with_the_characters_named(
             written = "".join(chunks)
             backstory = written.strip()
             named = cells.CharacterCell(name, backstory)
-            document = document.with_cells([*document.cells, named])
+            document = document.clone()
+            document.set_cells([*document.cells, named])
         characters.append(named)
     return document, characters

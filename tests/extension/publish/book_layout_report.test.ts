@@ -1,10 +1,13 @@
 import * as Vitest from "vitest";
 
 import * as BookLayoutReport from "../../../extension/vscode_runtime/publish/book_layout_report";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as ImageCell from "authordoc/cells/image_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as UnknownCell from "authordoc/cells/unknown_cell";
+import type * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import type * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as UnknownCell from "authordoc/storydoc/cells/unknown_cell";
 
 function report(over: Partial<BookLayoutReport.BookLayoutReport> = {}): BookLayoutReport.BookLayoutReport {
     return {
@@ -33,13 +36,20 @@ Vitest.describe("cellsWithMissingCellsAppended — the document with a blank for
             ["contents", "about"],
         );
         Vitest.expect(withMissingCells[0]).toBe(chapter);
-        Vitest.expect(withMissingCells.map((cell) => cell.kind)).toEqual([
+        const kinds = withMissingCells.map((cell) => {
+            const cellAsWritten = cell.serialize();
+            const kind = Parser.deserializeKind(cellAsWritten);
+            return kind;
+        });
+        Vitest.expect(kinds).toEqual([
             ChapterCell.CHAPTER,
             "contents",
             "about",
         ]);
-        Vitest.expect(withMissingCells[1].source).toBe("");
-        Vitest.expect(withMissingCells[2].source).toBe("");
+        const blankTableOfContents = withMissingCells[1] as TableOfContentsCell.TableOfContentsCell;
+        const blankAbout = withMissingCells[2] as AboutCell.AboutCell;
+        Vitest.expect(blankTableOfContents.tableOfContentsText).toBe("");
+        Vitest.expect(blankAbout.authorsBio).toBe("");
     });
 
     Vitest.it("carries a kind it has never heard of", () => {

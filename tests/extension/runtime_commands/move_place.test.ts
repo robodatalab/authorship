@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as MovePlace from "../../../extension/vscode_runtime/runtime_commands/move_place";
-import type * as PlaceCell from "authordoc/cells/place_cell";
+import type * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: place id="en" title="England" -->
@@ -71,7 +71,7 @@ Vitest.describe("MovePlaceCommand — moves a place within another", () => {
             const place = session.document.cellWithId(
                 placeCellId,
             ) as PlaceCell.PlaceCell;
-            Vitest.expect([cellIds, place._parent]).toEqual([
+            Vitest.expect([cellIds, place.parentId]).toEqual([
                 expectedCellIds,
                 expectedParent,
             ]);

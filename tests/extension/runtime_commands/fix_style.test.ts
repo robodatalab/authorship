@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
 import * as FixStyle from "../../../extension/vscode_runtime/runtime_commands/fix_style";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -80,12 +81,14 @@ Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => 
             Vitest.expect(asked[1].url).toContain(
                 `/fix/style/status?id=${encodeURIComponent(OpenStory.STORY_FILE)}`,
             );
-            Vitest.expect(session.document.cellWithId("c1")?.source).toBe(
-                "She opened the door.",
-            );
-            Vitest.expect(session.document.cellWithId("c2")?.source).toBe(
-                "The bell rang.",
-            );
+            const firstCell = session.document.cellWithId(
+                "c1",
+            ) as MarkdownCell.MarkdownCell;
+            const secondCell = session.document.cellWithId(
+                "c2",
+            ) as MarkdownCell.MarkdownCell;
+            Vitest.expect(firstCell.markdownText).toBe("She opened the door.");
+            Vitest.expect(secondCell.markdownText).toBe("The bell rang.");
         },
     );
 
@@ -105,9 +108,10 @@ Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => 
             const session = OpenStory.openStory(A_STORY_OF_TWO_CHAPTERS);
             await new FixStyle.FixStyleCommand().invoke(session);
 
-            Vitest.expect(session.document.cellWithId("c1")?.source).toBe(
-                "She saw the door.",
-            );
+            const firstCell = session.document.cellWithId(
+                "c1",
+            ) as MarkdownCell.MarkdownCell;
+            Vitest.expect(firstCell.markdownText).toBe("She saw the door.");
             Vitest.expect(Vscode.shownMessages.at(-1)).toBe(
                 "One section was left as you wrote it: “She saw the door.…” — it came back mid-sentence",
             );

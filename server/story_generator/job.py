@@ -24,11 +24,11 @@ class StoryGenerationJob(jobs.Job):
         self.story_generated: str | None = None
 
     async def execute(self) -> None:
-        document = storydoc.Document(self._story, self._path)
+        document = storydoc.Document.deserialize(self._story, self._path)
         steps = self._stage.run(document)
         for step in server.progress.with_progress(steps, self._stage_name):
             document = await step(document)
-        self.story_generated = document.text
+        self.story_generated = document.serialize()
 
     def snapshot(self) -> dict[str, typing.Any]:
         progress = self.progress.reported()

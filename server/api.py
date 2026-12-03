@@ -10,7 +10,8 @@ import pydantic
 
 import cortexgrid
 import cortexgrid_infer
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 from server import jobs, log, models, publishing, story_generator, writing_tools
 
 _log = log.logger(__name__)
@@ -79,7 +80,7 @@ class EpubExportRequest(pydantic.BaseModel):
 
 @app.post("/export/epub")
 def export_epub(request: EpubExportRequest) -> dict[str, typing.Any]:
-    document = storydoc.Document(request.text, pathlib.Path(request.path))
+    document = storydoc.Document.deserialize(request.text, pathlib.Path(request.path))
     found = publishing.tools.can_convert_to_epub(document)
     if not (found.ready_to_export or request.force):
         return {
@@ -141,7 +142,7 @@ class BlurbJob(WritingJob):
 
     async def execute(self) -> None:
         model = self._deployment.client_async()
-        document = storydoc.Document(self._story, self._path)
+        document = storydoc.Document.deserialize(self._story, self._path)
         self.text = await writing_tools.write_blurb(
             model, document, progress=self.reached
         )

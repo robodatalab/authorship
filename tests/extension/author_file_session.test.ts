@@ -1,12 +1,10 @@
 import * as Vitest from "vitest";
 
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as CellRemoved from "authordoc/changes/cell_removed";
-import * as CellSuggestionChanged from "authordoc/changes/cell_suggestion_changed";
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as CellRemoved from "authordoc/diff/changes/cell_removed";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
-import * as Suggestion from "authordoc/suggestion";
 import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "./vscode";
 
@@ -24,7 +22,7 @@ He heard the bell.
 `,
         );
         const diff = new Diff.AuthorDocDiff([
-            CellTextChanged.CellTextChanged.between(
+            CellTextChanged.CellTextChanged.fromTexts(
                 "c2",
                 "He heard the bell.",
                 "He heard the bell twice.",
@@ -52,12 +50,9 @@ He heard the bell twice.
     Vitest.it("changes a cell of a document with suggestions", async () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -65,7 +60,7 @@ He heard the bell.
 `,
         );
         const diff = new Diff.AuthorDocDiff([
-            CellTextChanged.CellTextChanged.between(
+            CellTextChanged.CellTextChanged.fromTexts(
                 "c1",
                 "She saw the door at last.",
                 "She saw the door at last, slowly.",
@@ -79,12 +74,9 @@ He heard the bell.
         const savedText = Vscode.files.get("/stories/the_door.author");
 
         Vitest.expect(savedText).toBe(
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last, slowly" -->
+She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
@@ -108,12 +100,7 @@ He heard the bell.
         const diff = new Diff.AuthorDocDiff([
             new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell.MarkdownCell(
-                    "She saw the door.",
-                    false,
-                    null,
-                    "c1",
-                ),
+                new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             ),
         ]);
 
@@ -134,12 +121,9 @@ He heard the bell.
     Vitest.it("deleting a cell with a suggestion", async () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -152,7 +136,6 @@ He heard the bell.
                 new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
-                    null,
                     "c1",
                 ),
             ),
@@ -197,7 +180,7 @@ He heard the bell.
                 },
             });
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell twice.",
@@ -224,12 +207,9 @@ He heard the bell twice.
         () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -245,7 +225,7 @@ He heard the bell.
                 },
             });
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door at last, slowly.",
@@ -255,12 +235,9 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             Vitest.expect(documentReceived).toBe(
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last, slowly" -->
+She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
@@ -285,12 +262,7 @@ He heard the bell.
         const diff = new Diff.AuthorDocDiff([
             new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell.MarkdownCell(
-                    "She saw the door.",
-                    false,
-                    null,
-                    "c1",
-                ),
+                new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             ),
         ]);
         let documentReceived = "";
@@ -315,12 +287,9 @@ He heard the bell.
     Vitest.it("deleting a cell with a suggestion", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -333,7 +302,6 @@ He heard the bell.
                 new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
-                    null,
                     "c1",
                 ),
             ),
@@ -387,7 +355,7 @@ He heard the bell.
             },
         });
         const diff = new Diff.AuthorDocDiff([
-            CellTextChanged.CellTextChanged.between(
+            CellTextChanged.CellTextChanged.fromTexts(
                 "c2",
                 "He heard the bell.",
                 "He heard the bell twice.",
@@ -407,7 +375,7 @@ She saw the door.
 He heard the bell.
 `,
                 diff: new Diff.AuthorDocDiff([
-                    CellTextChanged.CellTextChanged.between(
+                    CellTextChanged.CellTextChanged.fromTexts(
                         "c2",
                         "He heard the bell.",
                         "He heard the bell twice.",
@@ -420,12 +388,9 @@ He heard the bell.
     Vitest.it("gets the change to a document with suggestions", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -448,7 +413,7 @@ He heard the bell.
             },
         });
         const diff = new Diff.AuthorDocDiff([
-            CellTextChanged.CellTextChanged.between(
+            CellTextChanged.CellTextChanged.fromTexts(
                 "c1",
                 "She saw the door at last.",
                 "She saw the door at last, slowly.",
@@ -459,42 +424,19 @@ He heard the bell.
 
         Vitest.expect(diffsReceived).toEqual([
             {
-                documentBefore: `<!-- cell: markdown id="c1" -->
+                documentBefore: String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
                 diff: new Diff.AuthorDocDiff([
-                    new CellSuggestionChanged.CellSuggestionChanged(
+                    CellTextChanged.CellTextChanged.fromTexts(
                         "c1",
-                        new Suggestion.Suggestion(
-                            "c1",
-                            new Diff.AuthorDocDiff([
-                                new CellTextChanged.CellTextChanged(
-                                    "c1",
-                                    16,
-                                    "",
-                                    " at last",
-                                ),
-                            ]),
-                        ),
-                        new Suggestion.Suggestion(
-                            "c1",
-                            new Diff.AuthorDocDiff([
-                                new CellTextChanged.CellTextChanged(
-                                    "c1",
-                                    16,
-                                    "",
-                                    " at last, slowly",
-                                ),
-                            ]),
-                        ),
+                        "She saw the door at last.",
+                        "She saw the door at last, slowly.",
                     ),
                 ]),
             },
@@ -516,12 +458,7 @@ He heard the bell.
         const diff = new Diff.AuthorDocDiff([
             new CellRemoved.CellRemoved(
                 0,
-                new MarkdownCell.MarkdownCell(
-                    "She saw the door.",
-                    false,
-                    null,
-                    "c1",
-                ),
+                new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             ),
         ]);
         let documentBeforeReceived = "";
@@ -555,7 +492,6 @@ He heard the bell.
                     new MarkdownCell.MarkdownCell(
                         "She saw the door.",
                         false,
-                        [2, 2],
                         "c1",
                     ),
                 ),
@@ -566,12 +502,9 @@ He heard the bell.
     Vitest.it("deleting a cell with a suggestion", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -584,7 +517,6 @@ He heard the bell.
                 new MarkdownCell.MarkdownCell(
                     "She saw the door at last.",
                     false,
-                    null,
                     "c1",
                 ),
             ),
@@ -606,12 +538,9 @@ He heard the bell.
         session.applyDiffFromWebview(diffWithSuggestionsApplied);
 
         Vitest.expect([documentBeforeReceived, diffReceived]).toEqual([
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -621,26 +550,10 @@ He heard the bell.
                 new CellRemoved.CellRemoved(
                     0,
                     new MarkdownCell.MarkdownCell(
-                        "She saw the door.",
+                        "She saw the door at last.",
                         false,
-                        [2, 2],
                         "c1",
                     ),
-                ),
-                new CellSuggestionChanged.CellSuggestionChanged(
-                    "c1",
-                    new Suggestion.Suggestion(
-                        "c1",
-                        new Diff.AuthorDocDiff([
-                            new CellTextChanged.CellTextChanged(
-                                "c1",
-                                16,
-                                "",
-                                " at last",
-                            ),
-                        ]),
-                    ),
-                    undefined,
                 ),
             ]),
         ]);
@@ -662,7 +575,7 @@ He heard the bell.
         );
 
         session.modifyDocument(() => {
-            const anotherDocument = new Storydoc.Document(
+            const anotherDocument = Storydoc.Document.deserialize(
                 `<!-- cell: markdown id="c3" -->
 
 The house was empty.
@@ -686,12 +599,9 @@ The house was empty.
     Vitest.it("replaces the document with suggestions", async () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
-            `<!-- cell: markdown id="c1" -->
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -700,13 +610,10 @@ He heard the bell.
         );
 
         session.modifyDocument(() => {
-            const anotherDocument = new Storydoc.Document(
-                `<!-- cell: markdown id="c3" -->
+            const anotherDocument = Storydoc.Document.deserialize(
+                String.raw`<!-- cell: markdown id="c3" suggestion="<!-- cell: markdown id=\"c3\" --\>\n\nThe house was empty." -->
 
-The house was empty.
-
-<!-- suggestion: id="c3" -->
-<!-- change: text from="19" removed="" written=" and cold" -->
+The house was empty and cold.
 `,
             );
             return anotherDocument;
@@ -717,12 +624,9 @@ The house was empty.
         const savedText = Vscode.files.get("/stories/the_door.author");
 
         Vitest.expect(savedText).toBe(
-            `<!-- cell: markdown id="c3" -->
+            String.raw`<!-- cell: markdown id="c3" suggestion="<!-- cell: markdown id=\"c3\" --\>\n\nThe house was empty." -->
 
-The house was empty.
-
-<!-- suggestion: id="c3" -->
-<!-- change: text from="19" removed="" written=" and cold" -->
+The house was empty and cold.
 `,
         );
     });
@@ -732,12 +636,9 @@ The house was empty.
         async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -756,12 +657,9 @@ He heard the bell.
             const savedText = Vscode.files.get("/stories/the_door.author");
 
             Vitest.expect(savedText).toBe(
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 

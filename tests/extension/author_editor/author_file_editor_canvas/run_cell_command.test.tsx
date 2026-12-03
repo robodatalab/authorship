@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the command that runs a cell", () => {
@@ -10,7 +10,7 @@ Vitest.describe("the command that runs a cell", () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
                     CanvasTestHarness.markdownCell("one"),
-                    new BlurbCell.BlurbCell("", false, null, "b1"),
+                    new BlurbCell.BlurbCell("", false, "b1"),
                 ],
                 cellDrawings: {
                     markdown: () => (

@@ -1,7 +1,7 @@
 import type * as WebviewCommand from "./webview_command";
 import type * as WebviewRenderState from "./webview_render_state";
-import type * as Cell from "authordoc/cells/cell";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Storydoc from "authordoc/storydoc";
 
 export const UPDATE_CELLS = "updateCells";
 
@@ -17,21 +17,23 @@ export class UpdateCellsWebviewCommand
         serialized: Record<string, unknown>,
     ): UpdateCellsWebviewCommand {
         const written = serialized.cells as string[];
-        const cells = written.flatMap((writtenCell) =>
-            Parser.parse(writtenCell),
-        );
+        const cells = written.flatMap((writtenCell) => {
+            const writtenDocument = Storydoc.Document.deserialize(writtenCell);
+            return writtenDocument.cells;
+        });
         const typed = serialized.cellsThePageTyped as string[];
-        const cellsThePageTyped = typed.flatMap((typedCell) =>
-            Parser.parse(typedCell),
-        );
+        const cellsThePageTyped = typed.flatMap((typedCell) => {
+            const typedDocument = Storydoc.Document.deserialize(typedCell);
+            return typedDocument.cells;
+        });
         const command = new UpdateCellsWebviewCommand(cells, cellsThePageTyped);
         return command;
     }
 
     serialize(): Record<string, unknown> {
-        const cells = this.cells.map((cell) => Parser.serialize([cell], []));
+        const cells = this.cells.map((cell) => cell.serialize());
         const cellsThePageTyped = this.cellsThePageTyped.map((cell) =>
-            Parser.serialize([cell], []),
+            cell.serialize(),
         );
         return { type: UPDATE_CELLS, cells, cellsThePageTyped };
     }

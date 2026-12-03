@@ -2,10 +2,10 @@ import * as Vitest from "vitest";
 
 import * as Exporter from "../../../extension/vscode_runtime/markdown/exporter";
 import * as Storydoc from "authordoc/storydoc";
-import * as Cell from "authordoc/cells/cell";
+import * as Cell from "authordoc/storydoc/cell";
 
 function cellsOf(text: string): readonly Cell.Cell[] {
-    return new Storydoc.Document(text).cells;
+    return Storydoc.Document.deserialize(text).cells;
 }
 
 function markdownOf(text: string): string {

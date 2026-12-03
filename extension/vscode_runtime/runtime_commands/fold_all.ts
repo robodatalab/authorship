@@ -19,11 +19,10 @@ export class FoldAllCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {
-            const cellsFolded = story.cells.map((cell) =>
-                cell.withFolded(this.folded),
-            );
-            const storyFolded = story.withCells(cellsFolded);
-            return storyFolded;
+            for (const cell of story.cells) {
+                cell.setFolded(this.folded);
+            }
+            return story;
         });
     }
 }

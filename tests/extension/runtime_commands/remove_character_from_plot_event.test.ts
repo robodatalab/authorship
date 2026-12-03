@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as RemoveCharacterFromPlotEvent from "../../../extension/vscode_runtime/runtime_commands/remove_character_from_plot_event";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
 
 const THE_STORY = `<!-- cell: character id="v1" title="Varn" -->

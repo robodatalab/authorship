@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 
 const STYLE_FIX_STATUS = "/fix/style/status";
 
@@ -28,22 +28,17 @@ function putCorrectedSectionsIn(
 ): void {
     let anySectionChanged = false;
     session.modifyDocument((story) => {
-        const cells = [...story.cells];
         for (const { cellId, source } of corrected) {
-            const cellIndex = cells.findIndex(
-                (cell) => cell.uniqueId === cellId,
-            );
-            if (cellIndex === -1) {
-                continue;
-            }
-            const cell = cells[cellIndex];
-            if (cell.kind === MarkdownCell.MARKDOWN && cell.source !== source) {
-                cells[cellIndex] = cell.withSource(source);
+            const cell = story.cellWithId(cellId);
+            if (
+                cell instanceof MarkdownCell.MarkdownCell &&
+                cell.markdownText !== source
+            ) {
+                cell.setMarkdownText(source);
                 anySectionChanged = true;
             }
         }
-        const storyCorrected = story.withCells(cells);
-        return storyCorrected;
+        return story;
     });
     if (anySectionChanged) {
         session.sendDocument();

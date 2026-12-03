@@ -4,7 +4,8 @@ import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import * as AuthorFileEditorCellReferences from "./AuthorFileEditorCellReferences";
-import * as CharacterCell from "authordoc/cells/character_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as SalientConceptsIterator from "authordoc/iterators/salient_concepts_iterator";
 import type * as Storydoc from "authordoc/storydoc";
 
 const CHARACTER_CONCEPTS_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording =
@@ -35,9 +36,11 @@ export function AuthorFileEditorCharacterCell({
     const conceptIdsSupported = conceptsSupported.map(
         (concept) => concept.uniqueId,
     );
-    const conceptsToChoose = story
-        .salientConcepts()
-        .filter((concept) => !conceptIdsSupported.includes(concept.uniqueId));
+    const conceptsInTheStory =
+        new SalientConceptsIterator.SalientConceptsIterator(story);
+    const conceptsToChoose = [...conceptsInTheStory].filter(
+        (concept) => !conceptIdsSupported.includes(concept.uniqueId),
+    );
     const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Name",
@@ -45,11 +48,10 @@ export function AuthorFileEditorCharacterCell({
             onSaid: (title) => {
                 const renamed = new CharacterCell.CharacterCell(
                     title,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.backstory,
+                    cell.getFolded(),
                     cell.uniqueId,
-                    cell._concepts,
+                    cell.conceptIds,
                 );
                 SendRuntimeCommands.replaceTheCell(
                     sendMessagesToVscode,
@@ -77,7 +79,7 @@ export function AuthorFileEditorCharacterCell({
                     <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.backstory}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         onMarkdownCommitted={(backstory) =>
                             SendRuntimeCommands.sayTheAuthorTypedInTheCell(

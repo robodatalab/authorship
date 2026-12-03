@@ -15,7 +15,7 @@ import cortexgrid_infer
 import parameterized  # type: ignore
 
 from authordoc import storydoc
-import authordoc.cells
+import authordoc.storydoc.cells
 from server import writing_tools
 
 
@@ -29,10 +29,10 @@ async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer
 
 def volume(title: str, chapters: list[tuple[str, list[str]]]) -> storydoc.Document:
     """A book with those chapters, each written in the markdown cells given."""
-    cells = [authordoc.cells.TitlePageCell(title=title)]
+    cells = [authordoc.storydoc.cells.TitlePageCell(title=title)]
     for name, sections in chapters:
-        cells.append(authordoc.cells.ChapterCell(name))
-        cells.extend(authordoc.cells.MarkdownCell(section) for section in sections)
+        cells.append(authordoc.storydoc.cells.ChapterCell(name))
+        cells.extend(authordoc.storydoc.cells.MarkdownCell(section) for section in sections)
     return storydoc.Document.from_cells(cells)
 
 

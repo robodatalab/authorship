@@ -5,7 +5,7 @@ import * as ReactDomClient from "react-dom/client";
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileEditorStoryGraph from "../../../extension/webview/author_editor/AuthorFileEditorStoryGraph";
 import type * as StoryGraphLayout from "../../../extension/webview/author_editor/StoryGraphLayout";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -21,7 +21,7 @@ const THE_STORY = `<!-- cell: character id="v1" title="Varn" -->
 <!-- cell: plot id="p1" title="Love" edges="x1:e1>e2" -->
 
 <ol>
-<li id="e1" timestamp="1" place="h1" characters="v1" words="0-3">Varn asks Lia to walk.</li>
+<li id="e1" timestamp="1" place="h1" characters="v1" words="m1:0-3">Varn asks Lia to walk.</li>
 <li id="e2" timestamp="2" place="h2" characters="v1, d1">Lia stands before the court.</li>
 </ol>
 
@@ -55,7 +55,7 @@ Vitest.describe("the story graph", () => {
         await React.act(async () => {
             ReactDomClient.createRoot(container).render(
                 <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
-                    story={new Storydoc.Document(story)}
+                    story={Storydoc.Document.deserialize(story)}
                     plotEventSelected={plotEventSelected}
                     onEventChosen={(plotNode) => chosen.push(plotNode)}
                 />,
@@ -114,7 +114,7 @@ Vitest.describe("the story graph", () => {
     Vitest.it.each([
         ["the event of the plot whose rail it is on", "Plots", 2, [{ plotId: "p2", nodeId: "f1", storyWordRange: null }]],
         ["the event of the first plot that has it, off the plots' rails", "Characters", 2, [{ plotId: "p1", nodeId: "e2", storyWordRange: null }]],
-        ["the words that tell it, once there are any", "Plots", 0, [{ plotId: "p1", nodeId: "e1", storyWordRange: new StoryWordRange.StoryWordRange(0, 3) }]],
+        ["the words that tell it, once there are any", "Plots", 0, [{ plotId: "p1", nodeId: "e1", storyWordRange: new StoryWordRange.StoryWordRange("m1", 0, 3) }]],
     ])("chooses, once an event is clicked, %s", async (_, view, boxClicked, expected) => {
         await mountTheGraph();
         const tab = [...document.querySelectorAll('[role="tab"]')].find(

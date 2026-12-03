@@ -3,7 +3,7 @@ import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCe
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as RecapCell from "authordoc/cells/recap_cell";
+import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 
 interface AuthorFileEditorRecapCellProps {
     cell: RecapCell.RecapCell;
@@ -28,9 +28,8 @@ export function AuthorFileEditorRecapCell({
             onSaid: (documents) => {
                 const recap = new RecapCell.RecapCell(
                     documents,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.recapText,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
                 SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, recap);
@@ -60,7 +59,7 @@ export function AuthorFileEditorRecapCell({
                     <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.recapText}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         errors={proseErrors}
                         onFixAsked={(proseError) =>

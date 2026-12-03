@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import * as React from "react";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("moving cells by dragging them", () => {
@@ -13,11 +13,11 @@ Vitest.describe("moving cells by dragging them", () => {
     };
 
     const THE_STORY = [
-        new PlaceCell.PlaceCell("Harrowgate", "", false, null, "hg"),
-        new PlaceCell.PlaceCell("England", "", false, null, "en"),
-        new PlaceCell.PlaceCell("Hollowmere", "", false, null, "hv", "en"),
-        new PlaceCell.PlaceCell("The lane", "", false, null, "ln", "hv"),
-        new CharacterCell.CharacterCell("Varn", "", false, null, "v1"),
+        new PlaceCell.PlaceCell("Harrowgate", "", false, "hg"),
+        new PlaceCell.PlaceCell("England", "", false, "en"),
+        new PlaceCell.PlaceCell("Hollowmere", "", false, "hv", "en"),
+        new PlaceCell.PlaceCell("The lane", "", false, "ln", "hv"),
+        new CharacterCell.CharacterCell("Varn", "", false, "v1"),
         CanvasTestHarness.markdownCell("She saw the door.", "m1"),
     ];
 

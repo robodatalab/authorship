@@ -1,27 +1,27 @@
 import * as Vitest from "vitest";
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as PartCell from "authordoc/cells/part_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("folding a part or a chapter", () => {
     function story(folded: Record<string, boolean>): Cell.Cell[] {
         return [
-            new PartCell.PartCell("", "", folded.p1 ?? false, null, "p1"),
-            new ChapterCell.ChapterCell("", "", folded.c1 ?? false, null, "c1"),
-            new MarkdownCell.MarkdownCell("one", false, null, "m1"),
-            new ChapterCell.ChapterCell("", "", folded.c2 ?? false, null, "c2"),
-            new MarkdownCell.MarkdownCell("two", false, null, "m2"),
-            new PartCell.PartCell("", "", folded.p2 ?? false, null, "p2"),
-            new MarkdownCell.MarkdownCell("three", false, null, "m3"),
+            new PartCell.PartCell("", "", folded.p1 ?? false, "p1"),
+            new ChapterCell.ChapterCell("", "", folded.c1 ?? false, "c1"),
+            new MarkdownCell.MarkdownCell("one", false, "m1"),
+            new ChapterCell.ChapterCell("", "", folded.c2 ?? false, "c2"),
+            new MarkdownCell.MarkdownCell("two", false, "m2"),
+            new PartCell.PartCell("", "", folded.p2 ?? false, "p2"),
+            new MarkdownCell.MarkdownCell("three", false, "m3"),
         ];
     }
 
     const CELL_KINDS: CanvasTestHarness.CellDrawings = {
-        part: (cell) => <div className="test-cell">{cell.source}</div>,
-        chapter: (cell) => <div className="test-cell">{cell.source}</div>,
-        markdown: (cell) => <div className="test-cell">{cell.source}</div>,
+        part: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
+        chapter: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
+        markdown: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
     };
 
     async function cellsDrawn(

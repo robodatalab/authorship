@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 
 interface AuthorFileEditorBlurbCellProps {
     cell: BlurbCell.BlurbCell;
@@ -36,7 +36,7 @@ export function AuthorFileEditorBlurbCell({
                 <MarkdownEditor.MarkdownEditor
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
-                    markdown={cell.source}
+                    markdown={cell.blurbText}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     errors={proseErrors}
                     onFixAsked={(proseError) =>

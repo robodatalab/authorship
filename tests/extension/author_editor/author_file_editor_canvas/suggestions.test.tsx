@@ -3,39 +3,22 @@ import { vi } from "vitest";
 import * as React from "react";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
 import * as CellZoomController from "../../../../extension/webview/controllers/cell_zoom_controller";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
-import * as Diff from "authordoc/diff";
-import * as Suggestion from "authordoc/suggestion";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe(
     "the suggestions on the cells, left for the author to review",
     () => {
-        const ONE_CHANGED = new Suggestion.Suggestion(
-            "one",
-            new Diff.AuthorDocDiff([
-                new CellTextChanged.CellTextChanged("one", 3, "", ", changed"),
-            ]),
-        );
-        const TWO_CHANGED = new Suggestion.Suggestion(
-            "two",
-            new Diff.AuthorDocDiff([
-                new CellTextChanged.CellTextChanged("two", 3, "", ", changed"),
-            ]),
-        );
-
         Vitest.afterEach(() => vi.restoreAllMocks());
 
         Vitest.it(
             "draws every suggested cell as it is given, in a frame with buttons to accept and reject it in its footer",
             async () => {
+                const one = CanvasTestHarness.markdownCell("one");
+                one.startSuggestion();
+                one.setMarkdownText("one, changed");
                 await CanvasTestHarness.mountCanvas({
-                    cells: [
-                        CanvasTestHarness.markdownCell("one, changed", "one"),
-                        CanvasTestHarness.markdownCell("two"),
-                    ],
-                    suggestions: [ONE_CHANGED],
+                    cells: [one, CanvasTestHarness.markdownCell("two")],
                 });
 
                 const drawn = [
@@ -81,10 +64,10 @@ Vitest.describe(
         ])(
             "%s a suggestion answers for its cell",
             async (_, label, verdict) => {
-                await CanvasTestHarness.mountCanvas({
-                    cells: [CanvasTestHarness.markdownCell("one")],
-                    suggestions: [ONE_CHANGED],
-                });
+                const one = CanvasTestHarness.markdownCell("one");
+                one.startSuggestion();
+                one.setMarkdownText("one, changed");
+                await CanvasTestHarness.mountCanvas({ cells: [one] });
                 const button = document.querySelector(
                     `[data-suggestion-id="one"] [aria-label="${label}"]`,
                 ) as HTMLButtonElement;
@@ -110,48 +93,28 @@ Vitest.describe(
                 const zoomOnCell = vi
                     .spyOn(CellZoomController.CellZoomController, "zoomOnCell")
                     .mockImplementation(() => undefined);
-                const marsDescribed = new CellTextChanged.CellTextChanged(
+                const mars = new PlaceCell.PlaceCell("mars", "", false, "m");
+                mars.startSuggestion();
+                mars.setDescription("red");
+                const earth = new PlaceCell.PlaceCell("earth", "", false, "e");
+                earth.startSuggestion();
+                earth.setDescription("blue");
+                const hellasBasin = new PlaceCell.PlaceCell(
+                    "Hellas Basin",
+                    "",
+                    false,
+                    "h",
                     "m",
-                    0,
-                    "",
-                    "red",
                 );
-                const earthDescribed = new CellTextChanged.CellTextChanged(
-                    "e",
-                    0,
-                    "",
-                    "blue",
-                );
-                const hellasBasinDescribed =
-                    new CellTextChanged.CellTextChanged("h", 0, "", "dusty");
-                const marsDiff = new Diff.AuthorDocDiff([marsDescribed]);
-                const earthDiff = new Diff.AuthorDocDiff([earthDescribed]);
-                const hellasBasinDiff = new Diff.AuthorDocDiff([
-                    hellasBasinDescribed,
-                ]);
+                hellasBasin.startSuggestion();
+                hellasBasin.setDescription("dusty");
                 await CanvasTestHarness.mountCanvas({
-                    cells: [
-                        new PlaceCell.PlaceCell("mars", "", false, null, "m"),
-                        new PlaceCell.PlaceCell("earth", "", false, null, "e"),
-                        new PlaceCell.PlaceCell(
-                            "Hellas Basin",
-                            "",
-                            false,
-                            null,
-                            "h",
-                            "m",
-                        ),
-                    ],
+                    cells: [mars, earth, hellasBasin],
                     cellDrawings: {
                         place: () => (
                             <AuthorFileEditorCell.AuthorFileEditorCell />
                         ),
                     },
-                    suggestions: [
-                        new Suggestion.Suggestion("m", marsDiff),
-                        new Suggestion.Suggestion("e", earthDiff),
-                        new Suggestion.Suggestion("h", hellasBasinDiff),
-                    ],
                 });
                 const button = document.querySelector(
                     `.author-file-editor-main-menu [aria-label="${label}"]`,
@@ -169,13 +132,13 @@ Vitest.describe(
         );
 
         Vitest.it("counts the suggestions in the main menu", async () => {
-            await CanvasTestHarness.mountCanvas({
-                cells: [
-                    CanvasTestHarness.markdownCell("one"),
-                    CanvasTestHarness.markdownCell("two"),
-                ],
-                suggestions: [ONE_CHANGED, TWO_CHANGED],
-            });
+            const one = CanvasTestHarness.markdownCell("one");
+            one.startSuggestion();
+            one.setMarkdownText("one, changed");
+            const two = CanvasTestHarness.markdownCell("two");
+            two.startSuggestion();
+            two.setMarkdownText("two, changed");
+            await CanvasTestHarness.mountCanvas({ cells: [one, two] });
 
             const counted = document.querySelector(
                 ".author-file-editor-main-menu .author-file-editor-suggestion-navigator-count",

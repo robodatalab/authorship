@@ -2,7 +2,9 @@ import unittest
 import collections.abc
 from unittest import mock
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import plots_iterator
+from authordoc.storydoc import cells
 import cortexgrid_infer
 import parameterized
 from server.story_generator import stages
@@ -103,7 +105,6 @@ class MeshRunTest(unittest.IsolatedAsyncioTestCase):
             [],
             "",
             False,
-            None,
             "plot-1",
         )
         second_plot = cells.PlotCell(
@@ -117,11 +118,10 @@ class MeshRunTest(unittest.IsolatedAsyncioTestCase):
             [],
             "",
             False,
-            None,
             "plot-2",
         )
-        house_1 = cells.PlaceCell("earth, house 1", "", False, None, "h1")
-        house_2 = cells.PlaceCell("earth, house 2", "", False, None, "h2")
+        house_1 = cells.PlaceCell("earth, house 1", "", False, "h1")
+        house_2 = cells.PlaceCell("earth, house 2", "", False, "h2")
         self.document = storydoc.Document.from_cells([house_1, house_2, first_plot, second_plot])
         model = mock.Mock()
         deployment = mock.Mock()
@@ -166,11 +166,11 @@ class MeshRunTest(unittest.IsolatedAsyncioTestCase):
 
 class MeshStepCharacters(unittest.IsolatedAsyncioTestCase):
     async def test_the_events_that_meet_take_part_with_the_characters_of_both(self):
-        varn = cells.CharacterCell("Varn", "", False, None, "v1")
-        dax = cells.CharacterCell("Dax", "", False, None, "x1")
-        lia = cells.CharacterCell("Lia", "", False, None, "d1")
-        first_plot = cells.PlotCell("plot 1", [cells.PlotNode("p1e1", None, "1", "", ["v1", "d1"], "Varn hides the water.")], [], "", False, None, "plot-1")
-        second_plot = cells.PlotCell("plot 2", [cells.PlotNode("p2e1", None, "1", "", ["x1", "v1"], "Dax searches the base.")], [], "", False, None, "plot-2")
+        varn = cells.CharacterCell("Varn", "", False, "v1")
+        dax = cells.CharacterCell("Dax", "", False, "x1")
+        lia = cells.CharacterCell("Lia", "", False, "d1")
+        first_plot = cells.PlotCell("plot 1", [cells.PlotNode("p1e1", None, "1", "", ["v1", "d1"], "Varn hides the water.")], [], "", False, "plot-1")
+        second_plot = cells.PlotCell("plot 2", [cells.PlotNode("p2e1", None, "1", "", ["x1", "v1"], "Dax searches the base.")], [], "", False, "plot-2")
         document = storydoc.Document.from_cells([varn, dax, lia, first_plot, second_plot])
         model = mock.Mock()
         deployment = mock.Mock()
@@ -180,7 +180,7 @@ class MeshStepCharacters(unittest.IsolatedAsyncioTestCase):
 
         meshed = await meeting(document)
 
-        first, second = meshed.plots()
+        first, second = plots_iterator.PlotsIterator(meshed)
         self.assertEqual(
             (first.nodes[0].characters(meshed), second.nodes[0].characters(meshed)),
             ([varn, lia, dax], [varn, lia, dax]),

@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as Parser from "authordoc/parser";
+import * as Storydoc from "authordoc/storydoc";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REPLACE_CELL = "replaceCell";
@@ -16,10 +16,11 @@ export class ReplaceCellCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
-        const [cellReplacing] = Parser.parse(this.cell);
+        const cellDocument = Storydoc.Document.deserialize(this.cell);
+        const [cellReplacing] = cellDocument.cells;
         session.modifyDocument((story) => {
-            const storyChanged = story.withCell(cellReplacing);
-            return storyChanged;
+            story.setCell(cellReplacing);
+            return story;
         });
     }
 }

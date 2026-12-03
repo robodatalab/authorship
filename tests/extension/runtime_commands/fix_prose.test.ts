@@ -1,6 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as FixProse from "../../../extension/vscode_runtime/runtime_commands/fix_prose";
+import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as OpenStory from "./open_story";
 
 Vitest.describe("FixProseCommand — fixes one prose error", () => {
@@ -19,9 +20,8 @@ Vitest.describe("FixProseCommand — fixes one prose error", () => {
                 reasonForError: "It reports.",
                 correctVersion: "opened",
             }).invoke(session);
-            Vitest.expect(session.document.cells[1].source).toBe(
-                "She opened the door.",
-            );
+            const cell = session.document.cells[1] as MarkdownCell.MarkdownCell;
+            Vitest.expect(cell.markdownText).toBe("She opened the door.");
         },
     );
 
@@ -40,9 +40,8 @@ Vitest.describe("FixProseCommand — fixes one prose error", () => {
                 reasonForError: "Every sentence opens the same way.",
                 correctVersion: "",
             }).invoke(session);
-            Vitest.expect(session.document.cells[1].source).toBe(
-                "She saw the door.",
-            );
+            const cell = session.document.cells[1] as MarkdownCell.MarkdownCell;
+            Vitest.expect(cell.markdownText).toBe("She saw the door.");
         },
     );
 });

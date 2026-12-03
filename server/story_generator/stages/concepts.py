@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import re
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import salient_concepts_iterator
+from authordoc.storydoc import cells
 import cortexgrid
 import cortexgrid_infer
 from server.story_generator import stage
@@ -37,8 +39,8 @@ class DescribeConceptsStep(stage.StageStep):
         self._model = model
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        concepts = document.salient_concepts()
-        concepts_under_their_titles = [f"### {concept.title}\n{concept.source}" for concept in concepts]
+        concepts = salient_concepts_iterator.SalientConceptsIterator(document)
+        concepts_under_their_titles = [f"### {concept.title}\n{concept.description}" for concept in concepts]
         chosen = "\n\n".join(concepts_under_their_titles) or "None yet."
         request = f"The author's concepts:\n{chosen}"
         messages = [{"role": "system", "content": DESCRIPTION_INSTRUCTIONS}, {"role": "user", "content": request}]
@@ -51,13 +53,14 @@ class DescribeConceptsStep(stage.StageStep):
         # concept the author did not choose is not added.
         read = _read_concepts(concepts_written)
         description_of_title = dict(read)
-        described = []
-        for concept in document.salient_concepts():
-            description = description_of_title.get(concept.title, concept.source)
-            concept_described = concept.with_source(description)
-            described.append(concept_described)
-        others = [cell for cell in document.cells if not isinstance(cell, cells.SalientConceptCell)]
-        with_the_concepts_described = document.with_cells([*described, *others])
+        with_the_concepts_described = document.clone()
+        concepts_to_describe = salient_concepts_iterator.SalientConceptsIterator(with_the_concepts_described)
+        described = list(concepts_to_describe)
+        for concept in described:
+            description = description_of_title.get(concept.title, concept.description)
+            concept.set_description(description)
+        others = [cell for cell in with_the_concepts_described.cells if not isinstance(cell, cells.SalientConceptCell)]
+        with_the_concepts_described.set_cells([*described, *others])
         return with_the_concepts_described
 
 

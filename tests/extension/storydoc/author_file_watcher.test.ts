@@ -2,8 +2,9 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
-import type * as Cell from "authordoc/cells/cell";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as Storydoc from "authordoc/storydoc";
 import * as Vscode from "../vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
@@ -47,9 +48,11 @@ async function openEditor(text: string): Promise<OpenEditor> {
             }) => {
                 if (message.type === "setAllCells" && message.cells) {
                     documentsSentToThePage.push(message.cells);
-                    cellsOnThePage = message.cells.flatMap((written) =>
-                        Parser.parse(written),
-                    );
+                    cellsOnThePage = message.cells.flatMap((written) => {
+                        const documentWritten =
+                            Storydoc.Document.deserialize(written);
+                        return documentWritten.cells;
+                    });
                 } else if (
                     message.type === "updateCells" &&
                     message.cells &&
@@ -60,9 +63,11 @@ async function openEditor(text: string): Promise<OpenEditor> {
                         ...message.cellsThePageTyped,
                     ];
                     documentsSentToThePage.push(changed);
-                    const cellsChanged = changed.flatMap((written) =>
-                        Parser.parse(written),
-                    );
+                    const cellsChanged = changed.flatMap((written) => {
+                        const documentWritten =
+                            Storydoc.Document.deserialize(written);
+                        return documentWritten.cells;
+                    });
                     cellsOnThePage = cellsOnThePage.map(
                         (drawing) =>
                             cellsChanged.find(
@@ -98,7 +103,12 @@ async function openEditor(text: string): Promise<OpenEditor> {
             await Vscode.watchersOnTheFiles[0].theFileChanged();
             await new Promise((settled) => setTimeout(settled, 0));
         },
-        theCellsOnThePage: () => cellsOnThePage.map((cell) => cell.source),
+        theCellsOnThePage: () =>
+            cellsOnThePage.map((cell) => {
+                const cellAsWritten = cell.serialize();
+                const cellText = Parser.deserializeSource(cellAsWritten);
+                return cellText;
+            }),
         save: () => provider.saveCustomDocument(session),
         documentsSentToThePage: () => documentsSentToThePage.length,
     };

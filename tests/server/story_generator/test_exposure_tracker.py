@@ -1,15 +1,16 @@
 import unittest
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 import parameterized
 from server.story_generator.stages import validity
 
 
 class ExposureTrackerGetExposure(unittest.TestCase):
     def setUp(self) -> None:
-        self.motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        self.war = cells.SalientConceptCell("War", [], "A war.", False, None, "k2")
-        varn_begun = cells.PlotCell(
+        self.motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
+        self.war = cells.SalientConceptCell("War", [], "A war.", False, "k2")
+        varn = cells.PlotCell(
             "Motherhood",
             [
                 cells.PlotNode("e1", None, "1", "b1", [], "Dax takes the water from Varn and her son."),
@@ -20,10 +21,9 @@ class ExposureTrackerGetExposure(unittest.TestCase):
             [],
             "",
             False,
-            None,
             "p1",
         )
-        varn = varn_begun.with_concepts([self.motherhood])
+        varn.set_concepts([self.motherhood])
         self.document = storydoc.Document.from_cells([self.motherhood, self.war, varn])
 
     @parameterized.parameterized.expand(

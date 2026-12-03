@@ -9,7 +9,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import type * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 
 vi.mock(
@@ -40,12 +40,12 @@ const THE_DOOR = `<!-- cell: salient-concept id="k1" title="The door" -->
 She finds the door.
 `;
 
-const THE_DOOR_ON_BOTH_PASSAGES = `<!-- cell: salient-concept id="k1" title="The door" words="r1:2-3, r2:6-7" -->
+const THE_DOOR_ON_BOTH_PASSAGES = `<!-- cell: salient-concept id="k1" title="The door" words="r1:c2:8-17, r2:c3:9-18" -->
 
 She finds the door.
 `;
 
-const THE_DOOR_ON_ITS_PASSAGE = `<!-- cell: salient-concept id="k1" title="The door" words="r1:2-3" -->
+const THE_DOOR_ON_ITS_PASSAGE = `<!-- cell: salient-concept id="k1" title="The door" words="r1:c2:8-17" -->
 
 She finds the door.
 `;
@@ -69,7 +69,7 @@ Vitest.describe("a salient concept cell", () => {
         const container = document.createElement("div");
         document.body.append(container);
         root = ReactDomClient.createRoot(container);
-        const story = new Storydoc.Document(options.story);
+        const story = Storydoc.Document.deserialize(options.story);
         await React.act(async () => {
             root.render(
                 <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider
@@ -181,7 +181,7 @@ Vitest.describe("a salient concept cell", () => {
         await mountSalientConcepts({
             story: [
                 THE_STORY,
-                '<!-- cell: salient-concept id="k1" title="The door" words="r1:2-3, r2:2-3" -->\n',
+                '<!-- cell: salient-concept id="k1" title="The door" words="r1:c2:8-17, r2:c2:8-17" -->\n',
             ].join("\n"),
             isShownInTheManuscript: true,
                 referenceIdSelected: null,
@@ -233,12 +233,12 @@ Vitest.describe("a salient concept cell", () => {
     Vitest.it.each([
         {
             concept: "once a reference above it is taken out",
-            words: "r2:6-7",
+            words: "r2:c3:9-18",
             referencesMarked: ["true"],
         },
         {
             concept: "once the reference selected is taken out",
-            words: "r1:2-3",
+            words: "r1:c2:8-17",
             referencesMarked: ["false"],
         },
     ])(

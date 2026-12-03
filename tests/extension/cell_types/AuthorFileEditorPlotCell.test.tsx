@@ -9,7 +9,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 
 vi.mock(
@@ -40,17 +40,17 @@ const THE_DOOR = `<!-- cell: plot id="p1" title="The door" -->
 She finds the door.
 `;
 
-const THE_DOOR_ON_BOTH_PASSAGES = `<!-- cell: plot id="p1" title="The door" nodes="n1:2-3, n2:6-7" -->
+const THE_DOOR_ON_BOTH_PASSAGES = `<!-- cell: plot id="p1" title="The door" nodes="n1:c2:8-17, n2:c3:9-18" -->
 
 She finds the door.
 `;
 
-const THE_DOOR_LEADING_TO_THE_BELL = `<!-- cell: plot id="p1" title="The door" nodes="n1:2-3, n2:6-7" edges="e1:n1>n2" -->
+const THE_DOOR_LEADING_TO_THE_BELL = `<!-- cell: plot id="p1" title="The door" nodes="n1:c2:8-17, n2:c3:9-18" edges="e1:n1>n2" -->
 
 She finds the door.
 `;
 
-const THE_DOOR_ON_ITS_PASSAGE = `<!-- cell: plot id="p1" title="The door" nodes="n1:2-3" -->
+const THE_DOOR_ON_ITS_PASSAGE = `<!-- cell: plot id="p1" title="The door" nodes="n1:c2:8-17" -->
 
 She finds the door.
 `;
@@ -66,7 +66,7 @@ const THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT = `<!-- cell: place id="h1" titl
 <!-- cell: plot id="p1" title="The door" edges="x1:e1>e2" -->
 
 <ol title="She finds the door.">
-<li id="e1" timestamp="1.1" place="h1" characters="v1" words="2-3">She finds the door.</li>
+<li id="e1" timestamp="1.1" place="h1" characters="v1" words="c2:8-17">She finds the door.</li>
 <li id="e2" timestamp="1.2" place="h1">She opens the door.</li>
 </ol>
 `;
@@ -112,7 +112,7 @@ Vitest.describe("a plot cell", () => {
         const container = document.createElement("div");
         document.body.append(container);
         root = ReactDomClient.createRoot(container);
-        const story = new Storydoc.Document(options.story);
+        const story = Storydoc.Document.deserialize(options.story);
         await React.act(async () => {
             root.render(
                 <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider
@@ -448,7 +448,7 @@ Vitest.describe("a plot cell", () => {
         await mountPlots({
             story: [
                 THE_STORY,
-                '<!-- cell: plot id="p1" title="The door" nodes="n1:2-3, n2:2-3" -->\n\nShe finds the door.\n',
+                '<!-- cell: plot id="p1" title="The door" nodes="n1:c2:8-17, n2:c2:8-17" -->\n\nShe finds the door.\n',
             ].join("\n"),
             isShownInTheManuscript: true,
                 eventIdSelected: null,
@@ -500,12 +500,12 @@ Vitest.describe("a plot cell", () => {
     Vitest.it.each([
         {
             trajectory: "once a node above it is taken out",
-            nodes: "n2:6-7",
+            nodes: "n2:c3:9-18",
             nodesMarked: [true],
         },
         {
             trajectory: "once the node selected is taken out",
-            nodes: "n1:2-3",
+            nodes: "n1:c2:8-17",
             nodesMarked: [false],
         },
     ])(

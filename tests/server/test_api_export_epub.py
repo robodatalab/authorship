@@ -6,7 +6,8 @@ import zipfile
 import fastapi.testclient
 
 from server import api
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 
 class ExportEpub(unittest.TestCase):
@@ -32,10 +33,10 @@ class ExportEpub(unittest.TestCase):
                 cells.ImageCell("art.png"),
                 cells.TitlePageCell(title="Book", subtitle="A Story", author="A. Writer", publisher="A Press", date="2026-09-02"),
                 cells.TableOfContentsCell(),
-                cells.BlurbCell(source="A lantern, and a stair."),
+                cells.BlurbCell(blurb_text="A lantern, and a stair."),
                 cells.ChapterCell("One"),
                 cells.MarkdownCell("prose"),
-                cells.AboutCell(source="I live by the sea."),
+                cells.AboutCell(authors_bio="I live by the sea."),
             ],
             self.document,
         ).save()

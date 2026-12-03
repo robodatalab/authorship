@@ -3,10 +3,10 @@ from __future__ import annotations
 import dataclasses
 
 from authordoc import storydoc
-import authordoc.cells
+from authordoc.storydoc import parser
 
-OPENING = (authordoc.cells.TITLE_PAGE, authordoc.cells.TABLE_OF_CONTENTS, authordoc.cells.BLURB)
-CLOSING = (authordoc.cells.ABOUT,)
+OPENING = (storydoc.cells.TITLE_PAGE, storydoc.cells.TABLE_OF_CONTENTS, storydoc.cells.BLURB)
+CLOSING = (storydoc.cells.ABOUT,)
 REQUIRED = OPENING + CLOSING
 
 TITLE_PAGE_FIELDS = ("title", "subtitle", "author", "publisher", "date")
@@ -16,12 +16,14 @@ UNNAMED = ("Untitled", "Anonymous")
 TEXT = "text"
 
 
-def find_required_cell_indexes(document_cells: list[authordoc.cells.Cell]) -> dict[str, int]:
+def find_required_cell_indexes(document_cells: list[storydoc.Cell]) -> dict[str, int]:
     """Where each required section is, by kind."""
     found: dict[str, int] = {}
     for at, cell in enumerate(document_cells):
-        if cell.kind in REQUIRED and cell.kind not in found:
-            found[cell.kind] = at
+        cell_text = cell.serialize()
+        kind = parser.deserialize_kind(cell_text)
+        if kind in REQUIRED and kind not in found:
+            found[kind] = at
     return found
 
 
@@ -33,14 +35,14 @@ class MissingContent:
     needs: list[str]
 
 
-def _check_missing_content(cells: list[authordoc.cells.Cell]) -> list[MissingContent]:
+def _check_missing_content(cells: list[storydoc.Cell]) -> list[MissingContent]:
     """Which of the four have nothing in them yet."""
 
-    def check_cell(kind: str, cell: authordoc.cells.Cell) -> list[str]:
-        if kind == authordoc.cells.TABLE_OF_CONTENTS:
+    def check_cell(kind: str, cell: storydoc.Cell) -> list[str]:
+        if kind == storydoc.cells.TABLE_OF_CONTENTS:
             # Built from the chapters whatever the cell holds, so never a gap.
             return []
-        if kind == authordoc.cells.TITLE_PAGE:
+        if kind == storydoc.cells.TITLE_PAGE:
             said = {
                 "title": "" if cell.title in UNNAMED else cell.title,  # type: ignore[attr-defined]
                 "subtitle": cell.subtitle,  # type: ignore[attr-defined]
@@ -50,12 +52,12 @@ def _check_missing_content(cells: list[authordoc.cells.Cell]) -> list[MissingCon
                 "version": cell.version,  # type: ignore[attr-defined]
             }
             return [name for name in TITLE_PAGE_FIELDS if not said[name].strip()]
-        if kind == authordoc.cells.BLURB:
-            return [] if cell.source.strip() else [TEXT]
-        if kind == authordoc.cells.ABOUT:
+        if kind == storydoc.cells.BLURB:
+            return [] if isinstance(cell, storydoc.cells.BlurbCell) and cell.blurb_text.strip() else [TEXT]
+        if kind == storydoc.cells.ABOUT:
             # Every field on it is optional, so somewhere to send the reader is as
             # good as a page about them — but a page with neither is not printed.
-            return [] if isinstance(cell, authordoc.cells.AboutCell) and (cell.kdp or cell.website or cell.substack or cell.source.strip()) else [TEXT]
+            return [] if isinstance(cell, storydoc.cells.AboutCell) and (cell.kdp or cell.website or cell.substack or cell.authors_bio.strip()) else [TEXT]
         return []
 
     found = find_required_cell_indexes(cells)

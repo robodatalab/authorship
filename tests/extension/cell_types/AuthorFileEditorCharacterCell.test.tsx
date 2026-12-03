@@ -7,7 +7,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as CharacterCell from "authordoc/cells/character_cell";
+import type * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -46,7 +46,7 @@ Vitest.describe("a character cell", () => {
         const container = document.createElement("div");
         document.body.append(container);
         root = ReactDomClient.createRoot(container);
-        const story = new Storydoc.Document(written);
+        const story = Storydoc.Document.deserialize(written);
         await React.act(async () => {
             root.render(
                 <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>

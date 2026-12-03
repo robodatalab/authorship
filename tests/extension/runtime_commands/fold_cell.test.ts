@@ -11,12 +11,12 @@ Vitest.describe("FoldCellCommand — folds a cell", () => {
             FoldCell.FoldCellCommand.deserializeFoldCell({
                 cellId: "c2",
             }).invoke(session);
-            Vitest.expect(session.document.cells[1].folded).toBe(true);
+            Vitest.expect(session.document.cells[1].getFolded()).toBe(true);
 
             FoldCell.FoldCellCommand.deserializeUnfoldCell({
                 cellId: "c2",
             }).invoke(session);
-            Vitest.expect(session.document.cells[1].folded).toBe(false);
+            Vitest.expect(session.document.cells[1].getFolded()).toBe(false);
         },
     );
 

@@ -71,10 +71,10 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
         if (answer !== "Fix") {
             return;
         }
-        const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(session.document.cells, report.missing_cells);
         session.modifyDocument((story) => {
-            const storyWithMissingCells = story.withCells(withMissingCells);
-            return storyWithMissingCells;
+            const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(story.cells, report.missing_cells);
+            story.setCells(withMissingCells);
+            return story;
         });
         void vscode.window.showInformationMessage(
             BookLayoutReport.saidAfterLayingOut(fileName, report),

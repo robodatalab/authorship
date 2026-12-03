@@ -32,9 +32,8 @@ export class FoldCellCommand implements RuntimeCommand.RuntimeCommand {
             if (!cell) {
                 return story;
             }
-            const cellRewritten = cell.withFolded(this.folded);
-            const storyChanged = story.withCell(cellRewritten);
-            return storyChanged;
+            cell.setFolded(this.folded);
+            return story;
         });
     }
 }

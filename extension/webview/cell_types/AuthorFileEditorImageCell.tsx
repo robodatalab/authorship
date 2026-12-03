@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as ImageCell from "authordoc/cells/image_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
 import "./ImageCell.css";
 
 interface AuthorFileEditorImageCellProps {
@@ -23,9 +23,8 @@ export function AuthorFileEditorImageCell({
                 const image = new ImageCell.ImageCell(
                     src,
                     cell.fullPage,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.imageText,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
                 SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, image);
@@ -41,9 +40,8 @@ export function AuthorFileEditorImageCell({
                     const image = new ImageCell.ImageCell(
                         cell.src,
                         fullPage,
-                        cell.source,
-                        cell.folded,
-                        cell.at,
+                        cell.imageText,
+                        cell.getFolded(),
                         cell.uniqueId,
                     );
                     SendRuntimeCommands.replaceTheCell(

@@ -3,10 +3,13 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-import type * as CharacterRangeSynchronizer from "authordoc/synchronizers/character_range_synchronizer";
 
-export interface ProseCheckError
-    extends CharacterRangeSynchronizer.SynchronizedRepresentation {
+export interface ProseCheckError {
+    cellId: string;
+    startCharacterOffsetInCell: number;
+    endCharacterOffsetInCell: number;
+    wordsInTheCell: string;
+    isVisible: boolean;
     ruleThatFoundTheError: string;
     isAnErrorOf: "style" | "grammar";
     reasonForError: string;

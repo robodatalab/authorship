@@ -9,7 +9,8 @@ import cortexgrid_infer
 import fastapi.testclient
 
 from server import api, jobs
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 
 DEFAULT_REPLY = (

@@ -12,7 +12,8 @@ import cortexgrid_infer
 
 from server import jobs
 from authordoc.iterators import prose_cells_iterator
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 _FENCED = re.compile(r"\A\s*```[a-zA-Z]*\n(?P<body>.*)\n```\s*\Z", re.DOTALL)
 THINKING_HEADROOM = 8192
@@ -44,7 +45,7 @@ async def fix_style(
     revised: collections.abc.Callable[[str, str], None] = lambda cell_id, source: None,
     left_alone: collections.abc.Callable[[str, str], None] = lambda opening, why: None,
 ) -> None:
-    sections = [cell for cell in prose_cells_iterator.ProseCellsIterator(document) if cell.source.strip()]
+    sections = [cell for cell in prose_cells_iterator.ProseCellsIterator(document) if cell.markdown_text.strip()]
     if not sections:
         raise ValueError("There is no prose there to correct.")
 
@@ -53,15 +54,15 @@ async def fix_style(
     for fixed, section in enumerate(sections, start=1):
         fix, why = await _corrected(model, corrected, section)
         if why:
-            left_alone(_opening(section.source), why)
-        corrected.append(section.source if fix is None else fix)
-        if fix is not None and fix != section.source:
+            left_alone(_opening(section.markdown_text), why)
+        corrected.append(section.markdown_text if fix is None else fix)
+        if fix is not None and fix != section.markdown_text:
             revised(section.unique_id, fix)
         progress(fixed, len(sections))
 
 
 async def _corrected(
-    model: cortexgrid_infer.CompletingModel, corrected: list[str], section: cells.Cell
+    model: cortexgrid_infer.CompletingModel, corrected: list[str], section: cells.MarkdownCell
 ) -> tuple[str | None, str]:
     answer = "".join(
         [
@@ -69,15 +70,15 @@ async def _corrected(
             async for chunk in model.complete(
                 [
                     {"role": "system", "content": STYLE_INSTRUCTION},
-                    {"role": "user", "content": _reading(corrected, section.source)},
+                    {"role": "user", "content": _reading(corrected, section.markdown_text)},
                 ],
-                max_new_tokens=len(section.source) + THINKING_HEADROOM,
+                max_new_tokens=len(section.markdown_text) + THINKING_HEADROOM,
                 temperature=0.0,
             )
         ]
     )
     fix = _unfenced(answer).strip("\n")
-    wrong = _unfinished(fix, section.source)
+    wrong = _unfinished(fix, section.markdown_text)
     return (None, wrong) if wrong else (fix, "")
 
 
@@ -143,7 +144,7 @@ class StyleFixJob(jobs.Job):
 
     async def execute(self) -> None:
         model = self._deployment.client_async()
-        document = storydoc.Document(self._story, self._path)
+        document = storydoc.Document.deserialize(self._story, self._path)
         await fix_style(
             model,
             document,

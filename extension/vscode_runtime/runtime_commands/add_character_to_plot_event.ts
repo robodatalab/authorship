@@ -1,6 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CHARACTER_TO_PLOT_EVENT = "addCharacterToPlotEvent";
@@ -53,10 +53,8 @@ export class AddCharacterToPlotEventCommand
                 return story;
             }
             const characters = [...referenced, character];
-            const eventReferencing = event.withCharacters(characters);
-            const plotChanged = plot.withNode(eventReferencing);
-            const storyChanged = story.withCell(plotChanged);
-            return storyChanged;
+            event.setCharacters(characters);
+            return story;
         });
     }
 }

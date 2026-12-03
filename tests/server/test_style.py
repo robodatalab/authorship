@@ -5,7 +5,8 @@ from unittest import mock
 
 import cortexgrid_infer
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 from server.writing_tools import style
 
 FRONT = "Front matter, about the book and not in it."
@@ -48,8 +49,8 @@ def styled(*arguments: object, **named: object) -> None:
     asyncio.run(style.fix_style(*arguments, **named))
 
 
-def markdown(source: str, cell_id: str) -> cells.Cell:
-    return cells.MarkdownCell(_unique_id=cell_id, source=source)
+def markdown(source: str, cell_id: str) -> storydoc.Cell:
+    return cells.MarkdownCell(unique_id=cell_id, markdown_text=source)
 
 
 STORY = storydoc.Document.from_cells(
@@ -59,19 +60,19 @@ STORY = storydoc.Document.from_cells(
         cells.ChapterCell("The First Night"),
         markdown(FIRST, FIRST_CELL_ID),
         markdown(SECOND, SECOND_CELL_ID),
-        cells.NoteCell(source="Ask Mara whether this is the third time."),
-        cells.TableOfContentsCell(source="1. The First Night"),
+        cells.NoteCell(note_text="Ask Mara whether this is the third time."),
+        cells.TableOfContentsCell(table_of_contents_text="1. The First Night"),
         cells.ChapterCell("The Second"),
         markdown(THIRD, THIRD_CELL_ID),
     ]
-).text
+).serialize()
 
 
 def collect(model: mock.MagicMock) -> dict[str, str]:
     revised: dict[str, str] = {}
     styled(
         model,
-        storydoc.Document(STORY),
+        storydoc.Document.deserialize(STORY),
         revised=lambda cell_id, source: revised.update({cell_id: source}),
     )
     return revised
@@ -81,7 +82,7 @@ def left_alone_by(model: mock.MagicMock) -> list[tuple[str, str]]:
     told: list[tuple[str, str]] = []
     styled(
         model,
-        storydoc.Document(STORY),
+        storydoc.Document.deserialize(STORY),
         left_alone=lambda opening, why: told.append((opening, why)),
     )
     return told
@@ -90,12 +91,12 @@ def left_alone_by(model: mock.MagicMock) -> list[tuple[str, str]]:
 class FixStyle(unittest.TestCase):
     def test_corrects_one_section_at_a_time(self) -> None:
         model = build_model()
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         self.assertEqual(model.complete.call_count, 4)
 
     def test_asks_as_the_instruction_and_names_what_it_wants_in_the_turn(self) -> None:
         model = build_model()
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         instruction, said = (
             turn["content"] for turn in model.complete.call_args_list[1].args[0]
         )
@@ -105,7 +106,7 @@ class FixStyle(unittest.TestCase):
 
     def test_every_section_after_the_first_is_read_with_the_corrected_ones(self) -> None:
         model = build_model()
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         first, second, third, _fourth = (
             call.args[0][1]["content"] for call in model.complete.call_args_list
         )
@@ -116,7 +117,7 @@ class FixStyle(unittest.TestCase):
 
     def test_the_notes_and_the_built_sections_are_never_read(self) -> None:
         model = build_model()
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         for call in model.complete.call_args_list:
             self.assertNotIn("Ask Mara", call.args[0][1]["content"])
             self.assertNotIn("1. The First Night", call.args[0][1]["content"])
@@ -143,7 +144,7 @@ class FixStyle(unittest.TestCase):
 
     def test_gives_the_model_the_token_ceiling_it_cannot_generate_without(self) -> None:
         model = build_model()
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         for call in model.complete.call_args_list:
             self.assertGreaterEqual(call.kwargs["max_new_tokens"], style.THINKING_HEADROOM)
 
@@ -182,7 +183,7 @@ class FixStyle(unittest.TestCase):
         model = build_model(
             FRONT_FIXED, "Dark.", SECOND_FIXED, THIRD_FIXED
         )
-        styled(model, storydoc.Document(STORY))
+        styled(model, storydoc.Document.deserialize(STORY))
         third = model.complete.call_args_list[2].args[0][1]["content"]
         self.assertIn(FIRST, third)
         self.assertNotIn("Dark.", third)
@@ -192,7 +193,7 @@ class FixStyle(unittest.TestCase):
     ) -> None:
         seen: list[tuple[int, int]] = []
         styled(
-            build_model(), storydoc.Document(STORY), progress=lambda *reached: seen.append(reached)
+            build_model(), storydoc.Document.deserialize(STORY), progress=lambda *reached: seen.append(reached)
         )
         self.assertEqual(seen, [(0, 4), (1, 4), (2, 4), (3, 4), (4, 4)])
 
@@ -200,7 +201,7 @@ class FixStyle(unittest.TestCase):
         model = build_model()
         model.complete.side_effect = RuntimeError("the model is not serving")
         with self.assertRaises(RuntimeError):
-            styled(model, storydoc.Document(STORY))
+            styled(model, storydoc.Document.deserialize(STORY))
 
     def test_says_which_sections_it_left_alone_and_why(self) -> None:
         model = build_model(

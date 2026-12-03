@@ -3,7 +3,7 @@ import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as NoteCell from "authordoc/cells/note_cell";
+import * as NoteCell from "authordoc/storydoc/cells/note_cell";
 import "./NotesCell.css";
 
 interface AuthorFileEditorNoteCellProps {
@@ -15,10 +15,10 @@ export function AuthorFileEditorNoteCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorNoteCellProps) {
-    const note = noteWithinComment(cell.source);
+    const note = noteWithinComment(cell.noteText);
     // A note's prose is the comment it is written inside, so the matches are
     // placed against that and have to be brought back to where the note starts.
-    const noteBegins = cell.source.indexOf(note);
+    const noteBegins = cell.noteText.indexOf(note);
     const findHighlights =
         AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights()
             .map((highlight) => ({

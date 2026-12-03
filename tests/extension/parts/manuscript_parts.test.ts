@@ -1,16 +1,24 @@
 import * as Vitest from "vitest";
 
 import * as ManuscriptParts from "../../../extension/vscode_runtime/parts/manuscript_parts";
-import * as AboutCell from "authordoc/cells/about_cell";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as DividerCell from "authordoc/cells/divider_cell";
-import * as ImageCell from "authordoc/cells/image_cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
-import * as NoteCell from "authordoc/cells/note_cell";
-import * as PartCell from "authordoc/cells/part_cell";
-import * as RecapCell from "authordoc/cells/recap_cell";
-import * as TitlePageCell from "authordoc/cells/title_page_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as DividerCell from "authordoc/storydoc/cells/divider_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as NoteCell from "authordoc/storydoc/cells/note_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
+import * as Parser from "authordoc/storydoc/parser";
+
+function kindOf(cell: Cell.Cell): string {
+    const cellAsWritten = cell.serialize();
+    const kind = Parser.deserializeKind(cellAsWritten);
+    return kind;
+}
 
 /** Prose of a given length, for a story that has to look like one. */
 function prose(words: number): MarkdownCell.MarkdownCell {
@@ -28,15 +36,16 @@ Vitest.describe(
                 new TitlePageCell.TitlePageCell("Veriona"),
                 new ChapterCell.ChapterCell("One"),
                 new MarkdownCell.MarkdownCell("alpha"),
-                new AboutCell.AboutCell().withSource(
+                new AboutCell.AboutCell(
+                    "",
+                    "",
+                    "",
+                    "",
                     "A. Writer lives by the sea.",
                 ),
             ]);
-            Vitest.expect(front.map((cell) => cell.kind)).toEqual([
-                "image",
-                "title-page",
-            ]);
-            Vitest.expect(back.map((cell) => cell.kind)).toEqual(["about"]);
+            Vitest.expect(front.map(kindOf)).toEqual(["image", "title-page"]);
+            Vitest.expect(back.map(kindOf)).toEqual(["about"]);
         });
 
         Vitest.it(
@@ -46,9 +55,7 @@ Vitest.describe(
                     new TitlePageCell.TitlePageCell("V"),
                     new MarkdownCell.MarkdownCell("a"),
                 ]);
-                Vitest.expect(front.map((cell) => cell.kind)).toEqual([
-                    "title-page",
-                ]);
+                Vitest.expect(front.map(kindOf)).toEqual(["title-page"]);
                 Vitest.expect(back).toEqual([]);
             },
         );
@@ -72,9 +79,7 @@ Vitest.describe(
                     new PartCell.PartCell("Day One"),
                     new ChapterCell.ChapterCell("One"),
                 ]);
-                Vitest.expect(front.map((cell) => cell.kind)).toEqual([
-                    "title-page",
-                ]);
+                Vitest.expect(front.map(kindOf)).toEqual(["title-page"]);
             },
         );
     },
@@ -92,9 +97,7 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         ];
         const parts = ManuscriptParts.intoParts(cells);
         Vitest.expect(parts).toHaveLength(2);
-        Vitest.expect(
-            parts.map((held) => held.cells.map((cell) => cell.kind)),
-        ).toEqual([
+        Vitest.expect(parts.map((held) => held.cells.map(kindOf))).toEqual([
             ["part", "chapter", "markdown"],
             ["chapter", "markdown"],
         ]);
@@ -114,7 +117,7 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
             ];
             Vitest.expect(
                 ManuscriptParts.intoParts(cells).map((held) =>
-                    held.cells.map((cell) => cell.kind),
+                    held.cells.map(kindOf),
                 ),
             ).toEqual([
                 ["chapter", "markdown"],
@@ -131,7 +134,7 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         ];
         Vitest.expect(
             ManuscriptParts.intoParts(cells).flatMap((held) =>
-                held.cells.map((c) => c.kind),
+                held.cells.map(kindOf),
             ),
         ).toEqual(["chapter", "chapter"]);
     });
@@ -221,19 +224,23 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         () => {
             const cells = [
                 new TitlePageCell.TitlePageCell("Veriona"),
-                new RecapCell.RecapCell().withSource("She has lost her name."),
+                new RecapCell.RecapCell("", "She has lost her name."),
                 new ChapterCell.ChapterCell("One"),
                 new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new BlurbCell.BlurbCell("A woman loses her name."),
                 new ChapterCell.ChapterCell("Two"),
-                new AboutCell.AboutCell().withSource(
+                new AboutCell.AboutCell(
+                    "",
+                    "",
+                    "",
+                    "",
                     "A. Writer lives by the sea.",
                 ),
             ];
             Vitest.expect(
                 ManuscriptParts.intoParts(cells).map((held) =>
-                    held.cells.map((cell) => cell.kind),
+                    held.cells.map(kindOf),
                 ),
             ).toEqual([["chapter", "markdown"], ["chapter"]]);
         },
@@ -248,7 +255,7 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
             new ChapterCell.ChapterCell("Two"),
         ];
         Vitest.expect(
-            ManuscriptParts.intoParts(cells)[0].cells.map((cell) => cell.kind),
+            ManuscriptParts.intoParts(cells)[0].cells.map(kindOf),
         ).toEqual(["chapter", "markdown", "note"]);
     });
 
@@ -316,7 +323,11 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
                 new MarkdownCell.MarkdownCell("beta"),
-                new AboutCell.AboutCell().withSource(
+                new AboutCell.AboutCell(
+                    "",
+                    "",
+                    "",
+                    "",
                     "A. Writer lives by the sea.",
                 ),
             ];
@@ -327,14 +338,15 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 parts[1],
             );
 
-            Vitest.expect(second.map((cell) => cell.kind)).toEqual([
+            Vitest.expect(second.map(kindOf)).toEqual([
                 "image",
                 "title-page",
                 "chapter",
                 "markdown",
                 "about",
             ]);
-            Vitest.expect(second[3].source).toBe("beta");
+            const prose = second[3] as MarkdownCell.MarkdownCell;
+            Vitest.expect(prose.markdownText).toBe("beta");
         },
     );
 
@@ -453,12 +465,12 @@ Vitest.describe("partCells — a part as a document of its own", () => {
 
             Vitest.expect(
                 ManuscriptParts.partCells(partBoilerplate, 1, parts[0]).map(
-                    (cell) => cell.kind,
+                    kindOf,
                 ),
             ).toEqual(["title-page", "part", "chapter", "markdown"]);
             Vitest.expect(
                 ManuscriptParts.partCells(partBoilerplate, 2, parts[1]).map(
-                    (cell) => cell.kind,
+                    kindOf,
                 ),
             ).toEqual(["title-page", "chapter", "markdown"]);
         },
@@ -498,7 +510,7 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 parts[0],
             );
 
-            Vitest.expect(only.map((cell) => cell.kind)).toEqual([
+            Vitest.expect(only.map(kindOf)).toEqual([
                 "chapter",
                 "markdown",
                 "image",
@@ -560,7 +572,7 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                     ManuscriptParts.partBoilerplateOf(cells),
                     1,
                     parts[0],
-                ).map((c) => c.kind),
+                ).map(kindOf),
             ).toEqual(["chapter", "markdown"]);
         },
     );

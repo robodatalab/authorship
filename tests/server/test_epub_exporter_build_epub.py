@@ -13,10 +13,10 @@ import pathlib
 
 from server import publishing
 from authordoc import storydoc
-import authordoc.cells
+import authordoc.storydoc.cells
 
 
-def written(root: pathlib.Path, *cells: authordoc.cells.Cell, name: str = "story") -> pathlib.Path:
+def written(root: pathlib.Path, *cells: storydoc.Cell, name: str = "story") -> pathlib.Path:
     """The EPUB that `cells` bind into, built from a file the way a real one is."""
     path = root / f"{name}{storydoc.EXTENSION}"
     storydoc.Document.from_cells(list(cells), path).save()
@@ -35,11 +35,11 @@ class BuildEpub(unittest.TestCase):
     def test_writes_a_zip_with_the_epub_skeleton(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("more"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("more"),
         )
 
         self.assertTrue(zipfile.is_zipfile(out))
@@ -57,7 +57,7 @@ class BuildEpub(unittest.TestCase):
             self.assertEqual(z.read("mimetype"), b"application/epub+zip")
 
     def test_mimetype_is_first_and_stored_uncompressed(self) -> None:
-        out = written(self.root, authordoc.cells.ChapterCell("One"), authordoc.cells.MarkdownCell("prose"))
+        out = written(self.root, authordoc.storydoc.cells.ChapterCell("One"), authordoc.storydoc.cells.MarkdownCell("prose"))
 
         with zipfile.ZipFile(out) as z:
             first = z.infolist()[0]
@@ -69,12 +69,12 @@ class BuildEpub(unittest.TestCase):
     def test_one_xhtml_per_chapter(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("b"),
-            authordoc.cells.ChapterCell("Three"),
-            authordoc.cells.MarkdownCell("c"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("b"),
+            authordoc.storydoc.cells.ChapterCell("Three"),
+            authordoc.storydoc.cells.MarkdownCell("c"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -83,7 +83,7 @@ class BuildEpub(unittest.TestCase):
 
     def test_a_chapter_carries_its_name_onto_its_page(self) -> None:
         out = written(
-            self.root, authordoc.cells.ChapterCell("The First Night"), authordoc.cells.MarkdownCell("prose")
+            self.root, authordoc.storydoc.cells.ChapterCell("The First Night"), authordoc.storydoc.cells.MarkdownCell("prose")
         )
 
         with zipfile.ZipFile(out) as z:
@@ -99,9 +99,9 @@ class BuildEpub(unittest.TestCase):
         (self.root / "art.png").write_bytes(b"\x89PNG\r\n\x1a\n not really a png")
         out = written(
             self.root,
-            authordoc.cells.ImageCell("art.png"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ImageCell("art.png"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -118,10 +118,10 @@ class BuildEpub(unittest.TestCase):
         (self.root / "veriona.png").write_bytes(b"png")
         out = written(
             self.root,
-            authordoc.cells.ImageCell("art.png"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.ImageCell("veriona.png"),
+            authordoc.storydoc.cells.ImageCell("art.png"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ImageCell("veriona.png"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -139,10 +139,10 @@ class BuildEpub(unittest.TestCase):
         (self.root / "veriona.png").write_bytes(b"png")
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.ImageCell("veriona.png", full_page=False),
-            authordoc.cells.MarkdownCell("Read [Veriona](https://amazon.example/veriona)."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ImageCell("veriona.png", full_page=False),
+            authordoc.storydoc.cells.MarkdownCell("Read [Veriona](https://amazon.example/veriona)."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -155,7 +155,7 @@ class BuildEpub(unittest.TestCase):
         self.assertIn('<a href="https://amazon.example/veriona">Veriona</a>', page)
 
     def test_a_book_with_no_image_has_no_cover(self) -> None:
-        out = written(self.root, authordoc.cells.ChapterCell("One"), authordoc.cells.MarkdownCell("prose"))
+        out = written(self.root, authordoc.storydoc.cells.ChapterCell("One"), authordoc.storydoc.cells.MarkdownCell("prose"))
 
         with zipfile.ZipFile(out) as z:
             self.assertNotIn("OEBPS/cover.xhtml", z.namelist())
@@ -164,9 +164,9 @@ class BuildEpub(unittest.TestCase):
         # A book goes out without the picture rather than not at all.
         out = written(
             self.root,
-            authordoc.cells.ImageCell("cover.jpg"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ImageCell("cover.jpg"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -176,9 +176,9 @@ class BuildEpub(unittest.TestCase):
     def test_the_title_page_carries_the_book_title_and_the_author(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="My Book", author="A. Writer"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="My Book", author="A. Writer"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -193,9 +193,9 @@ class BuildEpub(unittest.TestCase):
     def test_the_title_page_carries_the_subtitle_and_publisher(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book", subtitle="A Novel", publisher="Riverlight Press"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book", subtitle="A Novel", publisher="Riverlight Press"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -209,14 +209,14 @@ class BuildEpub(unittest.TestCase):
     def test_the_edition_is_printed_and_catalogued(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(
+            authordoc.storydoc.cells.TitlePageCell(
                 title="Book",
                 date="2026-08-17",
                 version="1.2",
                 isbn="978-0-000-00000-0",
             ),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -232,14 +232,14 @@ class BuildEpub(unittest.TestCase):
     def test_the_title_page_is_followed_by_a_copyright_page(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(
+            authordoc.storydoc.cells.TitlePageCell(
                 title="Book",
                 author="Pierre Dupied",
                 publisher="Cuir Et Soie",
                 date="2026-08-17",
             ),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -269,9 +269,9 @@ class BuildEpub(unittest.TestCase):
     def test_the_cover_designer_is_credited_where_they_are_named(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book", cover_designer="A. Painter"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book", cover_designer="A. Painter"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -280,7 +280,7 @@ class BuildEpub(unittest.TestCase):
         self.assertIn("Cover design by A. Painter", page)
 
     def test_a_book_with_no_title_page_still_binds(self) -> None:
-        out = written(self.root, authordoc.cells.ChapterCell("One"), authordoc.cells.MarkdownCell("prose"))
+        out = written(self.root, authordoc.storydoc.cells.ChapterCell("One"), authordoc.storydoc.cells.MarkdownCell("prose"))
 
         with zipfile.ZipFile(out) as z:
             names = z.namelist()
@@ -292,11 +292,11 @@ class BuildEpub(unittest.TestCase):
     def test_the_contents_cell_prints_a_page_linking_every_chapter(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("b"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("b"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -306,7 +306,7 @@ class BuildEpub(unittest.TestCase):
         self.assertIn('<a href="chap_001.xhtml">Two</a>', page)
 
     def test_a_book_that_asks_for_no_contents_gets_none(self) -> None:
-        out = written(self.root, authordoc.cells.ChapterCell("One"), authordoc.cells.MarkdownCell("prose"))
+        out = written(self.root, authordoc.storydoc.cells.ChapterCell("One"), authordoc.storydoc.cells.MarkdownCell("prose"))
 
         with zipfile.ZipFile(out) as z:
             self.assertNotIn("OEBPS/contents.xhtml", z.namelist())
@@ -314,10 +314,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_disclaimer_gets_a_page_under_its_own_name(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.DisclaimerCell(title="Heads Up", source="Any resemblance is coincidental."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.DisclaimerCell(title="Heads Up", disclaimer_text="Any resemblance is coincidental."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -329,10 +329,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_part_gets_a_page_of_its_own_carrying_only_its_name(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -353,10 +353,10 @@ class BuildEpub(unittest.TestCase):
     ) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -371,9 +371,9 @@ class BuildEpub(unittest.TestCase):
         (self.root / "art.png").write_bytes(b"png")
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.ImageCell("art.png", full_page=False),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.ImageCell("art.png", full_page=False),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -384,13 +384,13 @@ class BuildEpub(unittest.TestCase):
     def test_a_part_opens_a_page_the_chapters_under_it_do_not_share(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.PartCell("Book Two"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("more"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.PartCell("Book Two"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("more"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -409,12 +409,12 @@ class BuildEpub(unittest.TestCase):
     def test_a_part_with_no_name_is_numbered_by_where_it_stands(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.PartCell(),
-            authordoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.PartCell(),
+            authordoc.storydoc.cells.ChapterCell("Two"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -429,12 +429,12 @@ class BuildEpub(unittest.TestCase):
         # the reader turns from one chapter to the next without meeting the cut.
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.DividerCell(),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("more"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.DividerCell(),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("more"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -456,13 +456,13 @@ class BuildEpub(unittest.TestCase):
         # second part of the book, not the third.
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.DividerCell(),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.PartCell(),
-            authordoc.cells.ChapterCell("Three"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.DividerCell(),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.PartCell(),
+            authordoc.storydoc.cells.ChapterCell("Three"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -475,10 +475,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_part_is_somewhere_the_reader_can_navigate_to(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -489,14 +489,14 @@ class BuildEpub(unittest.TestCase):
     def test_the_contents_page_lists_the_chapters_under_their_part(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
-            authordoc.cells.PartCell("Book Two"),
-            authordoc.cells.ChapterCell("Two"),
-            authordoc.cells.MarkdownCell("b"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.PartCell("Book Two"),
+            authordoc.storydoc.cells.ChapterCell("Two"),
+            authordoc.storydoc.cells.MarkdownCell("b"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -515,10 +515,10 @@ class BuildEpub(unittest.TestCase):
     def test_the_contents_page_is_numbered_and_read_down_the_page(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -531,11 +531,11 @@ class BuildEpub(unittest.TestCase):
     def test_a_divider_reaches_no_line_of_the_contents(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.DividerCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.DividerCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -547,10 +547,10 @@ class BuildEpub(unittest.TestCase):
     def test_the_navigation_holds_the_chapters_under_their_part(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("a"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("a"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -574,7 +574,7 @@ class BuildEpub(unittest.TestCase):
         )
 
     def test_a_book_with_no_disclaimer_has_no_disclaimer_page(self) -> None:
-        out = written(self.root, authordoc.cells.ChapterCell("One"), authordoc.cells.MarkdownCell("prose"))
+        out = written(self.root, authordoc.storydoc.cells.ChapterCell("One"), authordoc.storydoc.cells.MarkdownCell("prose"))
 
         with zipfile.ZipFile(out) as z:
             self.assertNotIn("OEBPS/disclaimer.xhtml", z.namelist())
@@ -582,10 +582,10 @@ class BuildEpub(unittest.TestCase):
     def test_the_authors_page_carries_the_blurb_and_the_links(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book", author="A. Writer"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(kdp="https://amazon.example/author/1", website="https://writer.example", substack="https://writer.substack.example", source="A. Writer lives by the sea."),
+            authordoc.storydoc.cells.TitlePageCell(title="Book", author="A. Writer"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(kdp="https://amazon.example/author/1", website="https://writer.example", substack="https://writer.substack.example", authors_bio="A. Writer lives by the sea."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -609,9 +609,9 @@ class BuildEpub(unittest.TestCase):
     def test_the_authors_links_stand_apart_and_one_to_a_line(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(kdp="https://amazon.example/author/1", website="https://writer.example", source="A. Writer lives by the sea."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(kdp="https://amazon.example/author/1", website="https://writer.example", authors_bio="A. Writer lives by the sea."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -627,10 +627,10 @@ class BuildEpub(unittest.TestCase):
         (self.root / "author.jpg").write_bytes(b"jpg")
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book", author="A. Writer"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(kdp="https://amazon.example/author/1", portrait="author.jpg", source="A. Writer lives by the sea."),
+            authordoc.storydoc.cells.TitlePageCell(title="Book", author="A. Writer"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(kdp="https://amazon.example/author/1", portrait="author.jpg", authors_bio="A. Writer lives by the sea."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -655,9 +655,9 @@ class BuildEpub(unittest.TestCase):
     ) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(portrait="nobody.jpg", source="A. Writer lives by the sea."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(portrait="nobody.jpg", authors_bio="A. Writer lives by the sea."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -670,9 +670,9 @@ class BuildEpub(unittest.TestCase):
     def test_an_author_page_with_nothing_on_it_is_not_printed(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -682,13 +682,13 @@ class BuildEpub(unittest.TestCase):
         (self.root / "art.png").write_bytes(b"\x89PNG\r\n\x1a\n not really a png")
         out = written(
             self.root,
-            authordoc.cells.ImageCell("art.png"),
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.DisclaimerCell(title="Disclaimer", source="All fiction."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(website="https://writer.example"),
+            authordoc.storydoc.cells.ImageCell("art.png"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.DisclaimerCell(title="Disclaimer", disclaimer_text="All fiction."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(website="https://writer.example"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -715,11 +715,11 @@ class BuildEpub(unittest.TestCase):
     def test_a_document_written_back_to_front_is_bound_in_the_order_of_a_book(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.AboutCell(website="https://writer.example"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.AboutCell(website="https://writer.example"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -738,10 +738,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_section_placed_after_the_story_is_bound_before_it(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -757,10 +757,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_second_section_of_a_kind_is_bound_where_the_author_put_it(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -776,10 +776,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_second_contents_cell_adds_no_second_contents_page(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.TableOfContentsCell(),
-            authordoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TableOfContentsCell(),
+            authordoc.storydoc.cells.TableOfContentsCell(),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -795,10 +795,10 @@ class BuildEpub(unittest.TestCase):
     def test_prose_standing_outside_every_chapter_is_still_printed(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.MarkdownCell("For my mother."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.MarkdownCell("For my mother."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -810,12 +810,12 @@ class BuildEpub(unittest.TestCase):
     def test_the_navigation_lists_only_the_parts_and_chapters(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.DisclaimerCell(title="Disclaimer", source="All fiction."),
-            authordoc.cells.PartCell("Book One"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.AboutCell(website="https://writer.example"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.DisclaimerCell(title="Disclaimer", disclaimer_text="All fiction."),
+            authordoc.storydoc.cells.PartCell("Book One"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.AboutCell(website="https://writer.example"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -834,10 +834,10 @@ class BuildEpub(unittest.TestCase):
         # It is what the author writes to sell the story, not part of the story.
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.BlurbCell(source="A woman loses her name."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.BlurbCell(blurb_text="A woman loses her name."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -855,10 +855,10 @@ class BuildEpub(unittest.TestCase):
         # manuscript with the blurb and is bound into nothing.
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.RecapCell(documents="a.author, b.author", source="She has lost her name."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.RecapCell(documents="a.author, b.author", recap_text="She has lost her name."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -875,10 +875,10 @@ class BuildEpub(unittest.TestCase):
         # the story and is printed nowhere in it.
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.NoteCell(source="She has to find the letter here."),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.NoteCell(note_text="She has to find the letter here."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -893,10 +893,10 @@ class BuildEpub(unittest.TestCase):
     def test_a_salient_concept_reaches_no_part_of_the_book(self) -> None:
         out = written(
             self.root,
-            authordoc.cells.TitlePageCell(title="Book"),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
-            authordoc.cells.SalientConceptCell(title="Michael", source="Sarah's husband."),
+            authordoc.storydoc.cells.TitlePageCell(title="Book"),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.SalientConceptCell(title="Michael", description="Sarah's husband."),
         )
 
         with zipfile.ZipFile(out) as z:
@@ -912,10 +912,10 @@ class BuildEpub(unittest.TestCase):
         # Two manifest items under one id is a book no reader will open.
         out = written(
             self.root,
-            authordoc.cells.DisclaimerCell(title="Disclaimer", source="First."),
-            authordoc.cells.DisclaimerCell(title="Disclaimer", source="Second."),
-            authordoc.cells.ChapterCell("One"),
-            authordoc.cells.MarkdownCell("prose"),
+            authordoc.storydoc.cells.DisclaimerCell(title="Disclaimer", disclaimer_text="First."),
+            authordoc.storydoc.cells.DisclaimerCell(title="Disclaimer", disclaimer_text="Second."),
+            authordoc.storydoc.cells.ChapterCell("One"),
+            authordoc.storydoc.cells.MarkdownCell("prose"),
         )
 
         with zipfile.ZipFile(out) as z:

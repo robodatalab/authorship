@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the salient concepts the story holds", () => {
@@ -10,12 +10,11 @@ Vitest.describe("the salient concepts the story holds", () => {
         [
             new SalientConceptCell.SalientConceptReference(
                 "r1",
-                new StoryWordRange.StoryWordRange(1, 2),
+                new StoryWordRange.StoryWordRange("m1", 4, 15),
             ),
         ],
         "What she saw.",
         false,
-        null,
         "k1",
     );
 

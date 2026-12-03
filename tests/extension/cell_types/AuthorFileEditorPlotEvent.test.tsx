@@ -9,7 +9,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
@@ -43,7 +43,7 @@ She saw the door.
 <!-- cell: plot id="p1" title="The door" edges="x1:e1>e2" -->
 
 <ol title="She finds the door.">
-<li id="e1" timestamp="1.1" place="h1" characters="v1" words="2-3">She finds the door.</li>
+<li id="e1" timestamp="1.1" place="h1" characters="v1" words="c2:8-17">She finds the door.</li>
 <li id="e2" timestamp="1.2" place="h1">She opens the door.</li>
 </ol>
 `;
@@ -57,7 +57,7 @@ Vitest.describe("the event of a plot", () => {
     interface WhatTheEventIsGiven {
         story: string;
         nodeId: string;
-        passage: StoryAnnotationsIterator.StoryWordRangeInTheStory | null;
+        passage: StoryAnnotationsIterator.StoryPassage | null;
         isSelected?: boolean;
         storyTextSelected?: StoryWordsIterator.StoryTextSpan | null;
         plotCellCommands?: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
@@ -73,7 +73,7 @@ Vitest.describe("the event of a plot", () => {
         const container = document.createElement("div");
         document.body.append(container);
         const root = ReactDomClient.createRoot(container);
-        const story = new Storydoc.Document(given.story);
+        const story = Storydoc.Document.deserialize(given.story);
         const plotCell = story.cellWithId("p1") as PlotCell.PlotCell;
         const plotNode = plotCell.getNodeById(given.nodeId);
         function sendToTheHost(message: unknown): void {
@@ -130,7 +130,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
 
         const header = document.querySelector(
@@ -143,7 +143,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
 
         const summaryShown = document.querySelector(
@@ -156,7 +156,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const summaryRendered = document.querySelector(
             ".author-file-editor-plot-event .markdown-rendered",
@@ -186,7 +186,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
 
         const timestampShown = document.querySelector<HTMLInputElement>(
@@ -216,7 +216,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const timestampBox = document.querySelector<HTMLInputElement>(
             ".author-file-editor-plot-event .author-file-editor-cell-field-input",
@@ -259,7 +259,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const words = document.querySelector(
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
@@ -281,7 +281,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const takeTheWordsAway = document.querySelector(
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-removed",
@@ -350,7 +350,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
 
         const named = [
@@ -368,7 +368,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const chooseButton = document.querySelector(
             `${referencesShown} .author-file-editor-cell-reference-chosen`,
@@ -407,7 +407,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const chooseButton = document.querySelector(
             `${referencesShown} .author-file-editor-cell-reference-chosen`,
@@ -445,7 +445,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const takeOut = document.querySelector(
             `${referencesShown} .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-removed`,
@@ -460,7 +460,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
             plotCellCommands: [
                 {
                     commandName: "deleteCell",
@@ -507,7 +507,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const grip = document.querySelector(
             ".author-file-editor-plot-event .author-file-editor-cell-drag-handle",
@@ -527,7 +527,7 @@ Vitest.describe("the event of a plot", () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
-            passage: new StoryAnnotationsIterator.StoryWordRangeInTheStory("e1", 2, 3, "c2", "the door."),
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
             isSelected,
         });
 

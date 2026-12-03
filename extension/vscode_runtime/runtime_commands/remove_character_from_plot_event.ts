@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_CHARACTER_FROM_PLOT_EVENT = "removeCharacterFromPlotEvent";
@@ -43,10 +43,8 @@ export class RemoveCharacterFromPlotEventCommand
             const charactersKept = referenced.filter(
                 (character) => character.uniqueId !== this.characterCellId,
             );
-            const eventKept = event.withCharacters(charactersKept);
-            const plotChanged = plot.withNode(eventKept);
-            const storyChanged = story.withCell(plotChanged);
-            return storyChanged;
+            event.setCharacters(charactersKept);
+            return story;
         });
     }
 }

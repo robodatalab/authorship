@@ -11,8 +11,9 @@ import * as AuthorFileEditorFindBar from "../AuthorFileEditorFindBar";
 import * as AuthorFileEditorOverviewRuler from "../AuthorFileEditorOverviewRuler";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
-import type * as Cell from "authordoc/cells/cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as Parser from "authordoc/storydoc/parser";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import * as StorySections from "authordoc/story_sections";
 import * as Storydoc from "authordoc/storydoc";
@@ -46,7 +47,7 @@ function selectMainMenuCommands(
         return (
             cells.length > 0 &&
             cells.every((cell) =>
-                AuthorFileEditorCell.isDrawnOnCell(command, cell.folded),
+                AuthorFileEditorCell.isDrawnOnCell(command, cell.getFolded()),
             )
         );
     }
@@ -87,7 +88,6 @@ export function AuthorFileEditorPanes({
         findMatches,
         wordsInTheDocument,
         storyGeneration,
-        suggestions,
     } = renderState;
     const {
         storyAnnotationsSelected,
@@ -112,6 +112,10 @@ export function AuthorFileEditorPanes({
         () => StorySections.cellsBySection(authorDocumentCells),
         [authorDocumentCells],
     );
+    const cellsWithASuggestion = authorDocumentCells.filter((cell) =>
+        cell.hasSuggestion(),
+    );
+    const suggestionsLeft = cellsWithASuggestion.length;
     const {
         storyTextHighlightsByCellId,
         whatTheOverviewRulerShows,
@@ -230,9 +234,11 @@ export function AuthorFileEditorPanes({
 
     React.useEffect(() => {
         const firstOfTheKind =
-            authorDocumentCells.find(
-                (cell) => cell.kind === cellKindTheAuthorIsToReview,
-            ) ?? null;
+            authorDocumentCells.find((cell) => {
+                const cellAsWritten = cell.serialize();
+                const cellKind = Parser.deserializeKind(cellAsWritten);
+                return cellKind === cellKindTheAuthorIsToReview;
+            }) ?? null;
         if (firstOfTheKind === null) {
             return;
         }
@@ -312,7 +318,7 @@ export function AuthorFileEditorPanes({
                 sendMessagesToVscode={sendMessagesToVscode}
             >
                 <AuthorFileEditorSuggestionNavigator.AuthorFileEditorSuggestionNavigator
-                    suggestionsLeft={suggestions.length}
+                    suggestionsLeft={suggestionsLeft}
                     goToThePreviousSuggestion={() =>
                         bringTheSuggestionIntoView(-1)
                     }
@@ -326,7 +332,7 @@ export function AuthorFileEditorPanes({
                 <AuthorFileEditorFindBar.AuthorFileEditorFindBar find={find} />
                 <AuthorFileEditorStoryGeneration.AuthorFileEditorStoryGeneration
                     storyGeneration={storyGeneration}
-                    suggestionsLeft={suggestions.length}
+                    suggestionsLeft={suggestionsLeft}
                     sendMessagesToVscode={sendMessagesToVscode}
                 />
             </AuthorFileEditorMainMenu.AuthorFileEditorMainMenu>

@@ -2,7 +2,8 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as WriteBlurb from "../../../extension/vscode_runtime/runtime_commands/write_blurb";
-import * as Parser from "authordoc/parser";
+import type * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
+import * as Storydoc from "authordoc/storydoc";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -61,9 +62,8 @@ Vitest.describe("WriteBlurbCommand — writes the blurb", () => {
             Vitest.expect(asked[1].url).toContain(
                 "/generate/blurb/status?id=job-1",
             );
-            Vitest.expect(session.document.cells[0].source).toBe(
-                "A woman loses her name.",
-            );
+            const blurb = session.document.cells[0] as BlurbCell.BlurbCell;
+            Vitest.expect(blurb.blurbText).toBe("A woman loses her name.");
             Vitest.expect(OpenStory.sentToThePage).toContainEqual({
                 type: "setCellsBeingWritten",
                 cellsBeingWritten: { b1: 0 },
@@ -91,10 +91,10 @@ Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
                     url.includes("status") && statusAskedFor++ < 1;
                 if (stillRunning) {
                     session.modifyDocument((story) => {
-                        const cellsReadAgain = Parser.parse(
+                        const storyReadAgain = Storydoc.Document.deserialize(
                             session.document.text,
+                            story.path,
                         );
-                        const storyReadAgain = story.withCells(cellsReadAgain);
                         return storyReadAgain;
                     });
                 }
@@ -118,9 +118,8 @@ Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
                 cellId: "b1",
             }).invoke(session);
 
-            Vitest.expect(session.document.cells[0].source).toBe(
-                "A woman loses her name.",
-            );
+            const blurb = session.document.cells[0] as BlurbCell.BlurbCell;
+            Vitest.expect(blurb.blurbText).toBe("A woman loses her name.");
         },
     );
 

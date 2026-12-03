@@ -1,6 +1,8 @@
 import * as React from "react";
-import * as CharacterCell from "authordoc/cells/character_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as DepthFirstPlacesIterator from "authordoc/iterators/depth_first_places_iterator";
+import * as PlotsIterator from "authordoc/iterators/plots_iterator";
+import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileEditorSelectionFence from "./AuthorFileEditorSelectionFence";
 import * as StoryGraphLayout from "./StoryGraphLayout";
@@ -17,8 +19,10 @@ interface AuthorFileEditorStoryGraphView {
 
 const PLOTS_VIEW: AuthorFileEditorStoryGraphView = {
     name: "Plots",
-    railsOf: (story) =>
-        story.plots().map((plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const),
+    railsOf: (story) => {
+        const plots = new PlotsIterator.PlotsIterator(story);
+        return Array.from(plots, (plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const);
+    },
     railIdsOf: (event) => event.plotIds,
 };
 
@@ -32,7 +36,7 @@ const CHARACTERS_VIEW: AuthorFileEditorStoryGraphView = {
 };
 
 function railsOfTheNestedPlaces(story: Storydoc.Document): (readonly [string, string, number])[] {
-    const topLevelPlaces = story.places();
+    const topLevelPlaces = new TopLevelPlacesIterator.TopLevelPlacesIterator(story);
     const rails: (readonly [string, string, number])[] = [];
     for (const place of topLevelPlaces) {
         rails.push([place.uniqueId, place.title || UNTITLED, 0]);

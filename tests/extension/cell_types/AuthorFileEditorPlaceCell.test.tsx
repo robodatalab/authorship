@@ -7,7 +7,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as PlaceCell from "authordoc/cells/place_cell";
+import type * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -44,7 +44,7 @@ Vitest.describe("a place cell", () => {
         const container = document.createElement("div");
         document.body.append(container);
         root = ReactDomClient.createRoot(container);
-        const story = new Storydoc.Document(THE_PLACES);
+        const story = Storydoc.Document.deserialize(THE_PLACES);
         await React.act(async () => {
             root.render(
                 <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>

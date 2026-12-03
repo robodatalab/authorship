@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
 import type * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Vscode from "./vscode";
 
@@ -74,7 +74,7 @@ Vitest.afterEach(() => vi.unstubAllGlobals());
 Vitest.describe("a command still waiting for the model server", () => {
     Vitest.it("leaves the author free to save", async () => {
         editor.theAuthorAsksFor("checkProse");
-        const textTyped = CellTextChanged.CellTextChanged.between(
+        const textTyped = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
             "The lantern",
             "The lantern burned",

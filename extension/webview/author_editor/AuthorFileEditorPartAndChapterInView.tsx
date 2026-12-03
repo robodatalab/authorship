@@ -1,6 +1,6 @@
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as PartCell from "authordoc/cells/part_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as StorySections from "authordoc/story_sections";
 import "./AuthorFileEditorPartAndChapterInView.css";
 
@@ -23,12 +23,12 @@ function partAndChapterAt(
 ): PartAndChapter {
     const sections = StorySections.cellsBySection(cells);
     const standing = cellIdInView
-        ? StorySections.whereACellStands(sections, cellIdInView)
+        ? StorySections.findSectionLocation(sections, cellIdInView)
         : undefined;
     if (!standing) {
         return { partTitle: "", chapterTitle: "" };
     }
-    const cellsItStandsIn = [...standing.under, standing.section].map(
+    const cellsItStandsIn = [...standing.ancestors, standing.section].map(
         (section) => section.cell,
     );
     const part = cellsItStandsIn.find((cell) => cell instanceof PartCell.PartCell);

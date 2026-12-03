@@ -5,6 +5,7 @@ import uuid
 import datetime
 
 from authordoc import storydoc
+from authordoc.storydoc import cells
 
 from server.publishing.epub_items import epub_item
 from server.publishing import tools
@@ -39,18 +40,22 @@ class EpubMetadata(epub_item.EpubItem):
 
     @classmethod
     def create(cls, document: storydoc.Document) -> 'EpubMetadata':
-        return cls(
-            title=document.title,
-            subtitle=document.title_page.subtitle,
-            author=document.title_page.author,
-            publisher=document.title_page.publisher,
-            date=document.title_page.date,
-            version=document.title_page.version,
-            isbn=document.title_page.isbn,
-            cover_designer=document.title_page.cover_designer,
-            language=document.title_page.language or DEFAULT_LANGUAGE,
-            book_id=uuid.uuid4(),
+        title_pages = [cell for cell in document.cells if isinstance(cell, cells.TitlePageCell)]
+        title_page = title_pages[0] if title_pages else cells.TitlePageCell()
+        book_id = uuid.uuid4()
+        metadata = cls(
+            title=title_page.title or "Anonymous",
+            subtitle=title_page.subtitle,
+            author=title_page.author,
+            publisher=title_page.publisher,
+            date=title_page.date,
+            version=title_page.version,
+            isbn=title_page.isbn,
+            cover_designer=title_page.cover_designer,
+            language=title_page.language or DEFAULT_LANGUAGE,
+            book_id=book_id,
         )
+        return metadata
 
     def export(self, epub_writer: tools.EpubWriter) -> None:
         title = html.escape(self.title)

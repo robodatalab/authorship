@@ -1,5 +1,5 @@
 import * as React from "react";
-import type * as PlotCell from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as PlotTrajectoryLanes from "./PlotTrajectoryLanes";
 import "./StoryAnnotationCells.css";
 

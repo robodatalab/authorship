@@ -139,9 +139,12 @@ Vitest.describe(
 Vitest.describe("DeleteCellCommand — deletes a cell with a suggestion", () => {
     Vitest.it("deletes the cell together with its suggestion", async () => {
         const session = OpenStory.openStory(
-            '<!-- cell: chapter id="c1" title="One" -->\n\n' +
-                '<!-- cell: markdown id="c2" -->\n\nShe saw the door.\n\n' +
-                '<!-- suggestion: id="c2" -->\n<!-- change: text from="16" removed="" written=" at last" -->\n',
+            String.raw`<!-- cell: chapter id="c1" title="One" -->
+
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+`,
         );
 
         await DeleteCell.DeleteCellCommand.deserialize({ cellId: "c2" }).invoke(

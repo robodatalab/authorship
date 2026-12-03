@@ -2,7 +2,9 @@ import unittest
 import collections.abc
 from unittest import mock
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import salient_concepts_iterator
+from authordoc.storydoc import cells
 import cortexgrid_infer
 from server.story_generator.stages import concepts
 
@@ -13,7 +15,7 @@ async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer
 
 class DescribeConceptsStepCall(unittest.IsolatedAsyncioTestCase):
     async def test_describes_only_the_authors_concepts(self) -> None:
-        document = storydoc.Document.from_cells([cells.SalientConceptCell("Motherhood", [], "", False, None, "k1")])
+        document = storydoc.Document.from_cells([cells.SalientConceptCell("Motherhood", [], "", False, "k1")])
         model = mock.Mock()
         model.complete.side_effect = [
             streamed("### Motherhood\nA mother's care.\n\n### Brutal father\nA father who rules by fear."),
@@ -27,16 +29,16 @@ class DescribeConceptsStepCall(unittest.IsolatedAsyncioTestCase):
                 {"role": "user", "content": "The author's concepts:\n### Motherhood\n"},
             ],
         )
-        (motherhood,) = described.salient_concepts()
-        self.assertEqual((motherhood.title, motherhood.source), ("Motherhood", "A mother's care."))
+        (motherhood,) = salient_concepts_iterator.SalientConceptsIterator(described)
+        self.assertEqual((motherhood.title, motherhood.description), ("Motherhood", "A mother's care."))
 
     async def test_the_concepts_come_first_in_the_story(self) -> None:
         # The author added two concepts in the Salient Concepts tab, after the prologue.
         document = storydoc.Document.from_cells(
             [
-                cells.MarkdownCell("Prologue.", False, None, "m1"),
-                cells.SalientConceptCell("Motherhood", [], "", False, None, "k1"),
-                cells.SalientConceptCell("War", [], "", False, None, "k2"),
+                cells.MarkdownCell("Prologue.", False, "m1"),
+                cells.SalientConceptCell("Motherhood", [], "", False, "k1"),
+                cells.SalientConceptCell("War", [], "", False, "k2"),
             ]
         )
         model = mock.Mock()

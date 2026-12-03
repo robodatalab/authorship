@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as CellTextChanged from "authordoc/changes/cell_text_changed";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as FindResultsHighlightsSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/find_results_highlights_synchronizer";
@@ -44,7 +44,7 @@ He heard the bell.
                 },
             ]);
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c2",
                     "He heard the bell.",
                     "He heard the bell twice.",
@@ -73,12 +73,9 @@ He heard the bell.
         () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
-                `<!-- cell: markdown id="c1" -->
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
@@ -108,7 +105,7 @@ He heard the bell.
                 },
             ]);
             const diff = new Diff.AuthorDocDiff([
-                CellTextChanged.CellTextChanged.between(
+                CellTextChanged.CellTextChanged.fromTexts(
                     "c1",
                     "She saw the door at last.",
                     "She saw the door at last, slowly.",

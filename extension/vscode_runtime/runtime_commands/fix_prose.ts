@@ -1,6 +1,8 @@
 import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as CheckProse from "./check_prose";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
+import * as Parser from "authordoc/storydoc/parser";
 
 export const FIX_PROSE = "fixProse";
 
@@ -19,17 +21,21 @@ export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
             if (!cell || this.error.correctVersion === "") {
                 return story;
             }
-            const proseBefore = cell.source.slice(
+            const cellText = cell.serialize();
+            const prose = Parser.deserializeSource(cellText);
+            const proseBefore = prose.slice(
                 0,
                 this.error.startCharacterOffsetInCell,
             );
-            const proseAfter = cell.source.slice(
-                this.error.endCharacterOffsetInCell,
-            );
+            const proseAfter = prose.slice(this.error.endCharacterOffsetInCell);
             const proseFixed =
                 proseBefore + this.error.correctVersion + proseAfter;
-            const cellFixed = cell.withSource(proseFixed);
-            const storyFixed = story.withCell(cellFixed);
+            const proseFix = CellTextChanged.CellTextChanged.fromTexts(
+                cell.uniqueId,
+                prose,
+                proseFixed,
+            );
+            const storyFixed = proseFix.apply(story);
             return storyFixed;
         });
     }

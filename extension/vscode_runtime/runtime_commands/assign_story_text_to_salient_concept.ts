@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -54,10 +54,11 @@ export class AssignStoryTextToSalientConceptCommand
             if (
                 annotation.references.some(
                     (reference) =>
-                        reference.storyWordRange.firstWord ===
-                            wordsAssigned.firstWord &&
-                        reference.storyWordRange.lastWord ===
-                            wordsAssigned.lastWord,
+                        reference.storyWordRange.cellId ===
+                            wordsAssigned.cellId &&
+                        reference.storyWordRange.start ===
+                            wordsAssigned.start &&
+                        reference.storyWordRange.end === wordsAssigned.end,
                 )
             ) {
                 return story;
@@ -69,17 +70,8 @@ export class AssignStoryTextToSalientConceptCommand
                     wordsAssigned,
                 );
             const references = [...annotation.references, referenceAdded];
-            const annotationReferencing =
-                new SalientConceptCell.SalientConceptCell(
-                    annotation.title,
-                    references,
-                    annotation.source,
-                    annotation.folded,
-                    annotation.at,
-                    annotation.uniqueId,
-                );
-            const storyChanged = story.withCell(annotationReferencing);
-            return storyChanged;
+            annotation.setReferences(references);
+            return story;
         });
     }
 }

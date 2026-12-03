@@ -1,6 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CONCEPT_TO_PLOT = "addConceptToPlot";
@@ -40,9 +40,8 @@ export class AddConceptToPlotCommand implements RuntimeCommand.RuntimeCommand {
                 return story;
             }
             const concepts = [...referenced, concept];
-            const plotReferencing = plot.withConcepts(concepts);
-            const storyChanged = story.withCell(plotReferencing);
-            return storyChanged;
+            plot.setConcepts(concepts);
+            return story;
         });
     }
 }

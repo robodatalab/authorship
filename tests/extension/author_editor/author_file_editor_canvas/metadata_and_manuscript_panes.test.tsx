@@ -1,11 +1,11 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as CellZoomController from "../../../../extension/webview/controllers/cell_zoom_controller";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the metadata and the manuscript panes", () => {
@@ -65,7 +65,7 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                         [
                             new PlotCell.PlotNode(
                                 "e1",
-                                new StoryWordRange.StoryWordRange(0, 2),
+                                new StoryWordRange.StoryWordRange("m1", 0, 11),
                                 "1",
                                 "",
                                 [],
@@ -75,7 +75,6 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                         [],
                         "",
                         false,
-                        null,
                         "p1",
                     ),
                 ],
@@ -126,21 +125,12 @@ Vitest.describe("the metadata and the manuscript panes", () => {
             await CanvasTestHarness.mountCanvas({
                 cells: [
                     CanvasTestHarness.markdownCell("Once", "m1"),
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p1",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p1"),
                     new SalientConceptCell.SalientConceptCell(
                         "Door",
                         [],
                         "",
                         false,
-                        null,
                         "k1",
                     ),
                 ],
@@ -171,18 +161,17 @@ Vitest.describe("the metadata and the manuscript panes", () => {
         await CanvasTestHarness.mountCanvas({
             cells: [
                 CanvasTestHarness.markdownCell("Once", "m1"),
-                new PlotCell.PlotCell("Bell", [], [], "", false, null, "p1"),
+                new PlotCell.PlotCell("Bell", [], [], "", false, "p1"),
                 CanvasTestHarness.markdownCell("Twice", "m2"),
                 new SalientConceptCell.SalientConceptCell(
                     "Door",
                     [],
                     "",
                     false,
-                    null,
                     "k1",
                 ),
-                new CharacterCell.CharacterCell("Varn", "", false, null, "v1"),
-                new PlaceCell.PlaceCell("The hall", "", false, null, "h1"),
+                new CharacterCell.CharacterCell("Varn", "", false, "v1"),
+                new PlaceCell.PlaceCell("The hall", "", false, "h1"),
             ],
             cellDrawings: DRAWN_BY_THEIR_IDS,
         });
@@ -235,9 +224,7 @@ Vitest.describe("the metadata and the manuscript panes", () => {
         ],
     ] as const)("highlights %s", async (_, shown, expected) => {
         await CanvasTestHarness.mountCanvas({
-            cells: [
-                new PlotCell.PlotCell("Bell", [], [], "", false, null, "p1"),
-            ],
+            cells: [new PlotCell.PlotCell("Bell", [], [], "", false, "p1")],
             cellTypes: [
                 CanvasTestHarness.cellType("plot", "primary"),
                 CanvasTestHarness.cellType("salient-concept", "primary"),
@@ -274,21 +261,12 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                 .mockImplementation(() => undefined);
             await CanvasTestHarness.mountCanvas({
                 cells: [
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p1",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p1"),
                     new SalientConceptCell.SalientConceptCell(
                         "Door",
                         [],
                         "",
                         false,
-                        null,
                         "k1",
                     ),
                     new SalientConceptCell.SalientConceptCell(
@@ -296,7 +274,6 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                         [],
                         "",
                         false,
-                        null,
                         "k2",
                     ),
                 ],
@@ -377,21 +354,12 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                 cells: [
                     CanvasTestHarness.markdownCell("Once", "m1"),
                     CanvasTestHarness.markdownCell("Twice", "m2"),
-                    new PlotCell.PlotCell(
-                        "Bell",
-                        [],
-                        [],
-                        "",
-                        false,
-                        null,
-                        "p1",
-                    ),
+                    new PlotCell.PlotCell("Bell", [], [], "", false, "p1"),
                     new SalientConceptCell.SalientConceptCell(
                         "Door",
                         [],
                         "",
                         false,
-                        null,
                         "k1",
                     ),
                 ],

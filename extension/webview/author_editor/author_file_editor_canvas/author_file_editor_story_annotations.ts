@@ -2,6 +2,7 @@ import * as React from "react";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorOverviewRuler from "../AuthorFileEditorOverviewRuler";
 import type * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import * as PlotsIterator from "authordoc/iterators/plots_iterator";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as Storydoc from "authordoc/storydoc";
@@ -100,9 +101,10 @@ export function useAuthorFileEditorStoryAnnotations(
                 }),
             );
             const passageSelected = annotation.passageSelected;
-            const plotCell = authorDocument
-                .plots()
-                .find((plot) => plot.uniqueId === annotation.annotationCellId);
+            const plots = new PlotsIterator.PlotsIterator(authorDocument);
+            const plotCell = [...plots].find(
+                (plot) => plot.uniqueId === annotation.annotationCellId,
+            );
             if (plotCell === undefined || passageSelected === null) {
                 continue;
             }

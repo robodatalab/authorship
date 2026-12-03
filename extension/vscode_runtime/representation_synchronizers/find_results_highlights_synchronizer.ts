@@ -1,14 +1,14 @@
 import type * as vscode from "vscode";
 
-import type * as AuthorDocChangeVisitor from "authordoc/author_doc_change_visitor";
-import type * as CellAdded from "authordoc/changes/cell_added";
-import type * as CellHeaderChanged from "authordoc/changes/cell_header_changed";
-import type * as CellRemoved from "authordoc/changes/cell_removed";
-import type * as CellSuggestionChanged from "authordoc/changes/cell_suggestion_changed";
-import type * as CellTextChanged from "authordoc/changes/cell_text_changed";
-import type * as CellsMoved from "authordoc/changes/cells_moved";
+import type * as AuthorDocChangeVisitor from "authordoc/diff/author_doc_change_visitor";
+import type * as CellAdded from "authordoc/diff/changes/cell_added";
+import type * as CellHeaderChanged from "authordoc/diff/changes/cell_header_changed";
+import type * as CellRemoved from "authordoc/diff/changes/cell_removed";
+import type * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
+import type * as CellsMoved from "authordoc/diff/changes/cells_moved";
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
+import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
 import type * as FindInTheDocument from "../runtime_commands/find_in_the_document";
 import * as SetFindMatches from "../webview_commands/set_find_matches";
@@ -58,7 +58,8 @@ class FindMatchesFollowingTheChanges implements AuthorDocChangeVisitor.AuthorDoc
     ) {}
 
     visitCellAdded(cellAdded: CellAdded.CellAdded): void {
-        const markdownAfter = cellAdded.cell.source;
+        const cellTextAfter = cellAdded.cell.serialize();
+        const markdownAfter = Parser.deserializeSource(cellTextAfter);
         for (const findMatch of this.findMatches) {
             if (findMatch.cellId !== cellAdded.cell.uniqueId) {
                 continue;
@@ -86,15 +87,12 @@ class FindMatchesFollowingTheChanges implements AuthorDocChangeVisitor.AuthorDoc
         _cellHeaderChanged: CellHeaderChanged.CellHeaderChanged,
     ): void {}
 
-    visitCellSuggestionChanged(
-        _cellSuggestionChanged: CellSuggestionChanged.CellSuggestionChanged,
-    ): void {}
-
     visitCellTextChanged(
         cellTextChanged: CellTextChanged.CellTextChanged,
     ): void {
         const cellBefore = this.baseline.cellWithId(cellTextChanged.cellId);
-        const markdownBefore = cellBefore?.source ?? "";
+        const cellTextBefore = cellBefore?.serialize() ?? "";
+        const markdownBefore = Parser.deserializeSource(cellTextBefore);
         const markdownAfter = cellTextChanged.textAfter(markdownBefore);
         const theyDifferToCharacterBefore =
             cellTextChanged.fromCharacter + cellTextChanged.textRemoved.length;

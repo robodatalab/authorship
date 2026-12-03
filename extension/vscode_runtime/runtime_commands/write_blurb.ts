@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-import * as BlurbCell from "authordoc/cells/blurb_cell";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 
 interface WrittenSection extends Jobs.ServerJob {
     text: string;
@@ -47,12 +47,11 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
             );
             session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
-                if (!cell) {
+                if (!(cell instanceof BlurbCell.BlurbCell)) {
                     return story;
                 }
-                const cellRewritten = cell.withSource(blurb.text);
-                const storyChanged = story.withCell(cellRewritten);
-                return storyChanged;
+                cell.setBlurbText(blurb.text);
+                return story;
             });
         } catch (failure) {
             void vscode.window.showErrorMessage(

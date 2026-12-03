@@ -5,13 +5,10 @@ import * as AnswerTheStoryGeneration from "../../../extension/vscode_runtime/run
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
-const THE_STORY_AWAITING_REVIEW = `
-<!-- cell: markdown id="c1" -->
+const THE_STORY_AWAITING_REVIEW = String.raw`
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
-
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+She saw the door at last.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
 

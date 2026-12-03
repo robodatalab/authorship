@@ -6,8 +6,8 @@ import * as React from "react";
 
 import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
 import * as Vscode from "../vscode";
-import type * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import type * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as Storydoc from "authordoc/storydoc";
 
 vi.mock(
@@ -522,7 +522,7 @@ Vitest.describe("the words of a salient concept while the author types", () => {
                     "",
                     textBefore,
                     "",
-                    '<!-- cell: salient-concept id="k1" title="The Companion" words="4-6" -->',
+                    '<!-- cell: salient-concept id="k1" title="The Companion" words="m1:21-48" -->',
                     "",
                     "The man who kneels.",
                     "",
@@ -570,11 +570,11 @@ Vitest.describe("the trajectory of a plot while the author types", () => {
                     "",
                     "She waited for him. A Companion knelt.",
                     "",
-                    '<!-- cell: plot id="p1" title="The vigil" nodes="n1:0-0" -->',
+                    '<!-- cell: plot id="p1" title="The vigil" nodes="n1:m1:0-3" -->',
                     "",
                     "She keeps watch.",
                     "",
-                    '<!-- cell: plot id="p2" title="The Companion" nodes="n1:5-6, n2:0-2" edges="e1:n1>n2" -->',
+                    '<!-- cell: plot id="p2" title="The Companion" nodes="n1:m1:22-38, n2:m1:0-14" edges="e1:n1>n2" -->',
                     "",
                     "He kneels before her.",
                     "",
@@ -1022,7 +1022,7 @@ Vitest.describe("a salient concept's cell beside the manuscript", () => {
                     "",
                     "She waited for him—a Companion knelt—head bowed.",
                     "",
-                    '<!-- cell: salient-concept id="k1" title="The Companion" words="4-6" -->',
+                    '<!-- cell: salient-concept id="k1" title="The Companion" words="m1:21-48" -->',
                     "",
                     "The man who kneels.",
                     "",
@@ -1086,12 +1086,12 @@ Vitest.describe("a salient concept's cell beside the manuscript", () => {
             });
             await settle();
 
-            const concept = new Storydoc.Document(
+            const concept = Storydoc.Document.deserialize(
                 editor.documentText(),
             ).cellWithId("k1") as SalientConceptCell.SalientConceptCell;
             Vitest.expect(
                 concept.references.map((reference) => reference.storyWordRange),
-            ).toEqual([new StoryWordRange.StoryWordRange(1, 1)]);
+            ).toEqual([new StoryWordRange.StoryWordRange("m1", 4, 10)]);
         },
     );
 });

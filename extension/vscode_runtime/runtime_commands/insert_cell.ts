@@ -1,6 +1,7 @@
 import type * as AuthorFileSession from "../author_file_session";
 import type * as RuntimeCommand from "./runtime_command";
-import * as Parser from "authordoc/parser";
+import * as Parser from "authordoc/storydoc/parser";
+import * as Storydoc from "authordoc/storydoc";
 
 export const INSERT_CELL = "insertCell";
 
@@ -18,7 +19,16 @@ export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
-        const blankCell = Parser.cellOfKind(this.cellKind);
+        const blankCellId = crypto.randomUUID();
+        const blankCellText = Parser.serializeCell(
+            this.cellKind,
+            blankCellId,
+            {},
+            false,
+            "",
+        );
+        const blankCellDocument = Storydoc.Document.deserialize(blankCellText);
+        const [blankCell] = blankCellDocument.cells;
         session.modifyDocument((story) => {
             const cells = [...story.cells];
             const beforeCellIndex = cells.findIndex(
@@ -27,8 +37,8 @@ export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
             const insertedAt =
                 beforeCellIndex === -1 ? cells.length : beforeCellIndex;
             cells.splice(insertedAt, 0, blankCell);
-            const storyWithTheCell = story.withCells(cells);
-            return storyWithTheCell;
+            story.setCells(cells);
+            return story;
         });
     }
 }

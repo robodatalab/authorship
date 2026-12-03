@@ -9,7 +9,8 @@ import cortexgrid_infer
 import fastapi.testclient
 
 from server import api, jobs
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 
 DEFAULT_REPLY = (
@@ -61,11 +62,11 @@ class FixStyle(unittest.TestCase):
             [
                 cells.TitlePageCell(title="Veriona"),
                 cells.ChapterCell("One"),
-                cells.MarkdownCell(_unique_id="lantern", source="The lantern had gone out."),
+                cells.MarkdownCell(unique_id="lantern", markdown_text="The lantern had gone out."),
                 cells.ChapterCell("Two"),
-                cells.MarkdownCell(_unique_id="door", source="The door stood open."),
+                cells.MarkdownCell(unique_id="door", markdown_text="The door stood open."),
             ]
-        ).text
+        ).serialize()
         self.document.write_text(self.written, encoding="utf-8")
         api.app.state.jobs = mock.create_autospec(jobs.ParallelJobsManager, instance=True)
 
@@ -124,7 +125,7 @@ class FixStyle(unittest.TestCase):
         self,
     ) -> None:
         self.document.write_text(
-            storydoc.Document.from_cells([cells.ChapterCell("One")]).text, encoding="utf-8"
+            storydoc.Document.from_cells([cells.ChapterCell("One")]).serialize(), encoding="utf-8"
         )
         with self.assertRaisesRegex(ValueError, "no prose"):
             self.start()

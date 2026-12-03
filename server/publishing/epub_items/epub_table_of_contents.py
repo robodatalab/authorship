@@ -5,7 +5,8 @@ import uuid
 import collections.abc
 import dataclasses
 
-from authordoc import cells, story_sections
+from authordoc import story_sections
+from authordoc.storydoc import cells
 
 from server.publishing.epub_items import (
     epub_chapter,
@@ -27,18 +28,18 @@ class TableOfContentsEntry:
 
 
 def build_table_of_contents_entries(
-    sections: list[story_sections.CellsInASection],
+    sections: list[story_sections.Section],
     page_by_cell_id: dict[str, epub_chapter.EpubChapter | epub_part_page.EpubPartPage],
 ) -> list[TableOfContentsEntry]:
     entries: list[TableOfContentsEntry] = []
     for section in sections:
-        if section.cell.kind == cells.CHAPTER:
+        if isinstance(section.cell, cells.ChapterCell):
             chapter_page = page_by_cell_id[section.cell.unique_id]
             chapter_entry = TableOfContentsEntry(chapter_page.name, chapter_page.filename, [])
             entries.append(chapter_entry)
-        elif section.cell.kind == cells.PART:
+        elif isinstance(section.cell, cells.PartCell):
             part_page = page_by_cell_id[section.cell.unique_id]
-            chapter_entries = build_table_of_contents_entries(section.within, page_by_cell_id)
+            chapter_entries = build_table_of_contents_entries(section.subsections, page_by_cell_id)
             part_entry = TableOfContentsEntry(part_page.name, part_page.filename, chapter_entries)
             entries.append(part_entry)
     return entries
@@ -99,7 +100,7 @@ class EpubTableOfContents(epub_item.EpubItem):
     @classmethod
     def create(
         cls,
-        sections: list[story_sections.CellsInASection],
+        sections: list[story_sections.Section],
         page_by_cell_id: dict[str, epub_chapter.EpubChapter | epub_part_page.EpubPartPage],
         has_contents_page: bool,
         metadata: epub_metadata.EpubMetadata,

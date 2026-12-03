@@ -8,12 +8,14 @@ import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_c
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as WebviewRenderState from "../../../vscode_runtime/webview_commands/webview_render_state";
-import type * as Cell from "authordoc/cells/cell";
-import type * as CellVisitor from "authordoc/cells/cell_visitor";
-import * as PartCell from "authordoc/cells/part_cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
+import type * as AuthorFileEditorCanvas from "./AuthorFileEditorCanvas";
 import * as AuthorFileEditorInsertCellMenu from "./AuthorFileEditorInsertCellMenu";
 import * as AuthorFileEditorSuggestion from "./AuthorFileEditorSuggestion";
 import * as AuthorFileEditorCellDragAndDrop from "./author_file_editor_cell_drag_and_drop";
@@ -21,7 +23,7 @@ import * as PaneOfCellKind from "./pane_of_cell_kind";
 
 function scopeOf(cell: Cell.Cell, nothingOfItsKindFollows: boolean): string {
     const scope =
-        cell.kind === PartCell.PART
+        cell instanceof PartCell.PartCell
             ? "author-file-editor-part-scope"
             : "author-file-editor-chapter-scope";
     return nothingOfItsKindFollows
@@ -34,9 +36,9 @@ interface AuthorFileEditorCellListProps {
     list: React.RefObject<HTMLUListElement | null>;
     renderState: WebviewRenderState.WebviewRenderState;
     authorDocument: Storydoc.Document;
-    sections: StorySections.CellsInASection<Cell.Cell>[];
+    sections: StorySections.Section<Cell.Cell>[];
     cellTypes: AuthorDocumentCellTypes.AuthorDocumentCellType[];
-    cellRenderer: CellVisitor.CellVisitor<React.ReactNode>;
+    cellRenderer: AuthorFileEditorCanvas.CellRenderer;
     cellCommands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
     insertCommand:
         | AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard
@@ -78,7 +80,6 @@ export function AuthorFileEditorCellList({
         proseErrors,
         cellsBeingWritten,
         wordsInEverySection,
-        suggestions,
     } = renderState;
     const { selectTheStoryText } =
         AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
@@ -137,14 +138,11 @@ export function AuthorFileEditorCellList({
         };
     }, [pane, list]);
     const topLevelPlaceIds = React.useMemo(() => {
-        const topLevelPlaces = authorDocument.places();
-        const ids = topLevelPlaces.map((place) => place.uniqueId);
+        const topLevelPlaces =
+            new TopLevelPlacesIterator.TopLevelPlacesIterator(authorDocument);
+        const ids = Array.from(topLevelPlaces, (place) => place.uniqueId);
         return new Set(ids);
     }, [authorDocument]);
-    const cellIdsWithASuggestion = React.useMemo(() => {
-        const cellIds = suggestions.map((suggestion) => suggestion.cellId);
-        return new Set(cellIds);
-    }, [suggestions]);
 
     function insertCellMenu(
         insertBeforeCellId: string | null,
@@ -206,7 +204,7 @@ export function AuthorFileEditorCellList({
         isAimedAt: boolean,
     ): string | undefined {
         const classNames = [
-            cell.folded ? "author-file-editor-cell-folded" : null,
+            cell.getFolded() ? "author-file-editor-cell-folded" : null,
             isAimedAt ? "author-file-editor-cell-drop-zone-aimed-at" : null,
         ];
         const classNamesGiven = classNames.filter(
@@ -221,7 +219,7 @@ export function AuthorFileEditorCellList({
         cell: Cell.Cell,
         cellShown: React.ReactNode,
     ): React.ReactNode {
-        if (!cellIdsWithASuggestion.has(cell.uniqueId)) {
+        if (!cell.hasSuggestion()) {
             return cellShown;
         }
         return (
@@ -238,14 +236,16 @@ export function AuthorFileEditorCellList({
         cell: Cell.Cell,
         cellDrawn: React.ReactNode,
     ): React.ReactNode {
+        const cellAsWritten = cell.serialize();
+        const cellKind = Parser.deserializeKind(cellAsWritten);
         return (
             <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={cellCommands}
                 runCommand={commands.find(
-                    (command) => command.runsCellsOfKind === cell.kind,
+                    (command) => command.runsCellsOfKind === cellKind,
                 )}
                 cellId={cell.uniqueId}
-                cellIsFolded={cell.folded}
+                cellIsFolded={cell.getFolded()}
                 timesTheHostWroteIt={
                     timesTheHostWroteEachCell[cell.uniqueId] ?? 0
                 }
@@ -292,7 +292,7 @@ export function AuthorFileEditorCellList({
 
     function placesWithinThePlace(place: PlaceCell.PlaceCell): React.ReactNode {
         const within = place.children(authorDocument);
-        if (within.length === 0 || place.folded) {
+        if (within.length === 0 || place.getFolded()) {
             return null;
         }
         const lastWithin = within[within.length - 1];
@@ -311,8 +311,7 @@ export function AuthorFileEditorCellList({
                     )}
                 </li>
                 {within.map((nested, nestedIndex) => {
-                    const nestedDrawn =
-                        nested.accept<React.ReactNode>(cellRenderer);
+                    const nestedDrawn = cellRenderer.render(nested);
                     const nestedShown = cellWithItsState(nested, nestedDrawn);
                     const whatFollowsIt =
                         within[nestedIndex + 1]?.uniqueId ??
@@ -346,13 +345,19 @@ export function AuthorFileEditorCellList({
     }
 
     function cellsInScope(
-        sectionsInScope: StorySections.CellsInASection<Cell.Cell>[],
+        sectionsInScope: StorySections.Section<Cell.Cell>[],
         whatFollowsTheScope: string | null,
         scopeClassName?: string,
     ): React.ReactNode {
+        const kindsInScope = sectionsInScope.map((section) => {
+            const cellAsWritten = section.cell.serialize();
+            return Parser.deserializeKind(cellAsWritten);
+        });
         const sectionsInThePane = sectionsInScope.filter(
-            (section) =>
-                PaneOfCellKind.paneHoldingTheKind(section.cell.kind) === pane,
+            (_section, sectionIndex) =>
+                PaneOfCellKind.paneHoldingTheKind(
+                    kindsInScope[sectionIndex],
+                ) === pane,
         );
         return (
             <ul
@@ -372,6 +377,7 @@ export function AuthorFileEditorCellList({
                 </li>
                 {sectionsInScope.map((section, sectionIndex) => {
                     const cell = section.cell;
+                    const cellKind = kindsInScope[sectionIndex];
                     const whatFollowsTheSection =
                         sectionsInScope[sectionIndex + 1]?.cell.uniqueId ??
                         whatFollowsTheScope;
@@ -382,8 +388,7 @@ export function AuthorFileEditorCellList({
                     ) {
                         return null;
                     }
-                    const cellDrawn =
-                        cell.accept<React.ReactNode>(cellRenderer);
+                    const cellDrawn = cellRenderer.render(cell);
                     if (cellDrawn === null) {
                         return null;
                     }
@@ -406,20 +411,16 @@ export function AuthorFileEditorCellList({
                             {cell instanceof PlaceCell.PlaceCell
                                 ? placesWithinThePlace(cell)
                                 : null}
-                            {StorySections.opensASection(cell.kind) &&
-                            !cell.folded
+                            {StorySections.isSectionStart(cellKind) &&
+                            !cell.getFolded()
                                 ? cellsInScope(
-                                      section.within,
+                                      section.subsections,
                                       whatFollowsTheSection,
                                       scopeOf(
                                           cell,
-                                          !sectionsInScope
+                                          !kindsInScope
                                               .slice(sectionIndex + 1)
-                                              .some(
-                                                  (following) =>
-                                                      following.cell.kind ===
-                                                      cell.kind,
-                                              ),
+                                              .includes(cellKind),
                                       ),
                                   )
                                 : gapBefore(whatFollowsTheSection, pane, null)}

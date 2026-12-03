@@ -1,6 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as CharacterCell from "authordoc/cells/character_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CONCEPT_TO_CHARACTER = "addConceptToCharacter";
@@ -42,9 +42,8 @@ export class AddConceptToCharacterCommand
                 return story;
             }
             const concepts = [...referenced, concept];
-            const characterSupporting = character.withConcepts(concepts);
-            const storyChanged = story.withCell(characterSupporting);
-            return storyChanged;
+            character.setConcepts(concepts);
+            return story;
         });
     }
 }

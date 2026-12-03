@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const REMOVE_NODE_FROM_PLOT = "removeNodeFromPlot";
@@ -35,10 +35,9 @@ export class RemoveNodeFromPlotCommand
                     edge.fromNodeId !== this.nodeId &&
                     edge.toNodeId !== this.nodeId,
             );
-            const withoutTheNode = plot.withNodes(nodesKept);
-            const plotKept = withoutTheNode.withEdges(edgesKept);
-            const storyChanged = story.withCell(plotKept);
-            return storyChanged;
+            plot.setNodes(nodesKept);
+            plot.setEdges(edgesKept);
+            return story;
         });
     }
 }

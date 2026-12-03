@@ -108,19 +108,11 @@ Vitest.describe("the suggestions the host sends", () => {
         "draws a suggested cell as the host sends it, in its frame",
         async () => {
             await openWebview();
-            await hostSends([markdownCell("m1", "one more")]);
+            await hostSends([
+                String.raw`<!-- cell: markdown id="m1" suggestion="<!-- cell: markdown id=\"m1\" --\>\n\none" -->
 
-            await React.act(async () => {
-                window.dispatchEvent(
-                    new MessageEvent("message", {
-                        data: {
-                            type: "setSuggestions",
-                            suggestions:
-                                '<!-- suggestion: id="m1" -->\n<!-- change: text from="3" removed="" written=" more" -->\n',
-                        },
-                    }),
-                );
-            });
+one more`,
+            ]);
 
             const proposed = document.querySelector(
                 '[data-suggestion-id="m1"] .author-file-editor-suggestion-proposed',
@@ -135,18 +127,17 @@ Vitest.describe("the suggestions the host sends", () => {
             const MARKUS =
                 '<!-- cell: character id="mv" title="Markus Vader" -->\n';
             const PLACES_CHARACTER_AND_PLOT_AS_SUGGESTED = [
-                '<!-- cell: place id="ms" title="Mars" -->\n',
-                '<!-- cell: place id="hb" title="Hellas Basin" parent="ms" -->\n',
-                '<!-- cell: character id="tl" title="Teodor Lin" -->\n\nA drill operator in debt to the company.\n',
-                '<!-- cell: plot id="dd" title="Drilling deeper" -->\n\n<ol>\n<li id="e1" timestamp="2.4" place="hb" characters="mv, tl">They drive the drill deeper.</li>\n</ol>\n',
+                String.raw`<!-- cell: place id="ms" title="Mars" suggestion="<!-- cell: place id=\"ms\" --\>" -->`,
+                String.raw`<!-- cell: place id="hb" title="Hellas Basin" parent="ms" suggestion="<!-- cell: place id=\"hb\" --\>" -->`,
+                String.raw`<!-- cell: character id="tl" title="Teodor Lin" suggestion="<!-- cell: character id=\"tl\" --\>" -->
+
+A drill operator in debt to the company.`,
+                String.raw`<!-- cell: plot id="dd" title="Drilling deeper" suggestion="<!-- cell: plot id=\"dd\" --\>" -->
+
+<ol>
+<li id="e1" timestamp="2.4" place="hb" characters="mv, tl">They drive the drill deeper.</li>
+</ol>`,
             ];
-            const SUGGESTED_PLACES_CHARACTER_AND_PLOT =
-                '<!-- suggestion: id="ms" -->\n<!-- change: header kind="place" after-title="Mars" -->\n\n' +
-                '<!-- suggestion: id="hb" -->\n<!-- change: header kind="place" after-title="Hellas Basin" after-parent="ms" -->\n\n' +
-                '<!-- suggestion: id="tl" -->\n<!-- change: header kind="character" after-title="Teodor Lin" -->\n' +
-                '<!-- change: text from="0" removed="" written="A drill operator in debt to the company." -->\n\n' +
-                '<!-- suggestion: id="dd" -->\n<!-- change: header kind="plot" after-title="Drilling deeper" -->\n' +
-                '<!-- change: text from="0" removed="" written="<ol>\\n<li id=\\"e1\\" timestamp=\\"2.4\\" place=\\"hb\\" characters=\\"mv, tl\\">They drive the drill deeper.</li>\\n</ol>" -->\n';
 
             async function hostSendsMarkusAndTheSuggestions(): Promise<void> {
                 await openWebview();
@@ -154,17 +145,6 @@ Vitest.describe("the suggestions the host sends", () => {
                     MARKUS,
                     ...PLACES_CHARACTER_AND_PLOT_AS_SUGGESTED,
                 ]);
-                await React.act(async () => {
-                    window.dispatchEvent(
-                        new MessageEvent("message", {
-                            data: {
-                                type: "setSuggestions",
-                                suggestions:
-                                    SUGGESTED_PLACES_CHARACTER_AND_PLOT,
-                            },
-                        }),
-                    );
-                });
             }
 
             Vitest.it.each([

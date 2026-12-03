@@ -1,6 +1,7 @@
 import * as React from "react";
-import type * as Cell from "authordoc/cells/cell";
-import * as PlaceCell from "authordoc/cells/place_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as Parser from "authordoc/storydoc/parser";
 import type * as Storydoc from "authordoc/storydoc";
 import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import * as PaneOfCellKind from "./pane_of_cell_kind";
@@ -38,6 +39,13 @@ export function cellFollowing(
     );
     const following = authorDocument.cells[standsAt + 1];
     return following?.uniqueId ?? null;
+}
+
+function paneHoldingTheCell(cell: Cell.Cell): string {
+    const cellAsWritten = cell.serialize();
+    const kind = Parser.deserializeKind(cellAsWritten);
+    const pane = PaneOfCellKind.paneHoldingTheKind(kind);
+    return pane;
 }
 
 export function useAuthorFileEditorCellDragAndDrop(
@@ -134,7 +142,7 @@ export function useAuthorFileEditorCellDragAndDrop(
         const aimedAt = `${pane}>${placeHoldingTheGap?.uniqueId ?? ""}>${beforeCellId ?? ""}`;
         const draggedWithinItsPane =
             cellDragged !== undefined &&
-            PaneOfCellKind.paneHoldingTheKind(cellDragged.kind) === pane;
+            paneHoldingTheCell(cellDragged) === pane;
         const landsHere =
             placeHoldingTheGap === null
                 ? draggedWithinItsPane

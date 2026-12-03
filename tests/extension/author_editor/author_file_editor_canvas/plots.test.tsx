@@ -1,19 +1,23 @@
 import * as Vitest from "vitest";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
 import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the plots the story weaves", () => {
     const THE_BELL = new PlotCell.PlotCell(
         "The bell",
-        [new PlotCell.PlotNode("n1", new StoryWordRange.StoryWordRange(0, 0))],
+        [
+            new PlotCell.PlotNode(
+                "n1",
+                new StoryWordRange.StoryWordRange("m1", 0, 3),
+            ),
+        ],
         [],
         "He hears the bell.",
         false,
-        null,
         "p1",
     );
     const THE_DOOR = new PlotCell.PlotCell(
@@ -21,17 +25,16 @@ Vitest.describe("the plots the story weaves", () => {
         [
             new PlotCell.PlotNode(
                 "n1",
-                new StoryWordRange.StoryWordRange(2, 2),
+                new StoryWordRange.StoryWordRange("m1", 9, 15),
             ),
             new PlotCell.PlotNode(
                 "n2",
-                new StoryWordRange.StoryWordRange(0, 1),
+                new StoryWordRange.StoryWordRange("m1", 0, 8),
             ),
         ],
         [],
         "She opens the door.",
         false,
-        null,
         "p2",
     );
 
@@ -204,12 +207,11 @@ Vitest.describe("the plots the story weaves", () => {
                         [
                             new SalientConceptCell.SalientConceptReference(
                                 "r1",
-                                new StoryWordRange.StoryWordRange(0, 1),
+                                new StoryWordRange.StoryWordRange("m1", 0, 8),
                             ),
                         ],
                         "What she saw.",
                         false,
-                        null,
                         "k1",
                     ),
                     THE_BELL,

@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 
 import * as RemoveReferenceFromSalientConcept from "../../../extension/vscode_runtime/runtime_commands/remove_reference_from_salient_concept";
-import * as SalientConceptCell from "authordoc/cells/salient_concept_cell";
-import * as StoryWordRange from "authordoc/cells/story_word_range";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as OpenStory from "./open_story";
 
 function storyWithTheDoor(words: string) {
@@ -23,7 +23,7 @@ Vitest.describe(
         Vitest.it(
             "removes the reference it was asked to and keeps the others",
             () => {
-                const session = storyWithTheDoor("r1:1-1, r2:2-3");
+                const session = storyWithTheDoor("r1:c1:4-7, r2:c1:8-17");
 
                 RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
                     {
@@ -36,7 +36,7 @@ Vitest.describe(
                     references: [
                         new SalientConceptCell.SalientConceptReference(
                             "r1",
-                            new StoryWordRange.StoryWordRange(1, 1),
+                            new StoryWordRange.StoryWordRange("c1", 4, 7),
                         ),
                     ],
                 });
@@ -46,7 +46,9 @@ Vitest.describe(
         Vitest.it(
             "keeps the references it was not asked to remove in the order they are written",
             () => {
-                const session = storyWithTheDoor("r1:3-3, r2:1-1, r3:0-0");
+                const session = storyWithTheDoor(
+                    "r1:c1:12-17, r2:c1:4-7, r3:c1:0-3",
+                );
 
                 RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
                     {
@@ -59,11 +61,11 @@ Vitest.describe(
                     references: [
                         new SalientConceptCell.SalientConceptReference(
                             "r1",
-                            new StoryWordRange.StoryWordRange(3, 3),
+                            new StoryWordRange.StoryWordRange("c1", 12, 17),
                         ),
                         new SalientConceptCell.SalientConceptReference(
                             "r3",
-                            new StoryWordRange.StoryWordRange(0, 0),
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
                         ),
                     ],
                 });
@@ -73,7 +75,7 @@ Vitest.describe(
         Vitest.it(
             "keeps a reference to the same words as the one it removes",
             () => {
-                const session = storyWithTheDoor("r1:2-3, r2:2-3");
+                const session = storyWithTheDoor("r1:c1:8-17, r2:c1:8-17");
 
                 RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
                     {
@@ -86,7 +88,7 @@ Vitest.describe(
                     references: [
                         new SalientConceptCell.SalientConceptReference(
                             "r1",
-                            new StoryWordRange.StoryWordRange(2, 3),
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
                         ),
                     ],
                 });
@@ -96,7 +98,7 @@ Vitest.describe(
         Vitest.it(
             "leaves the concept without words once its last reference is removed",
             () => {
-                const session = storyWithTheDoor("r1:2-3");
+                const session = storyWithTheDoor("r1:c1:8-17");
 
                 RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
                     {

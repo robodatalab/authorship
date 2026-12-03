@@ -6,8 +6,9 @@
 // DOM, so it can be unit tested without a page.
 
 import type * as AuthorFileSession from "../author_file_session";
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as CharacterRangeSynchronizer from "authordoc/synchronizers/character_range_synchronizer";
+import * as Parser from "authordoc/storydoc/parser";
 import type * as RuntimeCommand from "./runtime_command";
 
 export interface AuthorFileEditorFindQuery {
@@ -18,8 +19,13 @@ export interface AuthorFileEditorFindQuery {
 }
 
 /** One match: which cell, and where in its text. */
-export interface AuthorFileEditorFindMatch
-    extends CharacterRangeSynchronizer.SynchronizedRepresentation {}
+export interface AuthorFileEditorFindMatch {
+    cellId: string;
+    startCharacterOffsetInCell: number;
+    endCharacterOffsetInCell: number;
+    wordsInTheCell: string;
+    isVisible: boolean;
+}
 
 /**
  * What breaks a word, so that "whole word" here means what it means in the
@@ -76,27 +82,31 @@ export class ReplaceFindMatchesCommand
         const findMatches = this.findMatches;
         const findMatchesFromTheLast = [...findMatches].reverse();
         session.modifyDocument((story) => {
-            const cells = [...story.cells];
+            let storyReplaced = story;
             // Backwards, so that writing over one match does not move the next.
             for (const findMatch of findMatchesFromTheLast) {
-                const cellIndex = cells.findIndex(
-                    (cell) => cell.uniqueId === findMatch.cellId,
-                );
-                if (cellIndex === -1) {
+                const cell = storyReplaced.cellWithId(findMatch.cellId);
+                if (cell === undefined) {
                     continue;
                 }
-                const cell = cells[cellIndex];
+                const cellText = cell.serialize();
+                const prose = Parser.deserializeSource(cellText);
                 const proseReplaced = replacedIn(
-                    cell.source,
+                    prose,
                     findMatch.startCharacterOffsetInCell,
                     findMatch.endCharacterOffsetInCell,
                     findMatch.wordsInTheCell,
                     this.query,
                     this.replacement,
                 );
-                cells[cellIndex] = cell.withSource(proseReplaced);
+                const proseReplacement =
+                    CellTextChanged.CellTextChanged.fromTexts(
+                        cell.uniqueId,
+                        prose,
+                        proseReplaced,
+                    );
+                storyReplaced = proseReplacement.apply(storyReplaced);
             }
-            const storyReplaced = story.withCells(cells);
             return storyReplaced;
         });
     }
@@ -122,9 +132,11 @@ function findMatchesIn(
     }
     const found: AuthorFileEditorFindMatch[] = [];
     for (const cell of document.cells) {
-        const spans = spansIn(cell.source, pattern, query);
+        const cellText = cell.serialize();
+        const prose = Parser.deserializeSource(cellText);
+        const spans = spansIn(prose, pattern, query);
         for (const span of spans) {
-            const wordsInTheCell = cell.source.slice(span.at, span.end);
+            const wordsInTheCell = prose.slice(span.at, span.end);
             found.push({
                 cellId: cell.uniqueId,
                 startCharacterOffsetInCell: span.at,

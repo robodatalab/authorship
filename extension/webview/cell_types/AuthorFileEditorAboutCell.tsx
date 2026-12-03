@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as AboutCell from "authordoc/cells/about_cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 
 interface AuthorFileEditorAboutCellProps {
@@ -37,9 +37,8 @@ export function AuthorFileEditorAboutCell({
             said.website,
             said.substack,
             said.portrait,
-            cell.source,
-            cell.folded,
-            cell.at,
+            cell.authorsBio,
+            cell.getFolded(),
             cell.uniqueId,
         );
         SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, about);
@@ -89,7 +88,7 @@ export function AuthorFileEditorAboutCell({
                     <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.authorsBio}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         errors={proseErrors}
                         onFixAsked={(proseError) =>

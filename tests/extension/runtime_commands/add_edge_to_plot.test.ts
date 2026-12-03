@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as AddEdgeToPlot from "../../../extension/vscode_runtime/runtime_commands/add_edge_to_plot";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
 
 Vitest.describe(
@@ -16,7 +16,7 @@ Vitest.describe(
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
 
 She finds the door.
 `);
@@ -48,7 +48,7 @@ She finds the door.
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" edges="e1:n1>n2" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" edges="e1:n1>n2" id="p1" -->
 
 She finds the door.
 `);
@@ -75,7 +75,7 @@ She finds the door.
 
 She saw the door. He heard the bell.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
 
 She finds the door.
 `);
@@ -102,7 +102,7 @@ She saw the door. He heard the bell.
 
 A mother puts her child first.
 
-<!-- cell: plot title="The door" nodes="n1:2-3, n2:6-7" concepts="k1" id="p1" -->
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" concepts="k1" id="p1" -->
 
 She finds the door.
 `);

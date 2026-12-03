@@ -3,7 +3,7 @@ import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCe
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as PlaceCell from "authordoc/cells/place_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 
 interface AuthorFileEditorPlaceCellProps {
     cell: PlaceCell.PlaceCell;
@@ -25,11 +25,10 @@ export function AuthorFileEditorPlaceCell({
             onSaid: (title) => {
                 const renamed = new PlaceCell.PlaceCell(
                     title,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.description,
+                    cell.getFolded(),
                     cell.uniqueId,
-                    cell._parent,
+                    cell.parentId,
                 );
                 SendRuntimeCommands.replaceTheCell(
                     sendMessagesToVscode,
@@ -57,7 +56,7 @@ export function AuthorFileEditorPlaceCell({
                     <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.description}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         onMarkdownCommitted={(description) =>
                             SendRuntimeCommands.sayTheAuthorTypedInTheCell(

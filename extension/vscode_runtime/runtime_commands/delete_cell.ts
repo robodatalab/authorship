@@ -2,9 +2,9 @@ import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import type * as Storydoc from "authordoc/storydoc";
-import type * as Cell from "authordoc/cells/cell";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
-import * as PartCell from "authordoc/cells/part_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as StorySections from "authordoc/story_sections";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -12,9 +12,9 @@ const EVERYTHING_UNDER_IT = "Delete All";
 const THE_CELL_ALONE = "Only This One";
 
 async function theAuthorWantsTheWholeSectionGone(
-    section: StorySections.CellsInASection<Cell.Cell>,
+    section: StorySections.Section<Cell.Cell>,
 ): Promise<boolean | undefined> {
-    const held = StorySections.cellsWithinASection(section).length - 1;
+    const held = StorySections.sectionCells(section).length - 1;
     const title =
         section.cell instanceof PartCell.PartCell ||
         section.cell instanceof ChapterCell.ChapterCell
@@ -44,7 +44,7 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        const standing = StorySections.whereACellStands(
+        const standing = StorySections.findSectionLocation(
             StorySections.cellsBySection(session.documentAsSuggested.cells),
             this.cellId,
         );
@@ -52,13 +52,13 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
             return;
         }
 
-        if (standing.section.within.length === 0) {
+        if (standing.section.subsections.length === 0) {
             session?.modifyDocument((story) => {
                 const cellsKept = story.cells.filter(
                     (cell) => cell.uniqueId !== this.cellId,
                 );
-                const storyKept = story.withCells(cellsKept);
-                return storyKept;
+                story.setCells(cellsKept);
+                return story;
             });
             return;
         }
@@ -70,7 +70,7 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
         }
         if (withEverythingUnderIt) {
             session?.modifyDocument((story) =>
-                StorySections.removeTheSection(story, this.cellId),
+                StorySections.removeSection(story, this.cellId),
             );
             return;
         }
@@ -78,8 +78,8 @@ export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
             const cellsKept = story.cells.filter(
                 (cell) => cell.uniqueId !== this.cellId,
             );
-            const storyKept = story.withCells(cellsKept);
-            return storyKept;
+            story.setCells(cellsKept);
+            return story;
         });
     }
 }

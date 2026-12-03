@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const MOVE_NODE_IN_PLOT = "moveNodeInPlot";
@@ -31,12 +31,12 @@ export class MoveNodeInPlotCommand implements RuntimeCommand.RuntimeCommand {
             if (!(plot instanceof PlotCell.PlotCell)) {
                 return story;
             }
-            const plotRearranged = plot.withNodeMovedInPlaceOf(
+            const plotRearranged = plot.withNodeMovedTo(
                 this.nodeId,
                 this.inPlaceOfNodeId,
             );
-            const storyChanged = story.withCell(plotRearranged);
-            return storyChanged;
+            story.setCell(plotRearranged);
+            return story;
         });
     }
 }

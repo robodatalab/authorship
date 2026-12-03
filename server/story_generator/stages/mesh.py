@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import plots_iterator
+from authordoc.storydoc import cells
 import cortexgrid
 import cortexgrid_infer
 from server.story_generator import stage
@@ -79,7 +81,8 @@ class MeshStep(stage.StageStep):
         self._model = model
 
     async def __call__(self, document: storydoc.Document) -> storydoc.Document:
-        plots = document.plots()
+        plots_of_the_story = plots_iterator.PlotsIterator(document)
+        plots = list(plots_of_the_story)
         first_plot = plots[self._first_plot_idx]
         second_plot = plots[self._second_plot_idx]
 
@@ -96,8 +99,8 @@ class MeshStep(stage.StageStep):
         second_who = ", ".join(character.title for character in second_characters) or "no one named"
         first_concepts = first_plot.concepts(document)
         second_concepts = second_plot.concepts(document)
-        first_concepts_under_their_titles = [f"### {concept.title}\n{concept.source}" for concept in first_concepts]
-        second_concepts_under_their_titles = [f"### {concept.title}\n{concept.source}" for concept in second_concepts]
+        first_concepts_under_their_titles = [f"### {concept.title}\n{concept.description}" for concept in first_concepts]
+        second_concepts_under_their_titles = [f"### {concept.title}\n{concept.description}" for concept in second_concepts]
         first_written = "\n\n".join(first_concepts_under_their_titles) or "None yet."
         second_written = "\n\n".join(second_concepts_under_their_titles) or "None yet."
         user = "Merge the two events."
@@ -130,30 +133,29 @@ nothing else.
         merged_event_desc, merged_event_place_name = _parse_event_str(merged_event_str)
         places = [cell for cell in document.cells if isinstance(cell, cells.PlaceCell)]
         merged_place = next((place for place in places if place.title.casefold() == merged_event_place_name.casefold()), None)
-        document_with_the_merged_place = document
+        meshed = document.clone()
         if merged_place is None:
             merged_place = cells.PlaceCell(merged_event_place_name)
-            document_with_the_merged_place = document.with_cells([*document.cells, merged_place])
+            meshed.set_cells([*meshed.cells, merged_place])
 
         first_character_ids = [character.unique_id for character in first_characters]
         only_in_the_second = [character for character in second_characters if character.unique_id not in first_character_ids]
         merged_characters = [*first_characters, *only_in_the_second]
 
-        first_meshed = first_event.with_summary(merged_event_desc)
-        first_meshed = first_meshed.with_place(merged_place)
-        first_meshed = first_meshed.with_characters(merged_characters)
-        second_meshed = second_event.with_summary(merged_event_desc)
-        second_meshed = second_meshed.with_place(merged_place)
-        second_meshed = second_meshed.with_characters(merged_characters)
+        plots_of_the_meshed_story = plots_iterator.PlotsIterator(meshed)
+        meshed_plots = list(plots_of_the_meshed_story)
+        first_meshed = meshed_plots[self._first_plot_idx].nodes[self._step_index]
+        second_meshed = meshed_plots[self._second_plot_idx].nodes[self._step_index]
+        first_meshed.set_summary(merged_event_desc)
+        first_meshed.set_place(merged_place)
+        first_meshed.set_characters(merged_characters)
+        second_meshed.set_summary(merged_event_desc)
+        second_meshed.set_place(merged_place)
+        second_meshed.set_characters(merged_characters)
         # Both events happen at the step's moment: the mesh's schedule is the world's clock.
         moment = str(self._step_index + 1)
-        first_meshed = first_meshed.with_timestamp(moment)
-        second_meshed = second_meshed.with_timestamp(moment)
-
-        first_plot_meshed = first_plot.with_node(first_meshed)
-        second_plot_meshed = second_plot.with_node(second_meshed)
-        meshed = document_with_the_merged_place.with_cell(first_plot_meshed)
-        meshed = meshed.with_cell(second_plot_meshed)
+        first_meshed.set_timestamp(moment)
+        second_meshed.set_timestamp(moment)
         return meshed
 
 
@@ -164,7 +166,8 @@ class Mesh(stage.Stage):
 
     def run(self, document: storydoc.Document) -> list[stage.StageStep]:
         model = self._deployment.client_async()
-        plots_at_the_start = document.plots()
+        plots_of_the_story = plots_iterator.PlotsIterator(document)
+        plots_at_the_start = list(plots_of_the_story)
         if not plots_at_the_start:
             return []
         n_plots = len(plots_at_the_start)

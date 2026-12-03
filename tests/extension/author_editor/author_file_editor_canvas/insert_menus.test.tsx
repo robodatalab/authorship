@@ -1,5 +1,5 @@
 import * as Vitest from "vitest";
-import * as ChapterCell from "authordoc/cells/chapter_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("where the insert menus go", () => {
@@ -58,7 +58,7 @@ Vitest.describe("where the insert menus go", () => {
         await CanvasTestHarness.mountCanvas({
             cells: [
                 CanvasTestHarness.markdownCell("kept"),
-                new ChapterCell.ChapterCell("", "", false, null, "c1"),
+                new ChapterCell.ChapterCell("", "", false, "c1"),
             ],
         });
         Vitest.expect(CanvasTestHarness.insertMenus()).toHaveLength(2);

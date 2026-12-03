@@ -1,26 +1,21 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlaceCell from "authordoc/cells/place_cell";
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as RuntimeCommand from "./runtime_command";
 
 // What of an event the author can say, and how each is said of it.
 const SAID_OF_AN_EVENT: Record<
     string,
-    (
-        event: PlotCell.PlotNode,
-        said: string,
-        story: Storydoc.Document,
-    ) => PlotCell.PlotNode
+    (event: PlotCell.PlotNode, said: string, story: Storydoc.Document) => void
 > = {
-    summary: (event, said) => event.withSummary(said),
-    timestamp: (event, said) => event.withTimestamp(said),
+    summary: (event, said) => event.setSummary(said),
+    timestamp: (event, said) => event.setTimestamp(said),
     place: (event, said, story) => {
         const referenced = story.cellWithId(said);
         const place =
             referenced instanceof PlaceCell.PlaceCell ? referenced : null;
-        const placed = event.withPlace(place);
-        return placed;
+        event.setPlace(place);
     },
 };
 
@@ -71,10 +66,8 @@ export class ChangePlotEventCommand implements RuntimeCommand.RuntimeCommand {
             if (event === undefined) {
                 return story;
             }
-            const eventChanged = sayIt(event, this.said, story);
-            const plotChanged = plot.withNode(eventChanged);
-            const storyChanged = story.withCell(plotChanged);
-            return storyChanged;
+            sayIt(event, this.said, story);
+            return story;
         });
     }
 }

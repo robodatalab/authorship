@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlaceCell from "authordoc/cells/place_cell";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import type * as RuntimeCommand from "./runtime_command";
 import * as MoveCell from "./move_cell";
 
@@ -32,13 +32,12 @@ export class MovePlaceCommand implements RuntimeCommand.RuntimeCommand {
             }
             const named = story.cellWithId(this.parentCellId);
             const parent = named instanceof PlaceCell.PlaceCell ? named : null;
-            const moved = MoveCell.moveTheSection(
+            place.setParent(parent);
+            const storyChanged = MoveCell.moveTheSection(
                 story,
                 this.placeCellId,
                 this.beforeCellId,
             );
-            const placed = place.withParent(parent);
-            const storyChanged = moved.withCell(placed);
             return storyChanged;
         });
     }

@@ -3,12 +3,13 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as AuthorFileEditorPartAndChapterInView from "../../../extension/webview/author_editor/AuthorFileEditorPartAndChapterInView";
-import type * as Cell from "authordoc/cells/cell";
-import * as Parser from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Storydoc from "authordoc/storydoc";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-const A_STORY_IN_TWO_PARTS = Parser.parse(`<!-- cell: title-page id="title" -->
+const A_DOCUMENT_IN_TWO_PARTS = Storydoc.Document
+    .deserialize(`<!-- cell: title-page id="title" -->
 <!-- cell: part id="p1" title="The Morning" -->
 <!-- cell: chapter id="c1" title="Waking" -->
 <!-- cell: markdown id="m1" -->
@@ -18,6 +19,7 @@ const A_STORY_IN_TWO_PARTS = Parser.parse(`<!-- cell: title-page id="title" -->
 <!-- cell: chapter id="c3" title="Drinks" -->
 <!-- cell: markdown id="m3" -->
 `);
+const A_STORY_IN_TWO_PARTS = [...A_DOCUMENT_IN_TWO_PARTS.cells];
 
 async function draw(
     cellIdInView: string | undefined,
@@ -73,13 +75,12 @@ Vitest.describe("the part and chapter the author is looking at", () => {
     Vitest.it(
         "names the chapter alone in a story nobody divided into parts",
         async () => {
-            Vitest.expect(
-                await saidAbout(
-                    "m1",
-                    Parser.parse(`<!-- cell: chapter id="c1" title="Waking" -->
+            const storyOfOneChapter = Storydoc.Document
+                .deserialize(`<!-- cell: chapter id="c1" title="Waking" -->
 <!-- cell: markdown id="m1" -->
-`),
-                ),
+`);
+            Vitest.expect(
+                await saidAbout("m1", [...storyOfOneChapter.cells]),
             ).toBe("Waking");
         },
     );
@@ -87,13 +88,12 @@ Vitest.describe("the part and chapter the author is looking at", () => {
     Vitest.it(
         "says untitled for a section the author has not named",
         async () => {
-            Vitest.expect(
-                await saidAbout(
-                    "m1",
-                    Parser.parse(`<!-- cell: chapter id="c1" -->
+            const storyOfAnUntitledChapter = Storydoc.Document
+                .deserialize(`<!-- cell: chapter id="c1" -->
 <!-- cell: markdown id="m1" -->
-`),
-                ),
+`);
+            Vitest.expect(
+                await saidAbout("m1", [...storyOfAnUntitledChapter.cells]),
             ).toBe("Untitled");
         },
     );

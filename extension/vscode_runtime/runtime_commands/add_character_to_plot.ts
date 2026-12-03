@@ -1,6 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as PlotCell from "authordoc/cells/plot_cell";
-import * as CharacterCell from "authordoc/cells/character_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import type * as RuntimeCommand from "./runtime_command";
 
 export const ADD_CHARACTER_TO_PLOT = "addCharacterToPlot";
@@ -44,9 +44,8 @@ export class AddCharacterToPlotCommand
                 return story;
             }
             const characters = [...referenced, character];
-            const plotReferencing = plot.withCharacters(characters);
-            const storyChanged = story.withCell(plotReferencing);
-            return storyChanged;
+            plot.setCharacters(characters);
+            return story;
         });
     }
 }

@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
 import type * as AuthorFileEditorCommandCards from "../../../../extension/webview/author_editor/author_file_editor_command_cards";
-import type * as Cell from "authordoc/cells/cell";
-import * as MarkdownCell from "authordoc/cells/markdown_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("two commands drawn as one button", () => {
@@ -48,7 +48,7 @@ Vitest.describe("two commands drawn as one button", () => {
     Vitest.it("draws the other one once the cell says otherwise", async () => {
         Vitest.expect(
             await buttonsBeside(
-                new MarkdownCell.MarkdownCell("one", true, null, "one"),
+                new MarkdownCell.MarkdownCell("one", true, "one"),
             ),
         ).toEqual(["Unfold this section"]);
     });
@@ -57,9 +57,7 @@ Vitest.describe("two commands drawn as one button", () => {
         "asks for the command that was drawn, not the one that was not",
         async () => {
             await CanvasTestHarness.mountCanvas({
-                cells: [
-                    new MarkdownCell.MarkdownCell("one", true, null, "one"),
-                ],
+                cells: [new MarkdownCell.MarkdownCell("one", true, "one")],
                 cellDrawings: {
                     markdown: () => (
                         <AuthorFileEditorCell.AuthorFileEditorCell />

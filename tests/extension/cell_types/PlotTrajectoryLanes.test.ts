@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as PlotTrajectoryLanes from "../../../extension/webview/cell_types/PlotTrajectoryLanes";
 
 Vitest.describe("the lanes of a plot's trajectory", () => {

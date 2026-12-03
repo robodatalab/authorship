@@ -1,12 +1,13 @@
 import unittest
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.storydoc import cells
 from server.story_generator.stages import validity
 
 
 class PlotValidityStepCall(unittest.IsolatedAsyncioTestCase):
     async def test_reports_a_plot_that_can_be_followed_from_start_to_finish(self) -> None:
-        motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
         plot = cells.PlotCell(
             "Motherhood",
             [
@@ -16,11 +17,10 @@ class PlotValidityStepCall(unittest.IsolatedAsyncioTestCase):
             [cells.PlotEdge("x1", "e1", "e2")],
             "",
             False,
-            None,
             "p1",
         )
-        plot_of_motherhood = plot.with_concepts([motherhood])
-        document = storydoc.Document.from_cells([motherhood, plot_of_motherhood])
+        plot.set_concepts([motherhood])
+        document = storydoc.Document.from_cells([motherhood, plot])
 
         with self.assertLogs("server.story_generator.stages.validity", level="INFO") as logged:
             await validity.PlotValidityStep(0)(document)
@@ -34,7 +34,7 @@ class PlotValidityStepCall(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_reports_where_a_plot_breaks_and_the_events_of_its_concept_not_shown(self) -> None:
-        motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
+        motherhood = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
         plot = cells.PlotCell(
             "Motherhood",
             [
@@ -45,11 +45,10 @@ class PlotValidityStepCall(unittest.IsolatedAsyncioTestCase):
             [cells.PlotEdge("x1", "e1", "e2")],
             "",
             False,
-            None,
             "p1",
         )
-        plot_of_motherhood = plot.with_concepts([motherhood])
-        document = storydoc.Document.from_cells([motherhood, plot_of_motherhood])
+        plot.set_concepts([motherhood])
+        document = storydoc.Document.from_cells([motherhood, plot])
 
         with self.assertLogs("server.story_generator.stages.validity", level="INFO") as logged:
             await validity.PlotValidityStep(0)(document)
@@ -77,7 +76,6 @@ class SceneCountsStepCall(unittest.IsolatedAsyncioTestCase):
             [cells.PlotEdge("x1", "e1", "e2"), cells.PlotEdge("x2", "e2", "e3")],
             "",
             False,
-            None,
             "p1",
         )
         dax = cells.PlotCell(
@@ -89,7 +87,6 @@ class SceneCountsStepCall(unittest.IsolatedAsyncioTestCase):
             [cells.PlotEdge("x3", "f1", "f2")],
             "",
             False,
-            None,
             "p2",
         )
         document = storydoc.Document.from_cells([varn, dax])

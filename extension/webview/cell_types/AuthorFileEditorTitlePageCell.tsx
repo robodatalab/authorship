@@ -2,7 +2,7 @@ import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as TitlePageCell from "authordoc/cells/title_page_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 
 interface AuthorFileEditorTitlePageCellProps {
     cell: TitlePageCell.TitlePageCell;
@@ -38,9 +38,8 @@ export function AuthorFileEditorTitlePageCell({
             said.isbn,
             said.coverDesigner,
             cell.language,
-            cell.source,
-            cell.folded,
-            cell.at,
+            cell.titlePageText,
+            cell.getFolded(),
             cell.uniqueId,
         );
         SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, titlePage);

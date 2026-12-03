@@ -1,9 +1,9 @@
 import * as React from "react";
-import type * as Cell from "authordoc/cells/cell";
+import type * as Cell from "authordoc/storydoc/cell";
 import type * as StorySections from "authordoc/story_sections";
 
 function theInnermostCellInView(
-    sections: StorySections.CellsInASection<Cell.Cell>[],
+    sections: StorySections.Section<Cell.Cell>[],
     cellIdsInView: Set<string>,
 ): string | undefined {
     const first = sections.find((section) =>
@@ -13,14 +13,14 @@ function theInnermostCellInView(
         return undefined;
     }
     return (
-        theInnermostCellInView(first.within, cellIdsInView) ??
+        theInnermostCellInView(first.subsections, cellIdsInView) ??
         first.cell.uniqueId
     );
 }
 
 export function useAuthorFileEditorCellInView(
     cellsOnThePage: React.RefObject<HTMLUListElement | null>,
-    sections: StorySections.CellsInASection<Cell.Cell>[],
+    sections: StorySections.Section<Cell.Cell>[],
 ): string | undefined {
     const [cellIdInView, setCellIdInView] = React.useState<string>();
 

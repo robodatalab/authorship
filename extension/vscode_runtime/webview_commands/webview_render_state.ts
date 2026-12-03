@@ -2,8 +2,7 @@ import * as AuthorFileEditorCommandCards from "../../webview/author_editor/autho
 import type * as CheckProse from "../runtime_commands/check_prose";
 import type * as FindInTheDocument from "../runtime_commands/find_in_the_document";
 import type * as StoryGeneration from "../story_generation/story_generation";
-import type * as Cell from "authordoc/cells/cell";
-import type * as Suggestion from "authordoc/suggestion";
+import type * as Cell from "authordoc/storydoc/cell";
 
 export class WebviewRenderState {
     readonly cells: Cell.Cell[] = [];
@@ -16,7 +15,6 @@ export class WebviewRenderState {
     readonly wordsInEverySection: Record<string, number> = {};
     readonly wordsInTheDocument: number = 0;
     readonly storyGeneration: StoryGeneration.StoryGeneration | null = null;
-    readonly suggestions: Suggestion.Suggestion[] = [];
 
     with(changed: Partial<WebviewRenderState>): WebviewRenderState {
         const newState = Object.assign(new WebviewRenderState(), this, changed);

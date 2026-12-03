@@ -1,6 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as StorySections from "authordoc/story_sections";
-import type * as Storydoc from "authordoc/storydoc";
+import * as Storydoc from "authordoc/storydoc";
 import type * as RuntimeCommand from "./runtime_command";
 
 export function moveTheSection(
@@ -9,11 +9,11 @@ export function moveTheSection(
     beforeCellId: string | null,
 ): Storydoc.Document {
     const sections = StorySections.cellsBySection(story.cells);
-    const standing = StorySections.whereACellStands(sections, cellId);
+    const standing = StorySections.findSectionLocation(sections, cellId);
     if (!standing) {
         return story;
     }
-    const cellsHeld = StorySections.cellsWithinASection(standing.section);
+    const cellsHeld = StorySections.sectionCells(standing.section);
     const idsHeld = cellsHeld.map((held) => held.uniqueId);
     if (beforeCellId !== null && idsHeld.includes(beforeCellId)) {
         return story;
@@ -31,7 +31,7 @@ export function moveTheSection(
     const cellsBefore = cellsLeft.slice(0, lands);
     const cellsAfter = cellsLeft.slice(lands);
     const cells = [...cellsBefore, ...cellsHeld, ...cellsAfter];
-    const storyChanged = story.withCells(cells);
+    const storyChanged = Storydoc.Document.fromCells(cells, story.path);
     return storyChanged;
 }
 

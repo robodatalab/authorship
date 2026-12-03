@@ -2,7 +2,9 @@ import unittest
 import collections.abc
 from unittest import mock
 
-from authordoc import cells, storydoc
+from authordoc import storydoc
+from authordoc.iterators import plots_iterator
+from authordoc.storydoc import cells
 import cortexgrid_infer
 from server.story_generator import stages
 
@@ -13,8 +15,8 @@ async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer
 
 class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
     async def test_ties_a_character_an_end_generates_to_the_plot_and_its_concept(self) -> None:
-        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, "v1", ["k1"])
         document = storydoc.Document.from_cells([concept, varn])
         model = mock.Mock()
         deployment = mock.Mock()
@@ -31,7 +33,7 @@ class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
 
         with_the_ends = await ends(laid_out)
 
-        (plot,) = with_the_ends.plots()
+        (plot,) = plots_iterator.PlotsIterator(with_the_ends)
         varn_of_the_plot, okafor = plot.characters(with_the_ends)
         self.assertEqual(
             (varn_of_the_plot, okafor.title, okafor.concepts(with_the_ends)),
@@ -39,8 +41,8 @@ class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_ties_a_character_an_event_between_the_ends_generates_to_the_plot_and_its_concept(self) -> None:
-        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, "v1", ["k1"])
         document = storydoc.Document.from_cells([concept, varn])
         model = mock.Mock()
         deployment = mock.Mock()
@@ -61,7 +63,7 @@ class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
 
         with_every_event = await third_event(with_the_second_event)
 
-        (plot,) = with_every_event.plots()
+        (plot,) = plots_iterator.PlotsIterator(with_every_event)
         varn_of_the_plot, mira = plot.characters(with_every_event)
         self.assertEqual(
             (varn_of_the_plot, mira.title, mira.concepts(with_every_event)),
@@ -69,9 +71,9 @@ class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_leaves_a_character_of_the_cast_an_event_names_as_it_is(self) -> None:
-        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, None, "k1")
-        varn = cells.CharacterCell("Varn", "A captain.", False, None, "v1", ["k1"])
-        dax = cells.CharacterCell("Dax", "A thief.", False, None, "d1")
+        concept = cells.SalientConceptCell("Motherhood", [], "A mother's care.", False, "k1")
+        varn = cells.CharacterCell("Varn", "A captain.", False, "v1", ["k1"])
+        dax = cells.CharacterCell("Dax", "A thief.", False, "d1")
         document = storydoc.Document.from_cells([concept, varn, dax])
         model = mock.Mock()
         deployment = mock.Mock()
@@ -88,7 +90,7 @@ class PlotsTyingTheCharactersTheyGenerate(unittest.IsolatedAsyncioTestCase):
         with_the_ends = await ends(laid_out)
 
         dax_after = with_the_ends.cell_with_id("d1")
-        (plot,) = with_the_ends.plots()
+        (plot,) = plots_iterator.PlotsIterator(with_the_ends)
         self.assertEqual(
             (plot.characters(with_the_ends), dax_after.concepts(with_the_ends)),
             ([varn], []),

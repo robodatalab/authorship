@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import uuid
 
-from authordoc import cells, storydoc
-from authordoc.iterators import story_words_iterator
+from authordoc import storydoc
+from authordoc.storydoc import cells
+from authordoc.iterators import plots_iterator, story_words_iterator
 import cortexgrid
 import cortexgrid_infer
 from server.story_generator import stage
@@ -36,16 +37,15 @@ class SceneStep(stage.StageStep):
         written = "".join(chunks)
         scene = written.strip()
 
-        cell = cells.MarkdownCell(scene, False, None, str(uuid.uuid4()))
-        with_the_scene = document.with_cells([*document.cells, cell])
-        story_words = story_words_iterator.StoryWordsIterator(with_the_scene)
+        cell = cells.MarkdownCell(scene, False, str(uuid.uuid4()))
+        told = document.clone()
+        told.set_cells([*told.cells, cell])
+        story_words = story_words_iterator.StoryWordsIterator(told)
         scene_words = story_words.range_between(cell.unique_id, 0, len(scene))
-        told = with_the_scene
         for event in self._events:
-            plot = told.get_plot_of_node(event)
-            event_told = event.with_story_word_range(scene_words)
-            plot_told = plot.with_node(event_told)
-            told = told.with_cell(plot_told)
+            plot = plots_iterator.get_plot_of_node(told, event)
+            event_told = plot.get_node_by_id(event.node_id)
+            event_told.set_story_word_range(scene_words)
         return told
 
 
@@ -58,7 +58,8 @@ class Scenes(stage.Stage):
         model = self._deployment.client_async()
         # Events at the same moment and in the same place are one scene.
         events_of_scene: dict[tuple[str, str], list[cells.PlotNode]] = {}
-        for plot in document.plots():
+        plots = plots_iterator.PlotsIterator(document)
+        for plot in plots:
             for event in plot.nodes:
                 events = events_of_scene.setdefault((event.timestamp, event.place_id), [])
                 events.append(event)

@@ -63,18 +63,13 @@ stage: validity: False
 A mother's care.
 `;
 
-const THE_STORY_AWAITING_REVIEW = `<!-- cell: markdown id="c1" -->
+const THE_STORY_AWAITING_REVIEW = String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
-She saw the door.
+She saw the door at last.
 
-<!-- suggestion: id="c1" -->
-<!-- change: text from="16" removed="" written=" at last" -->
+<!-- cell: salient-concept id="k1" title="Motherhood" suggestion="<!-- cell: salient-concept id=\"k1\" --\>" -->
 
-<!-- cell: salient-concept id="k1" -->
-
-<!-- suggestion: id="k1" -->
-<!-- change: header kind="salient-concept" after-title="Motherhood" -->
-<!-- change: text from="0" removed="" written="A mother's care." -->
+A mother's care.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
 

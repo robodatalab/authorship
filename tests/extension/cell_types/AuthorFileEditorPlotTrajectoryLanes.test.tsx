@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as PlotCell from "authordoc/cells/plot_cell";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as AuthorFileEditorPlotTrajectoryLanes from "../../../extension/webview/cell_types/AuthorFileEditorPlotTrajectoryLanes";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
