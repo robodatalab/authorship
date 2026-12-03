@@ -143,6 +143,39 @@ He heard the bell.
             ]);
         },
     );
+
+    Vitest.it("undo and redo register no new undo step", () => {
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+            `<!-- cell: markdown id="c1" -->
+
+1 2 3 4 5
+`,
+        );
+        const edited = new Vscode.EventEmitter<{
+            undo(): void;
+            redo(): void;
+        }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
+            session,
+            edited as never,
+        );
+        session.subscribeToDiffs(undoTracker);
+        const change = CellTextChanged.CellTextChanged.fromTexts(
+            "c1",
+            "1 2 3 4 5",
+            "6 7 8 9 10",
+        );
+        const diff = new Diff.AuthorDocDiff([change]);
+        session.applyDiffFromWebview(diff);
+
+        editsRecorded[0].undo();
+        editsRecorded[0].redo();
+
+        Vitest.expect(editsRecorded).toHaveLength(1);
+    });
 });
 
 Vitest.describe("undoing and redoing several changes", () => {

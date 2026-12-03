@@ -5,6 +5,8 @@ import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
 
 export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
+    private isReplayingUndoStep = false;
+
     constructor(
         private readonly session: AuthorFileSession.AuthorFileSession,
         private readonly edited: vscode.EventEmitter<
@@ -20,22 +22,31 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
         _documentBaseline: Storydoc.Document,
         diff: Diff.AuthorDocDiff,
     ): void {
+        if (this.isReplayingUndoStep) {
+            return;
+        }
         this.edited.fire({
             document: this.session,
             label: "Edit",
             undo: () => {
-                this.session.modifyDocument((document: Storydoc.Document) => {
-                    const inverseDiff = diff.invert();
-                    const undoneDocument = inverseDiff.apply(document);
-                    return undoneDocument;
-                });
+                const inverseDiff = diff.invert();
+                this.replay(inverseDiff);
             },
             redo: () => {
-                this.session.modifyDocument((document: Storydoc.Document) => {
-                    const redoneDocument = diff.apply(document);
-                    return redoneDocument;
-                });
+                this.replay(diff);
             },
         });
+    }
+
+    private replay(diff: Diff.AuthorDocDiff): void {
+        this.isReplayingUndoStep = true;
+        try {
+            this.session.modifyDocument((document: Storydoc.Document) => {
+                const replayedDocument = diff.apply(document);
+                return replayedDocument;
+            });
+        } finally {
+            this.isReplayingUndoStep = false;
+        }
     }
 }
