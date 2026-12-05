@@ -7,9 +7,6 @@ import * as MarkdownInput from "./MarkdownInput";
 import * as MarkdownEditorMediator from "./MarkdownEditorMediator";
 import * as MarkdownViewer from "./MarkdownViewer";
 
-const NO_STORY_TEXT_HIGHLIGHTS: Highligh.MarkdownEditorStoryTextHighlight[] =
-    [];
-
 interface MarkdownEditorProps {
     cellId: string;
     markdown: string;
@@ -31,7 +28,7 @@ export function MarkdownEditor({
     onMarkdownCommitted,
     errors = [],
     highlights = [],
-    storyTextHighlights = NO_STORY_TEXT_HIGHLIGHTS,
+    storyTextHighlights = [],
     onFixAsked = () => undefined,
     onTextSelected,
     onTextClicked,
