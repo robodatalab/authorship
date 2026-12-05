@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import cortexgrid
-from cortexgrid_infer import Importer
+import cortexgrid_infer
 
 EXPERIMENT_NAME = "authorship"
 IMPORT_TIMEOUT_S = 3600.0
@@ -9,7 +9,7 @@ DEPLOY_TIMEOUT_S = 3600.0
 
 
 def import_weights(
-    importer: Importer,
+    importer: cortexgrid_infer.Importer,
     requirements: cortexgrid.ModelRequirements,
     config: dict[str, str],
 ) -> None:
@@ -24,7 +24,7 @@ def import_weights(
         )
 
 
-def ensure_weights_imported(importer: Importer) -> None:
+def ensure_weights_imported(importer: cortexgrid_infer.Importer) -> None:
     imported = cortexgrid.model_registry_status(
         importer.family, importer.suffix, cortexgrid.IMPORTED
     )
@@ -41,7 +41,7 @@ def ensure_weights_imported(importer: Importer) -> None:
     ).result(timeout=IMPORT_TIMEOUT_S)
 
 
-def deploy(importer: Importer, **settings: str) -> cortexgrid.Deployment:
+def deploy(importer: cortexgrid_infer.Importer, **settings: str) -> cortexgrid.Deployment:
     return cortexgrid.deploy_model(
         family=importer.family,
         suffix=importer.suffix,

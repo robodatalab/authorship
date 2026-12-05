@@ -1,24 +1,12 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import {
-    TITLE_PAGE,
-    TitlePageCell,
-} from "authordoc/cells/title_page_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 
 interface AuthorFileEditorTitlePageCellProps {
-    cell: TitlePageCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: TitlePageCell.TitlePageCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorTitlePageCell({
@@ -40,7 +28,7 @@ export function AuthorFileEditorTitlePageCell({
         changed: Partial<typeof saidOnTheTitlePage>,
     ): void {
         const said = { ...saidOnTheTitlePage, ...changed };
-        const titlePage = new TitlePageCell(
+        const titlePage = new TitlePageCell.TitlePageCell(
             said.title,
             said.subtitle,
             said.author,
@@ -50,15 +38,14 @@ export function AuthorFileEditorTitlePageCell({
             said.isbn,
             said.coverDesigner,
             cell.language,
-            cell.source,
-            cell.folded,
-            cell.at,
+            cell.titlePageText,
+            cell.getFolded(),
             cell.uniqueId,
         );
-        replaceTheCell(sendMessagesToVscode, titlePage);
+        SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, titlePage);
     }
 
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Title",
             said: cell.title,
@@ -105,18 +92,22 @@ export function AuthorFileEditorTitlePageCell({
     ];
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>Title Page</AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellFields fields={fields} />
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                Title Page
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                    fields={fields}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: TITLE_PAGE,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: TitlePageCell.TITLE_PAGE,
     menuLabel: "Title Page",
     insertMenuGroup: "secondary",
 });

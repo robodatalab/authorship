@@ -1,55 +1,46 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellRun,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellWarning,
-    useAuthorFileEditorCellProseErrors,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    invokeAuthorDocumentCommand,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import { BLURB, type BlurbCell } from "authordoc/cells/blurb_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 
 interface AuthorFileEditorBlurbCellProps {
-    cell: BlurbCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: BlurbCell.BlurbCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorBlurbCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorBlurbCellProps) {
-    const proseErrors = useAuthorFileEditorCellProseErrors();
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+    const proseErrors =
+        AuthorFileEditorCell.useAuthorFileEditorCellProseErrors();
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     return (
-        <AuthorFileEditorCell
+        <AuthorFileEditorCell.AuthorFileEditorCell
             sidebar={
                 <>
-                    <AuthorFileEditorCellRun />
-                    <AuthorFileEditorCellWarning />
+                    <AuthorFileEditorCell.AuthorFileEditorCellRun />
+                    <AuthorFileEditorCell.AuthorFileEditorCellWarning />
                 </>
             }
         >
-            <AuthorFileEditorCellHeader>Blurb</AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <MarkdownEditor
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                Blurb
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <MarkdownEditor.MarkdownEditor
                     cellId={cell.uniqueId}
                     highlights={findHighlights}
-                    markdown={cell.source}
+                    markdown={cell.blurbText}
                     timesTheHostWroteIt={timesTheHostWroteIt}
                     errors={proseErrors}
                     onFixAsked={(proseError) =>
-                        invokeAuthorDocumentCommand(
+                        SendRuntimeCommands.invokeAuthorDocumentCommand(
                             sendMessagesToVscode,
                             "fixProse",
                             {
@@ -58,21 +49,21 @@ export function AuthorFileEditorBlurbCell({
                         )
                     }
                     onMarkdownCommitted={(markdown) =>
-                        sayTheAuthorTypedInTheCell(
+                        SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                             sendMessagesToVscode,
                             cell.uniqueId,
                             markdown,
                         )
                     }
                 />
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: BLURB,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: BlurbCell.BLURB,
     menuLabel: "Blurb",
     insertMenuGroup: "secondary",
 });

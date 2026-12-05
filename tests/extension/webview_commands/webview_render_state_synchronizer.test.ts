@@ -1,0 +1,113 @@
+import * as Vitest from "vitest";
+
+import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
+import * as Diff from "authordoc/diff";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runtime/webview_commands/webview_render_state_synchronizer";
+import * as Vscode from "../vscode";
+
+Vitest.describe("WebviewRenderStateSynchronizer", () => {
+    Vitest.it(
+        "sends the webview the changed cell of a document without suggestions",
+        () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+            let messagesSent: unknown[] = [];
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        messagesSent.push(message);
+                    },
+                },
+            };
+            const webviewRenderStateSynchronizer =
+                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDocument(webviewRenderStateSynchronizer);
+            messagesSent = [];
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.fromTexts(
+                    "c2",
+                    "He heard the bell.",
+                    "He heard the bell twice.",
+                ),
+            ]);
+
+            session.applyDiffFromWebview(diff);
+
+            Vitest.expect(messagesSent).toEqual([
+                {
+                    type: "updateCells",
+                    cells: [
+                        `<!-- cell: markdown id="c2" -->
+
+He heard the bell twice.`,
+                    ],
+                    cellsThePageTyped: [],
+                },
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "sends the webview the changed cell, as suggested, and the changed suggestion of a document with suggestions",
+        () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+            let messagesSent: unknown[] = [];
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        messagesSent.push(message);
+                    },
+                },
+            };
+            const webviewRenderStateSynchronizer =
+                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                    panel as never,
+                );
+            session.subscribeToDocument(webviewRenderStateSynchronizer);
+            messagesSent = [];
+            const diff = new Diff.AuthorDocDiff([
+                CellTextChanged.CellTextChanged.fromTexts(
+                    "c1",
+                    "She saw the door at last.",
+                    "She saw the door at last, slowly.",
+                ),
+            ]);
+
+            session.applyDiffFromWebview(diff);
+
+            Vitest.expect(messagesSent).toEqual([
+                {
+                    type: "updateCells",
+                    cells: [
+                        String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last, slowly.`,
+                    ],
+                    cellsThePageTyped: [],
+                },
+            ]);
+        },
+    );
+});

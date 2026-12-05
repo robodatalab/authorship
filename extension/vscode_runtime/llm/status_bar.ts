@@ -1,14 +1,14 @@
 import * as vscode from "vscode";
 
-import { serverHealth, theServerTookTooLongToAnswer } from "../server/health";
-import { renderStatus, type ServerPhase } from "./state";
+import * as Health from "../server/health";
+import * as State from "./state";
 
 const MILLISECONDS_BETWEEN_SERVER_PHASE_READINGS = 2_000;
 
 export class ServerStatusBarItem implements vscode.Disposable {
     private readonly statusBarItem: vscode.StatusBarItem;
     private readonly phaseReadingTimer: NodeJS.Timeout;
-    private serverPhase: ServerPhase = "offline";
+    private serverPhase: State.ServerPhase = "offline";
 
     constructor() {
         this.statusBarItem = vscode.window.createStatusBarItem(
@@ -27,10 +27,10 @@ export class ServerStatusBarItem implements vscode.Disposable {
 
     private async readTheServerPhase(): Promise<void> {
         try {
-            await serverHealth();
+            await Health.serverHealth();
             this.serverPhase = "ready";
         } catch (unanswered) {
-            if (!theServerTookTooLongToAnswer(unanswered)) {
+            if (!Health.theServerTookTooLongToAnswer(unanswered)) {
                 this.serverPhase = "offline";
             }
         }
@@ -38,7 +38,7 @@ export class ServerStatusBarItem implements vscode.Disposable {
     }
 
     private showInTheStatusBar(): void {
-        const reading = renderStatus(this.serverPhase);
+        const reading = State.renderStatus(this.serverPhase);
         this.statusBarItem.text = reading.text;
         this.statusBarItem.tooltip = reading.tooltip;
     }

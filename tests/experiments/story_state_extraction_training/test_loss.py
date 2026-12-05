@@ -2,18 +2,13 @@ import math
 import unittest
 
 import torch
-from parameterized import parameterized
+import parameterized
 
-from experiments.story_state_extraction_training.loss import (
-    ConceptEmbeddings,
-    loss_for_uneven_distribution_of_related_examples_inside_sphere,
-    radius_of_concept_sphere,
-    salient_point_classification_loss,
-)
+import experiments.story_state_extraction_training.loss
 
 
 class SalientPointClassificationLossTests(unittest.TestCase):
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         ("radius 1, unrelated example outside", 1.0, 2.0, 0.0),
         ("radius 1, unrelated example on the surface", 1.0, 1.0, 0.5),
         ("radius 1, unrelated example inside", 1.0, 0.5, 1.0),
@@ -32,22 +27,22 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         distances = sphere_scale * torch.sqrt((ranks + 0.5) / 100)
         angles = ranks * 2.399963
         related_examples = torch.stack([distances * torch.cos(angles), distances * torch.sin(angles)], dim=-1)
-        radius = radius_of_concept_sphere(abstract, related_examples)
+        radius = experiments.story_state_extraction_training.loss.radius_of_concept_sphere(abstract, related_examples)
         unrelated_example = torch.tensor([[distance_in_radii * radius.item(), 0.0]])
-        concept = ConceptEmbeddings(
+        concept = experiments.story_state_extraction_training.loss.ConceptEmbeddings(
             abstract=abstract,
             related_examples=related_examples,
             unrelated_examples=unrelated_example,
         )
 
-        loss = salient_point_classification_loss([concept])
+        loss = experiments.story_state_extraction_training.loss.salient_point_classification_loss([concept])
 
         self.assertAlmostEqual(loss.item(), expected_loss, places=1)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         (
             "the_related_examples_far_away",
-            ConceptEmbeddings(
+            experiments.story_state_extraction_training.loss.ConceptEmbeddings(
                 abstract=torch.tensor([0.0, 0.0]),
                 related_examples=torch.tensor([[1e+8, 0.0]]),
                 unrelated_examples=torch.tensor([[1.0, 0.0]]),
@@ -55,7 +50,7 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         ),
         (
             "the_unrelated_example_far_away",
-            ConceptEmbeddings(
+            experiments.story_state_extraction_training.loss.ConceptEmbeddings(
                 abstract=torch.tensor([0.0, 0.0]),
                 related_examples=torch.tensor([[1.0, 0.0]]),
                 unrelated_examples=torch.tensor([[1e+8, 0.]]),
@@ -63,7 +58,7 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         ),
         (
             "the_abstract_far_away",
-            ConceptEmbeddings(
+            experiments.story_state_extraction_training.loss.ConceptEmbeddings(
                 abstract=torch.tensor([1e+8, 0.0]),
                 related_examples=torch.tensor([[1.0, 0.0]]),
                 unrelated_examples=torch.tensor([[1.0, 0.0]]),
@@ -71,22 +66,22 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         ),
         (
             "the_examples_spread_evenly_to_the_edges_of_the_area",
-            ConceptEmbeddings(
+            experiments.story_state_extraction_training.loss.ConceptEmbeddings(
                 abstract=torch.tensor([0.0, 1.0]),
                 related_examples=torch.tensor([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]]),
                 unrelated_examples=torch.tensor([[0.0, -1.0]]),
             ),
         ),
     ])
-    def test_loss_is_finite_and_positive(self, _, concept: ConceptEmbeddings) -> None:
+    def test_loss_is_finite_and_positive(self, _, concept: experiments.story_state_extraction_training.loss.ConceptEmbeddings) -> None:
         torch.manual_seed(0)
 
-        loss = salient_point_classification_loss([concept])
+        loss = experiments.story_state_extraction_training.loss.salient_point_classification_loss([concept])
 
         self.assertTrue(math.isfinite(loss.item()))
         self.assertGreaterEqual(loss.item(), 0.0)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         ("1 example", 1, 1.75),
         ("2 examples", 2, 0.4),
         ("10 examples", 10, 0.0),
@@ -100,13 +95,13 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         distances = torch.sqrt((ranks + 0.5) / example_count)
         angles = ranks * 2.399963
         examples = torch.stack([distances * torch.cos(angles), distances * torch.sin(angles)], dim=-1)
-        radius = radius_of_concept_sphere(centre, examples)
+        radius = experiments.story_state_extraction_training.loss.radius_of_concept_sphere(centre, examples)
 
-        loss = loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
+        loss = experiments.story_state_extraction_training.loss.loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
 
         self.assertAlmostEqual(loss.item(), expected_loss, places=1)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         ("1 example", 1, 1.75),
         ("2 examples", 2, 0.8),
         ("10 examples", 10, 0.3),
@@ -119,13 +114,13 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         ranks = torch.arange(example_count, dtype=torch.float32)
         angles = ranks * 2 * math.pi / example_count
         examples = torch.stack([torch.cos(angles), torch.sin(angles)], dim=-1)
-        radius = radius_of_concept_sphere(centre, examples)
+        radius = experiments.story_state_extraction_training.loss.radius_of_concept_sphere(centre, examples)
 
-        loss = loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
+        loss = experiments.story_state_extraction_training.loss.loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
 
         self.assertAlmostEqual(loss.item(), expected_loss, places=1)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         ("1 example", 1, 1.75),
         ("2 examples", 2, 1.65),
         ("10 examples", 10, 1.6),
@@ -139,13 +134,13 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         distances = 0.1 * torch.sqrt((ranks + 0.5) / example_count)
         angles = ranks * 2.399963
         examples = torch.stack([0.8 + distances * torch.cos(angles), distances * torch.sin(angles)], dim=-1)
-        radius = radius_of_concept_sphere(centre, examples)
+        radius = experiments.story_state_extraction_training.loss.radius_of_concept_sphere(centre, examples)
 
-        loss = loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
+        loss = experiments.story_state_extraction_training.loss.loss_for_uneven_distribution_of_related_examples_inside_sphere(examples, centre, radius)
 
         self.assertAlmostEqual(loss.item(), expected_loss, places=1)
 
-    @parameterized.expand([
+    @parameterized.parameterized.expand([
         ("1 example, unrelated example outside", 1, 2.0, 0.0),
         ("2 examples, unrelated example outside", 2, 2.0, 0.0),
         ("10 examples, unrelated example outside", 10, 2.0, 0.0),
@@ -167,14 +162,14 @@ class SalientPointClassificationLossTests(unittest.TestCase):
         distances = torch.sqrt((ranks + 0.5) / example_count)
         angles = ranks * 2.399963
         related_examples = torch.stack([distances * torch.cos(angles), distances * torch.sin(angles)], dim=-1)
-        radius = radius_of_concept_sphere(abstract, related_examples)
+        radius = experiments.story_state_extraction_training.loss.radius_of_concept_sphere(abstract, related_examples)
         unrelated_example = torch.tensor([[distance_in_radii * radius.item(), 0.0]])
-        concept = ConceptEmbeddings(
+        concept = experiments.story_state_extraction_training.loss.ConceptEmbeddings(
             abstract=abstract,
             related_examples=related_examples,
             unrelated_examples=unrelated_example,
         )
 
-        loss = salient_point_classification_loss([concept])
+        loss = experiments.story_state_extraction_training.loss.salient_point_classification_loss([concept])
 
         self.assertAlmostEqual(loss.item(), expected_loss, places=1)

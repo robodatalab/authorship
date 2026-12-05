@@ -1,11 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 
-import { AuthorFileEditorProvider } from "../../../extension/vscode_runtime/author_file_editor_provider";
-import { Uri, files, watchersOnTheFiles, window as vscodeWindow } from "../vscode";
-import type { SalientConceptCell } from "authordoc/cells/salient_concept_cell";
-import { StoryWordRange } from "authordoc/cells/story_word_range";
-import { Document } from "authordoc/storydoc";
+import * as React from "react";
+
+import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
+import * as Vscode from "../vscode";
+import type * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
+import * as Storydoc from "authordoc/storydoc";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -15,12 +18,9 @@ vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
     conf: {},
     language: {},
 }));
-vi.mock("monaco-editor/editor/editor.api", async () => {
-    const { monacoEditorApi } = await import("../markdown/monaco_editor_double");
-    return monacoEditorApi();
-});
-
-import { monacoEditorsOnThePage } from "../markdown/monaco_editor_double";
+vi.mock("monaco-editor/editor/editor.api", async () =>
+    MonacoEditorDouble.monacoEditorApi(),
+);
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -38,29 +38,26 @@ interface OpenEditor {
     documentText(): string;
     undoTheNewestEdit(): Promise<void>;
     redoTheNewestEdit(): Promise<void>;
-    selectTheStoryAnnotation(
-        cellKind: string,
-        annotationCellId: string,
-    ): Promise<void>;
+    selectTheStoryAnnotation(annotationCellId: string): Promise<void>;
 }
 
 async function openEditor(text: string): Promise<OpenEditor> {
-    files.clear();
-    files.set(DOCUMENT_PATH, text);
-    watchersOnTheFiles.length = 0;
+    Vscode.files.clear();
+    Vscode.files.set(DOCUMENT_PATH, text);
+    Vscode.watchersOnTheFiles.length = 0;
     answersFromTheHost.length = 0;
-    monacoEditorsOnThePage.length = 0;
+    MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
 
-    const provider = new AuthorFileEditorProvider(
-        { extensionUri: Uri.file("/extension") } as never,
-        vscodeWindow.createOutputChannel("Authorship") as never,
+    const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
+        { extensionUri: Vscode.Uri.file("/extension") } as never,
+        Vscode.window.createOutputChannel("Authorship") as never,
     );
     const editsRecorded: { undo(): void; redo(): void }[] = [];
     provider.onDidChangeCustomDocument((edit) =>
         editsRecorded.push(edit as unknown as { undo(): void; redo(): void }),
     );
     const session = await provider.openCustomDocument(
-        Uri.file(DOCUMENT_PATH) as never,
+        Vscode.Uri.file(DOCUMENT_PATH) as never,
         {} as never,
     );
 
@@ -103,9 +100,9 @@ async function openEditor(text: string): Promise<OpenEditor> {
         listeningForThePage.push([type, listener]);
         addEventListenerItself(type, listener, options);
     }) as typeof window.addEventListener;
-    await act(async () => {
+    await React.act(async () => {
         await import("../../../extension/webview/cell_types/AuthorFileEditorMarkdownCell");
-        await import("../../../extension/webview/message_queue_between_vscode_and_webview");
+        await import("../../../extension/webview/webview_command_executor");
     });
     window.addEventListener = addEventListenerItself;
     await settle();
@@ -114,20 +111,20 @@ async function openEditor(text: string): Promise<OpenEditor> {
         editsRecorded,
         documentText: () => session.document.text,
         undoTheNewestEdit: async () => {
-            await act(async () => {
+            await React.act(async () => {
                 editsRecorded[editsRecorded.length - 1]?.undo();
             });
             await settle();
         },
         redoTheNewestEdit: async () => {
-            await act(async () => {
+            await React.act(async () => {
                 editsRecorded[editsRecorded.length - 1]?.redo();
             });
             await settle();
         },
         backUpWithoutWaitingForIt: () => {
             void provider.backupCustomDocument(session, {
-                destination: Uri.file("/backups/-7220695711"),
+                destination: Vscode.Uri.file("/backups/-7220695711"),
             } as never);
         },
         save: async () => {
@@ -135,15 +132,17 @@ async function openEditor(text: string): Promise<OpenEditor> {
             await settle();
         },
         theFileChangedOnDisk: async () => {
-            await watchersOnTheFiles[0].theFileChanged();
+            await Vscode.watchersOnTheFiles[0].theFileChanged();
             await settle();
         },
-        selectTheStoryAnnotation: async (
-            cellKind: string,
-            annotationCellId: string,
-        ) => {
-            await act(async () => {
-                session.selectTheStoryAnnotation(cellKind, annotationCellId);
+        selectTheStoryAnnotation: async (annotationCellId: string) => {
+            const shownInTheManuscript = document.querySelector(
+                `li[data-cell-id="${annotationCellId}"] .author-file-editor-story-annotation-shown-in-the-manuscript`,
+            )!;
+            await React.act(async () => {
+                shownInTheManuscript.dispatchEvent(
+                    new MouseEvent("click", { bubbles: true }),
+                );
             });
             await settle();
         },
@@ -152,14 +151,14 @@ async function openEditor(text: string): Promise<OpenEditor> {
 
 async function answerTheOldestMessage(): Promise<void> {
     const answer = answersFromTheHost.shift();
-    await act(async () => {
+    await React.act(async () => {
         window.dispatchEvent(new MessageEvent("message", { data: answer }));
     });
 }
 
 async function settle(): Promise<void> {
     for (let pass = 0; pass < 50; pass++) {
-        await act(async () => {
+        await React.act(async () => {
             await new Promise((settled) => setTimeout(settled, 0));
         });
         if (answersFromTheHost.length === 0) {
@@ -170,15 +169,19 @@ async function settle(): Promise<void> {
 }
 
 async function openTheCellForTyping(): Promise<void> {
-    await act(async () => {
+    await React.act(async () => {
         document
-            .querySelector(".author-file-editor-manuscript-pane .markdown-rendered")
+            .querySelector(
+                ".author-file-editor-manuscript-pane .markdown-rendered",
+            )
             ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     });
 }
 
 function theCellBeingTyped() {
-    return monacoEditorsOnThePage[monacoEditorsOnThePage.length - 1];
+    return MonacoEditorDouble.monacoEditorsOnThePage[
+        MonacoEditorDouble.monacoEditorsOnThePage.length - 1
+    ];
 }
 
 async function typeCharacter(character: string): Promise<void> {
@@ -189,200 +192,243 @@ async function typeCharacter(character: string): Promise<void> {
 async function typeCharacterWithoutWaitingForTheHost(
     character: string,
 ): Promise<void> {
-    await act(async () => {
+    await React.act(async () => {
         theCellBeingTyped().typeCharacter(character);
     });
 }
 
 let editor: OpenEditor;
 
-beforeEach(async () => {
+Vitest.beforeEach(async () => {
     vi.stubGlobal("fetch", () => new Promise(() => undefined));
     editor = await openEditor("<!-- cell: markdown -->\n\nThe lantern\n");
     await openTheCellForTyping();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("the cursor while the author types in a cell", () => {
-    it("stays where the author is typing when the host answers a keystroke late", async () => {
-        await typeCharacterWithoutWaitingForTheHost(" ");
-        await typeCharacterWithoutWaitingForTheHost("w");
-        await answerTheOldestMessage();
-        await typeCharacterWithoutWaitingForTheHost("e");
+Vitest.describe("the cursor while the author types in a cell", () => {
+    Vitest.it(
+        "stays where the author is typing when the host answers a keystroke late",
+        async () => {
+            await typeCharacterWithoutWaitingForTheHost(" ");
+            await typeCharacterWithoutWaitingForTheHost("w");
+            await answerTheOldestMessage();
+            await typeCharacterWithoutWaitingForTheHost("e");
 
-        await settle();
+            await settle();
 
-        expect(theCellBeingTyped().getValue()).toBe("The lantern we");
-        expect(theCellBeingTyped().cursorOffset()).toBe(14);
-    });
-
-    it("keeps the keystroke the author typed while the editor was being backed up", async () => {
-        await typeCharacterWithoutWaitingForTheHost(" ");
-        editor.backUpWithoutWaitingForIt();
-        await typeCharacterWithoutWaitingForTheHost("w");
-
-        await settle();
-
-        expect(theCellBeingTyped().getValue()).toBe("The lantern w");
-        expect(theCellBeingTyped().cursorOffset()).toBe(13);
-    });
-
-    it("stays where the author is typing when the file is saved as they type", async () => {
-        await typeCharacter(" ");
-        await typeCharacter("w");
-        await editor.save();
-        await typeCharacter("e");
-
-        await editor.theFileChangedOnDisk();
-
-        expect(theCellBeingTyped().cursorOffset()).toBe(14);
-        expect(theCellBeingTyped().getValue()).toBe("The lantern we");
-    });
-
-    it("stays where the author is typing when they have left a blank line at the end of the cell", async () => {
-        await typeCharacter("\n");
-        await editor.save();
-
-        await editor.theFileChangedOnDisk();
-
-        expect(theCellBeingTyped().cursorOffset()).toBe(12);
-        expect(theCellBeingTyped().getValue()).toBe("The lantern\n");
-    });
-});
-
-describe("undoing what the author typed", () => {
-    it("takes the letter off the page, not only out of the document", async () => {
-        await typeCharacter("a");
-
-        await editor.undoTheNewestEdit();
-
-        expect(theCellBeingTyped().getValue()).toBe("The lantern");
-        expect(editor.documentText()).toContain("The lantern\n");
-    });
-
-    it("takes back the whole run of typing, and puts it back", async () => {
-        for (const character of "gers") {
-            await typeCharacter(character);
-        }
-        expect(editor.editsRecorded).toHaveLength(1);
-
-        await editor.undoTheNewestEdit();
-
-        expect(theCellBeingTyped().getValue()).toBe("The lantern");
-
-        await editor.redoTheNewestEdit();
-
-        expect(theCellBeingTyped().getValue()).toBe("The lanterngers");
-    });
-
-    it("puts the cursor back where it stood before a space typed beside another was taken back", async () => {
-        theCellBeingTyped().putTheCursorAt(3);
-        await typeCharacter(" ");
-
-        await editor.undoTheNewestEdit();
-
-        expect(theCellBeingTyped().getValue()).toBe("The lantern");
-        expect(theCellBeingTyped().cursorOffset()).toBe(3);
-    });
-
-    it("puts the cursor after a space typed beside another when it is put back", async () => {
-        theCellBeingTyped().putTheCursorAt(3);
-        await typeCharacter(" ");
-        await editor.undoTheNewestEdit();
-
-        await editor.redoTheNewestEdit();
-
-        expect(theCellBeingTyped().getValue()).toBe("The  lantern");
-        expect(theCellBeingTyped().cursorOffset()).toBe(4);
-    });
-
-    it("leaves the page saying what the document says, so the next keystroke follows on", async () => {
-        await typeCharacter("a");
-        await editor.undoTheNewestEdit();
-
-        await typeCharacter("b");
-
-        expect(theCellBeingTyped().getValue()).toBe("The lanternb");
-        expect(editor.documentText()).toContain("The lanternb\n");
-    });
-});
-
-describe("finding in what the author has just typed", () => {
-    it("marks the match where it stands in the text as typed", async () => {
-        theCellBeingTyped().putTheCursorAt(0);
-        await typeCharacter("A");
-        await typeCharacter(" ");
-        await act(async () => {
-            document.dispatchEvent(
-                new KeyboardEvent("keydown", { key: "f", ctrlKey: true }),
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(
+                "The lantern we",
             );
-        });
-        const lookedForBox = document.querySelector<HTMLInputElement>(
-            'input[aria-label="Find"]',
-        )!;
-        await act(async () => {
-            Object.getOwnPropertyDescriptor(
-                HTMLInputElement.prototype,
-                "value",
-            )!.set!.call(lookedForBox, "lantern");
-            lookedForBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-        await settle();
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(14);
+        },
+    );
 
-        expect(theCellBeingTyped().marks()).toEqual([
-            {
-                range: {
-                    from: { lineNumber: 1, column: 7 },
-                    to: { lineNumber: 1, column: 14 },
-                },
-                options: {
-                    inlineClassName:
-                        "author-file-editor-find-match author-file-editor-find-match-current",
-                },
-            },
-        ]);
-    });
+    Vitest.it(
+        "keeps the keystroke the author typed while the editor was being backed up",
+        async () => {
+            await typeCharacterWithoutWaitingForTheHost(" ");
+            editor.backUpWithoutWaitingForIt();
+            await typeCharacterWithoutWaitingForTheHost("w");
 
-    it("moves the mark along with the words when the author types before them", async () => {
-        await act(async () => {
-            document.dispatchEvent(
-                new KeyboardEvent("keydown", { key: "f", ctrlKey: true }),
+            await settle();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lantern w");
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(13);
+        },
+    );
+
+    Vitest.it(
+        "stays where the author is typing when the file is saved as they type",
+        async () => {
+            await typeCharacter(" ");
+            await typeCharacter("w");
+            await editor.save();
+            await typeCharacter("e");
+
+            await editor.theFileChangedOnDisk();
+
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(14);
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(
+                "The lantern we",
             );
-        });
-        const lookedForBox = document.querySelector<HTMLInputElement>(
-            'input[aria-label="Find"]',
-        )!;
-        await act(async () => {
-            Object.getOwnPropertyDescriptor(
-                HTMLInputElement.prototype,
-                "value",
-            )!.set!.call(lookedForBox, "lantern");
-            lookedForBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-        await settle();
+        },
+    );
 
-        theCellBeingTyped().putTheCursorAt(0);
-        await typeCharacter("A");
-        await typeCharacter(" ");
+    Vitest.it(
+        "stays where the author is typing when they have left a blank line at the end of the cell",
+        async () => {
+            await typeCharacter("\n");
+            await editor.save();
 
-        expect(theCellBeingTyped().marks()).toEqual([
-            {
-                range: {
-                    from: { lineNumber: 1, column: 7 },
-                    to: { lineNumber: 1, column: 14 },
-                },
-                options: {
-                    inlineClassName:
-                        "author-file-editor-find-match author-file-editor-find-match-current",
-                },
-            },
-        ]);
-    });
+            await editor.theFileChangedOnDisk();
+
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(12);
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lantern\n");
+        },
+    );
 });
 
-describe("the words of a salient concept while the author types", () => {
-    it.each([
+Vitest.describe("undoing what the author typed", () => {
+    Vitest.it(
+        "takes the letter off the page, not only out of the document",
+        async () => {
+            await typeCharacter("a");
+
+            await editor.undoTheNewestEdit();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lantern");
+            Vitest.expect(editor.documentText()).toContain("The lantern\n");
+        },
+    );
+
+    Vitest.it(
+        "takes back the whole run of typing, and puts it back",
+        async () => {
+            for (const character of "gers") {
+                await typeCharacter(character);
+            }
+            Vitest.expect(editor.editsRecorded).toHaveLength(1);
+
+            await editor.undoTheNewestEdit();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lantern");
+
+            await editor.redoTheNewestEdit();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(
+                "The lanterngers",
+            );
+        },
+    );
+
+    Vitest.it(
+        "puts the cursor back where it stood before a space typed beside another was taken back",
+        async () => {
+            theCellBeingTyped().putTheCursorAt(3);
+            await typeCharacter(" ");
+
+            await editor.undoTheNewestEdit();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lantern");
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(3);
+        },
+    );
+
+    Vitest.it(
+        "puts the cursor after a space typed beside another when it is put back",
+        async () => {
+            theCellBeingTyped().putTheCursorAt(3);
+            await typeCharacter(" ");
+            await editor.undoTheNewestEdit();
+
+            await editor.redoTheNewestEdit();
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The  lantern");
+            Vitest.expect(theCellBeingTyped().cursorOffset()).toBe(4);
+        },
+    );
+
+    Vitest.it(
+        "leaves the page saying what the document says, so the next keystroke follows on",
+        async () => {
+            await typeCharacter("a");
+            await editor.undoTheNewestEdit();
+
+            await typeCharacter("b");
+
+            Vitest.expect(theCellBeingTyped().getValue()).toBe("The lanternb");
+            Vitest.expect(editor.documentText()).toContain("The lanternb\n");
+        },
+    );
+});
+
+Vitest.describe("finding in what the author has just typed", () => {
+    Vitest.it(
+        "marks the match where it stands in the text as typed",
+        async () => {
+            theCellBeingTyped().putTheCursorAt(0);
+            await typeCharacter("A");
+            await typeCharacter(" ");
+            await React.act(async () => {
+                document.dispatchEvent(
+                    new KeyboardEvent("keydown", { key: "f", ctrlKey: true }),
+                );
+            });
+            const lookedForBox = document.querySelector<HTMLInputElement>(
+                'input[aria-label="Find"]',
+            )!;
+            await React.act(async () => {
+                Object.getOwnPropertyDescriptor(
+                    HTMLInputElement.prototype,
+                    "value",
+                )!.set!.call(lookedForBox, "lantern");
+                lookedForBox.dispatchEvent(
+                    new Event("input", { bubbles: true }),
+                );
+            });
+            await settle();
+
+            Vitest.expect(theCellBeingTyped().marks()).toEqual([
+                {
+                    range: {
+                        from: { lineNumber: 1, column: 7 },
+                        to: { lineNumber: 1, column: 14 },
+                    },
+                    options: {
+                        inlineClassName:
+                            "author-file-editor-find-match author-file-editor-find-match-current",
+                    },
+                },
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "moves the mark along with the words when the author types before them",
+        async () => {
+            await React.act(async () => {
+                document.dispatchEvent(
+                    new KeyboardEvent("keydown", { key: "f", ctrlKey: true }),
+                );
+            });
+            const lookedForBox = document.querySelector<HTMLInputElement>(
+                'input[aria-label="Find"]',
+            )!;
+            await React.act(async () => {
+                Object.getOwnPropertyDescriptor(
+                    HTMLInputElement.prototype,
+                    "value",
+                )!.set!.call(lookedForBox, "lantern");
+                lookedForBox.dispatchEvent(
+                    new Event("input", { bubbles: true }),
+                );
+            });
+            await settle();
+
+            theCellBeingTyped().putTheCursorAt(0);
+            await typeCharacter("A");
+            await typeCharacter(" ");
+
+            Vitest.expect(theCellBeingTyped().marks()).toEqual([
+                {
+                    range: {
+                        from: { lineNumber: 1, column: 7 },
+                        to: { lineNumber: 1, column: 14 },
+                    },
+                    options: {
+                        inlineClassName:
+                            "author-file-editor-find-match author-file-editor-find-match-current",
+                    },
+                },
+            ]);
+        },
+    );
+});
+
+Vitest.describe("the words of a salient concept while the author types", () => {
+    Vitest.it.each([
         {
             edit: "an em dash before them spaced apart",
             textBefore: "She waited for him—a Companion knelt—head bowed.",
@@ -407,9 +453,7 @@ describe("the words of a salient concept while the author types", () => {
                 from: { lineNumber: 1, column: 22 },
                 to: { lineNumber: 1, column: 49 },
             },
-            keystrokes: [
-                { cursorAt: 11, typed: "long " },
-            ],
+            keystrokes: [{ cursorAt: 11, typed: "long " }],
             textAfter: "She waited long for him—a Companion knelt—head bowed.",
             highlightAfter: {
                 from: { lineNumber: 1, column: 27 },
@@ -440,10 +484,9 @@ describe("the words of a salient concept while the author types", () => {
                 from: { lineNumber: 1, column: 22 },
                 to: { lineNumber: 1, column: 49 },
             },
-            keystrokes: [
-                { cursorAt: 31, typed: "slowly " },
-            ],
-            textAfter: "She waited for him—a Companion slowly knelt—head bowed.",
+            keystrokes: [{ cursorAt: 31, typed: "slowly " }],
+            textAfter:
+                "She waited for him—a Companion slowly knelt—head bowed.",
             highlightAfter: {
                 from: { lineNumber: 1, column: 22 },
                 to: { lineNumber: 1, column: 56 },
@@ -456,9 +499,7 @@ describe("the words of a salient concept while the author types", () => {
                 from: { lineNumber: 1, column: 22 },
                 to: { lineNumber: 1, column: 49 },
             },
-            keystrokes: [
-                { cursorAt: 48, typed: " Then she smiled." },
-            ],
+            keystrokes: [{ cursorAt: 48, typed: " Then she smiled." }],
             textAfter:
                 "She waited for him—a Companion knelt—head bowed. Then she smiled.",
             highlightAfter: {
@@ -481,16 +522,16 @@ describe("the words of a salient concept while the author types", () => {
                     "",
                     textBefore,
                     "",
-                    '<!-- cell: salient-concept id="k1" title="The Companion" words="4-6" -->',
+                    '<!-- cell: salient-concept id="k1" title="The Companion" words="m1:21-48" -->',
                     "",
                     "The man who kneels.",
                     "",
                 ].join("\n"),
             );
-            await editor.selectTheStoryAnnotation("salient-concept", "k1");
+            await editor.selectTheStoryAnnotation("k1");
             await openTheCellForTyping();
 
-            expect(theCellBeingTyped().marks()).toEqual([
+            Vitest.expect(theCellBeingTyped().marks()).toEqual([
                 {
                     range: highlightBefore,
                     options: {
@@ -505,8 +546,8 @@ describe("the words of a salient concept while the author types", () => {
                 await typeCharacter(typed);
             }
 
-            expect(theCellBeingTyped().getValue()).toBe(textAfter);
-            expect(theCellBeingTyped().marks()).toEqual([
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(textAfter);
+            Vitest.expect(theCellBeingTyped().marks()).toEqual([
                 {
                     range: highlightAfter,
                     options: {
@@ -519,57 +560,60 @@ describe("the words of a salient concept while the author types", () => {
     );
 });
 
-describe("the trajectory of a plot while the author types", () => {
-    it("moves with the plot's words, each span highlighted in the plot's colour", async () => {
-        editor = await openEditor(
-            [
-                '<!-- cell: markdown id="m1" -->',
-                "",
-                "She waited for him. A Companion knelt.",
-                "",
-                '<!-- cell: plot id="p1" title="The vigil" nodes="n1:0-0" -->',
-                "",
-                "She keeps watch.",
-                "",
-                '<!-- cell: plot id="p2" title="The Companion" nodes="n1:5-6, n2:0-2" edges="e1:n1>n2" -->',
-                "",
-                "He kneels before her.",
-                "",
-            ].join("\n"),
-        );
-        await editor.selectTheStoryAnnotation("plot", "p2");
-        await openTheCellForTyping();
-        theCellBeingTyped().putTheCursorAt(0);
-        await typeCharacter("So ");
+Vitest.describe("the trajectory of a plot while the author types", () => {
+    Vitest.it(
+        "moves with the plot's words, each span highlighted in the plot's colour",
+        async () => {
+            editor = await openEditor(
+                [
+                    '<!-- cell: markdown id="m1" -->',
+                    "",
+                    "She waited for him. A Companion knelt.",
+                    "",
+                    '<!-- cell: plot id="p1" title="The vigil" nodes="n1:m1:0-3" -->',
+                    "",
+                    "She keeps watch.",
+                    "",
+                    '<!-- cell: plot id="p2" title="The Companion" nodes="n1:m1:22-38, n2:m1:0-14" edges="e1:n1>n2" -->',
+                    "",
+                    "He kneels before her.",
+                    "",
+                ].join("\n"),
+            );
+            await editor.selectTheStoryAnnotation("p2");
+            await openTheCellForTyping();
+            theCellBeingTyped().putTheCursorAt(0);
+            await typeCharacter("So ");
 
-        const marksDrawn = theCellBeingTyped().marks();
-        expect(marksDrawn).toEqual([
-            {
-                range: {
-                    from: { lineNumber: 1, column: 26 },
-                    to: { lineNumber: 1, column: 42 },
+            const marksDrawn = theCellBeingTyped().marks();
+            Vitest.expect(marksDrawn).toEqual([
+                {
+                    range: {
+                        from: { lineNumber: 1, column: 26 },
+                        to: { lineNumber: 1, column: 42 },
+                    },
+                    options: {
+                        inlineClassName:
+                            "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-1",
+                    },
                 },
-                options: {
-                    inlineClassName:
-                        "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-1",
+                {
+                    range: {
+                        from: { lineNumber: 1, column: 4 },
+                        to: { lineNumber: 1, column: 18 },
+                    },
+                    options: {
+                        inlineClassName:
+                            "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-1",
+                    },
                 },
-            },
-            {
-                range: {
-                    from: { lineNumber: 1, column: 4 },
-                    to: { lineNumber: 1, column: 18 },
-                },
-                options: {
-                    inlineClassName:
-                        "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-1",
-                },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
 });
 
-describe("the words found while the author types", () => {
-    it.each([
+Vitest.describe("the words found while the author types", () => {
+    Vitest.it.each([
         {
             edit: "an em dash before them spaced apart",
             textBefore: "She waited for him—a Companion knelt—head bowed.",
@@ -721,7 +765,7 @@ describe("the words found while the author types", () => {
                 ),
             );
             await openTheCellForTyping();
-            await act(async () => {
+            await React.act(async () => {
                 document.dispatchEvent(
                     new KeyboardEvent("keydown", { key: "f", ctrlKey: true }),
                 );
@@ -729,7 +773,7 @@ describe("the words found while the author types", () => {
             const lookedForBox = document.querySelector<HTMLInputElement>(
                 'input[aria-label="Find"]',
             )!;
-            await act(async () => {
+            await React.act(async () => {
                 Object.getOwnPropertyDescriptor(
                     HTMLInputElement.prototype,
                     "value",
@@ -740,26 +784,28 @@ describe("the words found while the author types", () => {
             });
             await settle();
 
-            expect(theCellBeingTyped().marks()).toEqual(highlightsBefore);
+            Vitest.expect(theCellBeingTyped().marks()).toEqual(
+                highlightsBefore,
+            );
 
             for (const { cursorAt, typed } of keystrokes) {
                 theCellBeingTyped().putTheCursorAt(cursorAt);
                 await typeCharacter(typed);
             }
 
-            expect(theCellBeingTyped().getValue()).toBe(textAfter);
-            expect(theCellBeingTyped().marks()).toEqual(highlightsAfter);
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(textAfter);
+            Vitest.expect(theCellBeingTyped().marks()).toEqual(highlightsAfter);
         },
     );
 });
 
-describe("the prose errors marked while the author types", () => {
-    afterEach(() => {
+Vitest.describe("the prose errors marked while the author types", () => {
+    Vitest.afterEach(() => {
         vi.useRealTimers();
         vi.unstubAllGlobals();
     });
 
-    it.each([
+    Vitest.it.each([
         {
             edit: "an em dash before them spaced apart",
             textBefore: "She waited for him—a Companion knelt—head bowed.",
@@ -770,7 +816,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -786,7 +833,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 50 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -801,7 +849,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -814,7 +863,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 53 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -829,7 +879,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -850,12 +901,14 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
             keystrokes: [{ cursorAt: 31, typed: "slowly " }],
-            textAfter: "She waited for him—a Companion slowly knelt—head bowed.",
+            textAfter:
+                "She waited for him—a Companion slowly knelt—head bowed.",
             marksAfter: [],
         },
         {
@@ -868,7 +921,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -882,7 +936,8 @@ describe("the prose errors marked while the author types", () => {
                         to: { lineNumber: 1, column: 48 },
                     },
                     options: {
-                        inlineClassName: "markdown-editor-mark markdown-editor-mark-style",
+                        inlineClassName:
+                            "markdown-editor-mark markdown-editor-mark-style",
                     },
                 },
             ],
@@ -932,10 +987,10 @@ describe("the prose errors marked while the author types", () => {
                 }),
             );
             vi.useFakeTimers();
-            await act(async () => {
+            await React.act(async () => {
                 document
                     .querySelector<HTMLButtonElement>(
-                        'button[aria-label="Check Prose — read the whole session.document for faults of usage and style"]',
+                        'button[aria-label="Check Prose — read the whole document for faults of usage and style"]',
                     )!
                     .click();
             });
@@ -944,102 +999,99 @@ describe("the prose errors marked while the author types", () => {
             await settle();
             await openTheCellForTyping();
 
-            expect(theCellBeingTyped().marks()).toEqual(marksBefore);
+            Vitest.expect(theCellBeingTyped().marks()).toEqual(marksBefore);
 
             for (const { cursorAt, typed } of keystrokes) {
                 theCellBeingTyped().putTheCursorAt(cursorAt);
                 await typeCharacter(typed);
             }
 
-            expect(theCellBeingTyped().getValue()).toBe(textAfter);
-            expect(theCellBeingTyped().marks()).toEqual(marksAfter);
+            Vitest.expect(theCellBeingTyped().getValue()).toBe(textAfter);
+            Vitest.expect(theCellBeingTyped().marks()).toEqual(marksAfter);
         },
     );
 });
 
-describe("a salient concept's cell beside the manuscript", () => {
-    it("highlights the concept's words in the manuscript once the author asks it to", async () => {
-        editor = await openEditor(
-            [
-                '<!-- cell: markdown id="m1" -->',
-                "",
-                "She waited for him—a Companion knelt—head bowed.",
-                "",
-                '<!-- cell: salient-concept id="k1" title="The Companion" words="4-6" -->',
-                "",
-                "The man who kneels.",
-                "",
-            ].join("\n"),
-        );
-        const shownInTheManuscript = document.querySelector(
-            ".author-file-editor-story-annotation-shown-in-the-manuscript",
-        )!;
-
-        await act(async () => {
-            shownInTheManuscript.dispatchEvent(
-                new MouseEvent("click", { bubbles: true }),
+Vitest.describe("a salient concept's cell beside the manuscript", () => {
+    Vitest.it(
+        "highlights the concept's words in the manuscript once the author asks it to",
+        async () => {
+            editor = await openEditor(
+                [
+                    '<!-- cell: markdown id="m1" -->',
+                    "",
+                    "She waited for him—a Companion knelt—head bowed.",
+                    "",
+                    '<!-- cell: salient-concept id="k1" title="The Companion" words="m1:21-48" -->',
+                    "",
+                    "The man who kneels.",
+                    "",
+                ].join("\n"),
             );
-        });
-        await settle();
-        await openTheCellForTyping();
+            const shownInTheManuscript = document.querySelector(
+                ".author-file-editor-story-annotation-shown-in-the-manuscript",
+            )!;
 
-        expect(theCellBeingTyped().marks()).toEqual([
-            {
-                range: {
-                    from: { lineNumber: 1, column: 22 },
-                    to: { lineNumber: 1, column: 49 },
-                },
-                options: {
-                    inlineClassName:
-                        "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-0",
-                },
-            },
-        ]);
-    });
-
-    it("gives the concept the words the author selected in the manuscript", async () => {
-        editor = await openEditor(
-            [
-                '<!-- cell: markdown id="m1" -->',
-                "",
-                "She waited for him.",
-                "",
-                '<!-- cell: salient-concept id="k1" title="Waiting" -->',
-                "",
-                "Time spent for someone.",
-                "",
-            ].join("\n"),
-        );
-        const thePage = (
-            globalThis as unknown as {
-                acquireVsCodeApi: () => { postMessage: (message: unknown) => void };
-            }
-        ).acquireVsCodeApi();
-        await act(async () => {
-            thePage.postMessage({
-                type: "storyTextSelected",
-                storyTextSelected: {
-                    cellId: "m1",
-                    startCharacterOffsetInCell: 4,
-                    endCharacterOffsetInCell: 10,
-                },
+            await React.act(async () => {
+                shownInTheManuscript.dispatchEvent(
+                    new MouseEvent("click", { bubbles: true }),
+                );
             });
-        });
-        await settle();
-        const assign = document.querySelector(
-            ".author-file-editor-metadata-pane .author-file-editor-story-annotation-assign",
-        )!;
+            await settle();
+            await openTheCellForTyping();
 
-        await act(async () => {
-            assign.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        });
-        await settle();
+            Vitest.expect(theCellBeingTyped().marks()).toEqual([
+                {
+                    range: {
+                        from: { lineNumber: 1, column: 22 },
+                        to: { lineNumber: 1, column: 49 },
+                    },
+                    options: {
+                        inlineClassName:
+                            "markdown-editor-story-text-highlight markdown-editor-story-text-highlight-0",
+                    },
+                },
+            ]);
+        },
+    );
 
-        const concept = new Document(editor.documentText()).cellWithId(
-            "k1",
-        ) as SalientConceptCell;
-        expect(concept.references.map((reference) => reference.storyWordRange)).toEqual([
-            new StoryWordRange(1, 1),
-        ]);
-    });
+    Vitest.it(
+        "gives the concept the words the author selected in the manuscript",
+        async () => {
+            editor = await openEditor(
+                [
+                    '<!-- cell: markdown id="m1" -->',
+                    "",
+                    "She waited for him.",
+                    "",
+                    '<!-- cell: salient-concept id="k1" title="Waiting" -->',
+                    "",
+                    "Time spent for someone.",
+                    "",
+                ].join("\n"),
+            );
+            await openTheCellForTyping();
+            await React.act(async () => {
+                theCellBeingTyped().select(4, 10);
+            });
+            await settle();
+            const assign = document.querySelector(
+                ".author-file-editor-metadata-pane .author-file-editor-story-annotation-assign",
+            )!;
+
+            await React.act(async () => {
+                assign.dispatchEvent(
+                    new MouseEvent("click", { bubbles: true }),
+                );
+            });
+            await settle();
+
+            const concept = Storydoc.Document.deserialize(
+                editor.documentText(),
+            ).cellWithId("k1") as SalientConceptCell.SalientConceptCell;
+            Vitest.expect(
+                concept.references.map((reference) => reference.storyWordRange),
+            ).toEqual([new StoryWordRange.StoryWordRange("m1", 4, 10)]);
+        },
+    );
 });

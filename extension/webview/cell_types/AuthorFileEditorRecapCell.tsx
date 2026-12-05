@@ -1,82 +1,69 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellRun,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellCard,
-    AuthorFileEditorCellWarning,
-    useAuthorFileEditorCellProseErrors,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    invokeAuthorDocumentCommand,
-    replaceTheCell,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import { RECAP, RecapCell } from "authordoc/cells/recap_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 
 interface AuthorFileEditorRecapCellProps {
-    cell: RecapCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: RecapCell.RecapCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorRecapCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorRecapCellProps) {
-    const proseErrors = useAuthorFileEditorCellProseErrors();
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
-    const fields: AuthorFileEditorCellField[] = [
+    const proseErrors =
+        AuthorFileEditorCell.useAuthorFileEditorCellProseErrors();
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Documents",
             said: cell.documents,
             placeholder: "parts/part_1.author, parts/part_2.author",
             onSaid: (documents) => {
-                const recap = new RecapCell(
+                const recap = new RecapCell.RecapCell(
                     documents,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.recapText,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
-                replaceTheCell(sendMessagesToVscode, recap);
+                SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, recap);
             },
         },
     ];
 
     return (
-        <AuthorFileEditorCell
+        <AuthorFileEditorCell.AuthorFileEditorCell
             sidebar={
                 <>
-                    <AuthorFileEditorCellRun />
-                    <AuthorFileEditorCellWarning />
+                    <AuthorFileEditorCell.AuthorFileEditorCellRun />
+                    <AuthorFileEditorCell.AuthorFileEditorCellWarning />
                 </>
             }
         >
-            <AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 The Story So Far
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellCard>
-                    <AuthorFileEditorCellFields fields={fields} />
-                </AuthorFileEditorCellCard>
-                <AuthorFileEditorCellCard>
-                    <MarkdownEditor
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                        fields={fields}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.recapText}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         errors={proseErrors}
                         onFixAsked={(proseError) =>
-                            invokeAuthorDocumentCommand(
+                            SendRuntimeCommands.invokeAuthorDocumentCommand(
                                 sendMessagesToVscode,
                                 "fixProse",
                                 {
@@ -85,22 +72,22 @@ export function AuthorFileEditorRecapCell({
                             )
                         }
                         onMarkdownCommitted={(markdown) =>
-                            sayTheAuthorTypedInTheCell(
+                            SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 markdown,
                             )
                         }
                     />
-                </AuthorFileEditorCellCard>
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: RECAP,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: RecapCell.RECAP,
     menuLabel: "The Story So Far",
     insertMenuGroup: "secondary",
 });

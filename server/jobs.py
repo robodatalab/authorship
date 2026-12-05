@@ -1,15 +1,17 @@
 import abc
 import asyncio
+import functools
 import multiprocessing
 import os
 import threading
-from dataclasses import dataclass
-from multiprocessing.connection import Connection
-from multiprocessing.process import BaseProcess
-from typing import Any
+import dataclasses
+import multiprocessing.connection
+import multiprocessing.process
+import typing
 
-from server import log
-from server.progress import WorkProgress, reporting_progress_to
+import fastapi
+
+from server import log, progress
 
 _log = log.logger(__name__)
 
@@ -25,32 +27,32 @@ class Job(abc.ABC):
 
     def __init__(self, target: str) -> None:
         self.target = target
-        self.progress = WorkProgress(self.kind)
+        self.progress = progress.WorkProgress(self.kind)
 
     @abc.abstractmethod
     async def execute(self) -> None:
         pass
 
     @abc.abstractmethod
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         pass
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class _JobSnapshotSent:
-    snapshot: dict[str, Any]
+    snapshot: dict[str, typing.Any]
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class _JobFailed:
     error: str
 
 
-@dataclass
+@dataclasses.dataclass
 class _JobInItsProcess:
     job: Job
-    process: BaseProcess
-    snapshot: dict[str, Any]
+    process: multiprocessing.process.BaseProcess
+    snapshot: dict[str, typing.Any]
     begun: bool = False
     done: bool = False
     stopped: bool = False
@@ -65,11 +67,11 @@ class _JobInItsProcess:
 
 
 async def _execute(job: Job) -> None:
-    with reporting_progress_to(job.progress):
+    with progress.reporting_progress_to(job.progress):
         await job.execute()
 
 
-def _exit_once_the_server_is_gone(lifeline: Connection) -> None:
+def _exit_once_the_server_is_gone(lifeline: multiprocessing.connection.Connection) -> None:
     try:
         lifeline.recv()
     except EOFError:
@@ -77,7 +79,7 @@ def _exit_once_the_server_is_gone(lifeline: Connection) -> None:
     os._exit(1)
 
 
-def _send_snapshots_until_finished(job: Job, reporting: Connection, finished: threading.Event) -> None:
+def _send_snapshots_until_finished(job: Job, reporting: multiprocessing.connection.Connection, finished: threading.Event) -> None:
     while True:
         snapshot = job.snapshot()
         snapshot_sent = _JobSnapshotSent(snapshot)
@@ -86,7 +88,7 @@ def _send_snapshots_until_finished(job: Job, reporting: Connection, finished: th
             return
 
 
-def _run_in_its_process(job: Job, reporting: Connection, lifeline: Connection) -> None:
+def _run_in_its_process(job: Job, reporting: multiprocessing.connection.Connection, lifeline: multiprocessing.connection.Connection) -> None:
     log.setup()
     watching_the_server = threading.Thread(target=_exit_once_the_server_is_gone, args=(lifeline,), daemon=True)
     watching_the_server.start()
@@ -155,11 +157,11 @@ class ParallelJobsManager:
             return
         self._kill(running)
 
-    def reported(self, target: str) -> dict[str, Any]:
+    def reported(self, target: str) -> dict[str, typing.Any]:
         running = self._by_target[target]
         return {"running": not running.done, "error": running.error, **running.snapshot}
 
-    def in_flight(self) -> list[dict[str, Any]]:
+    def in_flight(self) -> list[dict[str, typing.Any]]:
         """Every job still waiting for a worker or running on one."""
         return [
             {
@@ -175,7 +177,7 @@ class ParallelJobsManager:
         running.stopped = True
         running.process.kill()
 
-    def _follow(self, running: _JobInItsProcess, reporting: Connection, lifeline: Connection) -> None:
+    def _follow(self, running: _JobInItsProcess, reporting: multiprocessing.connection.Connection, lifeline: multiprocessing.connection.Connection) -> None:
         while True:
             try:
                 message = reporting.recv()
@@ -199,3 +201,31 @@ class ParallelJobsManager:
             "stopped" if running.stopped else "finished",
             running.job.target,
         )
+
+
+
+def job_endpoint(app: fastapi.FastAPI, post: str, get: str) -> typing.Callable[[typing.Callable[..., Job]], typing.Callable[..., Job]]:
+    def register_job_endpoints(create_job: typing.Callable[..., Job]) -> typing.Callable[..., Job]:
+        type_hints = typing.get_type_hints(create_job)
+        job_type = type_hints["return"]
+
+        @functools.wraps(create_job)
+        def start_job(*args: typing.Any, **kwargs: typing.Any) -> dict[str, typing.Any]:
+            job = create_job(*args, **kwargs)
+            app.state.jobs.start(job)
+            return {"id": job.target}
+
+        def job_status(id: str) -> dict[str, typing.Any]:
+            job = app.state.jobs.get(id)
+            if not isinstance(job, job_type):
+                raise fastapi.HTTPException(status_code=404, detail=f"No {job_type.kind} job for {id}")
+            status = app.state.jobs.reported(id)
+            return status
+
+        register_start_job = app.post(post, status_code=202, response_model=None)
+        register_start_job(start_job)
+        register_job_status = app.get(get)
+        register_job_status(job_status)
+        return create_job
+
+    return register_job_endpoints

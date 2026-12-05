@@ -1,11 +1,11 @@
-import { fetchFromServer } from "./fetch";
+import * as Fetch from "./fetch";
 
 const MILLISECONDS_BEFORE_A_PROBE_TIMES_OUT = 1_000;
 const MILLISECONDS_BEFORE_A_HEALTH_READING_TIMES_OUT = 10_000;
 
 export async function somethingIsAnsweringOnTheServerPort(): Promise<boolean> {
     try {
-        await fetchFromServer<unknown>(
+        await Fetch.fetchFromServer<unknown>(
             "/health",
             undefined,
             MILLISECONDS_BEFORE_A_PROBE_TIMES_OUT,
@@ -17,7 +17,7 @@ export async function somethingIsAnsweringOnTheServerPort(): Promise<boolean> {
 }
 
 export function serverHealth(): Promise<unknown> {
-    return fetchFromServer<unknown>(
+    return Fetch.fetchFromServer<unknown>(
         "/health",
         undefined,
         MILLISECONDS_BEFORE_A_HEALTH_READING_TIMES_OUT,

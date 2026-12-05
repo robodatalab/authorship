@@ -1,67 +1,59 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellHeaderTitle,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellWords,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import {
-    CHAPTER,
-    ChapterCell,
-} from "authordoc/cells/chapter_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 
 interface AuthorFileEditorChapterCellProps {
-    cell: ChapterCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: ChapterCell.ChapterCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorChapterCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorChapterCellProps) {
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Title",
             said: cell.title,
             onSaid: (title) => {
-                const retitled = new ChapterCell(
+                const retitled = new ChapterCell.ChapterCell(
                     title,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.chapterText,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
-                replaceTheCell(sendMessagesToVscode, retitled);
+                SendRuntimeCommands.replaceTheCell(
+                    sendMessagesToVscode,
+                    retitled,
+                );
             },
         },
     ];
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 Chapter
-                <AuthorFileEditorCellHeaderTitle title={cell.title} />
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellFields fields={fields} />
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter>
-                <AuthorFileEditorCellWords />
-            </AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
+                    title={cell.title}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                    fields={fields}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter>
+                <AuthorFileEditorCell.AuthorFileEditorCellWords />
+            </AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: CHAPTER,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: ChapterCell.CHAPTER,
     menuLabel: "Chapter",
     insertMenuGroup: "primary",
 });

@@ -1,9 +1,9 @@
-import type { ProseCheckError } from "../../vscode_runtime/commands/check_prose";
+import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
 import "./LinterTooltip.css";
 
 interface LinterTooltipProps {
-    errors: ProseCheckError[];
-    onFixAsked: (error: ProseCheckError) => void;
+    errors: CheckProse.ProseCheckError[];
+    onFixAsked: (error: CheckProse.ProseCheckError) => void;
 }
 
 export function LinterTooltip({ errors, onFixAsked }: LinterTooltipProps) {

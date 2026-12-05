@@ -14,12 +14,13 @@ tool that reads a book rather than for this one.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import collections.abc
 
-from cortexgrid_infer import CompletingModel
+import cortexgrid_infer
 
-from authordoc.iterators.chapters_iterator import ChaptersIterator
-from authordoc.storydoc import Document
+from authordoc.iterators import chapters_iterator
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 # A blurb that runs longer than this has stopped being a blurb.
 BLURB_TOKENS = 320
@@ -35,9 +36,9 @@ BLURB_INSTRUCTION = (
 
 
 async def write_blurb(
-    model: CompletingModel,
-    document: Document,
-    progress: Callable[[int, int], None] = lambda written, chapters: None,
+    model: cortexgrid_infer.CompletingModel,
+    document: storydoc.Document,
+    progress: collections.abc.Callable[[int, int], None] = lambda written, chapters: None,
 ) -> str:
     """The story's blurb, written a chapter at a time.
 
@@ -51,11 +52,14 @@ async def write_blurb(
     """
     chapters = [
         (title, chapter_lines.text())
-        for title, chapter_lines in ChaptersIterator(document)
+        for title, chapter_lines in chapters_iterator.ChaptersIterator(document)
     ]
     if not chapters:
         raise ValueError("There is no story there to write a blurb for.")
 
+    title_pages = [cell for cell in document.cells if isinstance(cell, cells.TitlePageCell)]
+    title_page = title_pages[0] if title_pages else cells.TitlePageCell()
+    book_title = title_page.title or "Anonymous"
     blurb = ""
     progress(0, len(chapters))
     for written, (title, prose) in enumerate(chapters, start=1):
@@ -67,7 +71,7 @@ async def write_blurb(
                         {"role": "system", "content": BLURB_INSTRUCTION},
                         {
                             "role": "user",
-                            "content": _reading(document.title, blurb, title, prose),
+                            "content": _reading(book_title, blurb, title, prose),
                         },
                     ],
                     max_new_tokens=BLURB_TOKENS,

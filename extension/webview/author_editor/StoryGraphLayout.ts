@@ -1,5 +1,6 @@
-import type { StoryWordRange } from "authordoc/cells/story_word_range";
-import type { Document } from "authordoc/storydoc";
+import * as PlotsIterator from "authordoc/iterators/plots_iterator";
+import type * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
+import type * as Storydoc from "authordoc/storydoc";
 
 const RAIL_TITLE_WIDTH = 140;
 const RAIL_INDENT = 12;
@@ -17,7 +18,7 @@ export class StoryGraphPlotNode {
     constructor(
         readonly plotId: string,
         readonly nodeId: string,
-        readonly storyWordRange: StoryWordRange | null,
+        readonly storyWordRange: StoryWordRange.StoryWordRange | null,
     ) {}
 }
 
@@ -98,10 +99,11 @@ function nodeKey(plotId: string, nodeId: string): string {
     return `${plotId}/${nodeId}`;
 }
 
-function eventsOfTheStory(story: Document): StoryGraphEventsOfTheStory {
+function eventsOfTheStory(story: Storydoc.Document): StoryGraphEventsOfTheStory {
     const eventOfEachMeeting = new Map<string, StoryGraphEvent>();
     const eventIdOfEachNode = new Map<string, string>();
-    for (const plot of story.plots()) {
+    const plots = new PlotsIterator.PlotsIterator(story);
+    for (const plot of plots) {
         for (const node of plot.nodes) {
             const moment = momentOf(node.timestamp);
             const meeting =
@@ -145,11 +147,12 @@ function momentsOfTheColumns(events: readonly StoryGraphEvent[]): (number | null
 }
 
 function edgesBetweenTheEvents(
-    story: Document,
+    story: Storydoc.Document,
     eventIdOfEachNode: Map<string, string>,
 ): (readonly [string, string])[] {
     const edgeOfEachPair = new Map<string, readonly [string, string]>();
-    for (const plot of story.plots()) {
+    const plots = new PlotsIterator.PlotsIterator(story);
+    for (const plot of plots) {
         for (const edge of plot.edges) {
             const fromKey = nodeKey(plot.uniqueId, edge.fromNodeId);
             const toKey = nodeKey(plot.uniqueId, edge.toNodeId);
@@ -209,7 +212,7 @@ export class StoryGraphLayout {
     readonly height: number;
 
     constructor(
-        story: Document,
+        story: Storydoc.Document,
         railsOfTheKind: readonly (readonly [string, string, number])[],
         railIdsOfTheEvent: (event: StoryGraphEvent) => readonly string[],
     ) {

@@ -4,12 +4,7 @@ import cortexgrid
 import numpy as np
 import torch
 
-from server.models import cluster
-from server.models.story_state_extraction_model import (
-    SalientConcept,
-    StoryStateExtractionModel, 
-    StoryState
-)
+from server.models import cluster, story_state_extraction_model
 
 SCENE_1 = """It was a warm, sunny day.
 Michael and Sarah were just heading out for a walk, when they'd heard knocking at their door. They weren't expecting a soul.
@@ -56,39 +51,39 @@ From his place at the alter, the church bellowed: "Ah, Pierre, glad you could ma
 
 SCENES = [SCENE_1, SCENE_2, SCENE_3, SCENE_4, SCENE_5, SCENE_6, DIFFERENT_SCENE_1]
 
-EXPECTED_STATE = StoryState(
+EXPECTED_STATE = story_state_extraction_model.StoryState(
     characters=["Michael", "Sarah"],
     location="Michael and Sarah's home",
     event="knocking at the door",
     action="Michael Checks who knocks",
 )
 SCENE_SALIENT_CONCEPTS = [
-    SalientConcept("Michael", [1, 2, 3]),
-    SalientConcept("Sarah", [1, 2, 3, 4]),
-    SalientConcept("home", [1, 2, 3]),
-    SalientConcept("surprise visitor", [1, 3, 4, 5]),
+    story_state_extraction_model.SalientConcept("Michael", [1, 2, 3]),
+    story_state_extraction_model.SalientConcept("Sarah", [1, 2, 3, 4]),
+    story_state_extraction_model.SalientConcept("home", [1, 2, 3]),
+    story_state_extraction_model.SalientConcept("surprise visitor", [1, 3, 4, 5]),
 ]
 
-EXPECTED_STATE_DIFFERENT_SCENE = StoryState(
+EXPECTED_STATE_DIFFERENT_SCENE = story_state_extraction_model.StoryState(
     characters=["Pierre", "Priest"],
     location="Church",
     event="summoning a deamon",
     action="Pierre bursts into the church",
 )
 DIFFERENT_SCENE_SALIENT_CONCEPTS = [
-    SalientConcept("Pierre", [0, 1, 3]),
-    SalientConcept("Priest", [1, 2, 3]),
-    SalientConcept("deamon", [2]),
-    SalientConcept("church", [0, 1, 3]),
-    SalientConcept("summoning", [1, 2]),
+    story_state_extraction_model.SalientConcept("Pierre", [0, 1, 3]),
+    story_state_extraction_model.SalientConcept("Priest", [1, 2, 3]),
+    story_state_extraction_model.SalientConcept("deamon", [2]),
+    story_state_extraction_model.SalientConcept("church", [0, 1, 3]),
+    story_state_extraction_model.SalientConcept("summoning", [1, 2]),
 ]
 
 
 async def test_scene(
-        model: StoryStateExtractionModel, 
+        model: story_state_extraction_model.StoryStateExtractionModel, 
         scene_to_use_as_basis: str, 
         salient_concepts: list[str],
-        reference_state: StoryState) -> None:
+        reference_state: story_state_extraction_model.StoryState) -> None:
     basis = await model.encode_basis(
         scene_to_use_as_basis,
         salient_concepts=salient_concepts)
@@ -107,7 +102,7 @@ async def test_scene(
 def main() -> None:
     cortexgrid.Experiment.init(cluster.EXPERIMENT_NAME)
 
-    deployment = StoryStateExtractionModel.deploy()
+    deployment = story_state_extraction_model.StoryStateExtractionModel.deploy()
     model = deployment.client()
 
     asyncio.run(

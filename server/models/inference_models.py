@@ -1,21 +1,11 @@
-from concurrent.futures import ThreadPoolExecutor
+import concurrent.futures
 
 import cortexgrid
-from cortexgrid_infer import (
-    AnthropicText2Text,
-    GeminiText2Text,
-    Hosted,
-    HuggingFaceImporter,
-    TextRewriter,
-)
-from fastapi import FastAPI
+import cortexgrid_infer
+import fastapi
 
 from server import log
-from server.models import cluster
-from server.models.long_context_qwen import (
-    LONG_CONTEXT_QWEN,
-    LONG_CONTEXT_QWEN_DEPLOYMENT,
-)
+from server.models import cluster, long_context_qwen
 
 _log = log.logger(__name__)
 
@@ -24,20 +14,20 @@ STYLE_MODEL = "gemini-3.1-pro-preview"
 # The model that generates a story with its author.
 WRITING_MODEL = "claude-opus-5-5"
 
-def deploy_inference_models(app: FastAPI) -> None:
+def deploy_inference_models(app: fastapi.FastAPI) -> None:
     _log.info("Starting the completion models")
     cortexgrid.Experiment.init(cluster.EXPERIMENT_NAME)
-    gec_model = HuggingFaceImporter(GEC_MODEL, TextRewriter)
-    with ThreadPoolExecutor() as importing:
+    gec_model = cortexgrid_infer.HuggingFaceImporter(GEC_MODEL, cortexgrid_infer.TextRewriter)
+    with concurrent.futures.ThreadPoolExecutor() as importing:
         imported = {
             importer.model_id: importing.submit(cluster.ensure_weights_imported, importer)
-            for importer in (LONG_CONTEXT_QWEN, gec_model)
+            for importer in (long_context_qwen.LONG_CONTEXT_QWEN, gec_model)
         }
-        imported[LONG_CONTEXT_QWEN.model_id].result()
+        imported[long_context_qwen.LONG_CONTEXT_QWEN.model_id].result()
         causal_deployment = cluster.deploy(
-            LONG_CONTEXT_QWEN, **LONG_CONTEXT_QWEN_DEPLOYMENT.config
+            long_context_qwen.LONG_CONTEXT_QWEN, **long_context_qwen.LONG_CONTEXT_QWEN_DEPLOYMENT.config
         )
-        app.state.inference_models[LONG_CONTEXT_QWEN.model_id] = causal_deployment.key
+        app.state.inference_models[long_context_qwen.LONG_CONTEXT_QWEN.model_id] = causal_deployment.key
         cortexgrid.wait_for_model_serving(causal_deployment.key)
         app.state.causal_deployment = causal_deployment
         imported[GEC_MODEL].result()
@@ -45,7 +35,7 @@ def deploy_inference_models(app: FastAPI) -> None:
         app.state.inference_models[GEC_MODEL] = gec_deployment.key
         cortexgrid.wait_for_model_serving(gec_deployment.key)
         app.state.gec_deployment = gec_deployment
-        style_model = Hosted(STYLE_MODEL, GeminiText2Text)
+        style_model = cortexgrid_infer.Hosted(STYLE_MODEL, cortexgrid_infer.GeminiText2Text)
         cortexgrid.register_model(
             style_model.serve_app,
             family=style_model.family,
@@ -62,7 +52,7 @@ def deploy_inference_models(app: FastAPI) -> None:
         app.state.inference_models[STYLE_MODEL] = style_deployment.key
         cortexgrid.wait_for_model_serving(style_deployment.key)
         app.state.style_deployment = style_deployment
-        writing_model = Hosted(WRITING_MODEL, AnthropicText2Text)
+        writing_model = cortexgrid_infer.Hosted(WRITING_MODEL, cortexgrid_infer.AnthropicText2Text)
         cortexgrid.register_model(
             writing_model.serve_app,
             family=writing_model.family,

@@ -1,0 +1,47 @@
+import type * as AuthorFileSession from "../author_file_session";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import type * as RuntimeCommand from "./runtime_command";
+
+export const ADD_CONCEPT_TO_PLOT = "addConceptToPlot";
+
+export class AddConceptToPlotCommand implements RuntimeCommand.RuntimeCommand {
+    constructor(
+        private readonly annotationCellId: string,
+        private readonly conceptCellId: string,
+    ) {}
+
+    static deserialize(
+        serialized: Record<string, unknown>,
+    ): AddConceptToPlotCommand {
+        const annotationCellId = serialized.annotationCellId as string;
+        const conceptCellId = serialized.conceptCellId as string;
+        const command = new AddConceptToPlotCommand(
+            annotationCellId,
+            conceptCellId,
+        );
+        return command;
+    }
+
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
+        session.modifyDocument((story) => {
+            const plot = story.cellWithId(this.annotationCellId);
+            if (!(plot instanceof PlotCell.PlotCell)) {
+                return story;
+            }
+            const concept = story.cellWithId(this.conceptCellId);
+            if (!(concept instanceof SalientConceptCell.SalientConceptCell)) {
+                return story;
+            }
+            const referenced = plot.concepts(story);
+            if (
+                referenced.some((cell) => cell.uniqueId === this.conceptCellId)
+            ) {
+                return story;
+            }
+            const concepts = [...referenced, concept];
+            plot.setConcepts(concepts);
+            return story;
+        });
+    }
+}

@@ -1,9 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
+import * as AuthorFileEditorPlaceCell from "../../../extension/webview/cell_types/AuthorFileEditorPlaceCell";
+import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
+import * as React from "react";
+import * as ReactDomClient from "react-dom/client";
 
-import { Document } from "authordoc/storydoc";
-import type { PlaceCell } from "authordoc/cells/place_cell";
+import * as Storydoc from "authordoc/storydoc";
+import type * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 
 vi.mock(
     "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
@@ -13,16 +17,8 @@ vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
     conf: {},
     language: {},
 }));
-vi.mock("monaco-editor/editor/editor.api", async () => {
-    const { monacoEditorApi } = await import("../markdown/monaco_editor_double");
-    return monacoEditorApi();
-});
-
-const { AuthorFileEditorPlaceCell } = await import(
-    "../../../extension/webview/cell_types/AuthorFileEditorPlaceCell"
-);
-const { MarkdownEditorMediator } = await import(
-    "../../../extension/webview/markdown/MarkdownEditor"
+vi.mock("monaco-editor/editor/editor.api", async () =>
+    MonacoEditorDouble.monacoEditorApi(),
 );
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -38,30 +34,30 @@ A village of weavers.
 <!-- cell: place id="hg" title="Harrowgate" -->
 `;
 
-describe("a place cell", () => {
+Vitest.describe("a place cell", () => {
     let posted: unknown[] = [];
-    let root: Root;
+    let root: ReactDomClient.Root;
 
     async function mountThePlace(placeId: string): Promise<void> {
         posted = [];
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
-        root = createRoot(container);
-        const story = new Document(THE_PLACES);
-        await act(async () => {
+        root = ReactDomClient.createRoot(container);
+        const story = Storydoc.Document.deserialize(THE_PLACES);
+        await React.act(async () => {
             root.render(
-                <MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                    <AuthorFileEditorPlaceCell
-                        cell={story.cellWithId(placeId) as PlaceCell}
+                <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
+                    <AuthorFileEditorPlaceCell.AuthorFileEditorPlaceCell
+                        cell={story.cellWithId(placeId) as PlaceCell.PlaceCell}
                         sendMessagesToVscode={(message) => posted.push(message)}
                     />
-                </MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
     }
 
-    it("keeps its parent when it is renamed", async () => {
+    Vitest.it("keeps its parent when it is renamed", async () => {
         await mountThePlace("hv");
         const nameBox = document.querySelector<HTMLInputElement>(
             ".author-file-editor-cell-field-input",
@@ -71,12 +67,12 @@ describe("a place cell", () => {
             "value",
         )!.set!;
 
-        await act(async () => {
+        await React.act(async () => {
             setTheValue.call(nameBox, "Hollowmere village");
             nameBox.dispatchEvent(new Event("input", { bubbles: true }));
         });
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "replaceCell",

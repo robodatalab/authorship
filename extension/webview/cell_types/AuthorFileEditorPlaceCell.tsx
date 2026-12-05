@@ -1,86 +1,80 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellHeaderTitle,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellCard,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import { PLACE, PlaceCell } from "authordoc/cells/place_cell";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 
 interface AuthorFileEditorPlaceCellProps {
-    cell: PlaceCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: PlaceCell.PlaceCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorPlaceCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorPlaceCellProps) {
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
-    const fields: AuthorFileEditorCellField[] = [
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Name",
             said: cell.title,
             onSaid: (title) => {
-                const renamed = new PlaceCell(
+                const renamed = new PlaceCell.PlaceCell(
                     title,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.description,
+                    cell.getFolded(),
                     cell.uniqueId,
-                    cell._parent,
+                    cell.parentId,
                 );
-                replaceTheCell(sendMessagesToVscode, renamed);
+                SendRuntimeCommands.replaceTheCell(
+                    sendMessagesToVscode,
+                    renamed,
+                );
             },
         },
     ];
 
     return (
-        <AuthorFileEditorCell>
-            <AuthorFileEditorCellHeader>
+        <AuthorFileEditorCell.AuthorFileEditorCell>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 Place
-                <AuthorFileEditorCellHeaderTitle title={cell.title} />
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellCard>
-                    <AuthorFileEditorCellFields fields={fields} />
-                </AuthorFileEditorCellCard>
-                <AuthorFileEditorCellCard>
-                    <MarkdownEditor
+                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
+                    title={cell.title}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                        fields={fields}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.description}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         onMarkdownCommitted={(description) =>
-                            sayTheAuthorTypedInTheCell(
+                            SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 description,
                             )
                         }
                     />
-                </AuthorFileEditorCellCard>
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: PLACE,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: PlaceCell.PLACE,
     menuLabel: "Place",
     insertMenuGroup: "primary",
 });

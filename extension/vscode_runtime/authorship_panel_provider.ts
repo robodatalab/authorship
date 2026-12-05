@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import { fetchFromServer } from "./server/fetch";
+import * as Fetch from "./server/fetch";
 
 const MILLISECONDS_BETWEEN_STATUS_POLLS = 1500;
 
@@ -59,7 +59,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
             return;
         }
         try {
-            const answered = await fetchFromServer<{ models: unknown }>(
+            const answered = await Fetch.fetchFromServer<{ models: unknown }>(
                 "/models",
                 undefined,
                 MILLISECONDS_BEFORE_A_STATUS_REQUEST_TIMES_OUT,
@@ -98,7 +98,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
             return;
         }
         try {
-            const answered = await fetchFromServer<{
+            const answered = await Fetch.fetchFromServer<{
                 jobs: {
                     kind: string;
                     path: string;
@@ -132,7 +132,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
 
     private async stopJob(documentPath: string): Promise<void> {
         try {
-            await fetchFromServer(
+            await Fetch.fetchFromServer(
                 "/jobs/cancel",
                 { path: documentPath },
                 MILLISECONDS_BEFORE_A_STATUS_REQUEST_TIMES_OUT,

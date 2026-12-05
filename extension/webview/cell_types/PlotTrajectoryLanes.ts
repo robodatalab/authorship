@@ -1,4 +1,4 @@
-import type { PlotEdge } from "authordoc/cells/plot_cell";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 
 export class PlotEdgeInALane {
     constructor(
@@ -14,7 +14,10 @@ export class PlotTrajectoryLanes {
     readonly edgesInLanes: readonly PlotEdgeInALane[];
     readonly lanesTaken: number;
 
-    constructor(nodeIds: readonly string[], edges: readonly PlotEdge[]) {
+    constructor(
+        nodeIds: readonly string[],
+        edges: readonly PlotCell.PlotEdge[],
+    ) {
         const edgesBetweenRows = edges
             .map((edge) => ({
                 edgeId: edge.edgeId,

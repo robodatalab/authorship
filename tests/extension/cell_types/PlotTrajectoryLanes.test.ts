@@ -1,13 +1,10 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import { PlotEdge } from "authordoc/cells/plot_cell";
-import {
-    PlotEdgeInALane,
-    PlotTrajectoryLanes,
-} from "../../../extension/webview/cell_types/PlotTrajectoryLanes";
+import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as PlotTrajectoryLanes from "../../../extension/webview/cell_types/PlotTrajectoryLanes";
 
-describe("the lanes of a plot's trajectory", () => {
-    it.each([
+Vitest.describe("the lanes of a plot's trajectory", () => {
+    Vitest.it.each([
         {
             trajectory: "without nodes",
             nodeIds: [],
@@ -27,41 +24,52 @@ describe("the lanes of a plot's trajectory", () => {
         {
             trajectory: "of one chain",
             nodeIds: ["a", "b", "c"],
-            edges: [new PlotEdge("ab", "a", "b"), new PlotEdge("bc", "b", "c")],
+            edges: [
+                new PlotCell.PlotEdge("ab", "a", "b"),
+                new PlotCell.PlotEdge("bc", "b", "c"),
+            ],
             laneOfEachNode: [0, 0, 0],
             edgesInLanes: [
-                new PlotEdgeInALane("ab", 0, 1, 0),
-                new PlotEdgeInALane("bc", 1, 2, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ab", 0, 1, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("bc", 1, 2, 0),
             ],
             lanesTaken: 1,
         },
         {
             trajectory: "of a chain that skips a node",
             nodeIds: ["a", "b", "c"],
-            edges: [new PlotEdge("ac", "a", "c")],
+            edges: [new PlotCell.PlotEdge("ac", "a", "c")],
             laneOfEachNode: [0, 1, 0],
-            edgesInLanes: [new PlotEdgeInALane("ac", 0, 2, 0)],
+            edgesInLanes: [
+                new PlotTrajectoryLanes.PlotEdgeInALane("ac", 0, 2, 0),
+            ],
             lanesTaken: 2,
         },
         {
             trajectory: "that forks",
             nodeIds: ["a", "b", "c"],
-            edges: [new PlotEdge("ac", "a", "c"), new PlotEdge("ab", "a", "b")],
+            edges: [
+                new PlotCell.PlotEdge("ac", "a", "c"),
+                new PlotCell.PlotEdge("ab", "a", "b"),
+            ],
             laneOfEachNode: [0, 0, 1],
             edgesInLanes: [
-                new PlotEdgeInALane("ac", 0, 2, 1),
-                new PlotEdgeInALane("ab", 0, 1, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ac", 0, 2, 1),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ab", 0, 1, 0),
             ],
             lanesTaken: 2,
         },
         {
             trajectory: "that joins",
             nodeIds: ["a", "b", "c"],
-            edges: [new PlotEdge("ac", "a", "c"), new PlotEdge("bc", "b", "c")],
+            edges: [
+                new PlotCell.PlotEdge("ac", "a", "c"),
+                new PlotCell.PlotEdge("bc", "b", "c"),
+            ],
             laneOfEachNode: [0, 1, 0],
             edgesInLanes: [
-                new PlotEdgeInALane("ac", 0, 2, 0),
-                new PlotEdgeInALane("bc", 1, 2, 1),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ac", 0, 2, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("bc", 1, 2, 1),
             ],
             lanesTaken: 2,
         },
@@ -69,63 +77,81 @@ describe("the lanes of a plot's trajectory", () => {
             trajectory: "that forks and joins again",
             nodeIds: ["a", "b", "c", "d"],
             edges: [
-                new PlotEdge("ab", "a", "b"),
-                new PlotEdge("ac", "a", "c"),
-                new PlotEdge("bd", "b", "d"),
-                new PlotEdge("cd", "c", "d"),
+                new PlotCell.PlotEdge("ab", "a", "b"),
+                new PlotCell.PlotEdge("ac", "a", "c"),
+                new PlotCell.PlotEdge("bd", "b", "d"),
+                new PlotCell.PlotEdge("cd", "c", "d"),
             ],
             laneOfEachNode: [0, 0, 1, 0],
             edgesInLanes: [
-                new PlotEdgeInALane("ab", 0, 1, 0),
-                new PlotEdgeInALane("ac", 0, 2, 1),
-                new PlotEdgeInALane("bd", 1, 3, 0),
-                new PlotEdgeInALane("cd", 2, 3, 1),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ab", 0, 1, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ac", 0, 2, 1),
+                new PlotTrajectoryLanes.PlotEdgeInALane("bd", 1, 3, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("cd", 2, 3, 1),
             ],
             lanesTaken: 2,
         },
         {
             trajectory: "that leads back to a node written earlier",
             nodeIds: ["a", "b", "c"],
-            edges: [new PlotEdge("ca", "c", "a")],
+            edges: [new PlotCell.PlotEdge("ca", "c", "a")],
             laneOfEachNode: [0, 1, 0],
-            edgesInLanes: [new PlotEdgeInALane("ca", 2, 0, 0)],
+            edgesInLanes: [
+                new PlotTrajectoryLanes.PlotEdgeInALane("ca", 2, 0, 0),
+            ],
             lanesTaken: 2,
         },
         {
             trajectory: "of two chains running side by side",
             nodeIds: ["a", "b", "c", "d"],
-            edges: [new PlotEdge("ac", "a", "c"), new PlotEdge("bd", "b", "d")],
+            edges: [
+                new PlotCell.PlotEdge("ac", "a", "c"),
+                new PlotCell.PlotEdge("bd", "b", "d"),
+            ],
             laneOfEachNode: [0, 1, 0, 1],
             edgesInLanes: [
-                new PlotEdgeInALane("ac", 0, 2, 0),
-                new PlotEdgeInALane("bd", 1, 3, 1),
+                new PlotTrajectoryLanes.PlotEdgeInALane("ac", 0, 2, 0),
+                new PlotTrajectoryLanes.PlotEdgeInALane("bd", 1, 3, 1),
             ],
             lanesTaken: 2,
         },
         {
             trajectory: "with an edge from a node to itself",
             nodeIds: ["a", "b"],
-            edges: [new PlotEdge("aa", "a", "a"), new PlotEdge("ab", "a", "b")],
+            edges: [
+                new PlotCell.PlotEdge("aa", "a", "a"),
+                new PlotCell.PlotEdge("ab", "a", "b"),
+            ],
             laneOfEachNode: [0, 0],
-            edgesInLanes: [new PlotEdgeInALane("ab", 0, 1, 0)],
+            edgesInLanes: [
+                new PlotTrajectoryLanes.PlotEdgeInALane("ab", 0, 1, 0),
+            ],
             lanesTaken: 1,
         },
         {
             trajectory: "with an edge to a node that is not in it",
             nodeIds: ["a", "b"],
-            edges: [new PlotEdge("ax", "a", "x"), new PlotEdge("ab", "a", "b")],
+            edges: [
+                new PlotCell.PlotEdge("ax", "a", "x"),
+                new PlotCell.PlotEdge("ab", "a", "b"),
+            ],
             laneOfEachNode: [0, 0],
-            edgesInLanes: [new PlotEdgeInALane("ab", 0, 1, 0)],
+            edgesInLanes: [
+                new PlotTrajectoryLanes.PlotEdgeInALane("ab", 0, 1, 0),
+            ],
             lanesTaken: 1,
         },
     ])(
         "lays out a trajectory $trajectory",
         ({ nodeIds, edges, laneOfEachNode, edgesInLanes, lanesTaken }) => {
-            const lanes = new PlotTrajectoryLanes(nodeIds, edges);
+            const lanes = new PlotTrajectoryLanes.PlotTrajectoryLanes(
+                nodeIds,
+                edges,
+            );
 
-            expect(lanes.laneOfEachNode).toEqual(laneOfEachNode);
-            expect(lanes.edgesInLanes).toEqual(edgesInLanes);
-            expect(lanes.lanesTaken).toBe(lanesTaken);
+            Vitest.expect(lanes.laneOfEachNode).toEqual(laneOfEachNode);
+            Vitest.expect(lanes.edgesInLanes).toEqual(edgesInLanes);
+            Vitest.expect(lanes.lanesTaken).toBe(lanesTaken);
         },
     );
 });

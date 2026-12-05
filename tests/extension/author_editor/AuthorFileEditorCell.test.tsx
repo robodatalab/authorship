@@ -1,36 +1,28 @@
-import { describe, expect, it } from "vitest";
-import { act } from "react";
-import type { ReactNode } from "react";
-import { createRoot } from "react-dom/client";
+import * as Vitest from "vitest";
+import * as React from "react";
+import * as ReactDomClient from "react-dom/client";
 
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellHeaderTitle,
-    AuthorFileEditorCellRun,
-    AuthorFileEditorCellState,
-    AuthorFileEditorCellWarning,
-    AuthorFileEditorCellWords,
-} from "../../../extension/webview/author_editor/AuthorFileEditorCell";
-import type { ProseCheckError } from "../../../extension/vscode_runtime/commands/check_prose";
-import type { WebviewAuthorDocumentCommandCard } from "../../../extension/webview/author_editor/AuthorFileEditorCanvas";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import type * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
+import type * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-const RUN_COMMAND: WebviewAuthorDocumentCommandCard = {
-    commandName: "writeBlurb",
-    buttonGroup: "run",
-    iconClassName: "",
-    tooltip: "",
-    runsCellsOfKind: "blurb",
-};
+const RUN_COMMAND: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard =
+    {
+        commandName: "writeBlurb",
+        buttonGroup: "run",
+        iconClassName: "",
+        tooltip: "",
+        runsCellsOfKind: "blurb",
+    };
 
-async function mount(cell: ReactNode): Promise<void> {
+async function mount(cell: React.ReactNode): Promise<void> {
     document.body.innerHTML = "";
     const container = document.createElement("div");
     document.body.append(container);
-    await act(async () => {
-        createRoot(container).render(cell);
+    await React.act(async () => {
+        ReactDomClient.createRoot(container).render(cell);
     });
 }
 
@@ -39,27 +31,27 @@ function sidebar(): Element {
 }
 
 async function hover(element: Element, event: string): Promise<void> {
-    await act(async () => {
+    await React.act(async () => {
         element.dispatchEvent(new MouseEvent(event, { bubbles: true }));
     });
 }
 
-describe("the sidebar every cell has", () => {
-    it("is there even when the cell puts nothing in it", async () => {
+Vitest.describe("the sidebar every cell has", () => {
+    Vitest.it("is there even when the cell puts nothing in it", async () => {
         await mount(
-            <AuthorFileEditorCell>
-                <AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCell>
+                <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                     Markdown
-                </AuthorFileEditorCellHeader>
-            </AuthorFileEditorCell>,
+                </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            </AuthorFileEditorCell.AuthorFileEditorCell>,
         );
-        expect(sidebar()).not.toBeNull();
-        expect(sidebar().children).toHaveLength(0);
+        Vitest.expect(sidebar()).not.toBeNull();
+        Vitest.expect(sidebar().children).toHaveLength(0);
     });
 
-    it("holds what the cell renders into it", async () => {
+    Vitest.it("holds what the cell renders into it", async () => {
         await mount(
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={[]}
                 runCommand={RUN_COMMAND}
                 cellId="c1"
@@ -67,30 +59,32 @@ describe("the sidebar every cell has", () => {
                 timesTheHostWroteIt={0}
                 sendMessagesToVscode={() => undefined}
             >
-                <AuthorFileEditorCell sidebar={<AuthorFileEditorCellRun />}>
-                    <AuthorFileEditorCellHeader>
+                <AuthorFileEditorCell.AuthorFileEditorCell
+                    sidebar={<AuthorFileEditorCell.AuthorFileEditorCellRun />}
+                >
+                    <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                         Contents
-                    </AuthorFileEditorCellHeader>
-                </AuthorFileEditorCell>
-            </AuthorFileEditorCellState>,
+                    </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                </AuthorFileEditorCell.AuthorFileEditorCell>
+            </AuthorFileEditorCell.AuthorFileEditorCellState>,
         );
-        expect(
+        Vitest.expect(
             sidebar().querySelector(".author-file-editor-cell-run"),
         ).not.toBeNull();
     });
 
-    it("leaves the cell's own parts out of it", async () => {
+    Vitest.it("leaves the cell's own parts out of it", async () => {
         await mount(
-            <AuthorFileEditorCell>
-                <AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCell>
+                <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                     Markdown
-                </AuthorFileEditorCellHeader>
-            </AuthorFileEditorCell>,
+                </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            </AuthorFileEditorCell.AuthorFileEditorCell>,
         );
-        expect(
+        Vitest.expect(
             sidebar().querySelector(".author-file-editor-cell-header"),
         ).toBeNull();
-        expect(
+        Vitest.expect(
             document.querySelector(
                 ".author-file-editor-cell-main .author-file-editor-cell-header",
             ),
@@ -98,41 +92,47 @@ describe("the sidebar every cell has", () => {
     });
 });
 
-describe("the title in the header of a section a cell opens", () => {
+Vitest.describe("the title in the header of a section a cell opens", () => {
     function header(): Element {
         return document.querySelector(".author-file-editor-cell-header")!;
     }
 
-    it("names the section, so a folded one can be told from another", async () => {
-        await mount(
-            <AuthorFileEditorCellHeader>
-                Chapter
-                <AuthorFileEditorCellHeaderTitle title="The Door" />
-            </AuthorFileEditorCellHeader>,
-        );
-        expect(header().textContent).toBe("ChapterThe Door");
-    });
+    Vitest.it(
+        "names the section, so a folded one can be told from another",
+        async () => {
+            await mount(
+                <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                    Chapter
+                    <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle title="The Door" />
+                </AuthorFileEditorCell.AuthorFileEditorCellHeader>,
+            );
+            Vitest.expect(header().textContent).toBe("ChapterThe Door");
+        },
+    );
 
-    it("says nothing where the section has no title of its own", async () => {
-        await mount(
-            <AuthorFileEditorCellHeader>
-                Chapter
-                <AuthorFileEditorCellHeaderTitle title="" />
-            </AuthorFileEditorCellHeader>,
-        );
-        expect(
-            header().querySelector(".author-file-editor-cell-header-title"),
-        ).toBeNull();
-    });
+    Vitest.it(
+        "says nothing where the section has no title of its own",
+        async () => {
+            await mount(
+                <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+                    Chapter
+                    <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle title="" />
+                </AuthorFileEditorCell.AuthorFileEditorCellHeader>,
+            );
+            Vitest.expect(
+                header().querySelector(".author-file-editor-cell-header-title"),
+            ).toBeNull();
+        },
+    );
 });
 
-describe("what the prose checker found", () => {
+Vitest.describe("what the prose checker found", () => {
     const posted: unknown[] = [];
 
     function errorSaying(
         reasonForError: string,
         correctVersion = "",
-    ): ProseCheckError {
+    ): CheckProse.ProseCheckError {
         return {
             cellId: "c1",
             startCharacterOffsetInCell: 10,
@@ -146,10 +146,12 @@ describe("what the prose checker found", () => {
         };
     }
 
-    async function mountWarning(proseErrors: ProseCheckError[]): Promise<void> {
+    async function mountWarning(
+        proseErrors: CheckProse.ProseCheckError[],
+    ): Promise<void> {
         posted.length = 0;
         await mount(
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={[]}
                 cellId="c1"
                 cellIsFolded={false}
@@ -157,8 +159,8 @@ describe("what the prose checker found", () => {
                 proseErrors={proseErrors}
                 sendMessagesToVscode={(message) => posted.push(message)}
             >
-                <AuthorFileEditorCellWarning />
-            </AuthorFileEditorCellState>,
+                <AuthorFileEditorCell.AuthorFileEditorCellWarning />
+            </AuthorFileEditorCell.AuthorFileEditorCellState>,
         );
     }
 
@@ -166,33 +168,36 @@ describe("what the prose checker found", () => {
         return document.querySelector(".author-file-editor-cell-warning")!;
     }
 
-    it("says nothing when it found nothing", async () => {
+    Vitest.it("says nothing when it found nothing", async () => {
         await mountWarning([]);
-        expect(
+        Vitest.expect(
             document.querySelector(".author-file-editor-cell-warning"),
         ).toBeNull();
     });
 
-    it("marks the cell when it found something", async () => {
+    Vitest.it("marks the cell when it found something", async () => {
         await mountWarning([errorSaying("Repeated word")]);
-        expect(warning().querySelector("i")?.className).toBe(
+        Vitest.expect(warning().querySelector("i")?.className).toBe(
             "codicon codicon-warning",
         );
     });
 
-    it("says no more than that, since a mark is what carries the words", async () => {
-        await mountWarning([errorSaying("Repeated word", "very")]);
+    Vitest.it(
+        "says no more than that, since a mark is what carries the words",
+        async () => {
+            await mountWarning([errorSaying("Repeated word", "very")]);
 
-        await hover(warning(), "mouseover");
+            await hover(warning(), "mouseover");
 
-        expect(document.querySelector(".linter-tooltip")).toBeNull();
-    });
+            Vitest.expect(document.querySelector(".linter-tooltip")).toBeNull();
+        },
+    );
 });
 
-describe("the words of the section a cell opens", () => {
+Vitest.describe("the words of the section a cell opens", () => {
     async function mountWords(wordsInTheSection?: number): Promise<void> {
         await mount(
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={[]}
                 cellId="c1"
                 cellIsFolded={false}
@@ -200,28 +205,28 @@ describe("the words of the section a cell opens", () => {
                 wordsInTheSection={wordsInTheSection}
                 sendMessagesToVscode={() => undefined}
             >
-                <AuthorFileEditorCellWords />
-            </AuthorFileEditorCellState>,
+                <AuthorFileEditorCell.AuthorFileEditorCellWords />
+            </AuthorFileEditorCell.AuthorFileEditorCellState>,
         );
     }
 
-    it("says how many the section holds", async () => {
+    Vitest.it("says how many the section holds", async () => {
         await mountWords(1234);
-        expect(
+        Vitest.expect(
             document.querySelector(".author-file-editor-cell-words")
                 ?.textContent,
         ).toBe("1,234 words");
     });
 
-    it("says nothing on a cell that opens no section", async () => {
+    Vitest.it("says nothing on a cell that opens no section", async () => {
         await mountWords(undefined);
-        expect(
+        Vitest.expect(
             document.querySelector(".author-file-editor-cell-words"),
         ).toBeNull();
     });
 });
 
-describe("running a cell that writes itself", () => {
+Vitest.describe("running a cell that writes itself", () => {
     function ring(): Element {
         return document.querySelector(".author-file-editor-cell-run-progress")!;
     }
@@ -235,12 +240,12 @@ describe("running a cell that writes itself", () => {
     const posted: unknown[] = [];
 
     async function mountRun(options: {
-        runCommand?: WebviewAuthorDocumentCommandCard;
+        runCommand?: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard;
         howFarTheCellHasBeenWritten?: number;
     }): Promise<void> {
         posted.length = 0;
         await mount(
-            <AuthorFileEditorCellState
+            <AuthorFileEditorCell.AuthorFileEditorCellState
                 cellCommands={[]}
                 runCommand={options.runCommand}
                 cellId="c1"
@@ -251,23 +256,23 @@ describe("running a cell that writes itself", () => {
                 }
                 sendMessagesToVscode={(message) => posted.push(message)}
             >
-                <AuthorFileEditorCellRun />
-            </AuthorFileEditorCellState>,
+                <AuthorFileEditorCell.AuthorFileEditorCellRun />
+            </AuthorFileEditorCell.AuthorFileEditorCellState>,
         );
     }
 
-    it("asks for the command that runs cells of this kind", async () => {
+    Vitest.it("asks for the command that runs cells of this kind", async () => {
         await mountRun({ runCommand: RUN_COMMAND });
         const button = document.querySelector(".author-file-editor-cell-run")!;
-        expect(button.querySelector("i")?.className).toBe(
+        Vitest.expect(button.querySelector("i")?.className).toBe(
             "codicon codicon-play",
         );
 
-        await act(async () => {
+        await React.act(async () => {
             button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         });
 
-        expect(posted).toEqual([
+        Vitest.expect(posted).toEqual([
             {
                 type: "invoke",
                 commandName: "writeBlurb",
@@ -276,49 +281,55 @@ describe("running a cell that writes itself", () => {
         ]);
     });
 
-    it("offers nothing when no command runs cells of this kind", async () => {
-        await mountRun({});
+    Vitest.it(
+        "offers nothing when no command runs cells of this kind",
+        async () => {
+            await mountRun({});
 
-        expect(
-            document.querySelector(".author-file-editor-cell-run"),
-        ).toBeNull();
-        expect(ring()).toBeNull();
-    });
+            Vitest.expect(
+                document.querySelector(".author-file-editor-cell-run"),
+            ).toBeNull();
+            Vitest.expect(ring()).toBeNull();
+        },
+    );
 
-    it("becomes a ring while it runs, and offers nothing to press", async () => {
-        await mountRun({
-            runCommand: RUN_COMMAND,
-            howFarTheCellHasBeenWritten: 0,
-        });
+    Vitest.it(
+        "becomes a ring while it runs, and offers nothing to press",
+        async () => {
+            await mountRun({
+                runCommand: RUN_COMMAND,
+                howFarTheCellHasBeenWritten: 0,
+            });
 
-        expect(
-            document.querySelector(".author-file-editor-cell-run"),
-        ).toBeNull();
-        expect(ring().getAttribute("aria-valuenow")).toBe("0");
-    });
+            Vitest.expect(
+                document.querySelector(".author-file-editor-cell-run"),
+            ).toBeNull();
+            Vitest.expect(ring().getAttribute("aria-valuenow")).toBe("0");
+        },
+    );
 
-    it("fills the ring as far as the writing has got", async () => {
+    Vitest.it("fills the ring as far as the writing has got", async () => {
         await mountRun({
             runCommand: RUN_COMMAND,
             howFarTheCellHasBeenWritten: 0.25,
         });
 
         const circumference = 2 * Math.PI * 7;
-        expect(written().getAttribute("stroke-dasharray")).toBe(
+        Vitest.expect(written().getAttribute("stroke-dasharray")).toBe(
             String(circumference),
         );
-        expect(written().getAttribute("stroke-dashoffset")).toBe(
+        Vitest.expect(written().getAttribute("stroke-dashoffset")).toBe(
             String(circumference * 0.75),
         );
-        expect(ring().getAttribute("aria-valuenow")).toBe("25");
+        Vitest.expect(ring().getAttribute("aria-valuenow")).toBe("25");
     });
 
-    it("closes the ring when the writing is done", async () => {
+    Vitest.it("closes the ring when the writing is done", async () => {
         await mountRun({
             runCommand: RUN_COMMAND,
             howFarTheCellHasBeenWritten: 1,
         });
 
-        expect(written().getAttribute("stroke-dashoffset")).toBe("0");
+        Vitest.expect(written().getAttribute("stroke-dashoffset")).toBe("0");
     });
 });

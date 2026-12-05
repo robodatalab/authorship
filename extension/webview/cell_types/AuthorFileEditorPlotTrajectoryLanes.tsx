@@ -1,14 +1,6 @@
-import {
-    useEffect,
-    useRef,
-    useState,
-    type MouseEvent as ReactMouseEvent,
-} from "react";
-import type { PlotEdge } from "authordoc/cells/plot_cell";
-import {
-    PlotTrajectoryLanes,
-    type PlotEdgeInALane,
-} from "./PlotTrajectoryLanes";
+import * as React from "react";
+import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
+import * as PlotTrajectoryLanes from "./PlotTrajectoryLanes";
 import "./StoryAnnotationCells.css";
 
 const DISCONNECT_THE_NODES = "Disconnect these nodes";
@@ -20,7 +12,7 @@ const TRAJECTORY_LANE_COLORS = 6;
 
 interface AuthorFileEditorPlotTrajectoryLanesProps {
     nodeIds: readonly string[];
-    edges: readonly PlotEdge[];
+    edges: readonly PlotCell.PlotEdge[];
     heightOfEachRow: readonly number[];
     nodeIdSelected: string | null;
     nodeIdDragged: string | null;
@@ -39,12 +31,12 @@ export function AuthorFileEditorPlotTrajectoryLanes({
     onConnected,
     onDisconnected,
 }: AuthorFileEditorPlotTrajectoryLanesProps) {
-    const lanesDrawn = useRef<SVGSVGElement>(null);
-    const [rowConnectedFrom, connectFromRow] = useState<number | null>(null);
-    const [pointerAt, movePointerTo] = useState<[number, number] | null>(
+    const lanesDrawn = React.useRef<SVGSVGElement>(null);
+    const [rowConnectedFrom, connectFromRow] = React.useState<number | null>(null);
+    const [pointerAt, movePointerTo] = React.useState<[number, number] | null>(
         null,
     );
-    const lanes = new PlotTrajectoryLanes(nodeIds, edges);
+    const lanes = new PlotTrajectoryLanes.PlotTrajectoryLanes(nodeIds, edges);
     const lanesWidth = lanes.lanesTaken * TRAJECTORY_LANE_WIDTH;
     const topOfEachRow = topsOfTheRows(heightOfEachRow);
     const middleOfEachRow = topOfEachRow.map(
@@ -61,7 +53,7 @@ export function AuthorFileEditorPlotTrajectoryLanes({
     const yConnectedFrom =
         rowConnectedFrom === null ? null : middleOfEachRow[rowConnectedFrom];
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (rowConnectedFrom === null) {
             return;
         }
@@ -80,7 +72,7 @@ export function AuthorFileEditorPlotTrajectoryLanes({
         onConnected(nodeIds[rowConnectedFrom], nodeIds[row]);
     }
 
-    function followThePointer(event: ReactMouseEvent): void {
+    function followThePointer(event: React.MouseEvent): void {
         if (rowConnectedFrom === null || lanesDrawn.current === null) {
             return;
         }
@@ -209,7 +201,7 @@ function topsOfTheRows(heightOfEachRow: readonly number[]): number[] {
 }
 
 function pathOfTheEdge(
-    edge: PlotEdgeInALane,
+    edge: PlotTrajectoryLanes.PlotEdgeInALane,
     laneOfEachNode: readonly number[],
     middleOfEachRow: readonly number[],
     heightOfEachRow: readonly number[],
@@ -233,7 +225,7 @@ function pathOfTheEdge(
 }
 
 function arrowheadOfTheEdge(
-    edge: PlotEdgeInALane,
+    edge: PlotTrajectoryLanes.PlotEdgeInALane,
     middleOfEachRow: readonly number[],
 ): string {
     const xOfTheEdge = xOfTheLane(edge.lane);

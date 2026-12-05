@@ -1,38 +1,25 @@
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellCard,
-    AuthorFileEditorCellWarning,
-    useAuthorFileEditorCellProseErrors,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    invokeAuthorDocumentCommand,
-    replaceTheCell,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import { ABOUT, AboutCell } from "authordoc/cells/about_cell";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
 
 interface AuthorFileEditorAboutCellProps {
-    cell: AboutCell;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: AboutCell.AboutCell;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorAboutCell({
     cell,
     sendMessagesToVscode,
 }: AuthorFileEditorAboutCellProps) {
-    const proseErrors = useAuthorFileEditorCellProseErrors();
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
+    const proseErrors =
+        AuthorFileEditorCell.useAuthorFileEditorCellProseErrors();
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     const saidAboutTheAuthor = {
         kdp: cell.kdp,
@@ -45,20 +32,19 @@ export function AuthorFileEditorAboutCell({
         changed: Partial<typeof saidAboutTheAuthor>,
     ): void {
         const said = { ...saidAboutTheAuthor, ...changed };
-        const about = new AboutCell(
+        const about = new AboutCell.AboutCell(
             said.kdp,
             said.website,
             said.substack,
             said.portrait,
-            cell.source,
-            cell.folded,
-            cell.at,
+            cell.authorsBio,
+            cell.getFolded(),
             cell.uniqueId,
         );
-        replaceTheCell(sendMessagesToVscode, about);
+        SendRuntimeCommands.replaceTheCell(sendMessagesToVscode, about);
     }
 
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "KDP",
             said: cell.kdp,
@@ -86,23 +72,27 @@ export function AuthorFileEditorAboutCell({
     ];
 
     return (
-        <AuthorFileEditorCell sidebar={<AuthorFileEditorCellWarning />}>
-            <AuthorFileEditorCellHeader>
+        <AuthorFileEditorCell.AuthorFileEditorCell
+            sidebar={<AuthorFileEditorCell.AuthorFileEditorCellWarning />}
+        >
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 About the Author
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellCard>
-                    <AuthorFileEditorCellFields fields={fields} />
-                </AuthorFileEditorCellCard>
-                <AuthorFileEditorCellCard>
-                    <MarkdownEditor
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                        fields={fields}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.authorsBio}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         errors={proseErrors}
                         onFixAsked={(proseError) =>
-                            invokeAuthorDocumentCommand(
+                            SendRuntimeCommands.invokeAuthorDocumentCommand(
                                 sendMessagesToVscode,
                                 "fixProse",
                                 {
@@ -111,22 +101,22 @@ export function AuthorFileEditorAboutCell({
                             )
                         }
                         onMarkdownCommitted={(markdown) =>
-                            sayTheAuthorTypedInTheCell(
+                            SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 markdown,
                             )
                         }
                     />
-                </AuthorFileEditorCellCard>
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: ABOUT,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: AboutCell.ABOUT,
     menuLabel: "About the Author",
     insertMenuGroup: "secondary",
 });

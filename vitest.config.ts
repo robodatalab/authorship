@@ -1,11 +1,11 @@
-import { fileURLToPath } from 'node:url';
+import * as Url from 'node:url';
 
-import { defineConfig } from 'vitest/config';
+import * as VitestConfig from 'vitest/config';
 
-export default defineConfig({
+export default VitestConfig.defineConfig({
 	resolve: {
 		alias: {
-			vscode: fileURLToPath(
+			vscode: Url.fileURLToPath(
 				new URL('./tests/extension/vscode.ts', import.meta.url)
 			),
 		},

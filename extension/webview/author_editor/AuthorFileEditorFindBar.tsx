@@ -6,20 +6,13 @@
 // Where the matches themselves are is find_in_the_document, which is free of the
 // DOM and tested without one.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
-import { isUnderstood } from "../../vscode_runtime/commands/find_in_the_document";
-import type {
-    AuthorFileEditorFindMatch,
-    AuthorFileEditorFindQuery,
-} from "../../vscode_runtime/commands/find_in_the_document";
-import {
-    invokeAuthorDocumentCommand,
-    type SendMessagesToVscode,
-} from "./AuthorFileEditorCanvas";
+import * as React from "react";
+import * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as CellZoomController from "../controllers/cell_zoom_controller";
 import "./AuthorFileEditorFindBar.css";
 
-const NOTHING_LOOKED_FOR: AuthorFileEditorFindQuery = {
+const NOTHING_LOOKED_FOR: FindInTheDocument.AuthorFileEditorFindQuery = {
     text: "",
     matchCase: false,
     wholeWord: false,
@@ -27,11 +20,11 @@ const NOTHING_LOOKED_FOR: AuthorFileEditorFindQuery = {
 };
 
 export interface WhatTheAuthorFileEditorIsFinding {
-    query: AuthorFileEditorFindQuery;
-    askFor: (query: AuthorFileEditorFindQuery) => void;
+    query: FindInTheDocument.AuthorFileEditorFindQuery;
+    askFor: (query: FindInTheDocument.AuthorFileEditorFindQuery) => void;
     isSearching: boolean;
-    found: AuthorFileEditorFindMatch[];
-    current: AuthorFileEditorFindMatch | null;
+    found: FindInTheDocument.AuthorFileEditorFindMatch[];
+    current: FindInTheDocument.AuthorFileEditorFindMatch | null;
     open: (withReplace: boolean) => void;
     close: () => void;
     step: (by: number) => void;
@@ -39,7 +32,7 @@ export interface WhatTheAuthorFileEditorIsFinding {
     replaceEverywhere: (replacement: string) => void;
     isReplaceShown: boolean;
     showReplace: (shown: boolean) => void;
-    lookedForBox: RefObject<HTMLInputElement | null>;
+    lookedForBox: React.RefObject<HTMLInputElement | null>;
 }
 
 /**
@@ -49,17 +42,16 @@ export interface WhatTheAuthorFileEditorIsFinding {
  * an author who closes the box and opens it again is looking for the same thing.
  */
 export function useAuthorFileEditorFind(
-    findMatches: AuthorFileEditorFindMatch[],
-    sendMessagesToVscode: SendMessagesToVscode,
-    cellsOnThePage: RefObject<HTMLElement | null>,
+    findMatches: FindInTheDocument.AuthorFileEditorFindMatch[],
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode,
 ): WhatTheAuthorFileEditorIsFinding {
-    const [query, setQuery] = useState(NOTHING_LOOKED_FOR);
-    const [isSearching, search] = useState(false);
-    const [isReplaceShown, showReplace] = useState(false);
-    const [findMatchStoodOn, standOnFindMatch] = useState(0);
-    const lookedForBox = useRef<HTMLInputElement>(null);
+    const [query, setQuery] = React.useState(NOTHING_LOOKED_FOR);
+    const [isSearching, search] = React.useState(false);
+    const [isReplaceShown, showReplace] = React.useState(false);
+    const [findMatchStoodOn, standOnFindMatch] = React.useState(0);
+    const lookedForBox = React.useRef<HTMLInputElement>(null);
 
-    const found = useMemo(
+    const found = React.useMemo(
         () => (isSearching ? findMatches.filter(isShown) : []),
         [findMatches, isSearching],
     );
@@ -69,12 +61,18 @@ export function useAuthorFileEditorFind(
         : null;
     const currentFindMatchIndex = current ? findMatches.indexOf(current) : -1;
 
-    function askFor(lookedFor: AuthorFileEditorFindQuery): void {
+    function askFor(
+        lookedFor: FindInTheDocument.AuthorFileEditorFindQuery,
+    ): void {
         setQuery(lookedFor);
         standOnFindMatch(0);
-        invokeAuthorDocumentCommand(sendMessagesToVscode, "findInTheDocument", {
-            query: lookedFor,
-        });
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
+            sendMessagesToVscode,
+            "findInTheDocument",
+            {
+                query: lookedFor,
+            },
+        );
     }
 
     function open(withReplace: boolean): void {
@@ -99,9 +97,13 @@ export function useAuthorFileEditorFind(
     function close(): void {
         search(false);
         standOnFindMatch(0);
-        invokeAuthorDocumentCommand(sendMessagesToVscode, "findInTheDocument", {
-            query: NOTHING_LOOKED_FOR,
-        });
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
+            sendMessagesToVscode,
+            "findInTheDocument",
+            {
+                query: NOTHING_LOOKED_FOR,
+            },
+        );
     }
 
     function step(by: number): void {
@@ -114,10 +116,10 @@ export function useAuthorFileEditorFind(
     }
 
     function replace(
-        findMatchesReplaced: AuthorFileEditorFindMatch[],
+        findMatchesReplaced: FindInTheDocument.AuthorFileEditorFindMatch[],
         replacement: string,
     ): void {
-        invokeAuthorDocumentCommand(
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
             sendMessagesToVscode,
             "replaceFindMatches",
             {
@@ -138,7 +140,7 @@ export function useAuthorFileEditorFind(
         standOnFindMatch(currentFindMatchIndex + 1);
     }
 
-    useEffect(() => {
+    React.useEffect(() => {
         const pressed = (event: KeyboardEvent): void => {
             if (isReplaceKey(event)) {
                 event.preventDefault();
@@ -163,35 +165,15 @@ export function useAuthorFileEditorFind(
     // Bringing the current match on screen without taking the focus off the box:
     // the author is still typing what they are looking for, and a match that took
     // the caret with it would put the next keystroke in the manuscript.
-    //
-    // A frame later than the page, because a cell open for typing has the text
-    // editor draw its marks and that happens a frame after the page is drawn.
-    // The cell itself is what is scrolled to when there is no mark to scroll to,
-    // so that a match in a cell that draws none is still arrived at.
-    //
-    // The page's own list is what scrolls, rather than the browser being asked to
-    // bring the mark into view: a mark in a cell open for typing lies inside the
-    // text editor's scrolling box, and asking the browser scrolls that box, which
-    // the editor then puts back where it wants it.
-    useEffect(() => {
-        const drawn = requestAnimationFrame(() => {
-            const scrolled = cellsOnThePage.current;
-            const shown =
-                document.querySelector(".author-file-editor-find-match-current") ??
-                (cellStoodOn
-                    ? scrolled?.querySelector(
-                          `li[data-cell-id="${cellStoodOn}"]`,
-                      )
-                    : null);
-            if (!scrolled || !shown) {
-                return;
-            }
-            scrolled.scrollTop +=
-                shown.getBoundingClientRect().top -
-                scrolled.getBoundingClientRect().top -
-                scrolled.clientHeight / 2;
-        });
-        return () => cancelAnimationFrame(drawn);
+    React.useEffect(() => {
+        if (current === null) {
+            return;
+        }
+        CellZoomController.CellZoomController.zoomOnCellText(
+            current.cellId,
+            current.startCharacterOffsetInCell,
+            current.endCharacterOffsetInCell,
+        );
     }, [cellStoodOn, currentFindMatchIndex]);
 
     return {
@@ -211,7 +193,9 @@ export function useAuthorFileEditorFind(
     };
 }
 
-function isShown(findMatch: AuthorFileEditorFindMatch): boolean {
+function isShown(
+    findMatch: FindInTheDocument.AuthorFileEditorFindMatch,
+): boolean {
     return findMatch.isVisible;
 }
 
@@ -257,17 +241,17 @@ interface AuthorFileEditorFindBarProps {
 export function AuthorFileEditorFindBar({
     find,
 }: AuthorFileEditorFindBarProps) {
-    const [replacement, replaceWith] = useState("");
-    const written = useRef<HTMLInputElement>(null);
+    const [replacement, replaceWith] = React.useState("");
+    const written = React.useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (find.isSearching) {
             find.lookedForBox.current?.focus();
             find.lookedForBox.current?.select();
         }
     }, [find.isSearching]);
 
-    useEffect(() => {
+    React.useEffect(() => {
         if (find.isReplaceShown) {
             written.current?.focus();
         }
@@ -302,7 +286,7 @@ export function AuthorFileEditorFindBar({
                 <div className="author-file-editor-find-row">
                     <div
                         className={
-                            isUnderstood(find.query)
+                            FindInTheDocument.isUnderstood(find.query)
                                 ? "author-file-editor-find-box"
                                 : "author-file-editor-find-box author-file-editor-find-box-invalid"
                         }

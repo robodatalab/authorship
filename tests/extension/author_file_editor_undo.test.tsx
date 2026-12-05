@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import * as Vitest from "vitest";
+import { vi } from "vitest";
+import * as React from "react";
 
-import { AuthorFileEditorProvider } from "../../extension/vscode_runtime/author_file_editor_provider";
-import { Uri, executedCommands, files, window as vscodeWindow } from "./vscode";
+import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
+import * as Vscode from "./vscode";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -16,12 +17,12 @@ interface OpenEditor {
 }
 
 async function openEditor(text: string): Promise<OpenEditor> {
-    files.clear();
-    files.set(DOCUMENT_PATH, text);
+    Vscode.files.clear();
+    Vscode.files.set(DOCUMENT_PATH, text);
 
-    const provider = new AuthorFileEditorProvider(
-        { extensionUri: Uri.file("/extension") } as never,
-        vscodeWindow.createOutputChannel("Authorship") as never,
+    const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
+        { extensionUri: Vscode.Uri.file("/extension") } as never,
+        Vscode.window.createOutputChannel("Authorship") as never,
     );
     const edits: { undo(): void; redo(): void }[] = [];
     provider.onDidChangeCustomDocument((edit) =>
@@ -29,7 +30,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
     );
 
     const fileDocument = await provider.openCustomDocument(
-        Uri.file(DOCUMENT_PATH) as never,
+        Vscode.Uri.file(DOCUMENT_PATH) as never,
         {} as never,
     );
 
@@ -74,9 +75,9 @@ async function openEditor(text: string): Promise<OpenEditor> {
         listeningForThePage.push([type, listener]);
         addEventListenerItself(type, listener, options);
     }) as typeof window.addEventListener;
-    await act(async () => {
+    await React.act(async () => {
         await import("../../extension/webview/cell_types/AuthorFileEditorMarkdownCell");
-        await import("../../extension/webview/message_queue_between_vscode_and_webview");
+        await import("../../extension/webview/webview_command_executor");
     });
     window.addEventListener = addEventListenerItself;
 
@@ -90,7 +91,7 @@ async function addMarkdownCellAtTheTop(): Promise<void> {
     const menu = document.querySelector(
         ".author-file-editor-insert-cell-menu",
     )!;
-    await act(async () => {
+    await React.act(async () => {
         menu.querySelector("button")!.dispatchEvent(
             new MouseEvent("click", { bubbles: true }),
         );
@@ -98,7 +99,7 @@ async function addMarkdownCellAtTheTop(): Promise<void> {
 }
 
 async function pressCtrlZ(): Promise<void> {
-    await act(async () => {
+    await React.act(async () => {
         window.dispatchEvent(
             new KeyboardEvent("keydown", {
                 key: "z",
@@ -110,7 +111,7 @@ async function pressCtrlZ(): Promise<void> {
 }
 
 async function undo(editor: OpenEditor): Promise<void> {
-    await act(async () => {
+    await React.act(async () => {
         editor.edits[editor.edits.length - 1].undo();
     });
 }
@@ -125,43 +126,46 @@ function cellsOnThePage(): number {
 
 let editor: OpenEditor;
 
-beforeEach(async () => {
-    executedCommands.length = 0;
+Vitest.beforeEach(async () => {
+    Vscode.executedCommands.length = 0;
     vi.stubGlobal("fetch", () => new Promise(() => undefined));
     editor = await openEditor("<!-- cell: markdown -->\n\none\n");
 });
 
-afterEach(() => vi.unstubAllGlobals());
+Vitest.afterEach(() => vi.unstubAllGlobals());
 
-describe("undoing after two cells were added", () => {
-    it("takes one of the two out of the file", async () => {
+Vitest.describe("undoing after two cells were added", () => {
+    Vitest.it("takes one of the two out of the file", async () => {
         await addMarkdownCellAtTheTop();
         await addMarkdownCellAtTheTop();
-        expect(cellsInTheFile(editor)).toBe(3);
+        Vitest.expect(cellsInTheFile(editor)).toBe(3);
 
         await undo(editor);
 
-        expect(cellsInTheFile(editor)).toBe(2);
+        Vitest.expect(cellsInTheFile(editor)).toBe(2);
     });
 
-    it("takes one of the two off the page", async () => {
+    Vitest.it("takes one of the two off the page", async () => {
         await addMarkdownCellAtTheTop();
         await addMarkdownCellAtTheTop();
-        expect(cellsOnThePage()).toBe(3);
+        Vitest.expect(cellsOnThePage()).toBe(3);
 
         await undo(editor);
 
-        expect(cellsOnThePage()).toBe(2);
+        Vitest.expect(cellsOnThePage()).toBe(2);
     });
 });
 
-describe("what one Ctrl+Z asks the host for", () => {
-    it("asks for nothing, since VS Code runs undo from the keystroke itself", async () => {
-        await addMarkdownCellAtTheTop();
-        await addMarkdownCellAtTheTop();
+Vitest.describe("what one Ctrl+Z asks the host for", () => {
+    Vitest.it(
+        "asks for nothing, since VS Code runs undo from the keystroke itself",
+        async () => {
+            await addMarkdownCellAtTheTop();
+            await addMarkdownCellAtTheTop();
 
-        await pressCtrlZ();
+            await pressCtrlZ();
 
-        expect(executedCommands).toEqual([]);
-    });
+            Vitest.expect(Vscode.executedCommands).toEqual([]);
+        },
+    );
 });

@@ -1,58 +1,59 @@
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+import dataclasses
 
-from torch.utils.data import Dataset
+import torch.utils.data
 
-from authordoc.cells.salient_concept_cell import SalientConceptCell
-from authordoc.cells.story_word_range import StoryWordRange
-from authordoc.iterators.story_words_iterator import StoryWordsIterator
-from authordoc.storydoc import Document
+from authordoc import storydoc
+from authordoc.storydoc import cells
+from authordoc.iterators import salient_concepts_iterator, story_words_iterator
 
 UNRELATED_TEXTS_PER_CONCEPT = 8
 FEWEST_EXAMPLES = 1
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class SalientConceptExamples:
     abstract: str
     related_examples: list[str]
     unrelated_texts: list[str]
 
 
-@dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class SalientConceptTexts:
     abstract: str
     examples: list[str]
     unrelated_texts: list[str]
 
 
-def distinct_ranges(word_ranges: list[StoryWordRange]) -> list[StoryWordRange]:
-    ranges_by_words = {
-        (word_range.first_word, word_range.last_word): word_range for word_range in word_ranges
+def distinct_ranges(word_ranges: list[cells.StoryWordRange]) -> list[cells.StoryWordRange]:
+    ranges_by_place = {
+        (word_range.cell_id, word_range.start, word_range.end): word_range
+        for word_range in word_ranges
     }
-    words_in_reading_order = sorted(ranges_by_words)
-    ranges = [ranges_by_words[words] for words in words_in_reading_order]
+    places_in_order = sorted(ranges_by_place)
+    ranges = [ranges_by_place[place] for place in places_in_order]
     return ranges
 
 
-def concept_covers(concept: SalientConceptCell, span: StoryWordRange) -> bool:
+def concept_covers(concept: cells.SalientConceptCell, span: cells.StoryWordRange) -> bool:
     return any(
-        reference.story_word_range.first_word <= span.first_word
-        and span.last_word <= reference.story_word_range.last_word
+        reference.story_word_range.cell_id == span.cell_id
+        and reference.story_word_range.start <= span.start
+        and span.end <= reference.story_word_range.end
         for reference in concept.references
     )
 
 
 def salient_concept_texts(
-        document: Document,
-        concept: SalientConceptCell,
-        concepts_of_the_story: list[SalientConceptCell]
+        document: storydoc.Document,
+        concept: cells.SalientConceptCell,
+        concepts_of_the_story: list[cells.SalientConceptCell]
         ) -> SalientConceptTexts:
     concept_ranges = [reference.story_word_range for reference in concept.references]
     own_ranges = distinct_ranges(concept_ranges)
-    story_words = StoryWordsIterator(document)
+    story_words = story_words_iterator.StoryWordsIterator(document)
     examples = [story_words.text(r) for r in own_ranges]
     ranges_of_the_story = [
         reference.story_word_range
@@ -65,17 +66,18 @@ def salient_concept_texts(
         for r in distinct_ranges_of_the_story
         if not concept_covers(concept, r)
     ]
-    texts = SalientConceptTexts(concept.source, examples, unrelated_texts)
+    texts = SalientConceptTexts(concept.description, examples, unrelated_texts)
     return texts
 
 
-class SalientConceptsDataset(Dataset[SalientConceptExamples]):
+class SalientConceptsDataset(torch.utils.data.Dataset[SalientConceptExamples]):
 
-    def __init__(self, annotated_stories: list[Document], rng: random.Random) -> None:
+    def __init__(self, annotated_stories: list[storydoc.Document], rng: random.Random) -> None:
         self._rng = rng
         self._concepts: list[SalientConceptTexts] = []
         for story in annotated_stories:
-            concepts_of_the_story = story.salient_concepts()
+            salient_concepts = salient_concepts_iterator.SalientConceptsIterator(story)
+            concepts_of_the_story = list(salient_concepts)
             for concept in concepts_of_the_story:
                 texts = salient_concept_texts(story, concept, concepts_of_the_story)
                 if len(texts.examples) >= FEWEST_EXAMPLES and texts.unrelated_texts:

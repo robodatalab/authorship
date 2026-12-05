@@ -1,12 +1,8 @@
-import type { Cell } from "authordoc/cells/cell";
-import { cellOfKind } from "authordoc/parser";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as Storydoc from "authordoc/storydoc";
 
 const NEEDS_TEXT = "text";
-
-export interface PlannedSection {
-    kind: string;
-    at: number | null;
-}
 
 export interface SectionStillToWrite {
     kind: string;
@@ -14,25 +10,33 @@ export interface SectionStillToWrite {
 }
 
 export interface BookLayoutReport {
-    ready: boolean;
-    plan: PlannedSection[];
-    added: string[];
-    moved: string[];
-    wanting: SectionStillToWrite[];
+    ready_to_export: boolean;
+    missing_cells: string[];
+    missing_cell_content: SectionStillToWrite[];
     path?: string;
 }
 
-export function cellsLaidOutByPlan(
-    cells: readonly Cell[],
-    plan: PlannedSection[],
-): Cell[] {
-    return plan.map((section) =>
-        section.at === null ? cellOfKind(section.kind) : cells[section.at],
-    );
+export function cellsWithMissingCellsAppended(
+    cells: readonly Cell.Cell[],
+    missingCells: string[],
+): Cell.Cell[] {
+    const blanks = missingCells.flatMap((kind) => {
+        const blankCellId = crypto.randomUUID();
+        const blankCellText = Parser.serializeCell(
+            kind,
+            blankCellId,
+            {},
+            false,
+            "",
+        );
+        const blankCellDocument = Storydoc.Document.deserialize(blankCellText);
+        return blankCellDocument.cells;
+    });
+    return [...cells, ...blanks];
 }
 
 export function kindsStillToWrite(report: BookLayoutReport): string[] {
-    return report.wanting.map((section) => section.kind);
+    return report.missing_cell_content.map((section) => section.kind);
 }
 
 export function wordsForWhatIsMissing(missing: string[]): string {
@@ -46,19 +50,16 @@ export function askedBeforeBinding(
     report: BookLayoutReport,
 ): { message: string; detail: string } {
     const lines: string[] = [];
-    if (report.added.length) {
-        lines.push(`Missing: ${report.added.join(", ")}`);
+    if (report.missing_cells.length) {
+        lines.push(`Missing: ${report.missing_cells.join(", ")}`);
     }
-    if (report.moved.length) {
-        lines.push(`Out of place: ${report.moved.join(", ")}`);
-    }
-    for (const section of report.wanting) {
+    for (const section of report.missing_cell_content) {
         lines.push(
             `${section.kind} needs ${wordsForWhatIsMissing(section.needs)}`,
         );
     }
     lines.push(
-        "Fix lays the sections out and marks what is still to write. It does not export. " +
+        "Fix adds the missing sections and marks what is still to write. It does not export. " +
             "Export Anyway binds the book as it stands.",
     );
 
@@ -72,15 +73,10 @@ export function saidAfterLayingOut(
     fileName: string,
     report: BookLayoutReport,
 ): string {
-    const lines = [
-        report.added.length && `Added ${report.added.join(", ")}`,
-        report.moved.length && `moved ${report.moved.join(", ")} into place`,
-    ].filter(Boolean);
-
-    const laidOut = lines.length
-        ? `${lines.join(" and ")} in ${fileName}.`
+    const laidOut = report.missing_cells.length
+        ? `Added ${report.missing_cells.join(", ")} in ${fileName}.`
         : `${fileName} laid out.`;
-    return report.wanting.length
+    return report.missing_cell_content.length
         ? `${laidOut} The sections still to write are marked.`
         : laidOut;
 }

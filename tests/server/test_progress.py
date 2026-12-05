@@ -2,21 +2,21 @@ import asyncio
 import unittest
 from unittest import mock
 
-from server.progress import WorkProgress, reporting_progress_to, with_progress
+from server import progress
 
 
 class WithProgressTests(unittest.TestCase):
     def test_hands_out_every_item_unchanged(self) -> None:
-        items = list(with_progress(["One", "Two", "Three"], "reading the chapters"))
+        items = list(progress.with_progress(["One", "Two", "Three"], "reading the chapters"))
 
         self.assertEqual(items, ["One", "Two", "Three"])
 
     def test_reports_how_far_the_work_has_got_while_it_runs(self) -> None:
-        identifying_plots = WorkProgress("identifying plots")
+        identifying_plots = progress.WorkProgress("identifying plots")
 
-        with reporting_progress_to(identifying_plots):
+        with progress.reporting_progress_to(identifying_plots):
             chapters = iter(
-                with_progress(["One", "Two", "Three"], "reading the chapters")
+                progress.with_progress(["One", "Two", "Three"], "reading the chapters")
             )
             next(chapters)
             next(chapters)
@@ -46,11 +46,11 @@ class WithProgressTests(unittest.TestCase):
         )
 
     def test_nests_the_work_done_inside_a_loop_under_that_loop(self) -> None:
-        identifying_plots = WorkProgress("identifying plots")
+        identifying_plots = progress.WorkProgress("identifying plots")
 
-        with reporting_progress_to(identifying_plots):
-            for _ in with_progress(["first", "second"], "passes"):
-                for _ in with_progress(["One", "Two"], "reading the chapters"):
+        with progress.reporting_progress_to(identifying_plots):
+            for _ in progress.with_progress(["first", "second"], "passes"):
+                for _ in progress.with_progress(["One", "Two"], "reading the chapters"):
                     pass
 
         self.assertEqual(
@@ -96,10 +96,10 @@ class WithProgressTests(unittest.TestCase):
         )
 
     def test_reports_work_of_unknown_length_without_a_total(self) -> None:
-        identifying_plots = WorkProgress("identifying plots")
+        identifying_plots = progress.WorkProgress("identifying plots")
 
-        with reporting_progress_to(identifying_plots):
-            for _ in with_progress(iter(["One", "Two"]), "reading the chapters"):
+        with progress.reporting_progress_to(identifying_plots):
+            for _ in progress.with_progress(iter(["One", "Two"]), "reading the chapters"):
                 pass
 
         self.assertEqual(
@@ -120,14 +120,14 @@ class WithProgressTests(unittest.TestCase):
 
 class TimePerItemTests(unittest.TestCase):
     def test_follows_the_recent_items_more_than_the_early_ones(self) -> None:
-        identifying_plots = WorkProgress("identifying plots")
+        identifying_plots = progress.WorkProgress("identifying plots")
 
         with mock.patch(
             "server.progress.time.monotonic",
             side_effect=[0.0, 0.0, 1.0, 2.0, 5.0, 5.0, 5.0, 5.0, 5.0],
         ):
-            with reporting_progress_to(identifying_plots):
-                for _ in with_progress(["One", "Two", "Three"], "reading the chapters"):
+            with progress.reporting_progress_to(identifying_plots):
+                for _ in progress.with_progress(["One", "Two", "Three"], "reading the chapters"):
                     pass
             reported = identifying_plots.reported()
 
@@ -151,14 +151,14 @@ class ReportingProgressOfAJobTests(unittest.IsolatedAsyncioTestCase):
     async def test_reports_the_items_of_a_stream_against_the_total_it_is_told(
         self,
     ) -> None:
-        answering = WorkProgress("answering")
+        answering = progress.WorkProgress("answering")
         answers = mock.MagicMock()
         answers.__aiter__.return_value = [0.9, 0.2, 0.3]
 
-        with reporting_progress_to(answering):
+        with progress.reporting_progress_to(answering):
             answered = [
                 answer
-                async for answer in with_progress(answers, "asking", of=3)
+                async for answer in progress.with_progress(answers, "asking", of=3)
             ]
 
         self.assertEqual(
@@ -182,12 +182,12 @@ class ReportingProgressOfAJobTests(unittest.IsolatedAsyncioTestCase):
     async def test_collects_the_progress_of_jobs_running_together_apart(
         self,
     ) -> None:
-        first_job = WorkProgress("first job")
-        second_job = WorkProgress("second job")
+        first_job = progress.WorkProgress("first job")
+        second_job = progress.WorkProgress("second job")
 
-        async def reading(work: WorkProgress, chapters: list[str]) -> None:
-            with reporting_progress_to(work):
-                for _ in with_progress(chapters, "reading the chapters"):
+        async def reading(work: progress.WorkProgress, chapters: list[str]) -> None:
+            with progress.reporting_progress_to(work):
+                for _ in progress.with_progress(chapters, "reading the chapters"):
                     await asyncio.sleep(0)
 
         await asyncio.gather(

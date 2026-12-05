@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
-from pathlib import Path
-from typing import Any
+import collections.abc
+import pathlib
+import typing
 
 import cortexgrid
-from cortexgrid_infer import CompletingModel
+import cortexgrid_infer
 
-from server.jobs import Job
-from authordoc.iterators.prose_cells_iterator import ProseCellsIterator
-from authordoc.storydoc import Document
-from authordoc.cells.cell import Cell
+from server import jobs
+from authordoc.iterators import prose_cells_iterator
+from authordoc import storydoc
+from authordoc.storydoc import cells
 
 _FENCED = re.compile(r"\A\s*```[a-zA-Z]*\n(?P<body>.*)\n```\s*\Z", re.DOTALL)
 THINKING_HEADROOM = 8192
@@ -39,13 +39,13 @@ FIX_REQUEST = "Fix the writing style and the grammar in the following section."
 
 
 async def fix_style(
-    model: CompletingModel,
-    document: Document,
-    progress: Callable[[int, int], None] = lambda fixed, sections: None,
-    revised: Callable[[str, str], None] = lambda cell_id, source: None,
-    left_alone: Callable[[str, str], None] = lambda opening, why: None,
+    model: cortexgrid_infer.CompletingModel,
+    document: storydoc.Document,
+    progress: collections.abc.Callable[[int, int], None] = lambda fixed, sections: None,
+    revised: collections.abc.Callable[[str, str], None] = lambda cell_id, source: None,
+    left_alone: collections.abc.Callable[[str, str], None] = lambda opening, why: None,
 ) -> None:
-    sections = [cell for cell in ProseCellsIterator(document) if cell.source.strip()]
+    sections = [cell for cell in prose_cells_iterator.ProseCellsIterator(document) if cell.markdown_text.strip()]
     if not sections:
         raise ValueError("There is no prose there to correct.")
 
@@ -54,15 +54,15 @@ async def fix_style(
     for fixed, section in enumerate(sections, start=1):
         fix, why = await _corrected(model, corrected, section)
         if why:
-            left_alone(_opening(section.source), why)
-        corrected.append(section.source if fix is None else fix)
-        if fix is not None and fix != section.source:
+            left_alone(_opening(section.markdown_text), why)
+        corrected.append(section.markdown_text if fix is None else fix)
+        if fix is not None and fix != section.markdown_text:
             revised(section.unique_id, fix)
         progress(fixed, len(sections))
 
 
 async def _corrected(
-    model: CompletingModel, corrected: list[str], section: Cell
+    model: cortexgrid_infer.CompletingModel, corrected: list[str], section: cells.MarkdownCell
 ) -> tuple[str | None, str]:
     answer = "".join(
         [
@@ -70,15 +70,15 @@ async def _corrected(
             async for chunk in model.complete(
                 [
                     {"role": "system", "content": STYLE_INSTRUCTION},
-                    {"role": "user", "content": _reading(corrected, section.source)},
+                    {"role": "user", "content": _reading(corrected, section.markdown_text)},
                 ],
-                max_new_tokens=len(section.source) + THINKING_HEADROOM,
+                max_new_tokens=len(section.markdown_text) + THINKING_HEADROOM,
                 temperature=0.0,
             )
         ]
     )
     fix = _unfenced(answer).strip("\n")
-    wrong = _unfinished(fix, section.source)
+    wrong = _unfinished(fix, section.markdown_text)
     return (None, wrong) if wrong else (fix, "")
 
 
@@ -129,22 +129,22 @@ def _opening(source: str) -> str:
     return " ".join(source.split()[:OPENING_WORDS])
 
 
-class StyleFixJob(Job):
+class StyleFixJob(jobs.Job):
     kind = "style fix"
 
-    def __init__(self, deployment: cortexgrid.Deployment[CompletingModel], path: Path, story: str) -> None:
+    def __init__(self, deployment: cortexgrid.Deployment[cortexgrid_infer.CompletingModel], path: pathlib.Path, story: str) -> None:
         super().__init__(str(path))
         self._deployment = deployment
         self._path = path
         self._story = story
-        self.sections: list[dict[str, Any]] = []
+        self.sections: list[dict[str, typing.Any]] = []
         self.fixed = 0
         self.to_fix = 0
         self.left_alone: list[dict[str, str]] = []
 
     async def execute(self) -> None:
         model = self._deployment.client_async()
-        document = Document(self._story, self._path)
+        document = storydoc.Document.deserialize(self._story, self._path)
         await fix_style(
             model,
             document,
@@ -153,7 +153,7 @@ class StyleFixJob(Job):
             self._left_alone,
         )
 
-    def snapshot(self) -> dict[str, Any]:
+    def snapshot(self) -> dict[str, typing.Any]:
         left_alone = list(self.left_alone)
         sections = list(self.sections)
         return {

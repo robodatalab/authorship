@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import "./StoryAnnotationCells.css";
 
 const STOP_CHOOSING = "Close the list without choosing";
@@ -35,7 +35,7 @@ export function AuthorFileEditorCellReferences({
     onReferenced,
     onStoppedReferencing,
 }: AuthorFileEditorCellReferencesProps) {
-    const [choosing, setChoosing] = useState(false);
+    const [choosing, setChoosing] = React.useState(false);
 
     function reference(cellId: string): void {
         setChoosing(false);

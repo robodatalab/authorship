@@ -2,13 +2,10 @@ import threading
 import unittest
 from unittest import mock
 
-from server.models.inference_models import (
-    GEC_MODEL,
-    deploy_inference_models,
-)
-from server.models.long_context_qwen import LONG_CONTEXT_QWEN_ID
+from server import models
+from server.models import inference_models, long_context_qwen
 
-DISTINCT_MODELS_TO_IMPORT = {LONG_CONTEXT_QWEN_ID, GEC_MODEL}
+DISTINCT_MODELS_TO_IMPORT = {long_context_qwen.LONG_CONTEXT_QWEN_ID, inference_models.GEC_MODEL}
 
 
 def build_fake_importer(model_id: str, *_: object) -> mock.MagicMock:
@@ -21,17 +18,16 @@ class DeployingTheInferenceModels(unittest.TestCase):
             "server.models.inference_models",
             cortexgrid=mock.DEFAULT,
             cluster=mock.DEFAULT,
-            Hosted=mock.DEFAULT,
-            HuggingFaceImporter=mock.DEFAULT,
+            cortexgrid_infer=mock.DEFAULT,
         )
         self.patched = patched.start()
         self.addCleanup(patched.stop)
-        self.patched["HuggingFaceImporter"].side_effect = build_fake_importer
+        self.patched["cortexgrid_infer"].HuggingFaceImporter.side_effect = build_fake_importer
         self.app = mock.MagicMock()
         self.app.state.inference_models = {}
 
     def test_imports_each_model_once_even_when_deployments_share_it(self) -> None:
-        deploy_inference_models(self.app)
+        models.deploy_inference_models(self.app)
 
         imported = [
             call.args[0].model_id
@@ -45,7 +41,7 @@ class DeployingTheInferenceModels(unittest.TestCase):
             lambda importer: together.wait()
         )
 
-        deploy_inference_models(self.app)
+        models.deploy_inference_models(self.app)
 
 
 if __name__ == "__main__":

@@ -1,25 +1,25 @@
 import unittest
-from collections.abc import AsyncIterator
-from unittest.mock import Mock
+import collections.abc
+from unittest import mock
 
-from authordoc.cells.character_cell import CharacterCell
-from authordoc.cells.place_cell import PlaceCell
-from authordoc.cells.plot_cell import PlotCell, PlotNode
-from authordoc.storydoc import Document
-from cortexgrid_infer import CompletionChunk
-from parameterized import parameterized
-from server.story_generator.stages.mesh import Mesh, build_round_robin_plot_matrix, matrix_to_connectivity_trajectory
+from authordoc import storydoc
+from authordoc.iterators import plots_iterator
+from authordoc.storydoc import cells
+import cortexgrid_infer
+import parameterized
+from server.story_generator import stages
+from server.story_generator.stages import mesh
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
 class PlotMeshingTest(unittest.TestCase):
 
     def test_matrix_to_unique_tuples(self):
         self.assertSequenceEqual(
-            matrix_to_connectivity_trajectory([[0, 1, 2], [1, 2, 0], [2, 0, 1]]),
+            mesh.matrix_to_connectivity_trajectory([[0, 1, 2], [1, 2, 0], [2, 0, 1]]),
             [
                 set(),
                 {(0, 1), (1, 2), (0, 2)},
@@ -28,14 +28,14 @@ class PlotMeshingTest(unittest.TestCase):
         )
 
         self.assertSequenceEqual(
-            matrix_to_connectivity_trajectory([[1, 2], [3, 1], [2, 3], [1, 0]]),
+            mesh.matrix_to_connectivity_trajectory([[1, 2], [3, 1], [2, 3], [1, 0]]),
             [
                 {(0, 1), (1, 3)},
                 {(0, 2), (2, 3), (0, 3)},
             ],
         )
 
-    @parameterized.expand(
+    @parameterized.parameterized.expand(
         [
             (
                 "two_plots_meet_at_every_step",
@@ -84,8 +84,8 @@ class PlotMeshingTest(unittest.TestCase):
         expected_matrix: list[list[int]],
         expected_trajectory: list[set[tuple[int, int]]],
     ):
-        matrix = build_round_robin_plot_matrix(n_plots, traj_len)
-        trajectory = matrix_to_connectivity_trajectory(matrix)
+        matrix = mesh.build_round_robin_plot_matrix(n_plots, traj_len)
+        trajectory = mesh.matrix_to_connectivity_trajectory(matrix)
 
         self.assertSequenceEqual(matrix, expected_matrix)
         self.assertSequenceEqual(trajectory, expected_trajectory)
@@ -94,39 +94,37 @@ class PlotMeshingTest(unittest.TestCase):
 class MeshRunTest(unittest.IsolatedAsyncioTestCase):
 
     def setUp(self):
-        first_plot = PlotCell(
+        first_plot = cells.PlotCell(
             "plot 1",
             [
-                PlotNode("p1e1", None, "1", "h1", [], "Plot 1, event 1."),
-                PlotNode("p1e2", None, "2", "h1", [], "Plot 1, event 2."),
-                PlotNode("p1e3", None, "3", "h1", [], "Plot 1, event 3."),
-                PlotNode("p1e4", None, "4", "h1", [], "Plot 1, event 4."),
+                cells.PlotNode("p1e1", None, "1", "h1", [], "Plot 1, event 1."),
+                cells.PlotNode("p1e2", None, "2", "h1", [], "Plot 1, event 2."),
+                cells.PlotNode("p1e3", None, "3", "h1", [], "Plot 1, event 3."),
+                cells.PlotNode("p1e4", None, "4", "h1", [], "Plot 1, event 4."),
             ],
             [],
             "",
             False,
-            None,
             "plot-1",
         )
-        second_plot = PlotCell(
+        second_plot = cells.PlotCell(
             "plot 2",
             [
-                PlotNode("p2e1", None, "1.5", "h2", [], "Plot 2, event 1."),
-                PlotNode("p2e2", None, "2.5", "h2", [], "Plot 2, event 2."),
-                PlotNode("p2e3", None, "3.5", "h2", [], "Plot 2, event 3."),
-                PlotNode("p2e4", None, "4.5", "h2", [], "Plot 2, event 4."),
+                cells.PlotNode("p2e1", None, "1.5", "h2", [], "Plot 2, event 1."),
+                cells.PlotNode("p2e2", None, "2.5", "h2", [], "Plot 2, event 2."),
+                cells.PlotNode("p2e3", None, "3.5", "h2", [], "Plot 2, event 3."),
+                cells.PlotNode("p2e4", None, "4.5", "h2", [], "Plot 2, event 4."),
             ],
             [],
             "",
             False,
-            None,
             "plot-2",
         )
-        house_1 = PlaceCell("earth, house 1", "", False, None, "h1")
-        house_2 = PlaceCell("earth, house 2", "", False, None, "h2")
-        self.document = Document.from_cells([house_1, house_2, first_plot, second_plot])
-        model = Mock()
-        deployment = Mock()
+        house_1 = cells.PlaceCell("earth, house 1", "", False, "h1")
+        house_2 = cells.PlaceCell("earth, house 2", "", False, "h2")
+        self.document = storydoc.Document.from_cells([house_1, house_2, first_plot, second_plot])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [
             streamed("intersection location | intersection"),
@@ -134,7 +132,7 @@ class MeshRunTest(unittest.IsolatedAsyncioTestCase):
             streamed("intersection location | intersection"),
             streamed("intersection location | intersection"),
         ]
-        self.mesh = Mesh(deployment)
+        self.mesh = stages.Mesh(deployment)
 
     async def test_meshing_rewrites_the_events_that_meet(self):
         first_step, second_step, third_step, fourth_step = self.mesh.run(self.document)
@@ -149,40 +147,40 @@ class MeshRunTest(unittest.IsolatedAsyncioTestCase):
         self.assertSequenceEqual(
             meshed_first.nodes,
             [
-                PlotNode("p1e1", None, "1", intersection.unique_id, [], "intersection"),
-                PlotNode("p1e2", None, "2", intersection.unique_id, [], "intersection"),
-                PlotNode("p1e3", None, "3", intersection.unique_id, [], "intersection"),
-                PlotNode("p1e4", None, "4", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p1e1", None, "1", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p1e2", None, "2", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p1e3", None, "3", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p1e4", None, "4", intersection.unique_id, [], "intersection"),
             ],
         )
         self.assertSequenceEqual(
             meshed_second.nodes,
             [
-                PlotNode("p2e1", None, "1", intersection.unique_id, [], "intersection"),
-                PlotNode("p2e2", None, "2", intersection.unique_id, [], "intersection"),
-                PlotNode("p2e3", None, "3", intersection.unique_id, [], "intersection"),
-                PlotNode("p2e4", None, "4", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p2e1", None, "1", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p2e2", None, "2", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p2e3", None, "3", intersection.unique_id, [], "intersection"),
+                cells.PlotNode("p2e4", None, "4", intersection.unique_id, [], "intersection"),
             ],
         )
 
 
 class MeshStepCharacters(unittest.IsolatedAsyncioTestCase):
     async def test_the_events_that_meet_take_part_with_the_characters_of_both(self):
-        varn = CharacterCell("Varn", "", False, None, "v1")
-        dax = CharacterCell("Dax", "", False, None, "x1")
-        lia = CharacterCell("Lia", "", False, None, "d1")
-        first_plot = PlotCell("plot 1", [PlotNode("p1e1", None, "1", "", ["v1", "d1"], "Varn hides the water.")], [], "", False, None, "plot-1")
-        second_plot = PlotCell("plot 2", [PlotNode("p2e1", None, "1", "", ["x1", "v1"], "Dax searches the base.")], [], "", False, None, "plot-2")
-        document = Document.from_cells([varn, dax, lia, first_plot, second_plot])
-        model = Mock()
-        deployment = Mock()
+        varn = cells.CharacterCell("Varn", "", False, "v1")
+        dax = cells.CharacterCell("Dax", "", False, "x1")
+        lia = cells.CharacterCell("Lia", "", False, "d1")
+        first_plot = cells.PlotCell("plot 1", [cells.PlotNode("p1e1", None, "1", "", ["v1", "d1"], "Varn hides the water.")], [], "", False, "plot-1")
+        second_plot = cells.PlotCell("plot 2", [cells.PlotNode("p2e1", None, "1", "", ["x1", "v1"], "Dax searches the base.")], [], "", False, "plot-2")
+        document = storydoc.Document.from_cells([varn, dax, lia, first_plot, second_plot])
+        model = mock.Mock()
+        deployment = mock.Mock()
         deployment.client_async.return_value = model
         model.complete.side_effect = [streamed("mars, the base | Dax finds the water Varn hid.")]
-        (meeting,) = Mesh(deployment).run(document)
+        (meeting,) = stages.Mesh(deployment).run(document)
 
         meshed = await meeting(document)
 
-        first, second = meshed.plots()
+        first, second = plots_iterator.PlotsIterator(meshed)
         self.assertEqual(
             (first.nodes[0].characters(meshed), second.nodes[0].characters(meshed)),
             ([varn, lia, dax], [varn, lia, dax]),

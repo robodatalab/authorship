@@ -1,15 +1,11 @@
-import { useId, useMemo, useState } from "react";
-import { CharacterCell } from "authordoc/cells/character_cell";
-import { PlaceCell } from "authordoc/cells/place_cell";
-import type { Document } from "authordoc/storydoc";
-import { placesNestedIn } from "../../vscode_runtime/place_hierarchy";
-import type { StoryAnnotationSelected } from "../../vscode_runtime/story_annotation_selection";
-import {
-    StoryGraphLayout,
-    type StoryGraphBox,
-    type StoryGraphEvent,
-    type StoryGraphPlotNode,
-} from "./StoryGraphLayout";
+import * as React from "react";
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
+import * as DepthFirstPlacesIterator from "authordoc/iterators/depth_first_places_iterator";
+import * as PlotsIterator from "authordoc/iterators/plots_iterator";
+import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
+import type * as Storydoc from "authordoc/storydoc";
+import type * as AuthorFileEditorSelectionFence from "./AuthorFileEditorSelectionFence";
+import * as StoryGraphLayout from "./StoryGraphLayout";
 import "./AuthorFileEditorStoryGraph.css";
 
 const UNTITLED = "Untitled";
@@ -17,14 +13,16 @@ const UNTITLED_EVENT = "Untitled event";
 
 interface AuthorFileEditorStoryGraphView {
     name: string;
-    railsOf: (story: Document) => (readonly [string, string, number])[];
-    railIdsOf: (event: StoryGraphEvent) => readonly string[];
+    railsOf: (story: Storydoc.Document) => (readonly [string, string, number])[];
+    railIdsOf: (event: StoryGraphLayout.StoryGraphEvent) => readonly string[];
 }
 
 const PLOTS_VIEW: AuthorFileEditorStoryGraphView = {
     name: "Plots",
-    railsOf: (story) =>
-        story.plots().map((plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const),
+    railsOf: (story) => {
+        const plots = new PlotsIterator.PlotsIterator(story);
+        return Array.from(plots, (plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const);
+    },
     railIdsOf: (event) => event.plotIds,
 };
 
@@ -32,26 +30,21 @@ const CHARACTERS_VIEW: AuthorFileEditorStoryGraphView = {
     name: "Characters",
     railsOf: (story) =>
         story.cells
-            .filter((cell) => cell instanceof CharacterCell)
+            .filter((cell) => cell instanceof CharacterCell.CharacterCell)
             .map((character) => [character.uniqueId, character.title || UNTITLED, 0] as const),
     railIdsOf: (event) => event.characterIds,
 };
 
-function railsOfTheNestedPlaces(story: Document): (readonly [string, string, number])[] {
-    const nestedInEachPlace = placesNestedIn(story);
-    const placesNested = [...nestedInEachPlace.values()].flat();
-    const places = story.cells.filter((cell) => cell instanceof PlaceCell);
-    const outermost = places.filter((place) => !placesNested.includes(place));
+function railsOfTheNestedPlaces(story: Storydoc.Document): (readonly [string, string, number])[] {
+    const topLevelPlaces = new TopLevelPlacesIterator.TopLevelPlacesIterator(story);
     const rails: (readonly [string, string, number])[] = [];
-    const railTheNestedPlaces = (place: PlaceCell, depth: number): void => {
-        rails.push([place.uniqueId, place.title || UNTITLED, depth]);
-        const nested = nestedInEachPlace.get(place.uniqueId) ?? [];
-        for (const inner of nested) {
-            railTheNestedPlaces(inner, depth + 1);
+    for (const place of topLevelPlaces) {
+        rails.push([place.uniqueId, place.title || UNTITLED, 0]);
+        const placesWithin = new DepthFirstPlacesIterator.DepthFirstPlacesIterator(story, place);
+        for (const nested of placesWithin) {
+            const depth = nested.ancestors(story).length;
+            rails.push([nested.uniqueId, nested.title || UNTITLED, depth]);
         }
-    };
-    for (const place of outermost) {
-        railTheNestedPlaces(place, 0);
     }
     return rails;
 }
@@ -65,9 +58,9 @@ const PLACES_VIEW: AuthorFileEditorStoryGraphView = {
 const STORY_GRAPH_VIEWS = [PLOTS_VIEW, CHARACTERS_VIEW, PLACES_VIEW];
 
 interface AuthorFileEditorStoryGraphProps {
-    story: Document;
-    plotEventSelected: StoryAnnotationSelected;
-    onEventChosen: (plotNode: StoryGraphPlotNode) => void;
+    story: Storydoc.Document;
+    plotEventSelected: AuthorFileEditorSelectionFence.StoryAnnotationSelected;
+    onEventChosen: (plotNode: StoryGraphLayout.StoryGraphPlotNode) => void;
 }
 
 export function AuthorFileEditorStoryGraph({
@@ -75,12 +68,12 @@ export function AuthorFileEditorStoryGraph({
     plotEventSelected,
     onEventChosen,
 }: AuthorFileEditorStoryGraphProps) {
-    const [viewShown, showTheView] = useState(PLOTS_VIEW);
-    const arrowheadId = useId();
-    const arrowheadOfTheSelectedEventId = useId();
-    const layout = useMemo(() => {
+    const [viewShown, showTheView] = React.useState(PLOTS_VIEW);
+    const arrowheadId = React.useId();
+    const arrowheadOfTheSelectedEventId = React.useId();
+    const layout = React.useMemo(() => {
         const rails = viewShown.railsOf(story);
-        const laidOut = new StoryGraphLayout(story, rails, viewShown.railIdsOf);
+        const laidOut = new StoryGraphLayout.StoryGraphLayout(story, rails, viewShown.railIdsOf);
         return laidOut;
     }, [story, viewShown]);
     const eventSelected = layout.events.find((event) =>
@@ -99,7 +92,7 @@ export function AuthorFileEditorStoryGraph({
         (arrow) => !arrowsOfTheSelectedEvent.includes(arrow),
     );
 
-    function chooseTheEvent(box: StoryGraphBox): void {
+    function chooseTheEvent(box: StoryGraphLayout.StoryGraphBox): void {
         const event = layout.events.find((laidOut) => laidOut.eventId === box.eventId)!;
         const [firstPlotNode] = event.plotNodes;
         const plotNodeOfTheRail = event.plotNodes.find(

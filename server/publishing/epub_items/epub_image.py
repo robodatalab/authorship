@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+import mimetypes
+import pathlib
+
+from server.publishing.epub_items import epub_item
+from server.publishing import tools
+
+
+class EpubImage(epub_item.EpubItem):
+    def __init__(self, id: str, source: pathlib.Path, is_cover: bool = False) -> None:
+        self.id = id
+        self.source = source
+        self.is_cover = is_cover
+        self.href = f"{self.id}{self.source.suffix.lower() or '.jpg'}"
+        self.media = mimetypes.guess_type(self.source.name)[0] or "image/jpeg"
+
+    def export(self, epub_writer: tools.EpubWriter) -> None:
+        image_bytes = self.source.read_bytes()
+        epub_writer.write_file(f"OEBPS/{self.href}", image_bytes)
+        if self.is_cover:
+            epub_writer.add_manifest_item("cover-image", self.href, self.media, "cover-image")
+            epub_writer.add_metadata_element('<meta name="cover" content="cover-image"/>')
+        else:
+            epub_writer.add_manifest_item(self.id, self.href, self.media)

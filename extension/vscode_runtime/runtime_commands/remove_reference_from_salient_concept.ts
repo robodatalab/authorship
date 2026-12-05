@@ -1,0 +1,43 @@
+import type * as AuthorFileSession from "../author_file_session";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import type * as RuntimeCommand from "./runtime_command";
+
+export const REMOVE_REFERENCE_FROM_SALIENT_CONCEPT =
+    "removeReferenceFromSalientConcept";
+
+export class RemoveReferenceFromSalientConceptCommand
+    implements RuntimeCommand.RuntimeCommand
+{
+    constructor(
+        private readonly annotationCellId: string,
+        private readonly referenceId: string,
+    ) {}
+
+    static deserialize(
+        serialized: Record<string, unknown>,
+    ): RemoveReferenceFromSalientConceptCommand {
+        const annotationCellId = serialized.annotationCellId as string;
+        const referenceId = serialized.referenceId as string;
+        const command = new RemoveReferenceFromSalientConceptCommand(
+            annotationCellId,
+            referenceId,
+        );
+        return command;
+    }
+
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
+        session.modifyDocument((story) => {
+            const annotation = story.cellWithId(this.annotationCellId);
+            if (
+                !(annotation instanceof SalientConceptCell.SalientConceptCell)
+            ) {
+                return story;
+            }
+            const referencesKept = annotation.references.filter(
+                (reference) => reference.referenceId !== this.referenceId,
+            );
+            annotation.setReferences(referencesKept);
+            return story;
+        });
+    }
+}

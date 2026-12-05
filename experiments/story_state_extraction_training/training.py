@@ -3,21 +3,18 @@ from __future__ import annotations
 import random
 import shutil
 import tempfile
-from pathlib import Path
+import pathlib
 
 import cortexgrid
-from cortexgrid_train import train_from_model_output
+import cortexgrid_train
 
-from experiments.story_state_extraction_training.dataset import (
-    SalientConceptsDataset,
-)
-from experiments.story_state_extraction_training.loss import salient_point_classification_loss
+from experiments.story_state_extraction_training import dataset, loss
 from authordoc import storydoc
+from authordoc.iterators import salient_concepts_iterator
 from server.models import cluster
-from server.models.story_state_extraction_model import StoryStateExtractionModel
-from authordoc.storydoc import Document
+import server.models.story_state_extraction_model
 
-STORIES_REPOSITORY = Path.home() / "GitHub" / "smut"
+STORIES_REPOSITORY = pathlib.Path.home() / "GitHub" / "smut"
 
 ANNOTATED_STORIES_DATASET = "annotated-stories"
 
@@ -36,26 +33,26 @@ EPOCHS = 3
 def train_story_space() -> None:
     annotated_stories_dir = cortexgrid.load_dataset(ANNOTATED_STORIES_DATASET)
     annotated_story_files = annotated_stories_dir.rglob(f"*{storydoc.EXTENSION}")
-    annotated_stories = [Document.load(path) for path in annotated_story_files]
+    annotated_stories = [storydoc.Document.load(path) for path in annotated_story_files]
     story_state_extraction_model = cortexgrid.instantiate_model(
         STORY_SPACE_FAMILY, STORY_SPACE_SUFFIX, cortexgrid.IMPORTED
     )
     drawing_examples = random.Random()
-    salient_concepts = SalientConceptsDataset(annotated_stories, drawing_examples)
-    trained_story_state_extraction_model = train_from_model_output(
+    salient_concepts = dataset.SalientConceptsDataset(annotated_stories, drawing_examples)
+    trained_story_state_extraction_model = cortexgrid_train.train_from_model_output(
         story_state_extraction_model,
         salient_concepts,
-        salient_point_classification_loss,
+        loss.salient_point_classification_loss,
         epochs=EPOCHS,
         batch_size=BATCH_SIZE,
         lr=LEARNING_RATE,
     )
-    requirements = StoryStateExtractionModel.requirements()
+    requirements = server.models.story_state_extraction_model.StoryStateExtractionModel.requirements()
     with tempfile.TemporaryDirectory() as story_space_weights_dir:
         trained_story_state_extraction_model.save_weights(story_space_weights_dir)
         cortexgrid.save_model(
             story_space_weights_dir,
-            StoryStateExtractionModel,
+            server.models.story_state_extraction_model.StoryStateExtractionModel,
             family=STORY_SPACE_FAMILY,
             suffix=STORY_SPACE_SUFFIX,
             requirements=requirements,
@@ -68,14 +65,14 @@ def save_annotated_stories_dataset() -> None:
         for path in STORIES_REPOSITORY.rglob(f"*{storydoc.EXTENSION}")
         if path.is_file()
     ]
-    story_documents = [Document.load(path) for path in author_files]
-    annotated_story_files = [
-        path
-        for path, document in zip(author_files, story_documents)
-        if document.salient_concepts()
-    ]
+    story_documents = [storydoc.Document.load(path) for path in author_files]
+    annotated_story_files: list[pathlib.Path] = []
+    for path, document in zip(author_files, story_documents):
+        salient_concepts = salient_concepts_iterator.SalientConceptsIterator(document)
+        if any(salient_concepts):
+            annotated_story_files.append(path)
     with tempfile.TemporaryDirectory() as annotated_stories_dir:
-        staging_root = Path(annotated_stories_dir)
+        staging_root = pathlib.Path(annotated_stories_dir)
         for annotated_story_file in annotated_story_files:
             path_in_the_repository = annotated_story_file.relative_to(STORIES_REPOSITORY)
             staged_file = staging_root / path_in_the_repository
@@ -86,9 +83,9 @@ def save_annotated_stories_dataset() -> None:
 
 def main() -> None:
     cortexgrid.Experiment.init(cluster.EXPERIMENT_NAME)
-    requirements = StoryStateExtractionModel.requirements()
+    requirements = server.models.story_state_extraction_model.StoryStateExtractionModel.requirements()
     cortexgrid.register_model(
-        StoryStateExtractionModel,
+        server.models.story_state_extraction_model.StoryStateExtractionModel,
         family=STORY_SPACE_FAMILY,
         suffix=STORY_SPACE_SUFFIX,
         requirements=requirements,

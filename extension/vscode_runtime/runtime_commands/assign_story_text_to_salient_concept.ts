@@ -1,0 +1,77 @@
+import type * as AuthorFileSession from "../author_file_session";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as RuntimeCommand from "./runtime_command";
+
+export const ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT =
+    "assignStoryTextToSalientConcept";
+
+export class AssignStoryTextToSalientConceptCommand
+    implements RuntimeCommand.RuntimeCommand
+{
+    constructor(
+        private readonly annotationCellId: string,
+        private readonly cellId: string,
+        private readonly startCharacterOffsetInCell: number,
+        private readonly endCharacterOffsetInCell: number,
+    ) {}
+
+    static deserialize(
+        serialized: Record<string, unknown>,
+    ): AssignStoryTextToSalientConceptCommand {
+        const annotationCellId = serialized.annotationCellId as string;
+        const cellId = serialized.cellId as string;
+        const startCharacterOffsetInCell =
+            serialized.startCharacterOffsetInCell as number;
+        const endCharacterOffsetInCell =
+            serialized.endCharacterOffsetInCell as number;
+        const command = new AssignStoryTextToSalientConceptCommand(
+            annotationCellId,
+            cellId,
+            startCharacterOffsetInCell,
+            endCharacterOffsetInCell,
+        );
+        return command;
+    }
+
+    invoke(session: AuthorFileSession.AuthorFileSession): void {
+        session.modifyDocument((story) => {
+            const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
+            const wordsAssigned = storyWords.rangeBetween(
+                this.cellId,
+                this.startCharacterOffsetInCell,
+                this.endCharacterOffsetInCell,
+            );
+            const annotation = story.cellWithId(this.annotationCellId);
+            if (
+                !(
+                    annotation instanceof SalientConceptCell.SalientConceptCell
+                ) ||
+                wordsAssigned === null
+            ) {
+                return story;
+            }
+            if (
+                annotation.references.some(
+                    (reference) =>
+                        reference.storyWordRange.cellId ===
+                            wordsAssigned.cellId &&
+                        reference.storyWordRange.start ===
+                            wordsAssigned.start &&
+                        reference.storyWordRange.end === wordsAssigned.end,
+                )
+            ) {
+                return story;
+            }
+            const referenceId = crypto.randomUUID();
+            const referenceAdded =
+                new SalientConceptCell.SalientConceptReference(
+                    referenceId,
+                    wordsAssigned,
+                );
+            const references = [...annotation.references, referenceAdded];
+            annotation.setReferences(references);
+            return story;
+        });
+    }
+}

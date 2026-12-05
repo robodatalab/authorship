@@ -1,23 +1,15 @@
-import { Document } from "authordoc/storydoc";
-import type { AboutCell } from "authordoc/cells/about_cell";
-import type { BlurbCell } from "authordoc/cells/blurb_cell";
-import type { Cell } from "authordoc/cells/cell";
-import type { CellVisitor } from "authordoc/cells/cell_visitor";
-import { ChapterCell } from "authordoc/cells/chapter_cell";
-import type { CharacterCell } from "authordoc/cells/character_cell";
-import type { DisclaimerCell } from "authordoc/cells/disclaimer_cell";
-import type { DividerCell } from "authordoc/cells/divider_cell";
-import type { ImageCell } from "authordoc/cells/image_cell";
-import { MarkdownCell } from "authordoc/cells/markdown_cell";
-import type { NoteCell } from "authordoc/cells/note_cell";
-import { PartCell } from "authordoc/cells/part_cell";
-import type { PlaceCell } from "authordoc/cells/place_cell";
-import type { PlotCell } from "authordoc/cells/plot_cell";
-import type { RecapCell } from "authordoc/cells/recap_cell";
-import type { SalientConceptCell } from "authordoc/cells/salient_concept_cell";
-import type { TableOfContentsCell } from "authordoc/cells/table_of_contents_cell";
-import { TitlePageCell } from "authordoc/cells/title_page_cell";
-import type { UnknownCell } from "authordoc/cells/unknown_cell";
+import * as Storydoc from "authordoc/storydoc";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import type * as Cell from "authordoc/storydoc/cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as DisclaimerCell from "authordoc/storydoc/cells/disclaimer_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as NoteCell from "authordoc/storydoc/cells/note_cell";
+import * as PartCell from "authordoc/storydoc/cells/part_cell";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
+import * as UnknownCell from "authordoc/storydoc/cells/unknown_cell";
 
 const TITLE_PAGE_HEADING = "#";
 const PART_HEADING = "##";
@@ -31,134 +23,109 @@ function insideAnHtmlComment(prose: string): string {
     return `<!--\n${prose.replace(/-->/g, "--&gt;")}\n-->`;
 }
 
-class ManuscriptMarkdown implements CellVisitor<string[]> {
-    visitMarkdown(cell: MarkdownCell): string[] {
-        return cell.source ? [cell.source] : [];
+function titlePageMarkdown(cell: TitlePageCell.TitlePageCell): string[] {
+    const lines = [`${TITLE_PAGE_HEADING} ${cell.title || UNTITLED}`];
+    if (cell.subtitle) {
+        lines.push(`*${cell.subtitle}*`);
     }
-
-    visitChapter(cell: ChapterCell): string[] {
-        return [`${CHAPTER_HEADING} ${cell.title || UNTITLED}`];
+    const credits = [
+        cell.author,
+        cell.publisher,
+        cell.date,
+        cell.version,
+        cell.isbn,
+    ].filter(Boolean);
+    if (credits.length > 0) {
+        lines.push(credits.join(" · "));
     }
-
-    visitPart(cell: PartCell): string[] {
-        return [`${PART_HEADING} ${cell.title || UNTITLED}`];
-    }
-
-    visitTitlePage(cell: TitlePageCell): string[] {
-        const lines = [`${TITLE_PAGE_HEADING} ${cell.title || UNTITLED}`];
-        if (cell.subtitle) {
-            lines.push(`*${cell.subtitle}*`);
-        }
-        const credits = [
-            cell.author,
-            cell.publisher,
-            cell.date,
-            cell.version,
-            cell.isbn,
-        ].filter(Boolean);
-        if (credits.length > 0) {
-            lines.push(credits.join(" · "));
-        }
-        return lines;
-    }
-
-    visitImage(cell: ImageCell): string[] {
-        return cell.src ? [`![](${cell.src})`] : [];
-    }
-
-    visitTableOfContents(cell: TableOfContentsCell): string[] {
-        return cell.source ? [cell.source] : [];
-    }
-
-    visitDisclaimer(cell: DisclaimerCell): string[] {
-        const lines: string[] = [];
-        if (cell.title) {
-            lines.push(`${CHAPTER_HEADING} ${cell.title}`);
-        }
-        if (cell.source) {
-            lines.push(cell.source);
-        }
-        return lines;
-    }
-
-    visitAbout(cell: AboutCell): string[] {
-        const authorLinks: [string, string][] = [
-            ["Books on Amazon", cell.kdp],
-            ["Website", cell.website],
-            ["Substack", cell.substack],
-        ];
-        const links = authorLinks
-            .filter(([, link]) => link)
-            .map(([label, link]) => `[${label}](${link})`);
-        const lines: string[] = [];
-        if (links.length > 0) {
-            lines.push(links.join(" · "));
-        }
-        if (cell.source) {
-            lines.push(cell.source);
-        }
-        return lines.length > 0
-            ? [`${CHAPTER_HEADING} About the Author`, ...lines]
-            : [];
-    }
-
-    visitNote(cell: NoteCell): string[] {
-        return cell.source ? [insideAnHtmlComment(cell.source)] : [];
-    }
-
-    visitUnknown(cell: UnknownCell): string[] {
-        return cell.source ? [cell.source] : [];
-    }
-
-    visitDivider(_cell: DividerCell): string[] {
-        return [];
-    }
-
-    visitBlurb(_cell: BlurbCell): string[] {
-        return [];
-    }
-
-    visitRecap(_cell: RecapCell): string[] {
-        return [];
-    }
-
-    visitSalientConcept(_cell: SalientConceptCell): string[] {
-        return [];
-    }
-
-    visitPlot(_cell: PlotCell): string[] {
-        return [];
-    }
-
-    visitCharacter(_cell: CharacterCell): string[] {
-        return [];
-    }
-
-    visitPlace(_cell: PlaceCell): string[] {
-        return [];
-    }
+    return lines;
 }
 
-export function toMarkdown(cells: readonly Cell[]): string {
-    const manuscriptMarkdown = new ManuscriptMarkdown();
-    const manuscript = cells.flatMap((cell) => cell.accept(manuscriptMarkdown));
+function disclaimerMarkdown(cell: DisclaimerCell.DisclaimerCell): string[] {
+    const lines: string[] = [];
+    if (cell.title) {
+        lines.push(`${CHAPTER_HEADING} ${cell.title}`);
+    }
+    if (cell.disclaimerText) {
+        lines.push(cell.disclaimerText);
+    }
+    return lines;
+}
+
+function aboutMarkdown(cell: AboutCell.AboutCell): string[] {
+    const authorLinks: [string, string][] = [
+        ["Books on Amazon", cell.kdp],
+        ["Website", cell.website],
+        ["Substack", cell.substack],
+    ];
+    const links = authorLinks
+        .filter(([, link]) => link)
+        .map(([label, link]) => `[${label}](${link})`);
+    const lines: string[] = [];
+    if (links.length > 0) {
+        lines.push(links.join(" · "));
+    }
+    if (cell.authorsBio) {
+        lines.push(cell.authorsBio);
+    }
+    return lines.length > 0
+        ? [`${CHAPTER_HEADING} About the Author`, ...lines]
+        : [];
+}
+
+function manuscriptMarkdown(cell: Cell.Cell): string[] {
+    if (cell instanceof MarkdownCell.MarkdownCell) {
+        return cell.markdownText ? [cell.markdownText] : [];
+    }
+    if (cell instanceof ChapterCell.ChapterCell) {
+        return [`${CHAPTER_HEADING} ${cell.title || UNTITLED}`];
+    }
+    if (cell instanceof PartCell.PartCell) {
+        return [`${PART_HEADING} ${cell.title || UNTITLED}`];
+    }
+    if (cell instanceof TitlePageCell.TitlePageCell) {
+        return titlePageMarkdown(cell);
+    }
+    if (cell instanceof ImageCell.ImageCell) {
+        return cell.src ? [`![](${cell.src})`] : [];
+    }
+    if (cell instanceof TableOfContentsCell.TableOfContentsCell) {
+        return cell.tableOfContentsText ? [cell.tableOfContentsText] : [];
+    }
+    if (cell instanceof DisclaimerCell.DisclaimerCell) {
+        return disclaimerMarkdown(cell);
+    }
+    if (cell instanceof AboutCell.AboutCell) {
+        return aboutMarkdown(cell);
+    }
+    if (cell instanceof NoteCell.NoteCell) {
+        return cell.noteText ? [insideAnHtmlComment(cell.noteText)] : [];
+    }
+    if (cell instanceof UnknownCell.UnknownCell) {
+        return cell.bodyText ? [cell.bodyText] : [];
+    }
+    return [];
+}
+
+export function toMarkdown(cells: readonly Cell.Cell[]): string {
+    const manuscript = cells.flatMap((cell) => manuscriptMarkdown(cell));
     return manuscript.join("\n\n") + (manuscript.length > 0 ? "\n" : "");
 }
 
 export function fromMarkdown(markdown: string): string {
     const cells = cellsReadFromMarkdown(markdown);
-    const document = Document.fromCells(cells);
+    const document = Storydoc.Document.fromCells(cells);
     return document.text;
 }
 
-function cellsReadFromMarkdown(markdown: string): Cell[] {
-    const cells: Cell[] = [];
+function cellsReadFromMarkdown(markdown: string): Cell.Cell[] {
+    const cells: Cell.Cell[] = [];
     let proseSinceTheLastHeading: string[] = [];
 
     const closeTheProseCell = (): void => {
         const prose = proseSinceTheLastHeading.join("\n").trim();
         if (prose) {
-            cells.push(new MarkdownCell(prose));
+            cells.push(new MarkdownCell.MarkdownCell(prose));
         }
         proseSinceTheLastHeading = [];
     };
@@ -174,13 +141,13 @@ function cellsReadFromMarkdown(markdown: string): Cell[] {
         closeTheProseCell();
         switch (hashes) {
             case TITLE_PAGE_HEADING:
-                cells.push(new TitlePageCell(title));
+                cells.push(new TitlePageCell.TitlePageCell(title));
                 break;
             case PART_HEADING:
-                cells.push(new PartCell(title));
+                cells.push(new PartCell.PartCell(title));
                 break;
             default:
-                cells.push(new ChapterCell(title));
+                cells.push(new ChapterCell.ChapterCell(title));
         }
     }
     closeTheProseCell();

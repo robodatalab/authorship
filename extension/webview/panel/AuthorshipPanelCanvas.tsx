@@ -1,12 +1,6 @@
-import { useState } from "react";
-import {
-    AuthorshipPanelServingStatus,
-    type ModelServingStatus,
-} from "./AuthorshipPanelServingStatus";
-import {
-    AuthorshipPanelAsyncJobs,
-    type AsyncJobStatus,
-} from "./AuthorshipPanelAsyncJobs";
+import * as React from "react";
+import * as AuthorshipPanelServingStatus from "./AuthorshipPanelServingStatus";
+import * as AuthorshipPanelAsyncJobs from "./AuthorshipPanelAsyncJobs";
 import "./AuthorshipPanelCanvas.css";
 
 export type SendMessagesToVscode = (message: unknown) => void;
@@ -27,8 +21,8 @@ const JOBS_STATUS_TAB: AuthorshipPanelTab = {
 const AUTHORSHIP_PANEL_TABS = [JOBS_STATUS_TAB, SERVING_STATUS_TAB];
 
 interface AuthorshipPanelCanvasProps {
-    models?: ModelServingStatus[] | null;
-    jobs?: AsyncJobStatus[] | null;
+    models?: AuthorshipPanelServingStatus.ModelServingStatus[] | null;
+    jobs?: AuthorshipPanelAsyncJobs.AsyncJobStatus[] | null;
     sendMessagesToVscode: SendMessagesToVscode;
 }
 
@@ -37,7 +31,7 @@ export function AuthorshipPanelCanvas({
     jobs,
     sendMessagesToVscode,
 }: AuthorshipPanelCanvasProps) {
-    const [tabShown, showTab] = useState(JOBS_STATUS_TAB);
+    const [tabShown, showTab] = React.useState(JOBS_STATUS_TAB);
 
     return (
         <>
@@ -59,13 +53,15 @@ export function AuthorshipPanelCanvas({
             </div>
             <div className="authorship-panel-tab-body" role="tabpanel">
                 {tabShown === JOBS_STATUS_TAB && jobs !== undefined && (
-                    <AuthorshipPanelAsyncJobs
+                    <AuthorshipPanelAsyncJobs.AuthorshipPanelAsyncJobs
                         jobs={jobs}
                         sendMessagesToVscode={sendMessagesToVscode}
                     />
                 )}
                 {tabShown === SERVING_STATUS_TAB && models !== undefined && (
-                    <AuthorshipPanelServingStatus models={models} />
+                    <AuthorshipPanelServingStatus.AuthorshipPanelServingStatus
+                        models={models}
+                    />
                 )}
             </div>
         </>

@@ -6,37 +6,34 @@ missed: every document handed over is parsed, and every markdown section under
 every one of its chapters reaches the model.
 """
 
-from collections.abc import AsyncIterator
+import collections.abc
 import asyncio
 import unittest
 from unittest import mock
 
-from cortexgrid_infer import CompletionChunk
-from parameterized import parameterized  # type: ignore
+import cortexgrid_infer
+import parameterized  # type: ignore
 
 from authordoc import storydoc
-from authordoc.storydoc import Document
-from authordoc.cells.chapter_cell import ChapterCell
-from authordoc.cells.markdown_cell import MarkdownCell
-from authordoc.cells.title_page_cell import TitlePageCell
-from server.writing_tools.recap import write_recap
+import authordoc.storydoc.cells
+from server import writing_tools
 
 
 def recap_written(*arguments: object, **named: object) -> str:
-    return asyncio.run(write_recap(*arguments, **named))
+    return asyncio.run(writing_tools.write_recap(*arguments, **named))
 
 
-async def streamed(reply: str) -> AsyncIterator[CompletionChunk]:
-    yield CompletionChunk(content=reply)
+async def streamed(reply: str) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
+    yield cortexgrid_infer.CompletionChunk(content=reply)
 
 
-def volume(title: str, chapters: list[tuple[str, list[str]]]) -> Document:
+def volume(title: str, chapters: list[tuple[str, list[str]]]) -> storydoc.Document:
     """A book with those chapters, each written in the markdown cells given."""
-    cells = [TitlePageCell(title=title)]
+    cells = [authordoc.storydoc.cells.TitlePageCell(title=title)]
     for name, sections in chapters:
-        cells.append(ChapterCell(name))
-        cells.extend(MarkdownCell(section) for section in sections)
-    return Document.from_cells(cells)
+        cells.append(authordoc.storydoc.cells.ChapterCell(name))
+        cells.extend(authordoc.storydoc.cells.MarkdownCell(section) for section in sections)
+    return storydoc.Document.from_cells(cells)
 
 
 ONE_VOLUME_ONE_CHAPTER = [
@@ -79,7 +76,7 @@ TWO_VOLUMES = [
 
 
 class WriteRecap(unittest.TestCase):
-    @parameterized.expand(
+    @parameterized.parameterized.expand(
         [
             ("one volume of one chapter", ONE_VOLUME_ONE_CHAPTER),
             ("one volume of two chapters", ONE_VOLUME_TWO_CHAPTERS),

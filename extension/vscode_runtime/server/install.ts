@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { spawn } from "node:child_process";
-import { chmod } from "node:fs/promises";
+import * as ChildProcess from "node:child_process";
+import * as FsPromises from "node:fs/promises";
 
 const UV_RELEASE = "latest/download";
 
@@ -110,7 +110,7 @@ async function uvExecutable(
     await vscode.workspace.fs.delete(archive);
 
     if (!onWindows) {
-        await chmod(uv.fsPath, 0o755);
+        await FsPromises.chmod(uv.fsPath, 0o755);
     }
     return uv;
 }
@@ -145,7 +145,7 @@ function runToCompletion(
     progress?: InstallProgress,
 ): Promise<void> {
     return new Promise((finished, failed) => {
-        const commandProcess = spawn(command, commandArguments, {
+        const commandProcess = ChildProcess.spawn(command, commandArguments, {
             cwd: workingDirectory,
             env: environment,
         });

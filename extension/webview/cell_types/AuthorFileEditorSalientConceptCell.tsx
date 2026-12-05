@@ -1,134 +1,148 @@
-import { useMemo } from "react";
-import {
-    AuthorFileEditorCell,
-    AuthorFileEditorCellHeader,
-    AuthorFileEditorCellHeaderTitle,
-    AuthorFileEditorCellBody,
-    AuthorFileEditorCellFooter,
-    AuthorFileEditorCellCard,
-    useAuthorFileEditorCellFindHighlights,
-    useAuthorFileEditorCellTimesTheHostWroteIt,
-} from "../author_editor/AuthorFileEditorCell";
-import { AuthorFileEditorCellFields } from "../author_editor/AuthorFileEditorCellFields";
-import type { AuthorFileEditorCellField } from "../author_editor/AuthorFileEditorCellFields";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
-import { registerAuthorDocumentCellType } from "../../vscode_runtime/commands/author_document_cell_types";
-import {
-    replaceTheCell,
-    sayTheAuthorTypedInTheCell,
-    type SendMessagesToVscode,
-} from "../author_editor/AuthorFileEditorCanvas";
-import { AuthorFileEditorStoryAnnotationShownInTheManuscript } from "./AuthorFileEditorStoryAnnotationShownInTheManuscript";
-import {
-    SALIENT_CONCEPT,
-    SalientConceptCell,
-} from "authordoc/cells/salient_concept_cell";
-import { StoryAnnotationsIterator } from "authordoc/iterators/story_annotations_iterator";
-import type { StoryTextSpan } from "authordoc/iterators/story_words_iterator";
-import type { Document } from "authordoc/storydoc";
+import * as React from "react";
+import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as CellZoomController from "../controllers/cell_zoom_controller";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
+import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as AuthorFileEditorStoryAnnotationShownInTheManuscript from "./AuthorFileEditorStoryAnnotationShownInTheManuscript";
+import * as AuthorFileEditorSelectionFence from "../author_editor/AuthorFileEditorSelectionFence";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import type * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
+import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
+import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
+import type * as Storydoc from "authordoc/storydoc";
 import "./StoryAnnotationCells.css";
 
 const ASSIGN_THE_WORDS_SELECTED = "Assign the selected words to this concept";
 const TAKE_THE_REFERENCE_OUT = "Take these words out of the concept";
 
 interface AuthorFileEditorSalientConceptCellProps {
-    cell: SalientConceptCell;
-    story: Document;
-    isShownInTheManuscript: boolean;
-    referenceIdSelected: string | null;
-    storyTextSelected: StoryTextSpan | null;
-    sendMessagesToVscode: SendMessagesToVscode;
+    cell: SalientConceptCell.SalientConceptCell;
+    story: Storydoc.Document;
+    sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
 export function AuthorFileEditorSalientConceptCell({
     cell,
     story,
-    isShownInTheManuscript,
-    referenceIdSelected,
-    storyTextSelected,
     sendMessagesToVscode,
 }: AuthorFileEditorSalientConceptCellProps) {
-    const findHighlights = useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt = useAuthorFileEditorCellTimesTheHostWroteIt();
-    const referencesNewestFirst = useMemo(() => {
-        const conceptsInTheStory = new StoryAnnotationsIterator(
-            story,
-            SALIENT_CONCEPT,
+    const {
+        storyAnnotationsSelected,
+        storyTextSelected,
+        selectTheStoryAnnotation,
+        selectThePassage,
+    } = AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
+    const conceptSelected =
+        storyAnnotationsSelected[SalientConceptCell.SALIENT_CONCEPT] ??
+        AuthorFileEditorSelectionFence.NO_STORY_ANNOTATION_SELECTED;
+    const isShownInTheManuscript =
+        conceptSelected.annotationCellId === cell.uniqueId;
+    const referenceIdSelected = isShownInTheManuscript
+        ? conceptSelected.passageId
+        : null;
+    const findHighlights =
+        AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
+
+    function zoomOnStoryText(
+        storyWordRange: StoryWordRange.StoryWordRange,
+    ): void {
+        const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
+        const storyTextSpans = storyWords.spans(storyWordRange);
+        const firstSpan = storyTextSpans[0] ?? null;
+        if (firstSpan === null) {
+            return;
+        }
+        CellZoomController.CellZoomController.zoomOnCellText(
+            firstSpan.cellId,
+            firstSpan.startCharacterOffsetInCell,
+            firstSpan.endCharacterOffsetInCell,
         );
+    }
+
+    const referencesNewestFirst = React.useMemo(() => {
+        const conceptsInTheStory =
+            new StoryAnnotationsIterator.StoryAnnotationsIterator(
+                story,
+                SalientConceptCell.SALIENT_CONCEPT,
+            );
         const conceptInTheStory = Array.from(conceptsInTheStory).find(
             (concept) => concept.annotationCellId === cell.uniqueId,
         );
         const references = conceptInTheStory?.passages ?? [];
         return [...references].reverse();
     }, [story, cell.uniqueId]);
-    const fields: AuthorFileEditorCellField[] = [
+    const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Title",
             said: cell.title,
             onSaid: (title) => {
-                const retitled = new SalientConceptCell(
+                const retitled = new SalientConceptCell.SalientConceptCell(
                     title,
                     cell.references,
-                    cell.source,
-                    cell.folded,
-                    cell.at,
+                    cell.description,
+                    cell.getFolded(),
                     cell.uniqueId,
                 );
-                replaceTheCell(sendMessagesToVscode, retitled);
+                SendRuntimeCommands.replaceTheCell(
+                    sendMessagesToVscode,
+                    retitled,
+                );
             },
         },
     ];
 
     function selectTheReference(referenceId: string): void {
         if (!isShownInTheManuscript) {
-            sendMessagesToVscode({
-                type: "selectStoryAnnotation",
-                cellKind: SALIENT_CONCEPT,
-                annotationCellId: cell.uniqueId,
-            });
+            selectTheStoryAnnotation(
+                SalientConceptCell.SALIENT_CONCEPT,
+                cell.uniqueId,
+            );
         }
-        sendMessagesToVscode({
-            type: "selectPassage",
-            cellKind: SALIENT_CONCEPT,
-            passageId: referenceId,
-        });
+        selectThePassage(SalientConceptCell.SALIENT_CONCEPT, referenceId);
     }
 
     return (
-        <AuthorFileEditorCell
+        <AuthorFileEditorCell.AuthorFileEditorCell
             actions={
-                <AuthorFileEditorStoryAnnotationShownInTheManuscript
-                    cellKind={SALIENT_CONCEPT}
+                <AuthorFileEditorStoryAnnotationShownInTheManuscript.AuthorFileEditorStoryAnnotationShownInTheManuscript
+                    cellKind={SalientConceptCell.SALIENT_CONCEPT}
                     annotationCellId={cell.uniqueId}
                     isShown={isShownInTheManuscript}
-                    sendMessagesToVscode={sendMessagesToVscode}
                 />
             }
         >
-            <AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
                 Salient concept
-                <AuthorFileEditorCellHeaderTitle title={cell.title} />
-            </AuthorFileEditorCellHeader>
-            <AuthorFileEditorCellBody>
-                <AuthorFileEditorCellCard>
-                    <AuthorFileEditorCellFields fields={fields} />
-                </AuthorFileEditorCellCard>
-                <AuthorFileEditorCellCard>
-                    <MarkdownEditor
+                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
+                    title={cell.title}
+                />
+            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
+            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                        fields={fields}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <MarkdownEditor.MarkdownEditor
                         cellId={cell.uniqueId}
                         highlights={findHighlights}
-                        markdown={cell.source}
+                        markdown={cell.description}
                         timesTheHostWroteIt={timesTheHostWroteIt}
                         onMarkdownCommitted={(description) =>
-                            sayTheAuthorTypedInTheCell(
+                            SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 description,
                             )
                         }
                     />
-                </AuthorFileEditorCellCard>
-                <AuthorFileEditorCellCard>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellCard>
                     <div className="author-file-editor-story-annotation-passages-heading">
                         <h4>Examples</h4>
                         <button
@@ -171,7 +185,7 @@ export function AuthorFileEditorSalientConceptCell({
                                     <button
                                         type="button"
                                         className="author-file-editor-story-annotation-passage-shown"
-                                        title={storyWordRange.wordsItCovers}
+                                        title={storyWordRange.coveredText}
                                         aria-pressed={
                                             storyWordRange.passageId ===
                                             referenceIdSelected
@@ -180,16 +194,10 @@ export function AuthorFileEditorSalientConceptCell({
                                             selectTheReference(
                                                 storyWordRange.passageId,
                                             );
-                                            sendMessagesToVscode({
-                                                type: "showStoryWordRange",
-                                                firstWord:
-                                                    storyWordRange.firstWord,
-                                                lastWord:
-                                                    storyWordRange.lastWord,
-                                            });
+                                            zoomOnStoryText(storyWordRange);
                                         }}
                                     >
-                                        {storyWordRange.wordsItCovers}
+                                        {storyWordRange.coveredText}
                                     </button>
                                     <button
                                         type="button"
@@ -216,15 +224,15 @@ export function AuthorFileEditorSalientConceptCell({
                             ))}
                         </ul>
                     )}
-                </AuthorFileEditorCellCard>
-            </AuthorFileEditorCellBody>
-            <AuthorFileEditorCellFooter></AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell>
+                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+            </AuthorFileEditorCell.AuthorFileEditorCellBody>
+            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
+        </AuthorFileEditorCell.AuthorFileEditorCell>
     );
 }
 
-registerAuthorDocumentCellType({
-    cellKind: SALIENT_CONCEPT,
+AuthorDocumentCellTypes.registerAuthorDocumentCellType({
+    cellKind: SalientConceptCell.SALIENT_CONCEPT,
     menuLabel: "Salient concept",
     insertMenuGroup: "primary",
 });

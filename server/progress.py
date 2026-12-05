@@ -1,18 +1,18 @@
 from __future__ import annotations
 
 import time
-from collections.abc import AsyncIterable, AsyncIterator, Iterable, Iterator, Sized
-from contextlib import contextmanager
-from contextvars import ContextVar
-from dataclasses import dataclass, field
-from typing import Any, Generic, TypeVar
+import collections.abc
+import contextlib
+import contextvars
+import dataclasses
+import typing
 
-WorkItem = TypeVar("WorkItem")
+WorkItem = typing.TypeVar("WorkItem")
 
 ITEM_TIME_SMOOTHING = 0.3
 
 
-@dataclass
+@dataclasses.dataclass
 class WorkProgress:
     doing: str
     of: int | None = None
@@ -21,7 +21,7 @@ class WorkProgress:
     ended: float | None = None
     seconds_per_item: float | None = None
     last_item_done: float | None = None
-    steps: list[WorkProgress] = field(default_factory=list)
+    steps: list[WorkProgress] = dataclasses.field(default_factory=list)
 
     def finished_an_item(self) -> None:
         now = time.monotonic()
@@ -37,7 +37,7 @@ class WorkProgress:
         self.last_item_done = now
         self.done += 1
 
-    def reported(self) -> dict[str, Any]:
+    def reported(self) -> dict[str, typing.Any]:
         now = time.monotonic()
         return {
             "doing": self.doing,
@@ -58,13 +58,13 @@ class WorkProgress:
         }
 
 
-_work_being_done: ContextVar[WorkProgress | None] = ContextVar(
+_work_being_done: contextvars.ContextVar[WorkProgress | None] = contextvars.ContextVar(
     "work_being_done", default=None
 )
 
 
-@contextmanager
-def reporting_progress_to(work: WorkProgress) -> Iterator[None]:
+@contextlib.contextmanager
+def reporting_progress_to(work: WorkProgress) -> typing.Generator[None, None, None]:
     work.began = time.monotonic()
     reporting = _work_being_done.set(work)
     try:
@@ -74,10 +74,10 @@ def reporting_progress_to(work: WorkProgress) -> Iterator[None]:
         _work_being_done.reset(reporting)
 
 
-class WorkItemsInProgress(Generic[WorkItem]):
+class WorkItemsInProgress(typing.Generic[WorkItem]):
     def __init__(
         self,
-        items: Iterable[WorkItem] | AsyncIterable[WorkItem],
+        items: collections.abc.Iterable[WorkItem] | collections.abc.AsyncIterable[WorkItem],
         doing: str,
         of: int | None,
     ) -> None:
@@ -85,8 +85,8 @@ class WorkItemsInProgress(Generic[WorkItem]):
         self._doing = doing
         self._of = of
 
-    def __iter__(self) -> Iterator[WorkItem]:
-        assert isinstance(self._items, Iterable)
+    def __iter__(self) -> collections.abc.Iterator[WorkItem]:
+        assert isinstance(self._items, collections.abc.Iterable)
         work, part_of = self._begin()
         try:
             for item in self._items:
@@ -95,8 +95,8 @@ class WorkItemsInProgress(Generic[WorkItem]):
         finally:
             self._end(work, part_of)
 
-    async def __aiter__(self) -> AsyncIterator[WorkItem]:
-        assert isinstance(self._items, AsyncIterable)
+    async def __aiter__(self) -> collections.abc.AsyncIterator[WorkItem]:
+        assert isinstance(self._items, collections.abc.AsyncIterable)
         work, part_of = self._begin()
         try:
             async for item in self._items:
@@ -119,10 +119,10 @@ class WorkItemsInProgress(Generic[WorkItem]):
 
 
 def with_progress(
-    items: Iterable[WorkItem] | AsyncIterable[WorkItem],
+    items: collections.abc.Iterable[WorkItem] | collections.abc.AsyncIterable[WorkItem],
     doing: str,
     of: int | None = None,
 ) -> WorkItemsInProgress[WorkItem]:
     return WorkItemsInProgress(
-        items, doing, len(items) if of is None and isinstance(items, Sized) else of
+        items, doing, len(items) if of is None and isinstance(items, collections.abc.Sized) else of
     )

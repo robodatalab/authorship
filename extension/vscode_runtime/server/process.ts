@@ -1,12 +1,12 @@
 import * as vscode from "vscode";
-import { spawn, type ChildProcess } from "node:child_process";
+import * as ChildProcess from "node:child_process";
 
-import { provision } from "./install";
-import { somethingIsAnsweringOnTheServerPort } from "./health";
-import { theLaunchConfigurationOwnsTheServer } from "./fetch";
+import * as Install from "./install";
+import * as Health from "./health";
+import * as Fetch from "./fetch";
 
 export class ModelServer implements vscode.Disposable {
-    private serverProcess: ChildProcess | undefined;
+    private serverProcess: ChildProcess.ChildProcess | undefined;
     private disposed = false;
 
     constructor(
@@ -18,14 +18,14 @@ export class ModelServer implements vscode.Disposable {
     }
 
     private async startTheServer(): Promise<void> {
-        if (theLaunchConfigurationOwnsTheServer()) {
+        if (Fetch.theLaunchConfigurationOwnsTheServer()) {
             this.log.appendLine(
                 `the launch configuration owns the server on ${this.port}`,
             );
             return;
         }
 
-        if (await somethingIsAnsweringOnTheServerPort()) {
+        if (await Health.somethingIsAnsweringOnTheServerPort()) {
             this.log.appendLine(
                 `a server is already listening on ${this.port}, so this window will use that one`,
             );
@@ -33,7 +33,8 @@ export class ModelServer implements vscode.Disposable {
         }
 
         try {
-            const python = (await provision(this.context, this.log)).python;
+            const python = (await Install.provision(this.context, this.log))
+                .python;
             if (this.disposed) {
                 return;
             }
@@ -56,7 +57,7 @@ export class ModelServer implements vscode.Disposable {
 
     private spawnTheServer(pythonPath: string): void {
         this.log.appendLine(`starting the model server on ${this.port}`);
-        const serverProcess = spawn(
+        const serverProcess = ChildProcess.spawn(
             pythonPath,
             ["-m", "server", "--port", String(this.port)],
             {

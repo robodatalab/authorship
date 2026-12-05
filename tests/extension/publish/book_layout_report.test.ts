@@ -1,144 +1,116 @@
-import { describe, expect, it } from "vitest";
+import * as Vitest from "vitest";
 
-import {
-    cellsLaidOutByPlan,
-    askedBeforeBinding,
-    saidAfterLayingOut,
-    wordsForWhatIsMissing,
-    kindsStillToWrite,
-    type BookLayoutReport,
-} from "../../../extension/vscode_runtime/publish/book_layout_report";
-import {
-    CHAPTER,
-    ChapterCell,
-} from "authordoc/cells/chapter_cell";
-import {
-    IMAGE,
-    ImageCell,
-} from "authordoc/cells/image_cell";
-import { MarkdownCell } from "authordoc/cells/markdown_cell";
-import { UnknownCell } from "authordoc/cells/unknown_cell";
+import * as BookLayoutReport from "../../../extension/vscode_runtime/publish/book_layout_report";
+import type * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as ImageCell from "authordoc/storydoc/cells/image_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import type * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
+import * as Parser from "authordoc/storydoc/parser";
+import * as UnknownCell from "authordoc/storydoc/cells/unknown_cell";
 
-function report(over: Partial<BookLayoutReport> = {}): BookLayoutReport {
+function report(over: Partial<BookLayoutReport.BookLayoutReport> = {}): BookLayoutReport.BookLayoutReport {
     return {
-        ready: false,
-        plan: [],
-        added: [],
-        moved: [],
-        wanting: [],
+        ready_to_export: false,
+        missing_cells: [],
+        missing_cell_content: [],
         ...over,
     };
 }
 
-describe("cellsLaidOutByPlan — the document laid out as the server planned it", () => {
-    it("carries the author’s own cells across by index", () => {
-        const authorsOwnCover = new ImageCell("art/mine.png");
-        const cells = [new ChapterCell("One"), authorsOwnCover];
-        const laidOut = cellsLaidOutByPlan(cells, [
-            { kind: IMAGE, at: 1 },
-            { kind: CHAPTER, at: 0 },
-        ]);
-        expect(laidOut[0]).toBe(authorsOwnCover);
-        expect(laidOut[1]).toBe(cells[0]);
+Vitest.describe("cellsWithMissingCellsAppended — the document with a blank for each missing cell", () => {
+    Vitest.it("keeps the author’s own cells in the order they wrote them", () => {
+        const cells = [
+            new ImageCell.ImageCell("art/mine.png"),
+            new ChapterCell.ChapterCell("One"),
+            new MarkdownCell.MarkdownCell("The lantern."),
+        ];
+        const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(cells, []);
+        Vitest.expect(withMissingCells).toEqual(cells);
     });
 
-    it("writes a blank for a section the document has not got", () => {
-        const laidOut = cellsLaidOutByPlan(
-            [new ChapterCell("One")],
-            [
-                { kind: "contents", at: null },
-                { kind: CHAPTER, at: 0 },
-                { kind: "about", at: null },
-            ],
+    Vitest.it("appends a blank for each missing cell, in the order the server names them", () => {
+        const chapter = new ChapterCell.ChapterCell("One");
+        const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(
+            [chapter],
+            ["contents", "about"],
         );
-        expect(laidOut.map((cell) => cell.kind)).toEqual([
+        Vitest.expect(withMissingCells[0]).toBe(chapter);
+        const kinds = withMissingCells.map((cell) => {
+            const cellAsWritten = cell.serialize();
+            const kind = Parser.deserializeKind(cellAsWritten);
+            return kind;
+        });
+        Vitest.expect(kinds).toEqual([
+            ChapterCell.CHAPTER,
             "contents",
-            CHAPTER,
             "about",
         ]);
-        expect(laidOut[0].source).toBe("");
-        expect(laidOut[2].source).toBe("");
+        const blankTableOfContents = withMissingCells[1] as TableOfContentsCell.TableOfContentsCell;
+        const blankAbout = withMissingCells[2] as AboutCell.AboutCell;
+        Vitest.expect(blankTableOfContents.tableOfContentsText).toBe("");
+        Vitest.expect(blankAbout.authorsBio).toBe("");
     });
 
-    it("keeps the story in the order the plan gives", () => {
-        const cells = [
-            new ChapterCell("One"),
-            new MarkdownCell("The lantern."),
-            new ChapterCell("Two"),
-        ];
-        const laidOut = cellsLaidOutByPlan(cells, [
-            { kind: "contents", at: null },
-            { kind: CHAPTER, at: 0 },
-            { kind: "markdown", at: 1 },
-            { kind: CHAPTER, at: 2 },
-        ]);
-        expect(laidOut.slice(1)).toEqual(cells);
-    });
-
-    it("carries a kind it has never heard of", () => {
-        const strange = new UnknownCell("epigraph", {}, "Whom the gods…");
-        expect(
-            cellsLaidOutByPlan([strange], [{ kind: "epigraph", at: 0 }]),
-        ).toEqual([strange]);
+    Vitest.it("carries a kind it has never heard of", () => {
+        const strange = new UnknownCell.UnknownCell("epigraph", {}, "Whom the gods…");
+        Vitest.expect(BookLayoutReport.cellsWithMissingCellsAppended([strange], [])).toEqual([strange]);
     });
 });
 
-describe("wordsForWhatIsMissing — what a section wants, in the author’s words", () => {
-    it("names a field as the server names it", () => {
-        expect(wordsForWhatIsMissing(["title", "author"])).toBe(
+Vitest.describe("wordsForWhatIsMissing — what a section wants, in the author’s words", () => {
+    Vitest.it("names a field as the server names it", () => {
+        Vitest.expect(BookLayoutReport.wordsForWhatIsMissing(["title", "author"])).toBe(
             "title, author",
         );
     });
 
-    it("says what is wanted when it is not typed into a box", () => {
-        expect(wordsForWhatIsMissing(["text"])).toBe("something written in it");
+    Vitest.it("says what is wanted when it is not typed into a box", () => {
+        Vitest.expect(BookLayoutReport.wordsForWhatIsMissing(["text"])).toBe("something written in it");
     });
 });
 
-describe("askedBeforeBinding — what the author is asked when the book will not bind", () => {
-    it("tells the three faults apart", () => {
-        const { message, detail } = askedBeforeBinding(
+Vitest.describe("askedBeforeBinding — what the author is asked when the book will not bind", () => {
+    Vitest.it("tells the two faults apart", () => {
+        const { message, detail } = BookLayoutReport.askedBeforeBinding(
             "story.author",
             report({
-                added: ["contents", "blurb"],
-                moved: ["about"],
-                wanting: [{ kind: "title-page", needs: ["author", "date"] }],
+                missing_cells: ["contents", "blurb"],
+                missing_cell_content: [{ kind: "title-page", needs: ["author", "date"] }],
             }),
         );
-        expect(message).toBe("story.author is not ready to bind.");
-        expect(detail).toContain("Missing: contents, blurb");
-        expect(detail).toContain("Out of place: about");
-        expect(detail).toContain("title-page needs author, date");
+        Vitest.expect(message).toBe("story.author is not ready to bind.");
+        Vitest.expect(detail).toContain("Missing: contents, blurb");
+        Vitest.expect(detail).toContain("title-page needs author, date");
     });
 
-    it("says a section is not filled in even when nothing is missing", () => {
-        const { detail } = askedBeforeBinding(
+    Vitest.it("says a section is not filled in even when nothing is missing", () => {
+        const { detail } = BookLayoutReport.askedBeforeBinding(
             "story.author",
-            report({ wanting: [{ kind: "title-page", needs: ["author"] }] }),
+            report({ missing_cell_content: [{ kind: "title-page", needs: ["author"] }] }),
         );
-        expect(detail).not.toContain("Missing:");
-        expect(detail).not.toContain("Out of place:");
-        expect(detail).toContain("title-page needs author");
+        Vitest.expect(detail).not.toContain("Missing:");
+        Vitest.expect(detail).toContain("title-page needs author");
     });
 
-    it("says that fixing does not export, and exporting does not fix", () => {
-        const { detail } = askedBeforeBinding(
+    Vitest.it("says that fixing does not export, and exporting does not fix", () => {
+        const { detail } = BookLayoutReport.askedBeforeBinding(
             "story.author",
-            report({ added: ["contents"] }),
+            report({ missing_cells: ["contents"] }),
         );
-        expect(detail).toContain("It does not export.");
-        expect(detail).toContain("Export Anyway binds the book as it stands.");
+        Vitest.expect(detail).toContain("It does not export.");
+        Vitest.expect(detail).toContain("Export Anyway binds the book as it stands.");
     });
 });
 
-describe("saidAfterLayingOut — what the author is told once it is laid out", () => {
-    it("names what was written in and says the rest is marked", () => {
-        expect(
-            saidAfterLayingOut(
+Vitest.describe("saidAfterLayingOut — what the author is told once it is laid out", () => {
+    Vitest.it("names what was written in and says the rest is marked", () => {
+        Vitest.expect(
+            BookLayoutReport.saidAfterLayingOut(
                 "story.author",
                 report({
-                    added: ["contents", "blurb"],
-                    wanting: [{ kind: "blurb", needs: ["text"] }],
+                    missing_cells: ["contents", "blurb"],
+                    missing_cell_content: [{ kind: "blurb", needs: ["text"] }],
                 }),
             ),
         ).toBe(
@@ -147,31 +119,21 @@ describe("saidAfterLayingOut — what the author is told once it is laid out", (
         );
     });
 
-    it("reports adding and moving together", () => {
-        const toldTheAuthor = saidAfterLayingOut(
+    Vitest.it("says nothing about marks when nothing is left to write", () => {
+        const toldTheAuthor = BookLayoutReport.saidAfterLayingOut(
             "story.author",
-            report({ added: ["contents"], moved: ["about"] }),
+            report({ missing_cells: ["contents"] }),
         );
-        expect(toldTheAuthor).toBe(
-            "Added contents and moved about into place in story.author.",
-        );
-    });
-
-    it("says nothing about marks when nothing is left to write", () => {
-        const toldTheAuthor = saidAfterLayingOut(
-            "story.author",
-            report({ moved: ["about"] }),
-        );
-        expect(toldTheAuthor).not.toContain("marked");
+        Vitest.expect(toldTheAuthor).toBe("Added contents in story.author.");
     });
 });
 
-describe("kindsStillToWrite — what the page marks", () => {
-    it("is the kinds the server named, and nothing else", () => {
-        expect(
-            kindsStillToWrite(
+Vitest.describe("kindsStillToWrite — what the page marks", () => {
+    Vitest.it("is the kinds the server named, and nothing else", () => {
+        Vitest.expect(
+            BookLayoutReport.kindsStillToWrite(
                 report({
-                    wanting: [
+                    missing_cell_content: [
                         { kind: "blurb", needs: ["text"] },
                         { kind: "title-page", needs: ["author"] },
                     ],
@@ -180,7 +142,7 @@ describe("kindsStillToWrite — what the page marks", () => {
         ).toEqual(["blurb", "title-page"]);
     });
 
-    it("is empty for a document with everything written", () => {
-        expect(kindsStillToWrite(report({ ready: true }))).toEqual([]);
+    Vitest.it("is empty for a document with everything written", () => {
+        Vitest.expect(BookLayoutReport.kindsStillToWrite(report({ ready_to_export: true }))).toEqual([]);
     });
 });
