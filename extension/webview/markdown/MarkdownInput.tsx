@@ -36,7 +36,7 @@ monaco.editor.addKeybindingRules([
 const HOLD_TOOLTIP_MS = 200;
 const MONACO_THEME_FROM_VSCODE = "author-file-editor";
 
-interface MonacoMarkdownEditorProps {
+interface MarkdownInputProps {
     cellId: string;
     markdown: string;
     errors: CheckProse.ProseCheckError[];
@@ -55,7 +55,7 @@ interface MarkdownEditorErrorUnderPointer {
     left: number;
 }
 
-export function MonacoMarkdownEditor({
+export function MarkdownInput({
     cellId,
     markdown,
     errors,
@@ -66,7 +66,7 @@ export function MonacoMarkdownEditor({
     onTextClicked,
     onMarkdownChanged,
     onFinished,
-}: MonacoMarkdownEditorProps) {
+}: MarkdownInputProps) {
     const editorsDrawn = MarkdownEditorMediator.useMarkdownEditorsDrawn();
     const editorHost = React.useRef<HTMLDivElement>(null);
     const monacoEditor =
