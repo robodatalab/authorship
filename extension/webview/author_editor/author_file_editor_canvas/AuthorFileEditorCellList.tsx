@@ -3,7 +3,7 @@ import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 import * as CellZoomController from "../../controllers/cell_zoom_controller";
-import type * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import type * as MarkdownEditorStoryTextHighlight from "../../markdown/MarkdownEditorStoryTextHighlight";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
@@ -46,7 +46,7 @@ interface AuthorFileEditorCellListProps {
     cellKindTheAuthorIsToAdd: string | null;
     storyTextHighlightsByCellId: Map<
         string,
-        MarkdownEditor.MarkdownEditorStoryTextHighlight[]
+        MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[]
     >;
     findMatchesByCellId: Map<
         string,

@@ -4,7 +4,7 @@ import type * as AuthorFileEditorCommandCards from "./author_file_editor_command
 import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
 import type * as AuthorFileEditorFind from "./AuthorFileEditorFind";
 import type * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
-import type * as MarkdownEditor from "../markdown/MarkdownEditor";
+import type * as MarkdownEditorStoryTextHighlight from "../markdown/MarkdownEditorStoryTextHighlight";
 import "./AuthorFileEditorCell.css";
 
 interface AuthorFileEditorCellProps {
@@ -47,7 +47,7 @@ interface AuthorFileEditorCellStateProps {
     cellIsFolded: boolean;
     timesTheHostWroteIt: number;
     proseErrors?: CheckProse.ProseCheckError[];
-    storyTextHighlights?: MarkdownEditor.MarkdownEditorStoryTextHighlight[];
+    storyTextHighlights?: MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[];
     findMatches?: FindInTheDocument.AuthorFileEditorFindMatch[];
     currentFindMatch?: FindInTheDocument.AuthorFileEditorFindMatch | null;
     howFarTheCellHasBeenWritten?: number;
@@ -249,7 +249,7 @@ export function useAuthorFileEditorCellProseErrors(): CheckProse.ProseCheckError
 }
 
 export function useAuthorFileEditorCellStoryTextHighlights():
-    | MarkdownEditor.MarkdownEditorStoryTextHighlight[]
+    | MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[]
     | undefined {
     return React.useContext(AuthorFileEditorCellStateContext).storyTextHighlights;
 }

@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorPlotEvent from "../../../extension/webview/cell_types/AuthorFileEditorPlotEvent";
 import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
@@ -81,7 +81,7 @@ Vitest.describe("the event of a plot", () => {
         }
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>
+                <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
                     <AuthorFileEditorCell.AuthorFileEditorCellState
                         cellCommands={given.plotCellCommands ?? []}
                         cellId="p1"
@@ -102,7 +102,7 @@ Vitest.describe("the event of a plot", () => {
                             sendMessagesToVscode={sendToTheHost}
                         />
                     </AuthorFileEditorCell.AuthorFileEditorCellState>
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
     }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import * as MarkdownEditor from "../markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../markdown/MarkdownEditorMediator";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import "./AuthorFileEditorOverviewRuler.css";
 
@@ -52,7 +52,7 @@ export function AuthorFileEditorOverviewRuler({
 }: AuthorFileEditorOverviewRulerProps) {
     const drawnOn = React.useRef<HTMLDivElement>(null);
     const { whereTheTextIsDrawn, timesTheEditorsWereDrawn } =
-        MarkdownEditor.useWhereTheMarkdownEditorsDrawTheirText();
+        MarkdownEditorMediator.useWhereTheMarkdownEditorsDrawTheirText();
     const [marksOnTheRuler, placeTheMarks] = React.useState<
         (DrawnOnTheRuler | null)[]
     >([]);

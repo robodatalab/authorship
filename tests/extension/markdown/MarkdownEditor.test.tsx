@@ -2,6 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as MonacoEditorDouble from "./monaco_editor_double";
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
@@ -50,7 +51,7 @@ async function render(
 ): Promise<void> {
     await React.act(async () => {
         root.render(
-            <MarkdownEditor.MarkdownEditorMediator
+            <MarkdownEditorMediator.MarkdownEditorMediator
                 onEditingTheCell={() => undefined}
             >
                 <MarkdownEditor.MarkdownEditor
@@ -61,7 +62,7 @@ async function render(
                 >
                     {(text) => <div className="rendered">{text}</div>}
                 </MarkdownEditor.MarkdownEditor>
-            </MarkdownEditor.MarkdownEditorMediator>,
+            </MarkdownEditorMediator.MarkdownEditorMediator>,
         );
     });
 }
@@ -72,7 +73,7 @@ async function mountAll(
     root = ReactDomClient.createRoot(emptyBody());
     await React.act(async () => {
         root.render(
-            <MarkdownEditor.MarkdownEditorMediator
+            <MarkdownEditorMediator.MarkdownEditorMediator
                 onEditingTheCell={() => undefined}
             >
                 {editors.map((editor, editorIndex) => (
@@ -85,7 +86,7 @@ async function mountAll(
                         {(text) => <div className="rendered">{text}</div>}
                     </MarkdownEditor.MarkdownEditor>
                 ))}
-            </MarkdownEditor.MarkdownEditorMediator>,
+            </MarkdownEditorMediator.MarkdownEditorMediator>,
         );
     });
 }
@@ -197,7 +198,7 @@ Vitest.describe("markdown that is not being edited", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -205,7 +206,7 @@ Vitest.describe("markdown that is not being edited", () => {
                             markdown="# The lantern"
                             onMarkdownCommitted={committedSpy()}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
 
@@ -612,7 +613,7 @@ Vitest.describe("what the checks found in the prose being written", () => {
         root = ReactDomClient.createRoot(emptyBody());
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator
+                <MarkdownEditorMediator.MarkdownEditorMediator
                     onEditingTheCell={() => undefined}
                 >
                     <MarkdownEditor.MarkdownEditor
@@ -624,7 +625,7 @@ Vitest.describe("what the checks found in the prose being written", () => {
                     >
                         {(text) => <div className="rendered">{text}</div>}
                     </MarkdownEditor.MarkdownEditor>
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
         await doubleClickRendered();
@@ -724,7 +725,7 @@ Vitest.describe("what the checks found in the prose being written", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -736,7 +737,7 @@ Vitest.describe("what the checks found in the prose being written", () => {
                         >
                             {(text) => <div className="rendered">{text}</div>}
                         </MarkdownEditor.MarkdownEditor>
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
             await doubleClickRendered();
@@ -775,7 +776,7 @@ Vitest.describe("selecting text", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -786,7 +787,7 @@ Vitest.describe("selecting text", () => {
                         >
                             {(text) => <div className="rendered">{text}</div>}
                         </MarkdownEditor.MarkdownEditor>
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
             await doubleClickRendered();
@@ -808,7 +809,7 @@ Vitest.describe("selecting text in the rendered markdown", () => {
         root = ReactDomClient.createRoot(emptyBody());
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator
+                <MarkdownEditorMediator.MarkdownEditorMediator
                     onEditingTheCell={() => undefined}
                 >
                     <MarkdownEditor.MarkdownEditor
@@ -817,7 +818,7 @@ Vitest.describe("selecting text in the rendered markdown", () => {
                         onMarkdownCommitted={committedSpy()}
                         onTextSelected={selected}
                     />
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
         return document.querySelector(".markdown-rendered")!;
@@ -872,7 +873,7 @@ Vitest.describe("selecting text in the rendered markdown", () => {
 
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -882,7 +883,7 @@ Vitest.describe("selecting text in the rendered markdown", () => {
                             onTextSelected={vi.fn()}
                             highlights={[]}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
 
@@ -920,7 +921,7 @@ Vitest.describe("the words of a salient concept", () => {
         root = ReactDomClient.createRoot(emptyBody());
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator
+                <MarkdownEditorMediator.MarkdownEditorMediator
                     onEditingTheCell={() => undefined}
                 >
                     <MarkdownEditor.MarkdownEditor
@@ -929,7 +930,7 @@ Vitest.describe("the words of a salient concept", () => {
                         onMarkdownCommitted={committedSpy()}
                         storyTextHighlights={THE_DOOR_HIGHLIGHTED}
                     />
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
     }
@@ -988,7 +989,7 @@ Vitest.describe("story text highlighted with emphasis", () => {
         root = ReactDomClient.createRoot(emptyBody());
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator
+                <MarkdownEditorMediator.MarkdownEditorMediator
                     onEditingTheCell={() => undefined}
                 >
                     <MarkdownEditor.MarkdownEditor
@@ -997,7 +998,7 @@ Vitest.describe("story text highlighted with emphasis", () => {
                         onMarkdownCommitted={committedSpy()}
                         storyTextHighlights={THE_DOOR_EMPHASIZED}
                     />
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
     }
@@ -1093,7 +1094,7 @@ Vitest.describe("clicking the text", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -1102,7 +1103,7 @@ Vitest.describe("clicking the text", () => {
                             onMarkdownCommitted={committedSpy()}
                             onTextClicked={clicked}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
             const rendered = document.querySelector(".markdown-rendered")!;
@@ -1137,7 +1138,7 @@ Vitest.describe("clicking the text", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <MarkdownEditor.MarkdownEditor
@@ -1146,7 +1147,7 @@ Vitest.describe("clicking the text", () => {
                             onMarkdownCommitted={committedSpy()}
                             onTextClicked={clicked}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
             await doubleClick(document.querySelector(".markdown-rendered"));
@@ -1163,7 +1164,7 @@ Vitest.describe("clicking the text", () => {
 Vitest.describe("where an editor draws its text", () => {
     function SaysWhereTheDoorIsDrawn() {
         const { whereTheTextIsDrawn, timesTheEditorsWereDrawn } =
-            MarkdownEditor.useWhereTheMarkdownEditorsDrawTheirText();
+            MarkdownEditorMediator.useWhereTheMarkdownEditorsDrawTheirText();
         const doorDrawnAt = whereTheTextIsDrawn("c1", 12, 16);
         return (
             <div
@@ -1178,7 +1179,7 @@ Vitest.describe("where an editor draws its text", () => {
         root = ReactDomClient.createRoot(emptyBody());
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator
+                <MarkdownEditorMediator.MarkdownEditorMediator
                     onEditingTheCell={() => undefined}
                 >
                     <MarkdownEditor.MarkdownEditor
@@ -1187,7 +1188,7 @@ Vitest.describe("where an editor draws its text", () => {
                         onMarkdownCommitted={committedSpy()}
                     />
                     <SaysWhereTheDoorIsDrawn />
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
         await doubleClick(document.querySelector(".markdown-rendered"));
@@ -1207,11 +1208,11 @@ Vitest.describe("where an editor draws its text", () => {
             root = ReactDomClient.createRoot(emptyBody());
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         onEditingTheCell={() => undefined}
                     >
                         <SaysWhereTheDoorIsDrawn />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
 
@@ -1229,10 +1230,10 @@ Vitest.describe("the handle of the mediator", () => {
         async () => {
             root = ReactDomClient.createRoot(emptyBody());
             const markdownEditorMediator =
-                React.createRef<MarkdownEditor.ComponentWithCellTextLocation>();
+                React.createRef<MarkdownEditorMediator.ComponentWithCellTextLocation>();
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         ref={markdownEditorMediator}
                         onEditingTheCell={() => undefined}
                     >
@@ -1241,7 +1242,7 @@ Vitest.describe("the handle of the mediator", () => {
                             markdown="She saw the door."
                             onMarkdownCommitted={committedSpy()}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
             await doubleClick(document.querySelector(".markdown-rendered"));
@@ -1265,10 +1266,10 @@ Vitest.describe("the handle of the mediator", () => {
         async () => {
             root = ReactDomClient.createRoot(emptyBody());
             const markdownEditorMediator =
-                React.createRef<MarkdownEditor.ComponentWithCellTextLocation>();
+                React.createRef<MarkdownEditorMediator.ComponentWithCellTextLocation>();
             await React.act(async () => {
                 root.render(
-                    <MarkdownEditor.MarkdownEditorMediator
+                    <MarkdownEditorMediator.MarkdownEditorMediator
                         ref={markdownEditorMediator}
                         onEditingTheCell={() => undefined}
                     >
@@ -1277,7 +1278,7 @@ Vitest.describe("the handle of the mediator", () => {
                             markdown="She saw the door."
                             onMarkdownCommitted={committedSpy()}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>,
+                    </MarkdownEditorMediator.MarkdownEditorMediator>,
                 );
             });
 

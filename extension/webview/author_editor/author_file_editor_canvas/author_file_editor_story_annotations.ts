@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorOverviewRuler from "../AuthorFileEditorOverviewRuler";
-import type * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import type * as MarkdownEditorStoryTextHighlight from "../../markdown/MarkdownEditorStoryTextHighlight";
 import * as PlotsIterator from "authordoc/iterators/plots_iterator";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
@@ -62,7 +62,7 @@ export function useAuthorFileEditorStoryAnnotations(
     const storyTextHighlightsByCellId = React.useMemo(() => {
         const byCellId = new Map<
             string,
-            MarkdownEditor.MarkdownEditorStoryTextHighlight[]
+            MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[]
         >();
         for (const annotation of storyAnnotationsShown) {
             annotation.passages.forEach((passage, passageIndex) => {

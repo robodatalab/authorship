@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorPlaceCell from "../../../extension/webview/cell_types/AuthorFileEditorPlaceCell";
-import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
@@ -47,12 +47,12 @@ Vitest.describe("a place cell", () => {
         const story = Storydoc.Document.deserialize(THE_PLACES);
         await React.act(async () => {
             root.render(
-                <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>
+                <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
                     <AuthorFileEditorPlaceCell.AuthorFileEditorPlaceCell
                         cell={story.cellWithId(placeId) as PlaceCell.PlaceCell}
                         sendMessagesToVscode={(message) => posted.push(message)}
                     />
-                </MarkdownEditor.MarkdownEditorMediator>,
+                </MarkdownEditorMediator.MarkdownEditorMediator>,
             );
         });
     }

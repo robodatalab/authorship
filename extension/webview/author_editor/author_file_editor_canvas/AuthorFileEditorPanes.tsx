@@ -17,7 +17,7 @@ import * as Parser from "authordoc/storydoc/parser";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import * as StorySections from "authordoc/story_sections";
 import * as Storydoc from "authordoc/storydoc";
-import * as MarkdownEditor from "../../markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../../markdown/MarkdownEditorMediator";
 import type * as AuthorFileEditorCanvas from "./AuthorFileEditorCanvas";
 import * as CellZoomController from "../../controllers/cell_zoom_controller";
 import * as AuthorFileEditorCellList from "./AuthorFileEditorCellList";
@@ -131,7 +131,9 @@ export function AuthorFileEditorPanes({
     );
     const metadataOnThePage = React.useRef<HTMLUListElement>(null);
     const markdownEditorMediator =
-        React.useRef<MarkdownEditor.ComponentWithCellTextLocation>(null);
+        React.useRef<MarkdownEditorMediator.ComponentWithCellTextLocation>(
+            null,
+        );
     React.useEffect(() => {
         const locateableText: CellZoomController.LocateableText = {
             locationOfRenderedText: (editorId, from, to) => {
@@ -336,7 +338,7 @@ export function AuthorFileEditorPanes({
                     sendMessagesToVscode={sendMessagesToVscode}
                 />
             </AuthorFileEditorMainMenu.AuthorFileEditorMainMenu>
-            <MarkdownEditor.MarkdownEditorMediator
+            <MarkdownEditorMediator.MarkdownEditorMediator
                 ref={markdownEditorMediator}
                 onEditingTheCell={(cellId) =>
                     sendMessagesToVscode({ type: "editing", cellId })
@@ -400,7 +402,7 @@ export function AuthorFileEditorPanes({
                     marks={whatTheOverviewRulerShows.marks}
                     arrows={whatTheOverviewRulerShows.arrows}
                 />
-            </MarkdownEditor.MarkdownEditorMediator>
+            </MarkdownEditorMediator.MarkdownEditorMediator>
         </div>
     );
 }

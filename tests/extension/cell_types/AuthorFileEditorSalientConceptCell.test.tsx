@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorSalientConceptCell from "../../../extension/webview/cell_types/AuthorFileEditorSalientConceptCell";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
@@ -91,13 +91,13 @@ Vitest.describe("a salient concept cell", () => {
                             selected.push(storyTextSelected),
                     }}
                 >
-                    <MarkdownEditor.MarkdownEditorMediator onEditingTheCell={() => undefined}>
+                    <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
                         <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
                             cell={story.cellWithId("k1") as SalientConceptCell.SalientConceptCell}
                             story={story}
                             sendMessagesToVscode={(message) => posted.push(message)}
                         />
-                    </MarkdownEditor.MarkdownEditorMediator>
+                    </MarkdownEditorMediator.MarkdownEditorMediator>
                 </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider>,
             );
         });
