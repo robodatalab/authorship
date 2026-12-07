@@ -1,28 +1,15 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorPlotCell from "../../../extension/webview/cell_types/AuthorFileEditorPlotCell";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as React from "react";
+import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
-
-vi.mock(
-    "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
-    () => ({}),
-);
-vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
-    conf: {},
-    language: {},
-}));
-vi.mock("monaco-editor/editor/editor.api", async () =>
-    MonacoEditorDouble.monacoEditorApi(),
-);
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -134,13 +121,11 @@ Vitest.describe("a plot cell", () => {
                             selected.push(storyTextSelected),
                     }}
                 >
-                    <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                        <AuthorFileEditorPlotCell.AuthorFileEditorPlotCell
-                            cell={story.cellWithId("p1") as PlotCell.PlotCell}
-                            story={story}
-                            sendMessagesToVscode={(message) => posted.push(message)}
-                        />
-                    </MarkdownEditorMediator.MarkdownEditorMediator>
+                    <AuthorFileEditorPlotCell.AuthorFileEditorPlotCell
+                        cell={story.cellWithId("p1") as PlotCell.PlotCell}
+                        story={story}
+                        sendMessagesToVscode={(message) => posted.push(message)}
+                    />
                 </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider>,
             );
         });
@@ -209,6 +194,16 @@ Vitest.describe("a plot cell", () => {
         Vitest.expect(nodeShown).toBe("the door.");
     });
 
+    Vitest.it("overview rendered as markdown", async () => {
+        await mountPlots({
+            story: [THE_STORY, THE_DOOR].join("\n"),
+        });
+
+        Vitest.expect(document.getElementById("p1")!.innerHTML).toBe(
+            "<p>She finds the door.</p>\n",
+        );
+    });
+
     Vitest.it("asks for the plot's title to be replaced as the author types it", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR].join("\n"),
@@ -254,38 +249,6 @@ Vitest.describe("a plot cell", () => {
         Vitest.expect([selected, posted]).toEqual([
             [{ cellKind: "plot", passageId: "e2" }],
             [],
-        ]);
-    });
-
-    Vitest.it("asks for the plot's overview, and only that, to be changed as the author types it", async () => {
-        MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
-            isShownInTheManuscript: true,
-                eventIdSelected: null,
-        });
-        const descriptionRendered =
-            document.querySelector(".markdown-rendered")!;
-
-        await React.act(async () => {
-            descriptionRendered.dispatchEvent(
-                new MouseEvent("dblclick", { bubbles: true }),
-            );
-        });
-        await React.act(async () => {
-            MonacoEditorDouble.monacoEditorsOnThePage[0].putTheCursorAt(19);
-            MonacoEditorDouble.monacoEditorsOnThePage[0].typeCharacter("!");
-        });
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "redescribePlot",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    overview: "She finds the door.!",
-                },
-            },
         ]);
     });
 
@@ -867,4 +830,37 @@ Vitest.describe("a plot cell", () => {
         });
     });
 
+    Vitest.it("asks for the plot's overview, and only that, to be changed as the author types it", async () => {
+        await mountPlots({
+            story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
+            isShownInTheManuscript: true,
+                eventIdSelected: null,
+        });
+        const descriptionRendered =
+            document.querySelector(".markdown-rendered")!;
+
+        await React.act(async () => {
+            descriptionRendered.dispatchEvent(
+                new MouseEvent("dblclick", { bubbles: true }),
+            );
+        });
+        const openEditors = monaco.editor.getEditors();
+        const overviewEditor = openEditors[0];
+        const endOfTheOverview = overviewEditor.getModel()!.getPositionAt(19);
+        await React.act(async () => {
+            overviewEditor.setPosition(endOfTheOverview);
+            overviewEditor.trigger("keyboard", "type", { text: "!" });
+        });
+
+        Vitest.expect(posted).toEqual([
+            {
+                type: "invoke",
+                commandName: "redescribePlot",
+                commandArguments: {
+                    annotationCellId: "p1",
+                    overview: "She finds the door.!",
+                },
+            },
+        ]);
+    });
 });

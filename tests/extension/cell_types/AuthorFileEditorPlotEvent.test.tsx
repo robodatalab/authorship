@@ -1,11 +1,10 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorPlotEvent from "../../../extension/webview/cell_types/AuthorFileEditorPlotEvent";
 import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as React from "react";
+import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
@@ -13,18 +12,6 @@ import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
-
-vi.mock(
-    "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
-    () => ({}),
-);
-vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
-    conf: {},
-    language: {},
-}));
-vi.mock("monaco-editor/editor/editor.api", async () =>
-    MonacoEditorDouble.monacoEditorApi(),
-);
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -68,7 +55,6 @@ Vitest.describe("the event of a plot", () => {
         onSelected = vi.fn();
         onDragStarted = vi.fn();
         onDragEnded = vi.fn();
-        MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
@@ -81,28 +67,26 @@ Vitest.describe("the event of a plot", () => {
         }
         await React.act(async () => {
             root.render(
-                <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                    <AuthorFileEditorCell.AuthorFileEditorCellState
-                        cellCommands={given.plotCellCommands ?? []}
-                        cellId="p1"
-                        cellIsFolded={false}
-                        timesTheHostWroteIt={0}
+                <AuthorFileEditorCell.AuthorFileEditorCellState
+                    cellCommands={given.plotCellCommands ?? []}
+                    cellId="p1"
+                    cellIsFolded={false}
+                    timesTheHostWroteIt={0}
+                    sendMessagesToVscode={sendToTheHost}
+                >
+                    <AuthorFileEditorPlotEvent.AuthorFileEditorPlotEvent
+                        story={story}
+                        plotCellId="p1"
+                        plotNode={plotNode}
+                        passage={given.passage}
+                        isSelected={given.isSelected ?? false}
+                        storyTextSelected={given.storyTextSelected ?? null}
+                        onSelected={onSelected}
+                        onDragStarted={onDragStarted}
+                        onDragEnded={onDragEnded}
                         sendMessagesToVscode={sendToTheHost}
-                    >
-                        <AuthorFileEditorPlotEvent.AuthorFileEditorPlotEvent
-                            story={story}
-                            plotCellId="p1"
-                            plotNode={plotNode}
-                            passage={given.passage}
-                            isSelected={given.isSelected ?? false}
-                            storyTextSelected={given.storyTextSelected ?? null}
-                            onSelected={onSelected}
-                            onDragStarted={onDragStarted}
-                            onDragEnded={onDragEnded}
-                            sendMessagesToVscode={sendToTheHost}
-                        />
-                    </AuthorFileEditorCell.AuthorFileEditorCellState>
-                </MarkdownEditorMediator.MarkdownEditorMediator>,
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellState>,
             );
         });
     }
@@ -152,34 +136,16 @@ Vitest.describe("the event of a plot", () => {
         Vitest.expect(summaryShown).toBe("She finds the door.");
     });
 
-    Vitest.it("asks for its summary, and only that, to be changed as the author types it", async () => {
+    Vitest.it("summary rendered as markdown", async () => {
         await mountTheEvent({
             story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
             nodeId: "e1",
             passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
-        const summaryRendered = document.querySelector(
-            ".author-file-editor-plot-event .markdown-rendered",
-        )!;
 
-        await dispatch(summaryRendered, "dblclick");
-        await React.act(async () => {
-            MonacoEditorDouble.monacoEditorsOnThePage[0].putTheCursorAt(19);
-            MonacoEditorDouble.monacoEditorsOnThePage[0].typeCharacter("!");
-        });
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "changePlotEvent",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    nodeId: "e1",
-                    field: "summary",
-                    said: "She finds the door.!",
-                },
-            },
-        ]);
+        Vitest.expect(document.getElementById("e1")!.innerHTML).toBe(
+            "<p>She finds the door.</p>\n",
+        );
     });
 
     Vitest.it("is shown with its timestamp and the words that tell it", async () => {
@@ -535,5 +501,38 @@ Vitest.describe("the event of a plot", () => {
             .querySelector(".author-file-editor-plot-event")!
             .classList.contains("author-file-editor-plot-event-selected");
         Vitest.expect(isMarked).toBe(marked);
+    });
+
+    Vitest.it("asks for its summary, and only that, to be changed as the author types it", async () => {
+        await mountTheEvent({
+            story: THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
+            nodeId: "e1",
+            passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
+        });
+        const summaryRendered = document.querySelector(
+            ".author-file-editor-plot-event .markdown-rendered",
+        )!;
+
+        await dispatch(summaryRendered, "dblclick");
+        const openEditors = monaco.editor.getEditors();
+        const summaryEditor = openEditors[0];
+        const endOfTheSummary = summaryEditor.getModel()!.getPositionAt(19);
+        await React.act(async () => {
+            summaryEditor.setPosition(endOfTheSummary);
+            summaryEditor.trigger("keyboard", "type", { text: "!" });
+        });
+
+        Vitest.expect(posted).toEqual([
+            {
+                type: "invoke",
+                commandName: "changePlotEvent",
+                commandArguments: {
+                    annotationCellId: "p1",
+                    nodeId: "e1",
+                    field: "summary",
+                    said: "She finds the door.!",
+                },
+            },
+        ]);
     });
 });

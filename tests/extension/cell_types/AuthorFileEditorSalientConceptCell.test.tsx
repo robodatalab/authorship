@@ -1,28 +1,16 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorSalientConceptCell from "../../../extension/webview/cell_types/AuthorFileEditorSalientConceptCell";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
 import * as React from "react";
+import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import type * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
-
-vi.mock(
-    "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
-    () => ({}),
-);
-vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
-    conf: {},
-    language: {},
-}));
-vi.mock("monaco-editor/editor/editor.api", async () =>
-    MonacoEditorDouble.monacoEditorApi(),
-);
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -91,13 +79,11 @@ Vitest.describe("a salient concept cell", () => {
                             selected.push(storyTextSelected),
                     }}
                 >
-                    <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                        <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
-                            cell={story.cellWithId("k1") as SalientConceptCell.SalientConceptCell}
-                            story={story}
-                            sendMessagesToVscode={(message) => posted.push(message)}
-                        />
-                    </MarkdownEditorMediator.MarkdownEditorMediator>
+                    <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
+                        cell={story.cellWithId("k1") as SalientConceptCell.SalientConceptCell}
+                        story={story}
+                        sendMessagesToVscode={(message) => posted.push(message)}
+                    />
                 </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionContext.Provider>,
             );
         });
@@ -392,4 +378,153 @@ Vitest.describe("a salient concept cell", () => {
         ]);
     });
 
+});
+
+Vitest.describe("AuthorFileEditorSalientConceptCell", () => {
+    let root: ReactDomClient.Root;
+
+    Vitest.beforeEach(() => {
+        const container = document.createElement("div");
+        document.body.replaceChildren(container);
+        root = ReactDomClient.createRoot(container);
+    });
+
+    Vitest.afterEach(async () => {
+        await React.act(async () => {
+            root.unmount();
+        });
+        vi.restoreAllMocks();
+    });
+
+    Vitest.it("description rendered as markdown", async () => {
+        const cell = new SalientConceptCell.SalientConceptCell(
+            "",
+            [],
+            "# Header 1\nThis is regular text",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
+                    <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
+                        cell={cell}
+                        story={story}
+                        sendMessagesToVscode={() => undefined}
+                    />
+                </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>,
+            );
+        });
+
+        Vitest.expect(
+            document.getElementById("tested-component")!.innerHTML,
+        ).toBe("<h1>Header 1</h1>\n<p>This is regular text</p>\n");
+    });
+
+    Vitest.it("typed description sent to the runtime", async () => {
+        const cell = new SalientConceptCell.SalientConceptCell(
+            "",
+            [],
+            "111 222 333",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+        const sentMessages: unknown[] = [];
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
+                    <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
+                        cell={cell}
+                        story={story}
+                        sendMessagesToVscode={(message) => {
+                            sentMessages.push(message);
+                        }}
+                    />
+                </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>,
+            );
+        });
+        await React.act(async () => {
+            document
+                .getElementById("tested-component")!
+                .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        });
+        const openEditors = monaco.editor.getEditors();
+
+        await React.act(async () => {
+            openEditors[0].trigger("keyboard", "type", { text: "!" });
+        });
+
+        Vitest.expect(sentMessages).toEqual([
+            {
+                type: "typed",
+                cellId: "tested-component",
+                markdown: "!111 222 333",
+            },
+        ]);
+    });
+
+    Vitest.it("find matches highlighted", async () => {
+        vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+            { left: 10, right: 40, top: 100, bottom: 118 },
+        ] as unknown as DOMRectList);
+        const cell = new SalientConceptCell.SalientConceptCell(
+            "",
+            [],
+            "111 222 333",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+        const findMatch = {
+            cellId: "tested-component",
+            startCharacterOffsetInCell: 0,
+            endCharacterOffsetInCell: 3,
+            wordsInTheCell: "111",
+            isVisible: true,
+        };
+        const currentFindMatch = {
+            cellId: "tested-component",
+            startCharacterOffsetInCell: 8,
+            endCharacterOffsetInCell: 11,
+            wordsInTheCell: "333",
+            isVisible: true,
+        };
+
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
+                    <AuthorFileEditorCell.AuthorFileEditorCellState
+                        cellCommands={[]}
+                        cellId="tested-component"
+                        cellIsFolded={false}
+                        timesTheHostWroteIt={0}
+                        findMatches={[findMatch, currentFindMatch]}
+                        currentFindMatch={currentFindMatch}
+                        sendMessagesToVscode={() => undefined}
+                    >
+                        <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
+                            cell={cell}
+                            story={story}
+                            sendMessagesToVscode={() => undefined}
+                        />
+                    </AuthorFileEditorCell.AuthorFileEditorCellState>
+                </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>,
+            );
+        });
+
+        const highlights = document.querySelectorAll(
+            ".author-file-editor-find-match",
+        );
+        const highlightsHtml = Array.from(
+            highlights,
+            (highlight) => highlight.outerHTML,
+        );
+        Vitest.expect(highlightsHtml).toEqual([
+            '<div class="author-file-editor-find-match" style="left: 10px; top: 100px; width: 30px; height: 18px;"></div>',
+            '<div class="author-file-editor-find-match author-file-editor-find-match-current" style="left: 10px; top: 100px; width: 30px; height: 18px;"></div>',
+        ]);
+    });
 });

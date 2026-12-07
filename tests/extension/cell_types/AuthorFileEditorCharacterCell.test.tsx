@@ -1,25 +1,13 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as MonacoEditorDouble from "../markdown/monaco_editor_double";
 import * as AuthorFileEditorCharacterCell from "../../../extension/webview/cell_types/AuthorFileEditorCharacterCell";
-import * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
 import * as React from "react";
+import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import type * as CharacterCell from "authordoc/storydoc/cells/character_cell";
-
-vi.mock(
-    "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
-    () => ({}),
-);
-vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
-    conf: {},
-    language: {},
-}));
-vi.mock("monaco-editor/editor/editor.api", async () =>
-    MonacoEditorDouble.monacoEditorApi(),
-);
+import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -49,13 +37,11 @@ Vitest.describe("a character cell", () => {
         const story = Storydoc.Document.deserialize(written);
         await React.act(async () => {
             root.render(
-                <MarkdownEditorMediator.MarkdownEditorMediator onEditingTheCell={() => undefined}>
-                    <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
-                        cell={story.cellWithId("v1") as CharacterCell.CharacterCell}
-                        story={story}
-                        sendMessagesToVscode={(message) => posted.push(message)}
-                    />
-                </MarkdownEditorMediator.MarkdownEditorMediator>,
+                <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
+                    cell={story.cellWithId("v1") as CharacterCell.CharacterCell}
+                    story={story}
+                    sendMessagesToVscode={(message) => posted.push(message)}
+                />,
             );
         });
     }
@@ -175,6 +161,146 @@ Vitest.describe("a character cell", () => {
                     cell: '<!-- cell: character id="v1" title="Captain Varn" concepts="k1" -->\n\nShe left the fleet.\n',
                 },
             },
+        ]);
+    });
+});
+
+Vitest.describe("AuthorFileEditorCharacterCell", () => {
+    let root: ReactDomClient.Root;
+
+    Vitest.beforeEach(() => {
+        const container = document.createElement("div");
+        document.body.replaceChildren(container);
+        root = ReactDomClient.createRoot(container);
+    });
+
+    Vitest.afterEach(async () => {
+        await React.act(async () => {
+            root.unmount();
+        });
+        vi.restoreAllMocks();
+    });
+
+    Vitest.it("backstory rendered as markdown", async () => {
+        const cell = new CharacterCell.CharacterCell(
+            "",
+            "# Header 1\nThis is regular text",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
+                    cell={cell}
+                    story={story}
+                    sendMessagesToVscode={() => undefined}
+                />,
+            );
+        });
+
+        Vitest.expect(
+            document.getElementById("tested-component")!.innerHTML,
+        ).toBe("<h1>Header 1</h1>\n<p>This is regular text</p>\n");
+    });
+
+    Vitest.it("typed backstory sent to the runtime", async () => {
+        const cell = new CharacterCell.CharacterCell(
+            "",
+            "111 222 333",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+        const sentMessages: unknown[] = [];
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
+                    cell={cell}
+                    story={story}
+                    sendMessagesToVscode={(message) => {
+                        sentMessages.push(message);
+                    }}
+                />,
+            );
+        });
+        await React.act(async () => {
+            document
+                .getElementById("tested-component")!
+                .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        });
+        const openEditors = monaco.editor.getEditors();
+
+        await React.act(async () => {
+            openEditors[0].trigger("keyboard", "type", { text: "!" });
+        });
+
+        Vitest.expect(sentMessages).toEqual([
+            {
+                type: "typed",
+                cellId: "tested-component",
+                markdown: "!111 222 333",
+            },
+        ]);
+    });
+
+    Vitest.it("find matches highlighted", async () => {
+        vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
+            { left: 10, right: 40, top: 100, bottom: 118 },
+        ] as unknown as DOMRectList);
+        const cell = new CharacterCell.CharacterCell(
+            "",
+            "111 222 333",
+            false,
+            "tested-component",
+        );
+        const story = Storydoc.Document.fromCells([cell]);
+        const findMatch = {
+            cellId: "tested-component",
+            startCharacterOffsetInCell: 0,
+            endCharacterOffsetInCell: 3,
+            wordsInTheCell: "111",
+            isVisible: true,
+        };
+        const currentFindMatch = {
+            cellId: "tested-component",
+            startCharacterOffsetInCell: 8,
+            endCharacterOffsetInCell: 11,
+            wordsInTheCell: "333",
+            isVisible: true,
+        };
+
+        await React.act(async () => {
+            root.render(
+                <AuthorFileEditorCell.AuthorFileEditorCellState
+                    cellCommands={[]}
+                    cellId="tested-component"
+                    cellIsFolded={false}
+                    timesTheHostWroteIt={0}
+                    findMatches={[findMatch, currentFindMatch]}
+                    currentFindMatch={currentFindMatch}
+                    sendMessagesToVscode={() => undefined}
+                >
+                    <AuthorFileEditorCharacterCell.AuthorFileEditorCharacterCell
+                        cell={cell}
+                        story={story}
+                        sendMessagesToVscode={() => undefined}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellState>,
+            );
+        });
+
+        const highlights = document.querySelectorAll(
+            ".author-file-editor-find-match",
+        );
+        const highlightsHtml = Array.from(
+            highlights,
+            (highlight) => highlight.outerHTML,
+        );
+        Vitest.expect(highlightsHtml).toEqual([
+            '<div class="author-file-editor-find-match" style="left: 10px; top: 100px; width: 30px; height: 18px;"></div>',
+            '<div class="author-file-editor-find-match author-file-editor-find-match-current" style="left: 10px; top: 100px; width: 30px; height: 18px;"></div>',
         ]);
     });
 });

@@ -175,10 +175,10 @@ export function AuthorFileEditorPlotEvent({
                         </AuthorFileEditorCell.AuthorFileEditorCellCard>
                         <AuthorFileEditorCell.AuthorFileEditorCellCard>
                             <MarkdownEditor.MarkdownEditor
-                                cellId={plotNode.nodeId}
+                                id={plotNode.nodeId}
+                                disabled={true}
                                 markdown={plotNode.summary}
-                                timesTheHostWroteIt={timesTheHostWroteIt}
-                                onMarkdownCommitted={(summary) =>
+                                onChanged={(summary) =>
                                     sayOfTheEvent("summary", summary)
                                 }
                             />

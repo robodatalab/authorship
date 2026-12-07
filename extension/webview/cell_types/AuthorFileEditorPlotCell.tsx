@@ -61,8 +61,6 @@ export function AuthorFileEditorPlotCell({
     const eventIdSelected = isShownInTheManuscript
         ? plotSelected.passageId
         : null;
-    const timesTheHostWroteIt =
-        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
     const passages = React.useMemo(() => {
         const plotsInTheStory =
             new StoryAnnotationsIterator.StoryAnnotationsIterator(
@@ -242,10 +240,10 @@ export function AuthorFileEditorPlotCell({
                 </AuthorFileEditorCell.AuthorFileEditorCellCard>
                 <AuthorFileEditorCell.AuthorFileEditorCellCard>
                     <MarkdownEditor.MarkdownEditor
-                        cellId={cell.uniqueId}
+                        id={cell.uniqueId}
+                        disabled={true}
                         markdown={cell.overview}
-                        timesTheHostWroteIt={timesTheHostWroteIt}
-                        onMarkdownCommitted={(overview) =>
+                        onChanged={(overview) =>
                             sendMessagesToVscode({
                                 type: "invoke",
                                 commandName: "redescribePlot",

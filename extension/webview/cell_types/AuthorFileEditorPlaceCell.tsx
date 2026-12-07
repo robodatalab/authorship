@@ -1,5 +1,6 @@
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
+import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
@@ -16,8 +17,6 @@ export function AuthorFileEditorPlaceCell({
 }: AuthorFileEditorPlaceCellProps) {
     const findHighlights =
         AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt =
-        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
     const fields: AuthorFileEditorCellFields.AuthorFileEditorCellField[] = [
         {
             label: "Name",
@@ -54,18 +53,30 @@ export function AuthorFileEditorPlaceCell({
                 </AuthorFileEditorCell.AuthorFileEditorCellCard>
                 <AuthorFileEditorCell.AuthorFileEditorCellCard>
                     <MarkdownEditor.MarkdownEditor
-                        cellId={cell.uniqueId}
-                        highlights={findHighlights}
+                        id={cell.uniqueId}
+                        disabled={true}
                         markdown={cell.description}
-                        timesTheHostWroteIt={timesTheHostWroteIt}
-                        onMarkdownCommitted={(description) =>
+                        onChanged={(description) =>
                             SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 description,
                             )
                         }
-                    />
+                    >
+                        {findHighlights.map((findHighlight) => (
+                            <Highlight.Highlight
+                                key={`find:${findHighlight.at}:${findHighlight.end}`}
+                                from={findHighlight.at}
+                                to={findHighlight.end}
+                                className={
+                                    findHighlight.isCurrent
+                                        ? "author-file-editor-find-match author-file-editor-find-match-current"
+                                        : "author-file-editor-find-match"
+                                }
+                            />
+                        ))}
+                    </MarkdownEditor.MarkdownEditor>
                 </AuthorFileEditorCell.AuthorFileEditorCellCard>
             </AuthorFileEditorCell.AuthorFileEditorCellBody>
             <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>

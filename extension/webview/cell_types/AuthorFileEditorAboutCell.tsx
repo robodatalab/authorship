@@ -3,6 +3,7 @@ import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCe
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 
 interface AuthorFileEditorAboutCellProps {
@@ -18,8 +19,6 @@ export function AuthorFileEditorAboutCell({
         AuthorFileEditorCell.useAuthorFileEditorCellProseErrors();
     const findHighlights =
         AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
-    const timesTheHostWroteIt =
-        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     const saidAboutTheAuthor = {
         kdp: cell.kdp,
@@ -86,28 +85,38 @@ export function AuthorFileEditorAboutCell({
                 </AuthorFileEditorCell.AuthorFileEditorCellCard>
                 <AuthorFileEditorCell.AuthorFileEditorCellCard>
                     <MarkdownEditor.MarkdownEditor
-                        cellId={cell.uniqueId}
-                        highlights={findHighlights}
+                        id={cell.uniqueId}
+                        disabled={true}
                         markdown={cell.authorsBio}
-                        timesTheHostWroteIt={timesTheHostWroteIt}
-                        errors={proseErrors}
-                        onFixAsked={(proseError) =>
-                            SendRuntimeCommands.invokeAuthorDocumentCommand(
-                                sendMessagesToVscode,
-                                "fixProse",
-                                {
-                                    ...proseError,
-                                },
-                            )
-                        }
-                        onMarkdownCommitted={(markdown) =>
+                        onChanged={(markdown) =>
                             SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                                 sendMessagesToVscode,
                                 cell.uniqueId,
                                 markdown,
                             )
                         }
-                    />
+                    >
+                        {findHighlights.map((findHighlight) => (
+                            <Highlight.Highlight
+                                key={`find:${findHighlight.at}:${findHighlight.end}`}
+                                from={findHighlight.at}
+                                to={findHighlight.end}
+                                className={
+                                    findHighlight.isCurrent
+                                        ? "author-file-editor-find-match author-file-editor-find-match-current"
+                                        : "author-file-editor-find-match"
+                                }
+                            />
+                        ))}
+                        {proseErrors.map((proseError) => (
+                            <Highlight.Highlight
+                                key={`prose-error:${proseError.startCharacterOffsetInCell}:${proseError.endCharacterOffsetInCell}`}
+                                from={proseError.startCharacterOffsetInCell}
+                                to={proseError.endCharacterOffsetInCell}
+                                className={`markdown-editor-mark markdown-editor-mark-${proseError.isAnErrorOf}`}
+                            />
+                        ))}
+                    </MarkdownEditor.MarkdownEditor>
                 </AuthorFileEditorCell.AuthorFileEditorCellCard>
             </AuthorFileEditorCell.AuthorFileEditorCellBody>
             <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>

@@ -1,5 +1,5 @@
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
-import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
+import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
@@ -30,8 +30,6 @@ export function AuthorFileEditorNoteCell({
                 (highlight) =>
                     highlight.at >= 0 && highlight.end <= note.length,
             );
-    const timesTheHostWroteIt =
-        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
     return (
         <AuthorFileEditorCell.AuthorFileEditorCell>
@@ -40,11 +38,10 @@ export function AuthorFileEditorNoteCell({
             </AuthorFileEditorCell.AuthorFileEditorCellHeader>
             <AuthorFileEditorCell.AuthorFileEditorCellBody>
                 <MarkdownEditor.MarkdownEditor
-                    cellId={cell.uniqueId}
-                    highlights={findHighlights}
+                    id={cell.uniqueId}
+                    disabled={true}
                     markdown={note}
-                    timesTheHostWroteIt={timesTheHostWroteIt}
-                    onMarkdownCommitted={(editedNote) =>
+                    onChanged={(editedNote) =>
                         SendRuntimeCommands.sayTheAuthorTypedInTheCell(
                             sendMessagesToVscode,
                             cell.uniqueId,
@@ -52,27 +49,18 @@ export function AuthorFileEditorNoteCell({
                         )
                     }
                 >
-                    {(fencedNote) => (
-                        <div className="notes-cell-rendered">
-                            {AuthorFileEditorFind.markedText(fencedNote).map(
-                                (run, runIndex) =>
-                                    run.isMatch ? (
-                                        <mark
-                                            key={runIndex}
-                                            className={
-                                                run.isCurrent
-                                                    ? "author-file-editor-find-match author-file-editor-find-match-current"
-                                                    : "author-file-editor-find-match"
-                                            }
-                                        >
-                                            {run.text}
-                                        </mark>
-                                    ) : (
-                                        run.text
-                                    ),
-                            )}
-                        </div>
-                    )}
+                    {findHighlights.map((findHighlight) => (
+                        <Highlight.Highlight
+                            key={`find:${findHighlight.at}:${findHighlight.end}`}
+                            from={findHighlight.at}
+                            to={findHighlight.end}
+                            className={
+                                findHighlight.isCurrent
+                                    ? "author-file-editor-find-match author-file-editor-find-match-current"
+                                    : "author-file-editor-find-match"
+                            }
+                        />
+                    ))}
                 </MarkdownEditor.MarkdownEditor>
             </AuthorFileEditorCell.AuthorFileEditorCellBody>
             <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
