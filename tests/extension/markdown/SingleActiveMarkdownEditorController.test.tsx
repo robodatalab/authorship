@@ -1,31 +1,15 @@
 import * as Vitest from "vitest";
-import { vi } from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as MonacoEditorDouble from "./monaco_editor_double";
-import * as CellMarkdownEditor from "../../../extension/webview/markdown/CellMarkdownEditor";
-import * as CellTextLocator from "../../../extension/webview/markdown/CellTextLocator";
-import * as SingleActiveCellEditor from "../../../extension/webview/markdown/SingleActiveCellEditor";
+import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
+import * as SingleActiveMarkdownEditorController from "../../../extension/webview/markdown/SingleActiveMarkdownEditorController";
 
-vi.mock(
-    "monaco-editor/editor/contrib/multicursor/browser/multicursor.js",
-    () => ({}),
-);
-vi.mock("monaco-editor/languages/definitions/markdown/markdown.js", () => ({
-    conf: {},
-    language: {},
-}));
-vi.mock("monaco-editor/editor/editor.api", async () =>
-    MonacoEditorDouble.monacoEditorApi(),
-);
-
-Vitest.describe("SingleActiveCellEditor", () => {
+Vitest.describe("SingleActiveMarkdownEditorController", () => {
     let root: ReactDomClient.Root;
 
     Vitest.beforeEach(() => {
         (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
-        MonacoEditorDouble.monacoEditorsOnThePage.length = 0;
         const container = document.createElement("div");
         document.body.replaceChildren(container);
         root = ReactDomClient.createRoot(container);
@@ -41,16 +25,18 @@ Vitest.describe("SingleActiveCellEditor", () => {
         Vitest.it("the double clicked editor becomes active", async () => {
             await React.act(async () => {
                 root.render(
-                    <SingleActiveCellEditor.SingleActiveCellEditor>
-                        <CellTextLocator.CellTextLocator>
-                            <CellMarkdownEditor.CellMarkdownEditor id="first-editor">
-                                {"# Header 1"}
-                            </CellMarkdownEditor.CellMarkdownEditor>
-                            <CellMarkdownEditor.CellMarkdownEditor id="second-editor">
-                                {"# Header 2"}
-                            </CellMarkdownEditor.CellMarkdownEditor>
-                        </CellTextLocator.CellTextLocator>
-                    </SingleActiveCellEditor.SingleActiveCellEditor>,
+                    <SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
+                        <MarkdownEditor.MarkdownEditor
+                            id="first-editor"
+                            disabled={true}
+                            markdown="# Header 1"
+                        />
+                        <MarkdownEditor.MarkdownEditor
+                            id="second-editor"
+                            disabled={true}
+                            markdown="# Header 2"
+                        />
+                    </SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>,
                 );
             });
 
@@ -75,16 +61,18 @@ Vitest.describe("SingleActiveCellEditor", () => {
             async () => {
                 await React.act(async () => {
                     root.render(
-                        <SingleActiveCellEditor.SingleActiveCellEditor>
-                            <CellTextLocator.CellTextLocator>
-                                <CellMarkdownEditor.CellMarkdownEditor id="first-editor">
-                                    {"# Header 1"}
-                                </CellMarkdownEditor.CellMarkdownEditor>
-                                <CellMarkdownEditor.CellMarkdownEditor id="second-editor">
-                                    {"# Header 2"}
-                                </CellMarkdownEditor.CellMarkdownEditor>
-                            </CellTextLocator.CellTextLocator>
-                        </SingleActiveCellEditor.SingleActiveCellEditor>,
+                        <SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
+                            <MarkdownEditor.MarkdownEditor
+                                id="first-editor"
+                                disabled={true}
+                                markdown="# Header 1"
+                            />
+                            <MarkdownEditor.MarkdownEditor
+                                id="second-editor"
+                                disabled={true}
+                                markdown="# Header 2"
+                            />
+                        </SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>,
                     );
                 });
                 await React.act(async () => {

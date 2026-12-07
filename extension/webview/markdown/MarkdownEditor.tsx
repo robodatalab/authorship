@@ -1,92 +1,139 @@
 import * as React from "react";
-import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
-import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
 import "./MarkdownEditor.css";
-import * as Highligh from "./MarkdownEditorStoryTextHighlight";
-import * as MarkdownInput from "./MarkdownInput";
-import * as MarkdownEditorMediator from "./MarkdownEditorMediator";
 import * as MarkdownViewer from "./MarkdownViewer";
+import * as MonacoMarkdownEditor from "./MonacoMarkdownEditor";
+import * as MultiEditorRenderTextLocator from "./MultiEditorRenderTextLocator";
+import * as SingleActiveMarkdownEditorController from "./SingleActiveMarkdownEditorController";
+
+export interface MarkdownEditorTextEdge {
+    x: number;
+    top: number;
+    bottom: number;
+}
+
+export interface MarkdownEditorTextOnScreen {
+    startsAt: MarkdownEditorTextEdge;
+    endsAt: MarkdownEditorTextEdge;
+}
+
+export interface MarkdownEditorTextRectangle {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+}
+
+export interface IRenderableText {
+    locationOfRenderedText(
+        from: number,
+        to: number,
+    ): MarkdownEditorTextOnScreen | null;
+    rectanglesOfRenderedText(
+        from: number,
+        to: number,
+    ): MarkdownEditorTextRectangle[];
+}
+
+const RenderableTextContext = React.createContext<IRenderableText | null>(null);
 
 interface MarkdownEditorProps {
-    cellId: string;
+    id?: string;
+    disabled: boolean;
     markdown: string;
-    timesTheHostWroteIt?: number;
-    onMarkdownCommitted: (markdown: string) => void;
-    errors?: CheckProse.ProseCheckError[];
-    highlights?: AuthorFileEditorFind.AuthorFileEditorFindHighlight[];
-    storyTextHighlights?: Highligh.MarkdownEditorStoryTextHighlight[];
-    onFixAsked?: (error: CheckProse.ProseCheckError) => void;
+    children?: React.ReactNode;
     onTextSelected?: (selectedFrom: number, selectedTo: number) => void;
-    onTextClicked?: (clickedAt: number) => void;
-    children?: (markdown: string) => React.ReactNode;
+    onTextClicked?: (clickedFrom: number, clickedTo: number) => void;
+    onDoubleClick?: () => void;
+    onChanged?: (markdown: string) => void;
+    ref?: React.Ref<IRenderableText>;
 }
 
 export function MarkdownEditor({
-    cellId,
+    id,
+    disabled,
     markdown,
-    timesTheHostWroteIt = 0,
-    onMarkdownCommitted,
-    errors = [],
-    highlights = [],
-    storyTextHighlights = [],
-    onFixAsked = () => undefined,
+    children,
     onTextSelected,
     onTextClicked,
-    children,
+    onDoubleClick,
+    onChanged,
+    ref,
 }: MarkdownEditorProps) {
-    const { isEditing, beginEditing, finishEditing } =
-        MarkdownEditorMediator.useMarkdownEditorBeingEdited(cellId);
-    const editorsDrawn = MarkdownEditorMediator.useMarkdownEditorsDrawn();
-    const [markdownShown, showMarkdown] = React.useState(markdown);
-
-    React.useEffect(() => {
-        showMarkdown(markdown);
-    }, [timesTheHostWroteIt]);
-
-    const textLocationRef = React.useMemo(
-        () => editorsDrawn.createTextLocationRef(cellId),
-        [editorsDrawn, cellId],
+    const [renderableText, setRenderableText] =
+        React.useState<IRenderableText | null>(null);
+    const [isDisabled, setDisabled] = React.useState(disabled);
+    SingleActiveMarkdownEditorController.useSingleActiveMarkdownEditorController(
+        isDisabled,
+        setDisabled,
     );
 
-    if (!isEditing && children) {
-        return (
-            <div className="markdown-rendered" onDoubleClick={beginEditing}>
-                {children(
-                    AuthorFileEditorFind.fenced(markdownShown, highlights),
-                )}
-            </div>
-        );
-    }
+    const renderedMarkdown = React.useMemo<IRenderableText>(
+        () => ({
+            locationOfRenderedText: (from, to) => {
+                const location =
+                    renderableText?.locationOfRenderedText(from, to) ?? null;
+                return location;
+            },
+            rectanglesOfRenderedText: (from, to) => {
+                const textRectangles =
+                    renderableText?.rectanglesOfRenderedText(from, to) ?? [];
+                return textRectangles;
+            },
+        }),
+        [renderableText],
+    );
 
-    if (!isEditing) {
-        return (
-            <MarkdownViewer.MarkdownViewer
-                ref={textLocationRef}
-                markdown={markdownShown}
-                highlights={highlights}
-                storyTextHighlights={storyTextHighlights}
-                onTextSelected={onTextSelected ?? (() => undefined)}
-                onTextClicked={onTextClicked ?? (() => undefined)}
-                onDoubleClick={beginEditing}
-            />
-        );
-    }
+    React.useImperativeHandle(ref, () => renderedMarkdown, [renderedMarkdown]);
+    MultiEditorRenderTextLocator.useRegisterRenderedText(id, renderedMarkdown);
+
+    const handleQuitEditMode = () => {
+        setDisabled(true);
+    };
+    const handleDoubleClick = () => {
+        setDisabled(false);
+        onDoubleClick?.();
+    };
+    React.useEffect(() => {
+        setDisabled(disabled);
+    }, [disabled]);
 
     return (
-        <MarkdownInput.MarkdownInput
-            cellId={cellId}
-            markdown={markdownShown}
-            errors={errors}
-            highlights={highlights}
-            storyTextHighlights={storyTextHighlights}
-            onFixAsked={onFixAsked}
-            onTextSelected={onTextSelected ?? (() => undefined)}
-            onTextClicked={onTextClicked ?? (() => undefined)}
-            onMarkdownChanged={(typed) => {
-                showMarkdown(typed);
-                onMarkdownCommitted(typed);
-            }}
-            onFinished={finishEditing}
-        />
+        <>
+            {isDisabled ? (
+                <MarkdownViewer.MarkdownViewer
+                    ref={setRenderableText}
+                    id={id}
+                    onTextSelected={onTextSelected}
+                    onTextClicked={onTextClicked}
+                    onDoubleClick={handleDoubleClick}
+                >
+                    {markdown}
+                </MarkdownViewer.MarkdownViewer>
+            ) : (
+                <MonacoMarkdownEditor.MonacoMarkdownEditor
+                    ref={setRenderableText}
+                    id={id}
+                    onTextSelected={onTextSelected}
+                    onTextClicked={onTextClicked}
+                    onChanged={onChanged}
+                    onQuitEditMode={handleQuitEditMode}
+                >
+                    {markdown}
+                </MonacoMarkdownEditor.MonacoMarkdownEditor>
+            )}
+            <RenderableTextContext.Provider value={renderedMarkdown}>
+                {children}
+            </RenderableTextContext.Provider>
+        </>
     );
+}
+
+export function useAccessRenderedMarkdown(): IRenderableText {
+    const renderedMarkdown = React.useContext(RenderableTextContext);
+    if (renderedMarkdown === null) {
+        throw new Error(
+            "useAccessRenderedMarkdown can be used only in a child of MarkdownEditor",
+        );
+    }
+    return renderedMarkdown;
 }

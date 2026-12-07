@@ -1,29 +1,25 @@
 import * as React from "react";
 import * as Marked from "marked";
 import * as TextWordsIterator from "authordoc/iterators/text_words_iterator";
-import * as AuthorFileEditorFind from "../author_editor/AuthorFileEditorFind";
-import type * as MarkdownEditorMediator from "./MarkdownEditorMediator";
-import * as MarkdownEditorStoryTextHighlight from "./MarkdownEditorStoryTextHighlight";
+import type * as MarkdownEditor from "./MarkdownEditor";
 
 const MAX_SKIPPED_MARKDOWN_WORDS = 8;
 
 interface MarkdownViewerProps {
-    markdown: string;
-    highlights: AuthorFileEditorFind.AuthorFileEditorFindHighlight[];
-    storyTextHighlights: MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[];
-    onTextSelected: (selectedFrom: number, selectedTo: number) => void;
-    onTextClicked: (clickedAt: number) => void;
-    onDoubleClick: () => void;
-    ref?: React.Ref<MarkdownEditorMediator.ComponentWithTextLocation>;
+    id?: string;
+    children: string;
+    onTextSelected?: (selectedFrom: number, selectedTo: number) => void;
+    onTextClicked?: (clickedFrom: number, clickedTo: number) => void;
+    onDoubleClick?: () => void;
+    ref?: React.Ref<MarkdownEditor.IRenderableText>;
 }
 
 export function MarkdownViewer({
-    markdown,
-    highlights,
-    storyTextHighlights,
-    onTextSelected,
-    onTextClicked,
-    onDoubleClick,
+    id,
+    children: markdown,
+    onTextSelected = () => undefined,
+    onTextClicked = () => undefined,
+    onDoubleClick = () => undefined,
     ref,
 }: MarkdownViewerProps) {
     const renderedElementRef = React.useRef<HTMLDivElement>(null);
@@ -60,12 +56,10 @@ export function MarkdownViewer({
             document.removeEventListener("selectionchange", onSelectionChange);
     }, [markdown]);
 
-    const fencedMarkdown = AuthorFileEditorFind.fenced(markdown, highlights);
-    const parsedHtml = Marked.marked.parse(fencedMarkdown, {
+    const renderedHtml = Marked.marked.parse(markdown, {
         async: false,
         gfm: true,
     });
-    const renderedHtml = AuthorFileEditorFind.markedUp(parsedHtml);
     const innerHtml = React.useMemo(
         () => ({ __html: renderedHtml }),
         [renderedHtml],
@@ -91,6 +85,26 @@ export function MarkdownViewer({
                 const textLocation = getTextLocation(renderedRange);
                 return textLocation;
             },
+            rectanglesOfRenderedText: (from, to) => {
+                const renderedElement = renderedElementRef.current;
+                if (!renderedElement) {
+                    return [];
+                }
+                const renderedRange = createRenderedRange(
+                    markdown,
+                    renderedElement,
+                    from,
+                    to,
+                );
+                if (!renderedRange) {
+                    return [];
+                }
+                const textRectangles = getTextRectangles(
+                    renderedElement,
+                    renderedRange,
+                );
+                return textRectangles;
+            },
         }),
         [markdown, renderedHtml],
     );
@@ -108,53 +122,19 @@ export function MarkdownViewer({
         ) {
             return;
         }
-        const markdownOffset = getMarkdownOffsetOfCaret(
+        const clickedWord = getMarkdownWordAtCaret(
             markdown,
             renderedElement,
             caretRange,
         );
-        if (markdownOffset !== null) {
-            onTextClicked(markdownOffset);
+        if (clickedWord !== null) {
+            onTextClicked(clickedWord.from, clickedWord.to);
         }
     }
 
-    React.useEffect(() => {
-        const renderedElement = renderedElementRef.current;
-        if (
-            !renderedElement ||
-            storyTextHighlights.length === 0 ||
-            typeof Highlight === "undefined"
-        ) {
-            return;
-        }
-        const highlightedRanges = storyTextHighlights.flatMap(
-            (storyTextHighlight) => {
-                const renderedRange = createRenderedRange(
-                    markdown,
-                    renderedElement,
-                    storyTextHighlight.startCharacterOffsetInCell,
-                    storyTextHighlight.endCharacterOffsetInCell,
-                );
-                if (!renderedRange) {
-                    return [];
-                }
-                const cssHighlight =
-                    getOrCreateCssHighlight(storyTextHighlight);
-                return [{ cssHighlight, renderedRange }];
-            },
-        );
-        for (const { cssHighlight, renderedRange } of highlightedRanges) {
-            cssHighlight.add(renderedRange);
-        }
-        return () => {
-            for (const { cssHighlight, renderedRange } of highlightedRanges) {
-                cssHighlight.delete(renderedRange);
-            }
-        };
-    }, [markdown, renderedHtml, storyTextHighlights]);
-
     return (
         <div
+            id={id}
             className="markdown-rendered"
             ref={renderedElementRef}
             onClick={onClick}
@@ -210,24 +190,6 @@ function matchRenderedWordsToMarkdownWords(
     });
 }
 
-function getOrCreateCssHighlight(
-    storyTextHighlight: MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight,
-): Highlight {
-    const colorIndex =
-        storyTextHighlight.highlightColor %
-        MarkdownEditorStoryTextHighlight.STORY_TEXT_HIGHLIGHT_COLORS_THE_STYLESHEET_DEFINES;
-    const highlightName = storyTextHighlight.emphasized
-        ? `markdown-editor-story-text-highlight-emphasized-${colorIndex}`
-        : `markdown-editor-story-text-highlight-${colorIndex}`;
-    const existingHighlight = CSS.highlights.get(highlightName);
-    if (existingHighlight) {
-        return existingHighlight;
-    }
-    const createdHighlight = new Highlight();
-    CSS.highlights.set(highlightName, createdHighlight);
-    return createdHighlight;
-}
-
 function findTextNodePosition(
     renderedElement: HTMLElement,
     renderedTextOffset: number,
@@ -268,27 +230,47 @@ function createRenderedRange(
         renderedWords,
         markdownWords,
     );
-    const coveredRenderedWords = renderedWords.filter(
-        (_renderedWord, renderedWordIndex) => {
+    const coveredWords = renderedWords.flatMap(
+        (renderedWord, renderedWordIndex) => {
             const markdownWordIndex = markdownWordIndexes[renderedWordIndex];
-            return (
-                markdownWordIndex !== null &&
-                markdownWords[markdownWordIndex].startCharacterOffset < to &&
-                from < markdownWords[markdownWordIndex].endCharacterOffset
-            );
+            if (markdownWordIndex === null) {
+                return [];
+            }
+            const markdownWord = markdownWords[markdownWordIndex];
+            if (
+                markdownWord.startCharacterOffset >= to ||
+                from >= markdownWord.endCharacterOffset
+            ) {
+                return [];
+            }
+            return [{ renderedWord, markdownWord }];
         },
     );
-    if (coveredRenderedWords.length === 0) {
+    if (coveredWords.length === 0) {
+        return null;
+    }
+    const firstCoveredWord = coveredWords[0];
+    const lastCoveredWord = coveredWords[coveredWords.length - 1];
+    const renderedStartOffset = getRenderedTextOffsetInWord(
+        firstCoveredWord.renderedWord,
+        firstCoveredWord.markdownWord,
+        from,
+    );
+    const renderedEndOffset = getRenderedTextOffsetInWord(
+        lastCoveredWord.renderedWord,
+        lastCoveredWord.markdownWord,
+        to,
+    );
+    if (renderedEndOffset <= renderedStartOffset) {
         return null;
     }
     const startPosition = findTextNodePosition(
         renderedElement,
-        coveredRenderedWords[0].startCharacterOffset,
+        renderedStartOffset,
     );
     const endPosition = findTextNodePosition(
         renderedElement,
-        coveredRenderedWords[coveredRenderedWords.length - 1]
-            .endCharacterOffset,
+        renderedEndOffset,
     );
     if (!startPosition || !endPosition) {
         return null;
@@ -299,9 +281,74 @@ function createRenderedRange(
     return renderedRange;
 }
 
+function getRenderedTextOffsetInWord(
+    renderedWord: TextWordsIterator.TextWord,
+    markdownWord: TextWordsIterator.TextWord,
+    markdownOffset: number,
+): number {
+    const renderedTextIndexInMarkdownWord = markdownWord.text.indexOf(
+        renderedWord.text,
+    );
+    const syntaxLengthBeforeRenderedText = Math.max(
+        renderedTextIndexInMarkdownWord,
+        0,
+    );
+    const offsetInRenderedWord =
+        markdownOffset -
+        markdownWord.startCharacterOffset -
+        syntaxLengthBeforeRenderedText;
+    const offsetPastWordStart = Math.max(offsetInRenderedWord, 0);
+    const offsetWithinWord = Math.min(
+        offsetPastWordStart,
+        renderedWord.text.length,
+    );
+    return renderedWord.startCharacterOffset + offsetWithinWord;
+}
+
+function getTextRectangles(
+    renderedElement: HTMLElement,
+    renderedRange: Range,
+): MarkdownEditor.MarkdownEditorTextRectangle[] {
+    const textNodeWalker = document.createTreeWalker(
+        renderedElement,
+        NodeFilter.SHOW_TEXT,
+    );
+    const textRectangles: MarkdownEditor.MarkdownEditorTextRectangle[] = [];
+    while (textNodeWalker.nextNode()) {
+        const textNode = textNodeWalker.currentNode as Text;
+        if (!renderedRange.intersectsNode(textNode)) {
+            continue;
+        }
+        const startOffset =
+            textNode === renderedRange.startContainer
+                ? renderedRange.startOffset
+                : 0;
+        const endOffset =
+            textNode === renderedRange.endContainer
+                ? renderedRange.endOffset
+                : textNode.data.length;
+        if (startOffset === endOffset) {
+            continue;
+        }
+        const textNodeRange = document.createRange();
+        textNodeRange.setStart(textNode, startOffset);
+        textNodeRange.setEnd(textNode, endOffset);
+        const lineRects = textNodeRange.getClientRects();
+        for (const lineRect of lineRects) {
+            textRectangles.push({
+                left: lineRect.left,
+                top: lineRect.top,
+                right: lineRect.right,
+                bottom: lineRect.bottom,
+            });
+        }
+    }
+    return textRectangles;
+}
+
 function getTextLocation(
     renderedRange: Range,
-): MarkdownEditorMediator.MarkdownEditorTextOnScreen | null {
+): MarkdownEditor.MarkdownEditorTextOnScreen | null {
     const clientRects = renderedRange.getClientRects();
     const lineRects = [...clientRects];
     const firstLineRect = lineRects[0];
@@ -323,11 +370,11 @@ function getTextLocation(
     };
 }
 
-function getMarkdownOffsetOfCaret(
+function getMarkdownWordAtCaret(
     markdown: string,
     renderedElement: HTMLElement,
     caretRange: Range,
-): number | null {
+): { from: number; to: number } | null {
     const caretOffset = getRenderedTextOffset(
         renderedElement,
         caretRange.startContainer,
@@ -360,10 +407,14 @@ function getMarkdownOffsetOfCaret(
     if (!wordAtCaret || wordAtCaret.markdownWordIndex === null) {
         return null;
     }
+    if (caretOffset > wordAtCaret.renderedWord.endCharacterOffset) {
+        return null;
+    }
     const markdownWord = markdownWords[wordAtCaret.markdownWordIndex];
-    return caretOffset <= wordAtCaret.renderedWord.endCharacterOffset
-        ? markdownWord.startCharacterOffset
-        : markdownWord.endCharacterOffset + 1;
+    return {
+        from: markdownWord.startCharacterOffset,
+        to: markdownWord.endCharacterOffset,
+    };
 }
 
 function getMarkdownRangeOfSelection(

@@ -41,7 +41,7 @@
     background-position: 0 100%;
 }
 
-.markdown-editor-mark-said {
+.markdown-editor-error-tooltip {
     position: fixed;
     z-index: 20;
 }
@@ -83,27 +83,45 @@
 }
 
 .markdown-editor-story-text-highlight-0 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-blue, #3794ff);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-blue,
+        #3794ff
+    );
 }
 
 .markdown-editor-story-text-highlight-1 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-orange, #d18616);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-orange,
+        #d18616
+    );
 }
 
 .markdown-editor-story-text-highlight-2 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-green, #89d185);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-green,
+        #89d185
+    );
 }
 
 .markdown-editor-story-text-highlight-3 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-purple, #b180d7);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-purple,
+        #b180d7
+    );
 }
 
 .markdown-editor-story-text-highlight-4 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-red, #f14c4c);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-red,
+        #f14c4c
+    );
 }
 
 .markdown-editor-story-text-highlight-5 {
-    --markdown-editor-story-text-highlight-color: var(--vscode-charts-yellow, #cca700);
+    --markdown-editor-story-text-highlight-color: var(
+        --vscode-charts-yellow,
+        #cca700
+    );
 }
 
 .markdown-editor-story-text-highlight {
@@ -122,98 +140,13 @@
     );
 }
 
-::highlight(markdown-editor-story-text-highlight-0) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-blue, #3794ff) 30%,
-        transparent
-    );
+.markdown-editor-highlight {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
 }
 
-::highlight(markdown-editor-story-text-highlight-1) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-orange, #d18616) 30%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-2) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-green, #89d185) 30%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-3) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-purple, #b180d7) 30%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-4) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-red, #f14c4c) 30%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-5) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-yellow, #cca700) 30%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-0) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-blue, #3794ff) 65%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-1) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-orange, #d18616) 65%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-2) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-green, #89d185) 65%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-3) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-purple, #b180d7) 65%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-4) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-red, #f14c4c) 65%,
-        transparent
-    );
-}
-
-::highlight(markdown-editor-story-text-highlight-emphasized-5) {
-    background-color: color-mix(
-        in srgb,
-        var(--vscode-charts-yellow, #cca700) 65%,
-        transparent
-    );
+.markdown-editor-highlight > div {
+    position: absolute;
 }
