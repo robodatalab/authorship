@@ -3,7 +3,6 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as MarkdownViewer from "../../../extension/webview/markdown/MarkdownViewer";
-import type * as MarkdownEditorMediator from "../../../extension/webview/markdown/MarkdownEditorMediator";
 
 Vitest.describe("MarkdownViewer", () => {
     let root: ReactDomClient.Root;
@@ -19,7 +18,6 @@ Vitest.describe("MarkdownViewer", () => {
         await React.act(async () => {
             root.unmount();
         });
-        Vitest.vi.unstubAllGlobals();
         Vitest.vi.restoreAllMocks();
     });
 
@@ -44,108 +42,19 @@ Vitest.describe("MarkdownViewer", () => {
             markdown: "111 222  333",
             html: "<p>111 222  333</p>\n",
         },
-    ])("shows $name as formatted text", async ({ markdown, html }) => {
+    ])("formatted text: $name", async ({ markdown, html }) => {
         await React.act(async () => {
             root.render(
-                <MarkdownViewer.MarkdownViewer
-                    markdown={markdown}
-                    highlights={[]}
-                    storyTextHighlights={[]}
-                    onTextSelected={() => undefined}
-                    onTextClicked={() => undefined}
-                    onDoubleClick={() => undefined}
-                />,
+                <MarkdownViewer.MarkdownViewer id="tested-component">
+                    {markdown}
+                </MarkdownViewer.MarkdownViewer>,
             );
         });
 
         Vitest.expect(
-            document.querySelector(".markdown-rendered")!.innerHTML,
+            document.getElementById("tested-component")!.innerHTML,
         ).toBe(html);
     });
-
-    Vitest.it.each([
-        {
-            name: "a find match",
-            isCurrent: false,
-            html: '<p>111 <mark class="author-file-editor-find-match">222</mark> 333</p>\n',
-        },
-        {
-            name: "the current find match",
-            isCurrent: true,
-            html: '<p>111 <mark class="author-file-editor-find-match author-file-editor-find-match-current">222</mark> 333</p>\n',
-        },
-    ])("marks $name", async ({ isCurrent, html }) => {
-        await React.act(async () => {
-            root.render(
-                <MarkdownViewer.MarkdownViewer
-                    markdown="111 222 333"
-                    highlights={[{ at: 4, end: 7, isCurrent }]}
-                    storyTextHighlights={[]}
-                    onTextSelected={() => undefined}
-                    onTextClicked={() => undefined}
-                    onDoubleClick={() => undefined}
-                />,
-            );
-        });
-
-        Vitest.expect(
-            document.querySelector(".markdown-rendered")!.innerHTML,
-        ).toBe(html);
-    });
-
-    Vitest.it.each([
-        {
-            name: "in its colour",
-            highlightColor: 1,
-            emphasized: false,
-            highlightName: "markdown-editor-story-text-highlight-1",
-        },
-        {
-            name: "in the emphasized shade of its colour",
-            highlightColor: 1,
-            emphasized: true,
-            highlightName: "markdown-editor-story-text-highlight-emphasized-1",
-        },
-        {
-            name: "in the first colours again after the sixth",
-            highlightColor: 7,
-            emphasized: false,
-            highlightName: "markdown-editor-story-text-highlight-1",
-        },
-    ])(
-        "highlights story text $name",
-        async ({ highlightColor, emphasized, highlightName }) => {
-            const cssHighlights = new Map<string, Set<Range>>();
-            Vitest.vi.stubGlobal("Highlight", Set);
-            Vitest.vi.stubGlobal("CSS", { highlights: cssHighlights });
-
-            await React.act(async () => {
-                root.render(
-                    <MarkdownViewer.MarkdownViewer
-                        markdown="111 222 **333** 444"
-                        highlights={[]}
-                        storyTextHighlights={[
-                            {
-                                startCharacterOffsetInCell: 8,
-                                endCharacterOffsetInCell: 19,
-                                highlightColor,
-                                emphasized,
-                            },
-                        ]}
-                        onTextSelected={() => undefined}
-                        onTextClicked={() => undefined}
-                        onDoubleClick={() => undefined}
-                    />,
-                );
-            });
-
-            const highlightedRanges = cssHighlights.get(highlightName)!;
-            const highlightedTexts = [...highlightedRanges].map((range) =>
-                range.toString(),
-            );
-            Vitest.expect(highlightedTexts).toEqual(["333 444"]);
-        },
-    );
 
     Vitest.it.each([
         {
@@ -204,7 +113,7 @@ Vitest.describe("MarkdownViewer", () => {
             selection: { from: 0, to: 0 },
         },
     ])(
-        "reports the whole words of the markdown when the selection covers $name",
+        "text selection callback: $name",
         async ({
             markdown,
             startElement,
@@ -219,25 +128,26 @@ Vitest.describe("MarkdownViewer", () => {
             await React.act(async () => {
                 root.render(
                     <MarkdownViewer.MarkdownViewer
-                        markdown={markdown}
-                        highlights={[]}
-                        storyTextHighlights={[]}
+                        id="tested-component"
                         onTextSelected={(from, to) => {
                             reportedSelections.push({ from, to });
                         }}
-                        onTextClicked={() => undefined}
-                        onDoubleClick={() => undefined}
-                    />,
+                    >
+                        {markdown}
+                    </MarkdownViewer.MarkdownViewer>,
                 );
             });
-            const rendered = document.querySelector(".markdown-rendered")!;
+            const testedComponent =
+                document.getElementById("tested-component")!;
             const selectedRange = document.createRange();
             selectedRange.setStart(
-                rendered.querySelector(startElement)!.childNodes[startChild],
+                testedComponent.querySelector(startElement)!.childNodes[
+                    startChild
+                ],
                 startOffset,
             );
             selectedRange.setEnd(
-                rendered.querySelector(endElement)!.childNodes[endChild],
+                testedComponent.querySelector(endElement)!.childNodes[endChild],
                 endOffset,
             );
 
@@ -258,7 +168,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 0,
             clickedOffset: 5,
-            markdownOffset: 4,
+            clickedWords: [{ from: 4, to: 7 }],
         },
         {
             name: "before the first letter of a word",
@@ -266,7 +176,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 2,
             clickedOffset: 1,
-            markdownOffset: 16,
+            clickedWords: [{ from: 16, to: 19 }],
         },
         {
             name: "after the last letter of a word",
@@ -274,7 +184,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 0,
             clickedOffset: 7,
-            markdownOffset: 4,
+            clickedWords: [{ from: 4, to: 7 }],
         },
         {
             name: "inside a bold word",
@@ -282,7 +192,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "strong",
             clickedChild: 0,
             clickedOffset: 1,
-            markdownOffset: 8,
+            clickedWords: [{ from: 8, to: 15 }],
         },
         {
             name: "at the end of the line",
@@ -290,7 +200,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 2,
             clickedOffset: 4,
-            markdownOffset: 16,
+            clickedWords: [{ from: 16, to: 19 }],
         },
         {
             name: "between two spaces after a word",
@@ -298,7 +208,7 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 0,
             clickedOffset: 8,
-            markdownOffset: 8,
+            clickedWords: [],
         },
         {
             name: "before the first word",
@@ -306,36 +216,35 @@ Vitest.describe("MarkdownViewer", () => {
             clickedElement: "p",
             clickedChild: 0,
             clickedOffset: 0,
-            markdownOffset: 0,
+            clickedWords: [{ from: 0, to: 3 }],
         },
     ])(
-        "reports where in the markdown the click was when it is $name",
+        "text click callback: $name",
         async ({
             markdown,
             clickedElement,
             clickedChild,
             clickedOffset,
-            markdownOffset,
+            clickedWords,
         }) => {
-            const reportedClicks: number[] = [];
+            const reportedClicks: { from: number; to: number }[] = [];
             await React.act(async () => {
                 root.render(
                     <MarkdownViewer.MarkdownViewer
-                        markdown={markdown}
-                        highlights={[]}
-                        storyTextHighlights={[]}
-                        onTextSelected={() => undefined}
-                        onTextClicked={(clickedAt) => {
-                            reportedClicks.push(clickedAt);
+                        id="tested-component"
+                        onTextClicked={(from, to) => {
+                            reportedClicks.push({ from, to });
                         }}
-                        onDoubleClick={() => undefined}
-                    />,
+                    >
+                        {markdown}
+                    </MarkdownViewer.MarkdownViewer>,
                 );
             });
-            const rendered = document.querySelector(".markdown-rendered")!;
+            const testedComponent =
+                document.getElementById("tested-component")!;
             const caret = document.createRange();
             caret.setStart(
-                rendered.querySelector(clickedElement)!.childNodes[
+                testedComponent.querySelector(clickedElement)!.childNodes[
                     clickedChild
                 ],
                 clickedOffset,
@@ -345,12 +254,12 @@ Vitest.describe("MarkdownViewer", () => {
             await React.act(async () => {
                 document.getSelection()!.removeAllRanges();
                 document.getSelection()!.addRange(caret);
-                rendered.dispatchEvent(
+                testedComponent.dispatchEvent(
                     new MouseEvent("click", { bubbles: true }),
                 );
             });
 
-            Vitest.expect(reportedClicks).toEqual([markdownOffset]);
+            Vitest.expect(reportedClicks).toEqual(clickedWords);
         },
     );
 
@@ -376,24 +285,20 @@ Vitest.describe("MarkdownViewer", () => {
             to: 30,
             location: null,
         },
-    ])("locates $name", async ({ from, to, location }) => {
+    ])("location of rendered text: $name", async ({ from, to, location }) => {
         Vitest.vi.spyOn(Range.prototype, "getClientRects").mockReturnValue([
             { left: 10, right: 90, top: 100, bottom: 118 },
             { left: 5, right: 40, top: 118, bottom: 136 },
         ] as unknown as DOMRectList);
         const markdownViewer =
-            React.createRef<MarkdownEditorMediator.ComponentWithTextLocation>();
+            React.createRef<
+                React.ComponentRef<typeof MarkdownViewer.MarkdownViewer>
+            >();
         await React.act(async () => {
             root.render(
-                <MarkdownViewer.MarkdownViewer
-                    ref={markdownViewer}
-                    markdown="111 222 333"
-                    highlights={[]}
-                    storyTextHighlights={[]}
-                    onTextSelected={() => undefined}
-                    onTextClicked={() => undefined}
-                    onDoubleClick={() => undefined}
-                />,
+                <MarkdownViewer.MarkdownViewer ref={markdownViewer}>
+                    {"111 222 333"}
+                </MarkdownViewer.MarkdownViewer>,
             );
         });
 
@@ -405,28 +310,25 @@ Vitest.describe("MarkdownViewer", () => {
         Vitest.expect(locatedText).toEqual(location);
     });
 
-    Vitest.it("reports a double click on the text", async () => {
+    Vitest.it("double click callback", async () => {
         let doubleClickCount = 0;
         await React.act(async () => {
             root.render(
                 <MarkdownViewer.MarkdownViewer
-                    markdown="111 222 333"
-                    highlights={[]}
-                    storyTextHighlights={[]}
-                    onTextSelected={() => undefined}
-                    onTextClicked={() => undefined}
+                    id="tested-component"
                     onDoubleClick={() => {
                         doubleClickCount += 1;
                     }}
-                />,
+                >
+                    {"111 222 333"}
+                </MarkdownViewer.MarkdownViewer>,
             );
         });
-        const rendered = document.querySelector(".markdown-rendered")!;
 
         await React.act(async () => {
-            rendered.dispatchEvent(
-                new MouseEvent("dblclick", { bubbles: true }),
-            );
+            document
+                .getElementById("tested-component")!
+                .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
         });
 
         Vitest.expect(doubleClickCount).toBe(1);
@@ -437,30 +339,20 @@ Vitest.describe("MarkdownViewer", () => {
         async () => {
             await React.act(async () => {
                 root.render(
-                    <MarkdownViewer.MarkdownViewer
-                        markdown="111 222 333"
-                        highlights={[]}
-                        storyTextHighlights={[]}
-                        onTextSelected={() => undefined}
-                        onTextClicked={() => undefined}
-                        onDoubleClick={() => undefined}
-                    />,
+                    <MarkdownViewer.MarkdownViewer id="tested-component">
+                        {"111 222 333"}
+                    </MarkdownViewer.MarkdownViewer>,
                 );
             });
-            const textBeforeRerender = document.querySelector(
-                ".markdown-rendered p",
-            )!.firstChild!;
+            const textBeforeRerender = document
+                .getElementById("tested-component")!
+                .querySelector("p")!.firstChild!;
 
             await React.act(async () => {
                 root.render(
-                    <MarkdownViewer.MarkdownViewer
-                        markdown="111 222 333"
-                        highlights={[]}
-                        storyTextHighlights={[]}
-                        onTextSelected={() => undefined}
-                        onTextClicked={() => undefined}
-                        onDoubleClick={() => undefined}
-                    />,
+                    <MarkdownViewer.MarkdownViewer id="tested-component">
+                        {"111 222 333"}
+                    </MarkdownViewer.MarkdownViewer>,
                 );
             });
 
