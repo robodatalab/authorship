@@ -1,6 +1,6 @@
 import * as React from "react";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import * as AuthorFileEditorInsertCellMenuButton from "./AuthorFileEditorInsertCellMenuButton";
+import * as CellMenuButton from "./CellMenuButton";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 
@@ -14,7 +14,7 @@ interface AuthorFileEditorInsertCellMenuProps {
     sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
-export function AuthorFileEditorInsertCellMenu({
+export function CellContextMenu({
     insertCommand,
     cellTypes,
     cellKindHighlighted,
@@ -47,7 +47,7 @@ export function AuthorFileEditorInsertCellMenu({
             }
         >
             {cellTypesAlwaysShown.map((cellType) => (
-                <AuthorFileEditorInsertCellMenuButton.AuthorFileEditorInsertCellMenuButton
+                <CellMenuButton.CellMenuButton
                     key={cellType.cellKind}
                     insertCommand={insertCommand}
                     cellType={cellType}
@@ -71,7 +71,7 @@ export function AuthorFileEditorInsertCellMenu({
                     {everyKindIsShown && (
                         <div className="author-file-editor-insert-cell-menu-dropdown">
                             {cellTypesBehindTheEllipsis.map((cellType) => (
-                                <AuthorFileEditorInsertCellMenuButton.AuthorFileEditorInsertCellMenuButton
+                                <CellMenuButton.CellMenuButton
                                     key={cellType.cellKind}
                                     insertCommand={insertCommand}
                                     cellType={cellType}

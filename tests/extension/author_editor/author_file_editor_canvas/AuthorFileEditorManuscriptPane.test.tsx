@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as AuthorFileEditorManuscriptPane from "../../../../extension/webview/author_editor/author_file_editor_canvas/AuthorFileEditorManuscriptPane";
+import * as AuthorFileEditorManuscriptPane from "../../../../extension/webview/author_editor/canvas/AuthorFileEditorManuscriptPane";
 
 Vitest.describe("AuthorFileEditorManuscriptPane", () => {
     let root: ReactDomClient.Root;

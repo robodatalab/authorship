@@ -9,7 +9,7 @@ interface AuthorFileEditorSuggestionProps {
     children: React.ReactNode;
 }
 
-export function AuthorFileEditorSuggestion({
+export function CellSuggestionReviewMenu({
     cellId,
     sendMessagesToVscode,
     children,

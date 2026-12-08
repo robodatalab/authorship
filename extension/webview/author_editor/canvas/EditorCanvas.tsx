@@ -13,14 +13,14 @@ import * as Storydoc from "authordoc/storydoc";
 import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
 import * as SingleActiveMarkdownEditorController from "../../markdown/SingleActiveMarkdownEditorController";
 import * as MainMenu from "./MainMenu";
-import * as AuthorFileEditorCellList from "./AuthorFileEditorCellList";
+import * as AuthorFileEditorCellList from "../cell/AuthorFileEditorCellList";
 import * as AuthorFileEditorManuscriptPane from "./AuthorFileEditorManuscriptPane";
 import * as MetadataPane from "./MetadataPane";
 import * as PaneSplitter from "./PaneSplitter";
 import * as AuthorFileEditorCommandSelection from "./author_file_editor_command_selection";
 import * as PaneOfCellKind from "./pane_of_cell_kind";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import "./AuthorFileEditorCanvas.css";
+import "./EditorCanvas.css";
 
 export interface CellRenderer {
     render(cell: Cell.Cell): React.ReactNode;
@@ -33,7 +33,7 @@ interface AuthorFileEditorCanvasProps {
     cellRenderer: CellRenderer;
 }
 
-export function AuthorFileEditorCanvas({
+export function EditorCanvas({
     renderState,
     cellTypes,
     sendMessagesToVscode,

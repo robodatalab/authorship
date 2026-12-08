@@ -10,7 +10,7 @@ interface AuthorFileEditorInsertCellMenuButtonProps {
     sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
-export function AuthorFileEditorInsertCellMenuButton({
+export function CellMenuButton({
     insertCommand,
     cellType,
     isHighlighted,

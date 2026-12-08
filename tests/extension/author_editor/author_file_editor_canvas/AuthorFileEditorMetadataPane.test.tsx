@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as MetadataPane from "../../../../extension/webview/author_editor/author_file_editor_canvas/MetadataPane";
+import * as MetadataPane from "../../../../extension/webview/author_editor/canvas/MetadataPane";
 import * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 import * as Storydoc from "authordoc/storydoc";
 

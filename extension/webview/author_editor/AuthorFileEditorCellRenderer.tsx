@@ -18,7 +18,7 @@ import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_ce
 import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorCanvas from "./author_file_editor_canvas/AuthorFileEditorCanvas";
+import type * as EditorCanvas from "./canvas/EditorCanvas";
 import * as AuthorFileEditorAboutCell from "../cell_types/AuthorFileEditorAboutCell";
 import * as AuthorFileEditorBlurbCell from "../cell_types/AuthorFileEditorBlurbCell";
 import * as AuthorFileEditorChapterCell from "../cell_types/AuthorFileEditorChapterCell";
@@ -36,9 +36,7 @@ import * as AuthorFileEditorSalientConceptCell from "../cell_types/AuthorFileEdi
 import * as AuthorFileEditorTableOfContentsCell from "../cell_types/AuthorFileEditorTableOfContentsCell";
 import * as AuthorFileEditorTitlePageCell from "../cell_types/AuthorFileEditorTitlePageCell";
 
-export class AuthorFileEditorCellRenderer
-    implements AuthorFileEditorCanvas.CellRenderer
-{
+export class AuthorFileEditorCellRenderer implements EditorCanvas.CellRenderer {
     constructor(
         private readonly sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode,
         private readonly story: Storydoc.Document,

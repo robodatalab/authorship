@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as ReactDom from "react-dom";
 import * as ReactDomClient from "react-dom/client";
-import * as AuthorFileEditorCanvas from "../../../../extension/webview/author_editor/author_file_editor_canvas/AuthorFileEditorCanvas";
+import * as EditorCanvas from "../../../../extension/webview/author_editor/canvas/EditorCanvas";
 import * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 import * as WebviewRenderState from "../../../../extension/vscode_runtime/webview_render_state";
 import type * as StoryGeneration from "../../../../extension/vscode_runtime/story_generation/story_generation";
@@ -75,7 +75,7 @@ export function selectionShown(): unknown {
     );
 }
 
-class CellsDrawnAs implements AuthorFileEditorCanvas.CellRenderer {
+class CellsDrawnAs implements EditorCanvas.CellRenderer {
     constructor(
         private readonly drawings: CellDrawings,
         private readonly storyAnnotationsSelected: Record<
@@ -157,7 +157,7 @@ export async function mountCanvas(options: {
     });
     await React.act(async () => {
         ReactDomClient.createRoot(container).render(
-            <AuthorFileEditorCanvas.AuthorFileEditorCanvas
+            <EditorCanvas.EditorCanvas
                 renderState={renderState}
                 cellTypes={
                     options.cellTypes ?? [cellType("markdown", "primary")]

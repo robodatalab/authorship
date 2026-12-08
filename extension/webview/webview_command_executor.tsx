@@ -1,5 +1,5 @@
 import { createRoot, type Root } from "react-dom/client";
-import { AuthorFileEditorCanvas } from "./author_editor/author_file_editor_canvas/AuthorFileEditorCanvas";
+import { EditorCanvas } from "./author_editor/canvas/EditorCanvas";
 import type { SendMessagesToVscode } from "../vscode_runtime/runtime_commands/send_runtime_commands";
 import { AuthorFileEditorCellRenderer } from "./author_editor/AuthorFileEditorCellRenderer";
 import { authorDocumentCellTypes } from "../vscode_runtime/runtime_commands/author_document_cell_types";
@@ -33,7 +33,7 @@ class WebviewCommandExecutor {
             authorDocument,
         );
         this.root.render(
-            <AuthorFileEditorCanvas
+            <EditorCanvas
                 renderState={renderState}
                 cellTypes={authorDocumentCellTypes()}
                 sendMessagesToVscode={this.sendMessagesToVscode}

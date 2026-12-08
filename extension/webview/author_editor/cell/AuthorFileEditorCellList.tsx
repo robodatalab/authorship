@@ -15,12 +15,12 @@ import * as Parser from "authordoc/storydoc/parser";
 import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileEditorCanvas from "./AuthorFileEditorCanvas";
-import * as AuthorFileEditorInsertCellMenu from "./AuthorFileEditorInsertCellMenu";
-import * as AuthorFileEditorSuggestion from "./AuthorFileEditorSuggestion";
-import * as AuthorFileEditorCellDragAndDrop from "./author_file_editor_cell_drag_and_drop";
-import * as AuthorFileEditorStoryAnnotations from "./author_file_editor_story_annotations";
-import * as PaneOfCellKind from "./pane_of_cell_kind";
+import type * as EditorCanvas from "../canvas/EditorCanvas";
+import * as CellContextMenu from "./CellContextMenu";
+import * as CellSuggestionReviewMenu from "./CellSuggestionReviewMenu";
+import * as AuthorFileEditorCellDragAndDrop from "../canvas/author_file_editor_cell_drag_and_drop";
+import * as AuthorFileEditorStoryAnnotations from "../canvas/author_file_editor_story_annotations";
+import * as PaneOfCellKind from "../canvas/pane_of_cell_kind";
 
 function scopeOf(cell: Cell.Cell, nothingOfItsKindFollows: boolean): string {
     const scope =
@@ -39,7 +39,7 @@ interface AuthorFileEditorCellListProps {
     authorDocument: Storydoc.Document;
     sections: StorySections.Section<Cell.Cell>[];
     cellTypes: AuthorDocumentCellTypes.AuthorDocumentCellType[];
-    cellRenderer: AuthorFileEditorCanvas.CellRenderer;
+    cellRenderer: EditorCanvas.CellRenderer;
     cellCommands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[];
     insertCommand:
         | AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard
@@ -178,7 +178,7 @@ export function AuthorFileEditorCellList({
             return null;
         }
         return (
-            <AuthorFileEditorInsertCellMenu.AuthorFileEditorInsertCellMenu
+            <CellContextMenu.CellContextMenu
                 insertCommand={insertCommand}
                 cellTypes={cellTypesInThePane}
                 cellKindHighlighted={cellKindHighlighted}
@@ -243,12 +243,12 @@ export function AuthorFileEditorCellList({
             return cellShown;
         }
         return (
-            <AuthorFileEditorSuggestion.AuthorFileEditorSuggestion
+            <CellSuggestionReviewMenu.CellSuggestionReviewMenu
                 cellId={cell.uniqueId}
                 sendMessagesToVscode={sendMessagesToVscode}
             >
                 {cellShown}
-            </AuthorFileEditorSuggestion.AuthorFileEditorSuggestion>
+            </CellSuggestionReviewMenu.CellSuggestionReviewMenu>
         );
     }
 

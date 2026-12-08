@@ -3,7 +3,7 @@ import * as MultiEditorRenderTextLocator from "../markdown/MultiEditorRenderText
 import type * as WebviewRenderState from "../../vscode_runtime/webview_render_state";
 import * as PlotsIterator from "authordoc/iterators/plots_iterator";
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileEditorStoryAnnotations from "./author_file_editor_canvas/author_file_editor_story_annotations";
+import * as AuthorFileEditorStoryAnnotations from "./canvas/author_file_editor_story_annotations";
 import "./VisualStorySidebar.css";
 
 const VISUAL_STORY_SIDEBAR_COLORS_THE_STYLESHEET_DEFINES = 6;
