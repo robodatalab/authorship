@@ -1,16 +1,14 @@
 import * as React from "react";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
-import type * as AuthorFileEditorOverviewRuler from "../AuthorFileEditorOverviewRuler";
 import type * as MarkdownEditorStoryTextHighlight from "../../markdown/MarkdownEditorStoryTextHighlight";
-import * as PlotsIterator from "authordoc/iterators/plots_iterator";
 import * as StoryAnnotationsIterator from "authordoc/iterators/story_annotations_iterator";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import type * as Storydoc from "authordoc/storydoc";
 
-export function useAuthorFileEditorStoryAnnotations(
+export function useAuthorFileEditorStoryAnnotationsShown(
     authorDocument: Storydoc.Document,
 ) {
-    const { storyAnnotationsSelected, selectThePassage } =
+    const { storyAnnotationsSelected } =
         AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
     const storyWords = React.useMemo(
         () => new StoryWordsIterator.StoryWordsIterator(authorDocument),
@@ -59,6 +57,16 @@ export function useAuthorFileEditorStoryAnnotations(
             ),
         [authorDocument, storyWords, storyAnnotationsSelected],
     );
+    return storyAnnotationsShown;
+}
+
+export function useAuthorFileEditorStoryAnnotations(
+    authorDocument: Storydoc.Document,
+) {
+    const { selectThePassage } =
+        AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
+    const storyAnnotationsShown =
+        useAuthorFileEditorStoryAnnotationsShown(authorDocument);
     const storyTextHighlightsByCellId = React.useMemo(() => {
         const byCellId = new Map<
             string,
@@ -84,56 +92,6 @@ export function useAuthorFileEditorStoryAnnotations(
         }
         return byCellId;
     }, [storyAnnotationsShown]);
-    const whatTheOverviewRulerShows = React.useMemo(() => {
-        const marks: AuthorFileEditorOverviewRuler.AuthorFileEditorOverviewRulerMark[] =
-            [];
-        const arrows: AuthorFileEditorOverviewRuler.AuthorFileEditorOverviewRulerArrow[] =
-            [];
-        for (const annotation of storyAnnotationsShown) {
-            const firstMark = marks.length;
-            annotation.passages.forEach((passage, passageIndex) =>
-                marks.push({
-                    storyText: passage,
-                    highlightColor: annotation.highlightColor,
-                    dimmed:
-                        annotation.passageSelected !== null &&
-                        passageIndex !== annotation.passageSelected,
-                }),
-            );
-            const passageSelected = annotation.passageSelected;
-            const plots = new PlotsIterator.PlotsIterator(authorDocument);
-            const plotCell = [...plots].find(
-                (plot) => plot.uniqueId === annotation.annotationCellId,
-            );
-            if (plotCell === undefined || passageSelected === null) {
-                continue;
-            }
-            // The marks are the plot's passages, and only an event the story
-            // tells has one, so an edge is drawn between the events' passages.
-            const nodeSelected = annotation.passageIds[passageSelected];
-            for (const edge of plotCell.edges) {
-                const fromPassage = annotation.passageIds.indexOf(
-                    edge.fromNodeId,
-                );
-                const toPassage = annotation.passageIds.indexOf(edge.toNodeId);
-                const touchesTheNodeSelected =
-                    edge.fromNodeId === nodeSelected ||
-                    edge.toNodeId === nodeSelected;
-                if (
-                    !touchesTheNodeSelected ||
-                    fromPassage < 0 ||
-                    toPassage < 0
-                ) {
-                    continue;
-                }
-                arrows.push({
-                    fromMark: firstMark + fromPassage,
-                    toMark: firstMark + toPassage,
-                });
-            }
-        }
-        return { marks, arrows };
-    }, [storyAnnotationsShown, authorDocument]);
 
     function selectThePassagesClicked(cellId: string, clickedAt: number): void {
         for (const annotation of storyAnnotationsShown) {
@@ -156,7 +114,6 @@ export function useAuthorFileEditorStoryAnnotations(
 
     return {
         storyTextHighlightsByCellId,
-        whatTheOverviewRulerShows,
         selectThePassagesClicked,
     };
 }

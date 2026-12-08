@@ -7,7 +7,7 @@ interface AuthorFileEditorPaneSplitterProps {
     onMetadataPaneResized: (width: number) => void;
 }
 
-export function AuthorFileEditorPaneSplitter({
+export function PaneSplitter({
     canvas,
     onMetadataPaneResized,
 }: AuthorFileEditorPaneSplitterProps) {

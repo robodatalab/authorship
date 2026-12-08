@@ -9,11 +9,10 @@ import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_ce
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
-Vitest.describe("the overview ruler beside the story", () => {
-    const MARKED =
-        "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-0";
+Vitest.describe("the visual story sidebar beside the story", () => {
+    const MARKED = "visual-story-sidebar-mark visual-story-sidebar-color-0";
     const MARKED_DIMMED =
-        "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-0";
+        "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-0";
     const WHERE_THE_WORDS_ARE_DRAWN: Record<string, DOMRect[]> = {
         "opens.": [{ left: 100, right: 150, top: 20, bottom: 38 } as DOMRect],
         "The door": [{ left: 0, right: 60, top: 0, bottom: 18 } as DOMRect],
@@ -22,7 +21,7 @@ Vitest.describe("the overview ruler beside the story", () => {
 
     Vitest.afterEach(() => vi.restoreAllMocks());
 
-    function storyDrawnTwiceAsTallAsTheRuler(): void {
+    function storyDrawnTwiceAsTallAsTheSidebar(): void {
         vi.spyOn(Range.prototype, "getClientRects").mockImplementation(
             function (this: Range) {
                 const wordsDrawn = this.toString();
@@ -171,9 +170,9 @@ Vitest.describe("the overview ruler beside the story", () => {
                     const markdownCell = cell as MarkdownCell.MarkdownCell;
                     return (
                         <MarkdownEditor.MarkdownEditor
-                            cellId={markdownCell.uniqueId}
+                            id={markdownCell.uniqueId}
+                            disabled={true}
                             markdown={markdownCell.markdownText}
-                            onMarkdownCommitted={() => undefined}
                         />
                     );
                 },
@@ -182,11 +181,9 @@ Vitest.describe("the overview ruler beside the story", () => {
         });
     }
 
-    function marksOnTheRuler(): (string | null)[][] {
+    function marksOnTheSidebar(): (string | null)[][] {
         const marks = [
-            ...document.querySelectorAll(
-                ".author-file-editor-overview-ruler-mark",
-            ),
+            ...document.querySelectorAll(".visual-story-sidebar-mark"),
         ];
         return marks.map((mark) => [
             mark.getAttribute("class"),
@@ -195,11 +192,9 @@ Vitest.describe("the overview ruler beside the story", () => {
         ]);
     }
 
-    function arrowsOnTheRuler(): (string | null)[] {
+    function arrowsOnTheSidebar(): (string | null)[] {
         const arrows = [
-            ...document.querySelectorAll(
-                ".author-file-editor-overview-ruler-arrow-line",
-            ),
+            ...document.querySelectorAll(".visual-story-sidebar-arrow-line"),
         ];
         return arrows.map((arrow) => arrow.getAttribute("d"));
     }
@@ -293,17 +288,17 @@ Vitest.describe("the overview ruler beside the story", () => {
             },
             marks: [
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-1",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-1",
                     "0",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-1",
+                    "visual-story-sidebar-mark visual-story-sidebar-color-1",
                     "10",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-1",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-1",
                     "150",
                     "9",
                 ],
@@ -332,17 +327,17 @@ Vitest.describe("the overview ruler beside the story", () => {
             },
             marks: [
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-2",
                     "0",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-2",
                     "10",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-color-2",
                     "150",
                     "9",
                 ],
@@ -356,17 +351,17 @@ Vitest.describe("the overview ruler beside the story", () => {
             },
             marks: [
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-2",
                     "0",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-color-2",
                     "10",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-2",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-2",
                     "150",
                     "9",
                 ],
@@ -381,17 +376,17 @@ Vitest.describe("the overview ruler beside the story", () => {
             },
             marks: [
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-color-3",
+                    "visual-story-sidebar-mark visual-story-sidebar-color-3",
                     "0",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-3",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-3",
                     "10",
                     "9",
                 ],
                 [
-                    "author-file-editor-overview-ruler-mark author-file-editor-overview-ruler-mark-dimmed author-file-editor-overview-ruler-color-3",
+                    "visual-story-sidebar-mark visual-story-sidebar-mark-dimmed visual-story-sidebar-color-3",
                     "150",
                     "9",
                 ],
@@ -422,18 +417,18 @@ Vitest.describe("the overview ruler beside the story", () => {
     ])(
         "marks the passages, and points along a plot's trajectory, when $selected is selected",
         async ({ storyAnnotationsSelected, marks, arrows }) => {
-            storyDrawnTwiceAsTallAsTheRuler();
+            storyDrawnTwiceAsTallAsTheSidebar();
 
             await mountTheStoryOfTheDoor(storyAnnotationsSelected);
 
-            Vitest.expect(marksOnTheRuler()).toEqual(marks);
-            Vitest.expect(arrowsOnTheRuler()).toEqual(arrows);
+            Vitest.expect(marksOnTheSidebar()).toEqual(marks);
+            Vitest.expect(arrowsOnTheSidebar()).toEqual(arrows);
         },
     );
 
-    function areaInViewOnTheRuler(): (string | null)[] {
+    function areaInViewOnTheSidebar(): (string | null)[] {
         const areaInView = document.querySelector(
-            ".author-file-editor-overview-ruler-area-in-view",
+            ".visual-story-sidebar-area-in-view",
         )!;
         return [
             areaInView.getAttribute("y"),
@@ -442,7 +437,7 @@ Vitest.describe("the overview ruler beside the story", () => {
     }
 
     Vitest.it("shows the part of the story in view", async () => {
-        storyDrawnTwiceAsTallAsTheRuler();
+        storyDrawnTwiceAsTallAsTheSidebar();
         vi.spyOn(HTMLElement.prototype, "scrollTop", "get").mockReturnValue(
             200,
         );
@@ -452,11 +447,11 @@ Vitest.describe("the overview ruler beside the story", () => {
 
         await mountTheStoryOfTheDoor({});
 
-        Vitest.expect(areaInViewOnTheRuler()).toEqual(["100", "200"]);
+        Vitest.expect(areaInViewOnTheSidebar()).toEqual(["100", "200"]);
     });
 
     Vitest.it("follows the story as the author scrolls it", async () => {
-        storyDrawnTwiceAsTallAsTheRuler();
+        storyDrawnTwiceAsTallAsTheSidebar();
         const scrolledTo = vi
             .spyOn(HTMLElement.prototype, "scrollTop", "get")
             .mockReturnValue(0);
@@ -473,6 +468,6 @@ Vitest.describe("the overview ruler beside the story", () => {
             story.dispatchEvent(new Event("scroll"));
         });
 
-        Vitest.expect(areaInViewOnTheRuler()).toEqual(["300", "200"]);
+        Vitest.expect(areaInViewOnTheSidebar()).toEqual(["300", "200"]);
     });
 });

@@ -3,11 +3,11 @@ import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 import * as CellZoomController from "../../controllers/cell_zoom_controller";
-import type * as MarkdownEditorStoryTextHighlight from "../../markdown/MarkdownEditorStoryTextHighlight";
+import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
-import type * as WebviewRenderState from "../../../vscode_runtime/webview_commands/webview_render_state";
+import type * as WebviewRenderState from "../../../vscode_runtime/webview_render_state";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
@@ -19,6 +19,7 @@ import type * as AuthorFileEditorCanvas from "./AuthorFileEditorCanvas";
 import * as AuthorFileEditorInsertCellMenu from "./AuthorFileEditorInsertCellMenu";
 import * as AuthorFileEditorSuggestion from "./AuthorFileEditorSuggestion";
 import * as AuthorFileEditorCellDragAndDrop from "./author_file_editor_cell_drag_and_drop";
+import * as AuthorFileEditorStoryAnnotations from "./author_file_editor_story_annotations";
 import * as PaneOfCellKind from "./pane_of_cell_kind";
 
 function scopeOf(cell: Cell.Cell, nothingOfItsKindFollows: boolean): string {
@@ -44,16 +45,11 @@ interface AuthorFileEditorCellListProps {
         | AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard
         | undefined;
     cellKindTheAuthorIsToAdd: string | null;
-    storyTextHighlightsByCellId: Map<
-        string,
-        MarkdownEditorStoryTextHighlight.MarkdownEditorStoryTextHighlight[]
-    >;
     findMatchesByCellId: Map<
         string,
         FindInTheDocument.AuthorFileEditorFindMatch[]
     >;
     currentFindMatch: FindInTheDocument.AuthorFileEditorFindMatch | null;
-    onStoryTextClicked: (cellId: string, clickedAt: number) => void;
     sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode;
 }
 
@@ -68,10 +64,8 @@ export function AuthorFileEditorCellList({
     cellCommands,
     insertCommand,
     cellKindTheAuthorIsToAdd,
-    storyTextHighlightsByCellId,
     findMatchesByCellId,
     currentFindMatch,
-    onStoryTextClicked,
     sendMessagesToVscode,
 }: AuthorFileEditorCellListProps) {
     const {
@@ -83,6 +77,10 @@ export function AuthorFileEditorCellList({
     } = renderState;
     const { selectTheStoryText } =
         AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
+    const { storyTextHighlightsByCellId, selectThePassagesClicked } =
+        AuthorFileEditorStoryAnnotations.useAuthorFileEditorStoryAnnotations(
+            authorDocument,
+        );
     const dragAndDrop =
         AuthorFileEditorCellDragAndDrop.useAuthorFileEditorCellDragAndDrop(
             authorDocument,
@@ -98,6 +96,8 @@ export function AuthorFileEditorCellList({
             listItems.current.delete(cellId);
         };
     }
+    const renderTextLocator =
+        MultiEditorRenderTextLocator.useMultiEditorRenderTextLocator();
     React.useEffect(() => {
         const listElement = list.current;
         if (listElement === null) {
@@ -113,6 +113,19 @@ export function AuthorFileEditorCellList({
                 return listItemOnScreen.top;
             },
         };
+        const locateableText: CellZoomController.LocateableText = {
+            locationOfRenderedText: (editorId, from, to) => {
+                const textOnScreen = renderTextLocator.locationOfRenderedText(
+                    editorId,
+                    from,
+                    to,
+                );
+                if (textOnScreen === null) {
+                    return null;
+                }
+                return textOnScreen.startsAt.top;
+            },
+        };
         const scrollable: CellZoomController.Scrollable = {
             locationOnScreen: () => {
                 const listOnScreen = listElement.getBoundingClientRect();
@@ -126,6 +139,10 @@ export function AuthorFileEditorCellList({
             pane,
             locateableCells,
         );
+        CellZoomController.CellZoomController.registerLocateableText(
+            pane,
+            locateableText,
+        );
         CellZoomController.CellZoomController.registerScrollable(
             pane,
             scrollable,
@@ -134,9 +151,12 @@ export function AuthorFileEditorCellList({
             CellZoomController.CellZoomController.unregisterLocateableCells(
                 pane,
             );
+            CellZoomController.CellZoomController.unregisterLocateableText(
+                pane,
+            );
             CellZoomController.CellZoomController.unregisterScrollable(pane);
         };
-    }, [pane, list]);
+    }, [pane, list, renderTextLocator]);
     const topLevelPlaceIds = React.useMemo(() => {
         const topLevelPlaces =
             new TopLevelPlacesIterator.TopLevelPlacesIterator(authorDocument);
@@ -258,7 +278,7 @@ export function AuthorFileEditorCellList({
                     cell.uniqueId,
                 )}
                 onStoryTextClicked={(clickedAt) =>
-                    onStoryTextClicked(cell.uniqueId, clickedAt)
+                    selectThePassagesClicked(cell.uniqueId, clickedAt)
                 }
                 findMatches={findMatchesByCellId.get(cell.uniqueId)}
                 currentFindMatch={
