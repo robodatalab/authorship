@@ -4,7 +4,7 @@ import * as SetAllCells from "./set_all_cells";
 import * as SetFindMatches from "./set_find_matches";
 import * as SetProseErrors from "./set_prose_errors";
 import * as SetStoryGeneration from "./set_story_generation";
-import type * as WebviewRenderState from "./webview_render_state";
+import type * as WebviewRenderState from "../webview_render_state";
 import * as SetWordCounts from "./set_word_counts";
 
 export interface WebviewCommand {

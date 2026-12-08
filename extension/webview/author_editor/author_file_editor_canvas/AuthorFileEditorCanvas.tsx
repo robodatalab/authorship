@@ -1,9 +1,11 @@
 import type * as React from "react";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import type * as WebviewRenderState from "../../../vscode_runtime/webview_commands/webview_render_state";
+import type * as WebviewRenderState from "../../../vscode_runtime/webview_render_state";
 import type * as Cell from "authordoc/storydoc/cell";
-import * as AuthorFileEditorPanes from "./AuthorFileEditorPanes";
+import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
+import * as SingleActiveMarkdownEditorController from "../../markdown/SingleActiveMarkdownEditorController";
+import * as AuthorFileEditorCanvasLayout from "./AuthorFileEditorCanvasLayout";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import "./AuthorFileEditorCanvas.css";
 
@@ -21,7 +23,13 @@ export interface AuthorFileEditorCanvasProps {
 export function AuthorFileEditorCanvas(props: AuthorFileEditorCanvasProps) {
     return (
         <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
-            <AuthorFileEditorPanes.AuthorFileEditorPanes {...props} />
+            <SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
+                <MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
+                    <AuthorFileEditorCanvasLayout.AuthorFileEditorCanvasLayout
+                        {...props}
+                    />
+                </MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
+            </SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
         </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
     );
 }

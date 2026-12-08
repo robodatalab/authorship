@@ -1,6 +1,6 @@
 import type * as StoryGeneration from "../story_generation/story_generation";
 import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "./webview_render_state";
+import type * as WebviewRenderState from "../webview_render_state";
 
 export const SET_STORY_GENERATION = "setStoryGeneration";
 

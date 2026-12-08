@@ -1,7 +1,7 @@
-import * as AuthorFileEditorCommandCards from "../../webview/author_editor/author_file_editor_command_cards";
-import type * as CheckProse from "../runtime_commands/check_prose";
-import type * as FindInTheDocument from "../runtime_commands/find_in_the_document";
-import type * as StoryGeneration from "../story_generation/story_generation";
+import * as AuthorFileEditorCommandCards from "../webview/author_editor/author_file_editor_command_cards";
+import type * as CheckProse from "./runtime_commands/check_prose";
+import type * as FindInTheDocument from "./runtime_commands/find_in_the_document";
+import type * as StoryGeneration from "./story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 
 export class WebviewRenderState {

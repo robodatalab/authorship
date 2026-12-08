@@ -1,5 +1,5 @@
 import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "./webview_render_state";
+import type * as WebviewRenderState from "../webview_render_state";
 
 export const SET_WORD_COUNTS = "setWordCounts";
 

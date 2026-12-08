@@ -3,7 +3,7 @@ import * as ReactDom from "react-dom";
 import * as ReactDomClient from "react-dom/client";
 import * as AuthorFileEditorCanvas from "../../../../extension/webview/author_editor/author_file_editor_canvas/AuthorFileEditorCanvas";
 import * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as WebviewRenderState from "../../../../extension/vscode_runtime/webview_commands/webview_render_state";
+import * as WebviewRenderState from "../../../../extension/vscode_runtime/webview_render_state";
 import type * as StoryGeneration from "../../../../extension/vscode_runtime/story_generation/story_generation";
 import type * as AuthorDocumentCellTypes from "../../../../extension/vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as AuthorFileEditorCommandCards from "../../../../extension/webview/author_editor/author_file_editor_command_cards";
