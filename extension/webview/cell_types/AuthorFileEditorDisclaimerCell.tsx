@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
@@ -20,13 +21,13 @@ export function AuthorFileEditorDisclaimerCell({
         AuthorFileEditorCell.useAuthorFileEditorCellFindHighlights();
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell
-            sidebar={<AuthorFileEditorCell.AuthorFileEditorCellWarning />}
-        >
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
+                <AuthorFileEditorCell.AuthorFileEditorCellWarning />
                 Disclaimer
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.Card.Body>
                 <MarkdownEditor.MarkdownEditor
                     id={cell.uniqueId}
                     disabled={true}
@@ -60,9 +61,8 @@ export function AuthorFileEditorDisclaimerCell({
                         />
                     ))}
                 </MarkdownEditor.MarkdownEditor>
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+            </ReactBootstrap.Card.Body>
+        </ReactBootstrap.Card>
     );
 }
 

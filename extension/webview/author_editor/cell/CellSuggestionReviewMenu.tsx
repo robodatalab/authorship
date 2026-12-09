@@ -32,9 +32,7 @@ export function CellSuggestionReviewMenu({
             <ReactBootstrap.Card.Header className="text-bg-warning py-0">
                 Suggested change
             </ReactBootstrap.Card.Header>
-            <ReactBootstrap.Card.Body className="p-0">
-                {children}
-            </ReactBootstrap.Card.Body>
+            {children}
             <ReactBootstrap.Card.Footer className="text-bg-warning text-end p-0">
                 <ReactBootstrap.ButtonGroup size="sm">
                     <ReactBootstrap.Button

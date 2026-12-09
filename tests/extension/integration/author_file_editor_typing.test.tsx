@@ -137,7 +137,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
         },
         selectTheStoryAnnotation: async (annotationCellId: string) => {
             const shownInTheManuscript = document.querySelector(
-                `li[data-cell-id="${annotationCellId}"] .author-file-editor-story-annotation-shown-in-the-manuscript`,
+                `li[data-cell-id="${annotationCellId}"] [aria-label='Cell actions'] [aria-pressed]`,
             )!;
             await React.act(async () => {
                 shownInTheManuscript.dispatchEvent(
@@ -1027,7 +1027,7 @@ Vitest.describe("a salient concept's cell beside the manuscript", () => {
                 ].join("\n"),
             );
             const shownInTheManuscript = document.querySelector(
-                ".author-file-editor-story-annotation-shown-in-the-manuscript",
+                "[aria-label='Cell actions'] [aria-pressed]",
             )!;
 
             await React.act(async () => {

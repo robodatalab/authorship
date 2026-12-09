@@ -33,7 +33,7 @@ async function hostSends(cells: string[]): Promise<void> {
 }
 
 function renderedCellText(): string[] {
-    return [...document.querySelectorAll(".author-file-editor-cell-body")].map(
+    return [...document.querySelectorAll(".card-body")].map(
         (cellBody) => cellBody.textContent?.trim() ?? "",
     );
 }
@@ -115,7 +115,7 @@ one more`,
             ]);
 
             const proposed = document.querySelector(
-                '[data-suggestion-id="m1"] > .card-body',
+                '[data-suggestion-id="m1"] > .card',
             );
             Vitest.expect(proposed?.textContent).toContain("one more");
         },

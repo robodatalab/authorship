@@ -121,6 +121,10 @@
     background: color-mix(in srgb, var(--vscode-panel-border) 55%, transparent);
 }
 
+.author-file-editor-cell-folded .card > :not(.card-header) {
+    display: none;
+}
+
 .author-file-editor-cell-drop-zone {
     min-height: 22px;
 }

@@ -14,18 +14,10 @@ Vitest.describe("the command that runs a cell", () => {
                 ],
                 cellDrawings: {
                     markdown: () => (
-                        <AuthorFileEditorCell.AuthorFileEditorCell
-                            sidebar={
-                                <AuthorFileEditorCell.AuthorFileEditorCellRun />
-                            }
-                        />
+                        <AuthorFileEditorCell.AuthorFileEditorCellRun />
                     ),
                     blurb: () => (
-                        <AuthorFileEditorCell.AuthorFileEditorCell
-                            sidebar={
-                                <AuthorFileEditorCell.AuthorFileEditorCellRun />
-                            }
-                        />
+                        <AuthorFileEditorCell.AuthorFileEditorCellRun />
                     ),
                 },
                 commands: [
@@ -37,7 +29,7 @@ Vitest.describe("the command that runs a cell", () => {
             });
 
             const runButtons = document.querySelectorAll(
-                ".author-file-editor-cell-run",
+                "[aria-label='Write this section']",
             );
             Vitest.expect(runButtons).toHaveLength(1);
 

@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as Highlight from "../markdown/Highlight";
@@ -61,20 +62,21 @@ export function AuthorFileEditorCharacterCell({
     ];
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell>
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
                 Character
-                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
-                    title={cell.title}
-                />
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <span className="text-secondary text-truncate">
+                    {cell.title}
+                </span>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.ListGroup variant="flush">
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                         fields={fields}
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <MarkdownEditor.MarkdownEditor
                         id={cell.uniqueId}
                         disabled={true}
@@ -100,8 +102,8 @@ export function AuthorFileEditorCharacterCell({
                             />
                         ))}
                     </MarkdownEditor.MarkdownEditor>
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                         className="author-file-editor-character-concepts"
                         referencedCells={conceptsSupported}
@@ -128,10 +130,9 @@ export function AuthorFileEditorCharacterCell({
                             })
                         }
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+                </ReactBootstrap.ListGroup.Item>
+            </ReactBootstrap.ListGroup>
+        </ReactBootstrap.Card>
     );
 }
 

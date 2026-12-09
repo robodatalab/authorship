@@ -53,7 +53,7 @@
     padding: 4px 0;
 }
 
-.author-file-editor-plot-event-selected > .author-file-editor-cell {
+.author-file-editor-plot-event-selected > .card {
     border-color: var(--vscode-focusBorder);
 }
 

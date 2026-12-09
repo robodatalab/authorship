@@ -121,7 +121,7 @@ function cellsInTheFile(editor: OpenEditor): number {
 }
 
 function cellsOnThePage(): number {
-    return document.querySelectorAll(".author-file-editor-cell").length;
+    return document.querySelectorAll("li[data-cell-id]").length;
 }
 
 let editor: OpenEditor;

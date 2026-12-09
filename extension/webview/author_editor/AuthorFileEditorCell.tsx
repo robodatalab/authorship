@@ -1,42 +1,13 @@
 import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as AuthorFileEditorCommandCards from "./author_file_editor_command_cards";
 import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
 import type * as AuthorFileEditorFind from "./AuthorFileEditorFind";
 import type * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as MarkdownEditorStoryTextHighlight from "../markdown/MarkdownEditorStoryTextHighlight";
-import "./AuthorFileEditorCell.css";
-
-interface AuthorFileEditorCellProps {
-    sidebar?: React.ReactNode;
-    actions?: React.ReactNode;
-    children?: React.ReactNode;
-}
 
 interface AuthorFileEditorCellActionsProps {
-    children?: React.ReactNode;
-}
-
-const RUN_RING_RADIUS = 7;
-const RUN_RING_CIRCUMFERENCE = 2 * Math.PI * RUN_RING_RADIUS;
-
-interface AuthorFileEditorCellHeaderProps {
-    children?: React.ReactNode;
-}
-
-interface AuthorFileEditorCellHeaderTitleProps {
-    title?: string;
-}
-
-interface AuthorFileEditorCellBodyProps {
-    children?: React.ReactNode;
-}
-
-interface AuthorFileEditorCellFooterProps {
-    children?: React.ReactNode;
-}
-
-interface AuthorFileEditorCellCardProps {
     children?: React.ReactNode;
 }
 
@@ -152,24 +123,28 @@ export function AuthorFileEditorCellActions({
         sendMessagesToVscode,
     } = React.useContext(AuthorFileEditorCellStateContext);
     return (
-        <div className="author-file-editor-cell-actions">
-            <span
-                className="author-file-editor-cell-actions-button author-file-editor-cell-drag-handle"
-                draggable
+        <ReactBootstrap.ButtonGroup
+            size="sm"
+            className="ms-auto"
+            aria-label="Cell actions"
+        >
+            <ReactBootstrap.Button
+                as="span"
+                variant="outline-secondary"
+                draggable={true}
                 title="Drag to move"
                 aria-label="Drag to move"
                 onDragStart={onDragStarted}
                 onDragEnd={onDragEnded}
             >
                 <i className="codicon codicon-gripper" />
-            </span>
+            </ReactBootstrap.Button>
             {cellCommands
                 .filter((command) => isDrawnOnCell(command, cellIsFolded))
                 .map((command) => (
-                    <button
+                    <ReactBootstrap.Button
                         key={command.commandName}
-                        type="button"
-                        className="author-file-editor-cell-actions-button"
+                        variant="outline-secondary"
                         title={command.tooltip}
                         aria-label={command.tooltip}
                         onClick={() =>
@@ -181,67 +156,11 @@ export function AuthorFileEditorCellActions({
                         }
                     >
                         <i className={command.iconClassName} />
-                    </button>
+                    </ReactBootstrap.Button>
                 ))}
             {children}
-        </div>
+        </ReactBootstrap.ButtonGroup>
     );
-}
-
-export function AuthorFileEditorCell({
-    sidebar,
-    actions,
-    children,
-}: AuthorFileEditorCellProps) {
-    return (
-        <section className="author-file-editor-cell">
-            <AuthorFileEditorCellActions>{actions}</AuthorFileEditorCellActions>
-            <div className="author-file-editor-cell-sidebar">{sidebar}</div>
-            <div className="author-file-editor-cell-main">{children}</div>
-        </section>
-    );
-}
-
-export function AuthorFileEditorCellHeader({
-    children,
-}: AuthorFileEditorCellHeaderProps) {
-    return (
-        <section className="author-file-editor-cell-header">{children}</section>
-    );
-}
-
-export function AuthorFileEditorCellHeaderTitle({
-    title,
-}: AuthorFileEditorCellHeaderTitleProps) {
-    if (!title) {
-        return null;
-    }
-
-    return (
-        <span className="author-file-editor-cell-header-title">{title}</span>
-    );
-}
-
-export function AuthorFileEditorCellBody({
-    children,
-}: AuthorFileEditorCellBodyProps) {
-    return (
-        <section className="author-file-editor-cell-body">{children}</section>
-    );
-}
-
-export function AuthorFileEditorCellFooter({
-    children,
-}: AuthorFileEditorCellFooterProps) {
-    return (
-        <section className="author-file-editor-cell-footer">{children}</section>
-    );
-}
-
-export function AuthorFileEditorCellCard({
-    children,
-}: AuthorFileEditorCellCardProps) {
-    return <div className="author-file-editor-cell-card">{children}</div>;
 }
 
 export function useAuthorFileEditorCellProseErrors(): CheckProse.ProseCheckError[] {
@@ -301,7 +220,7 @@ export function AuthorFileEditorCellWords() {
     }
 
     return (
-        <span className="author-file-editor-cell-words">
+        <span className="text-secondary">
             {wordsInTheSection.toLocaleString()} words
         </span>
     );
@@ -315,12 +234,10 @@ export function AuthorFileEditorCellWarning() {
     }
 
     return (
-        <div
-            className="author-file-editor-cell-warning"
+        <i
+            className="codicon codicon-warning text-warning"
             aria-label={`${proseErrors.length} to look at`}
-        >
-            <i className="codicon codicon-warning" />
-        </div>
+        />
     );
 }
 
@@ -337,40 +254,19 @@ export function AuthorFileEditorCellRun() {
     }
 
     if (howFarTheCellHasBeenWritten !== undefined) {
-        const howFarAlong = howFarTheCellHasBeenWritten;
         return (
-            <div
-                className="author-file-editor-cell-run-progress"
-                role="progressbar"
+            <ReactBootstrap.ProgressBar
+                style={{ width: 64 }}
+                now={Math.round(howFarTheCellHasBeenWritten * 100)}
                 aria-label="Writing this section…"
-                aria-valuenow={Math.round(howFarAlong * 100)}
-            >
-                <svg viewBox="0 0 16 16" width="16" height="16">
-                    <circle
-                        className="author-file-editor-cell-run-progress-track"
-                        cx="8"
-                        cy="8"
-                        r={RUN_RING_RADIUS}
-                    />
-                    <circle
-                        className="author-file-editor-cell-run-progress-written"
-                        cx="8"
-                        cy="8"
-                        r={RUN_RING_RADIUS}
-                        strokeDasharray={RUN_RING_CIRCUMFERENCE}
-                        strokeDashoffset={
-                            RUN_RING_CIRCUMFERENCE * (1 - howFarAlong)
-                        }
-                    />
-                </svg>
-            </div>
+            />
         );
     }
 
     return (
-        <button
-            type="button"
-            className="author-file-editor-cell-run"
+        <ReactBootstrap.Button
+            size="sm"
+            variant="outline-secondary"
             title="Write this section"
             aria-label="Write this section"
             onClick={() =>
@@ -382,6 +278,6 @@ export function AuthorFileEditorCellRun() {
             }
         >
             <i className="codicon codicon-play" />
-        </button>
+        </ReactBootstrap.Button>
     );
 }

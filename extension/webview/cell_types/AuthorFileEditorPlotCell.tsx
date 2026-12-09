@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as React from "react";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
@@ -217,28 +218,27 @@ export function AuthorFileEditorPlotCell({
     }
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell
-            actions={
-                <AuthorFileEditorStoryAnnotationShownInTheManuscript.AuthorFileEditorStoryAnnotationShownInTheManuscript
-                    cellKind={PlotCell.PLOT}
-                    annotationCellId={cell.uniqueId}
-                    isShown={isShownInTheManuscript}
-                />
-            }
-        >
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
                 Plot
-                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
-                    title={cell.title}
-                />
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <span className="text-secondary text-truncate">
+                    {cell.title}
+                </span>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions>
+                    <AuthorFileEditorStoryAnnotationShownInTheManuscript.AuthorFileEditorStoryAnnotationShownInTheManuscript
+                        cellKind={PlotCell.PLOT}
+                        annotationCellId={cell.uniqueId}
+                        isShown={isShownInTheManuscript}
+                    />
+                </AuthorFileEditorCell.AuthorFileEditorCellActions>
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.ListGroup variant="flush">
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                         fields={fields}
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <MarkdownEditor.MarkdownEditor
                         id={cell.uniqueId}
                         disabled={true}
@@ -254,8 +254,8 @@ export function AuthorFileEditorPlotCell({
                             })
                         }
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                         className="author-file-editor-plot-concepts"
                         referencedCells={conceptsReferenced}
@@ -282,8 +282,8 @@ export function AuthorFileEditorPlotCell({
                             })
                         }
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                         className="author-file-editor-plot-characters"
                         referencedCells={charactersFollowed}
@@ -310,8 +310,8 @@ export function AuthorFileEditorPlotCell({
                             })
                         }
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <div className="author-file-editor-story-annotation-passages-heading">
                         <h4>Trajectory</h4>
                         <button
@@ -336,10 +336,9 @@ export function AuthorFileEditorPlotCell({
                             drawBesideTheItems={drawTheLanes}
                         />
                     )}
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+                </ReactBootstrap.ListGroup.Item>
+            </ReactBootstrap.ListGroup>
+        </ReactBootstrap.Card>
     );
 }
 

@@ -7,9 +7,9 @@ import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("moving cells by dragging them", () => {
     const DRAWN_WITH_THEIR_ACTIONS: CanvasTestHarness.CellDrawings = {
-        markdown: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
-        character: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
-        place: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+        markdown: () => <AuthorFileEditorCell.AuthorFileEditorCellActions />,
+        character: () => <AuthorFileEditorCell.AuthorFileEditorCellActions />,
+        place: () => <AuthorFileEditorCell.AuthorFileEditorCellActions />,
     };
 
     const THE_STORY = [
@@ -38,7 +38,7 @@ Vitest.describe("moving cells by dragging them", () => {
             dropEffect: "",
         };
         const handle = document.querySelector(
-            `li[data-cell-id='${draggedId}'] .author-file-editor-cell-drag-handle`,
+            `li[data-cell-id='${draggedId}'] [aria-label='Drag to move']`,
         )!;
         const droppedOn = document.querySelector(droppedOnSelector)!;
         await React.act(async () => {
@@ -200,7 +200,7 @@ Vitest.describe("moving cells by dragging them", () => {
             const dragStarted = new Event("dragstart", { bubbles: true });
             document
                 .querySelector(
-                    "li[data-cell-id='hg'] .author-file-editor-cell-drag-handle",
+                    "li[data-cell-id='hg'] [aria-label='Drag to move']",
                 )!
                 .dispatchEvent(Object.assign(dragStarted, { dataTransfer }));
         });

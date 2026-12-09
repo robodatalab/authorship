@@ -28,13 +28,15 @@ Vitest.describe("two commands drawn as one button", () => {
         await CanvasTestHarness.mountCanvas({
             cells: [cell],
             cellDrawings: {
-                markdown: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+                markdown: () => (
+                    <AuthorFileEditorCell.AuthorFileEditorCellActions />
+                ),
             },
             commands: FOLD_COMMANDS,
         });
         return [
             ...document.querySelectorAll(
-                "button.author-file-editor-cell-actions-button",
+                "[aria-label='Cell actions'] > button",
             ),
         ].map((button) => button.getAttribute("title") ?? "");
     }
@@ -60,16 +62,14 @@ Vitest.describe("two commands drawn as one button", () => {
                 cells: [new MarkdownCell.MarkdownCell("one", true, "one")],
                 cellDrawings: {
                     markdown: () => (
-                        <AuthorFileEditorCell.AuthorFileEditorCell />
+                        <AuthorFileEditorCell.AuthorFileEditorCellActions />
                     ),
                 },
                 commands: FOLD_COMMANDS,
             });
 
             await CanvasTestHarness.click(
-                document.querySelector(
-                    "button.author-file-editor-cell-actions-button",
-                )!,
+                document.querySelector("[aria-label='Cell actions'] > button")!,
             );
 
             Vitest.expect(CanvasTestHarness.posted).toEqual([

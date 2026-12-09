@@ -16,7 +16,7 @@ import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderT
 import * as SingleActiveMarkdownEditorController from "../../markdown/SingleActiveMarkdownEditorController";
 import * as MainMenu from "./MainMenu";
 import * as AuthorFileEditorCellList from "../cell/AuthorFileEditorCellList";
-import * as PaneSplitter from "./PaneSplitter";
+import * as PaneSplitter from "../../components/PaneSplitter";
 import * as AuthorFileEditorCommandSelection from "./author_file_editor_command_selection";
 import * as PaneOfCellKind from "./pane_of_cell_kind";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";

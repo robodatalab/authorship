@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as Highlight from "../markdown/Highlight";
@@ -37,24 +38,20 @@ export function AuthorFileEditorRecapCell({
     ];
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell
-            sidebar={
-                <>
-                    <AuthorFileEditorCell.AuthorFileEditorCellRun />
-                    <AuthorFileEditorCell.AuthorFileEditorCellWarning />
-                </>
-            }
-        >
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
+                <AuthorFileEditorCell.AuthorFileEditorCellRun />
+                <AuthorFileEditorCell.AuthorFileEditorCellWarning />
                 The Story So Far
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.ListGroup variant="flush">
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                         fields={fields}
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
+                <ReactBootstrap.ListGroup.Item>
                     <MarkdownEditor.MarkdownEditor
                         id={cell.uniqueId}
                         disabled={true}
@@ -88,10 +85,9 @@ export function AuthorFileEditorRecapCell({
                             />
                         ))}
                     </MarkdownEditor.MarkdownEditor>
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+                </ReactBootstrap.ListGroup.Item>
+            </ReactBootstrap.ListGroup>
+        </ReactBootstrap.Card>
     );
 }
 

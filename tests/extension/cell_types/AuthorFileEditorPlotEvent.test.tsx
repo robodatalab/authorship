@@ -118,7 +118,7 @@ Vitest.describe("the event of a plot", () => {
         });
 
         const header = document.querySelector(
-            ".author-file-editor-plot-event .author-file-editor-cell .author-file-editor-cell-header",
+            ".author-file-editor-plot-event .card-header",
         )?.textContent;
         Vitest.expect(header).toBe("Event");
     });
@@ -131,7 +131,7 @@ Vitest.describe("the event of a plot", () => {
         });
 
         const summaryShown = document.querySelector(
-            ".author-file-editor-plot-event .author-file-editor-cell-body .markdown-rendered p",
+            ".author-file-editor-plot-event .list-group .markdown-rendered p",
         )?.textContent;
         Vitest.expect(summaryShown).toBe("She finds the door.");
     });
@@ -439,7 +439,7 @@ Vitest.describe("the event of a plot", () => {
 
         const offered = [
             ...document.querySelectorAll(
-                ".author-file-editor-plot-event .author-file-editor-cell-actions [aria-label]",
+                ".author-file-editor-plot-event [aria-label='Cell actions'] [aria-label]",
             ),
         ].map((action) => action.getAttribute("aria-label"));
         Vitest.expect(offered).toEqual([
@@ -476,7 +476,7 @@ Vitest.describe("the event of a plot", () => {
             passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const grip = document.querySelector(
-            ".author-file-editor-plot-event .author-file-editor-cell-drag-handle",
+            ".author-file-editor-plot-event [aria-label='Drag to move']",
         )!;
 
         await dispatch(grip, "dragstart");

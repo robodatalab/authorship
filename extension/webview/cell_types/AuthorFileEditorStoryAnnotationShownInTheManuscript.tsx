@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorSelectionFence from "../author_editor/AuthorFileEditorSelectionFence";
 import "./StoryAnnotationCells.css";
 
@@ -19,9 +20,9 @@ export function AuthorFileEditorStoryAnnotationShownInTheManuscript({
     const said = isShown ? STOP_SHOWING_IN_THE_MANUSCRIPT : SHOW_IN_THE_MANUSCRIPT;
 
     return (
-        <button
-            type="button"
-            className="author-file-editor-cell-actions-button author-file-editor-story-annotation-shown-in-the-manuscript"
+        <ReactBootstrap.Button
+            variant="outline-secondary"
+            active={isShown}
             title={said}
             aria-label={said}
             aria-pressed={isShown}
@@ -33,6 +34,6 @@ export function AuthorFileEditorStoryAnnotationShownInTheManuscript({
             }
         >
             <i className={isShown ? "codicon codicon-eye" : "codicon codicon-eye-closed"} />
-        </button>
+        </ReactBootstrap.Button>
     );
 }

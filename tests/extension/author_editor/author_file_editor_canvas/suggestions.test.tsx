@@ -31,7 +31,7 @@ Vitest.describe(
                 ].map((drawnSuggestion) => [
                     drawnSuggestion.getAttribute("data-suggestion-id"),
                     drawnSuggestion.querySelector(".card-header")!.textContent,
-                    drawnSuggestion.querySelector(".card-body")!.textContent,
+                    drawnSuggestion.querySelector(".test-cell")!.textContent,
                     [
                         ...drawnSuggestion.querySelectorAll(
                             ".card-footer .btn",
@@ -106,7 +106,7 @@ Vitest.describe(
                     cells: [mars, earth, hellasBasin],
                     cellDrawings: {
                         place: () => (
-                            <AuthorFileEditorCell.AuthorFileEditorCell />
+                            <AuthorFileEditorCell.AuthorFileEditorCellActions />
                         ),
                     },
                 });

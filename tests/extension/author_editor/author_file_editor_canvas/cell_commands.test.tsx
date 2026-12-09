@@ -10,7 +10,7 @@ Vitest.describe("the commands on a cell", () => {
                 cells: [CanvasTestHarness.markdownCell("one")],
                 cellDrawings: {
                     markdown: () => (
-                        <AuthorFileEditorCell.AuthorFileEditorCell />
+                        <AuthorFileEditorCell.AuthorFileEditorCellActions />
                     ),
                 },
                 commands: [
@@ -21,7 +21,7 @@ Vitest.describe("the commands on a cell", () => {
 
             Vitest.expect(
                 document.querySelectorAll(
-                    ".author-file-editor-cell button.author-file-editor-cell-actions-button",
+                    "[aria-label='Cell actions'] > button",
                 ),
             ).toHaveLength(2);
         },
@@ -31,7 +31,9 @@ Vitest.describe("the commands on a cell", () => {
         await CanvasTestHarness.mountCanvas({
             cells: [CanvasTestHarness.markdownCell("one")],
             cellDrawings: {
-                markdown: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+                markdown: () => (
+                    <AuthorFileEditorCell.AuthorFileEditorCellActions />
+                ),
             },
             commands: [
                 CanvasTestHarness.command("foldCell", "cell"),
@@ -41,7 +43,7 @@ Vitest.describe("the commands on a cell", () => {
 
         await CanvasTestHarness.click(
             document.querySelectorAll(
-                "button.author-file-editor-cell-actions-button",
+                "[aria-label='Cell actions'] > button",
             )[1],
         );
 
@@ -61,13 +63,15 @@ Vitest.describe("the commands on a cell", () => {
                 CanvasTestHarness.markdownCell("two"),
             ],
             cellDrawings: {
-                markdown: () => <AuthorFileEditorCell.AuthorFileEditorCell />,
+                markdown: () => (
+                    <AuthorFileEditorCell.AuthorFileEditorCellActions />
+                ),
             },
             commands: [CanvasTestHarness.command("deleteCell", "cell")],
         });
 
         for (const button of document.querySelectorAll(
-            "button.author-file-editor-cell-actions-button",
+            "[aria-label='Cell actions'] > button",
         )) {
             await CanvasTestHarness.click(button);
         }

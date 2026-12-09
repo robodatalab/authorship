@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import type * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
@@ -146,34 +147,34 @@ export function AuthorFileEditorPlotEvent({
                 onDragEnded={onDragEnded}
                 sendMessagesToVscode={sendMessagesToVscode}
             >
-                <AuthorFileEditorCell.AuthorFileEditorCell
-                    actions={
-                        <button
-                            type="button"
-                            className="author-file-editor-cell-actions-button"
-                            title={TAKE_THE_NODE_OUT}
-                            aria-label={TAKE_THE_NODE_OUT}
-                            onClick={() =>
-                                sendMessagesToVscode({
-                                    type: "invoke",
-                                    commandName: "removeNodeFromPlot",
-                                    commandArguments: {
-                                        annotationCellId: plotCellId,
-                                        nodeId: plotNode.nodeId,
-                                    },
-                                })
-                            }
-                        >
-                            <i className="codicon codicon-close" />
-                        </button>
-                    }
-                >
-                    <AuthorFileEditorCell.AuthorFileEditorCellHeader>Event</AuthorFileEditorCell.AuthorFileEditorCellHeader>
-                    <AuthorFileEditorCell.AuthorFileEditorCellBody>
-                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <ReactBootstrap.Card>
+                    <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
+                        Event
+                        <AuthorFileEditorCell.AuthorFileEditorCellActions>
+                            <ReactBootstrap.Button
+                                variant="outline-secondary"
+                                title={TAKE_THE_NODE_OUT}
+                                aria-label={TAKE_THE_NODE_OUT}
+                                onClick={() =>
+                                    sendMessagesToVscode({
+                                        type: "invoke",
+                                        commandName: "removeNodeFromPlot",
+                                        commandArguments: {
+                                            annotationCellId: plotCellId,
+                                            nodeId: plotNode.nodeId,
+                                        },
+                                    })
+                                }
+                            >
+                                <i className="codicon codicon-close" />
+                            </ReactBootstrap.Button>
+                        </AuthorFileEditorCell.AuthorFileEditorCellActions>
+                    </ReactBootstrap.Card.Header>
+                    <ReactBootstrap.ListGroup variant="flush">
+                        <ReactBootstrap.ListGroup.Item>
                             <AuthorFileEditorCellFields.AuthorFileEditorCellFields fields={fields} />
-                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        </ReactBootstrap.ListGroup.Item>
+                        <ReactBootstrap.ListGroup.Item>
                             <MarkdownEditor.MarkdownEditor
                                 id={plotNode.nodeId}
                                 disabled={true}
@@ -182,8 +183,8 @@ export function AuthorFileEditorPlotEvent({
                                     sayOfTheEvent("summary", summary)
                                 }
                             />
-                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        </ReactBootstrap.ListGroup.Item>
+                        <ReactBootstrap.ListGroup.Item>
                             <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                                 className="author-file-editor-plot-event-place"
                                 referencedCells={placeReferenced}
@@ -196,8 +197,8 @@ export function AuthorFileEditorPlotEvent({
                                     sayOfTheEvent("place", "")
                                 }
                             />
-                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        </ReactBootstrap.ListGroup.Item>
+                        <ReactBootstrap.ListGroup.Item>
                             <AuthorFileEditorCellReferences.AuthorFileEditorCellReferences
                                 className="author-file-editor-plot-event-characters"
                                 referencedCells={charactersReferenced}
@@ -216,8 +217,8 @@ export function AuthorFileEditorPlotEvent({
                                     )
                                 }
                             />
-                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                        <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                        </ReactBootstrap.ListGroup.Item>
+                        <ReactBootstrap.ListGroup.Item>
                             <div className="author-file-editor-story-annotation-passages-heading">
                                 <h4>Story text</h4>
                             </div>
@@ -285,10 +286,9 @@ export function AuthorFileEditorPlotEvent({
                                     )}
                                 </li>
                             </ul>
-                        </AuthorFileEditorCell.AuthorFileEditorCellCard>
-                    </AuthorFileEditorCell.AuthorFileEditorCellBody>
-                    <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-                </AuthorFileEditorCell.AuthorFileEditorCell>
+                        </ReactBootstrap.ListGroup.Item>
+                    </ReactBootstrap.ListGroup>
+                </ReactBootstrap.Card>
             </AuthorFileEditorCell.AuthorFileEditorCellState>
         </div>
     );

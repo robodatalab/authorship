@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
@@ -53,29 +54,29 @@ export function AuthorFileEditorImageCell({
         ];
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell>
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
                 Image
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
-                <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.ListGroup variant="flush">
+                <ReactBootstrap.ListGroup.Item>
                     <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                         fields={fields}
                         checkboxes={checkboxes}
                     />
-                </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                </ReactBootstrap.ListGroup.Item>
                 {cell.src ? (
-                    <AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    <ReactBootstrap.ListGroup.Item>
                         <img
                             className="image-cell-picture"
                             src={cell.src}
                             alt=""
                         />
-                    </AuthorFileEditorCell.AuthorFileEditorCellCard>
+                    </ReactBootstrap.ListGroup.Item>
                 ) : null}
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+            </ReactBootstrap.ListGroup>
+        </ReactBootstrap.Card>
     );
 }
 

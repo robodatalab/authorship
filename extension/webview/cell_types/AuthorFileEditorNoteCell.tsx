@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
@@ -32,11 +33,12 @@ export function AuthorFileEditorNoteCell({
             );
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell>
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
                 Note
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.Card.Body>
                 <MarkdownEditor.MarkdownEditor
                     id={cell.uniqueId}
                     disabled={true}
@@ -62,9 +64,8 @@ export function AuthorFileEditorNoteCell({
                         />
                     ))}
                 </MarkdownEditor.MarkdownEditor>
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter></AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+            </ReactBootstrap.Card.Body>
+        </ReactBootstrap.Card>
     );
 }
 

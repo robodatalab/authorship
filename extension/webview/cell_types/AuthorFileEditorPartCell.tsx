@@ -1,3 +1,4 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
@@ -33,22 +34,23 @@ export function AuthorFileEditorPartCell({
     ];
 
     return (
-        <AuthorFileEditorCell.AuthorFileEditorCell>
-            <AuthorFileEditorCell.AuthorFileEditorCellHeader>
+        <ReactBootstrap.Card>
+            <ReactBootstrap.Card.Header className="d-flex align-items-center gap-2">
                 Part
-                <AuthorFileEditorCell.AuthorFileEditorCellHeaderTitle
-                    title={cell.title}
-                />
-            </AuthorFileEditorCell.AuthorFileEditorCellHeader>
-            <AuthorFileEditorCell.AuthorFileEditorCellBody>
+                <span className="text-secondary text-truncate">
+                    {cell.title}
+                </span>
+                <AuthorFileEditorCell.AuthorFileEditorCellActions />
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.Card.Body>
                 <AuthorFileEditorCellFields.AuthorFileEditorCellFields
                     fields={fields}
                 />
-            </AuthorFileEditorCell.AuthorFileEditorCellBody>
-            <AuthorFileEditorCell.AuthorFileEditorCellFooter>
+            </ReactBootstrap.Card.Body>
+            <ReactBootstrap.Card.Footer>
                 <AuthorFileEditorCell.AuthorFileEditorCellWords />
-            </AuthorFileEditorCell.AuthorFileEditorCellFooter>
-        </AuthorFileEditorCell.AuthorFileEditorCell>
+            </ReactBootstrap.Card.Footer>
+        </ReactBootstrap.Card>
     );
 }
 

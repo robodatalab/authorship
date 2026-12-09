@@ -615,7 +615,7 @@ Vitest.describe("a plot cell", () => {
             eventIdSelected: null,
         });
         const grips = document.querySelectorAll(
-            ".author-file-editor-plot-event .author-file-editor-cell-drag-handle",
+            ".author-file-editor-plot-event [aria-label='Drag to move']",
         );
         const rows = document.querySelectorAll(
             ".author-file-editor-reorderable-list-item",
@@ -646,7 +646,7 @@ Vitest.describe("a plot cell", () => {
             eventIdSelected: null,
         });
         const grips = document.querySelectorAll(
-            ".author-file-editor-plot-event .author-file-editor-cell-drag-handle",
+            ".author-file-editor-plot-event [aria-label='Drag to move']",
         );
         const rows = document.querySelectorAll(
             ".author-file-editor-reorderable-list-item",
@@ -694,7 +694,7 @@ Vitest.describe("a plot cell", () => {
             isShownInTheManuscript,
         });
         const shownInTheManuscript = document.querySelector(
-            ".author-file-editor-story-annotation-shown-in-the-manuscript",
+            "[aria-label='Cell actions'] [aria-pressed]",
         )!;
 
         await click(shownInTheManuscript);
@@ -705,19 +705,16 @@ Vitest.describe("a plot cell", () => {
         ]);
     });
 
-    Vitest.it("draws the button that highlights its words in the cell's menu, not next to its title", async () => {
+    Vitest.it("draws the button that highlights its words in the cell's menu", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: false,
         });
 
         const inTheMenu = document.querySelectorAll(
-            ".author-file-editor-cell-actions [aria-label='Highlight its words in the manuscript']",
+            "[aria-label='Cell actions'] [aria-label='Highlight its words in the manuscript']",
         ).length;
-        const nextToTheTitle = document.querySelectorAll(
-            ".author-file-editor-cell-header [aria-label='Highlight its words in the manuscript']",
-        ).length;
-        Vitest.expect([inTheMenu, nextToTheTitle]).toEqual([1, 0]);
+        Vitest.expect(inTheMenu).toBe(1);
     });
 
     Vitest.it("asks for its words to be highlighted before an event of it is selected, while they are not", async () => {
