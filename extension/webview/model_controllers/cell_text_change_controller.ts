@@ -10,7 +10,6 @@ export class CellTextChangeController {
 
     constructor(
         private readonly authorDocument: Storydoc.Document,
-        private readonly cellId: string,
         private readonly onDocumentChanged: () => void,
     ) {}
 
@@ -37,10 +36,10 @@ export class CellTextChangeController {
 
     private readonly changeTheCellText = (typed: Event): void => {
         const edit = typed.target;
-        if (!(edit instanceof HTMLTextAreaElement) || edit.id !== this.cellId) {
+        if (!(edit instanceof HTMLTextAreaElement)) {
             return;
         }
-        const cell = this.authorDocument.cellWithId(this.cellId);
+        const cell = this.authorDocument.cellWithId(edit.id);
         if (!(cell instanceof MarkdownCell.MarkdownCell)) {
             return;
         }
