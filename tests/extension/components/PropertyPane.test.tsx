@@ -5,14 +5,14 @@ import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 import * as Storydoc from "authordoc/storydoc";
 
 import * as PropertyPane from "../../../extension/webview/components/PropertyPane";
-import * as CellTextChangeController from "../../../extension/webview/model_controllers/cell_text_change_controller";
+import * as CellPropertyChangeController from "../../../extension/webview/model_controllers/cell_property_change_controller";
 import * as EditedCellHighlightController from "../../../extension/webview/view_controllers/edited_cell_highlight_controller";
 
 Vitest.describe("PropertyPane", () => {
     let page: HTMLDivElement;
     let root: ReactDomClient.Root;
     let authorDocument: Storydoc.Document;
-    let controller: CellTextChangeController.CellTextChangeController;
+    let controller: CellPropertyChangeController.CellPropertyChangeController;
 
     function renderTheModel(): void {
         const cells =
@@ -50,7 +50,7 @@ Vitest.describe("PropertyPane", () => {
             "selected-cell",
         );
         authorDocument = Storydoc.Document.fromCells([cell]);
-        controller = new CellTextChangeController.CellTextChangeController(
+        controller = new CellPropertyChangeController.CellPropertyChangeController(
             authorDocument,
             renderTheModel,
         );
@@ -195,7 +195,7 @@ Vitest.describe("PropertyPane with three cells", () => {
     let page: HTMLDivElement;
     let root: ReactDomClient.Root;
     let authorDocument: Storydoc.Document;
-    let cellContentController: CellTextChangeController.CellTextChangeController;
+    let cellContentController: CellPropertyChangeController.CellPropertyChangeController;
 
     function renderTheModel(): void {
         const cells =
@@ -266,7 +266,7 @@ Vitest.describe("PropertyPane with three cells", () => {
             thirdCell,
         ]);
         cellContentController =
-            new CellTextChangeController.CellTextChangeController(
+            new CellPropertyChangeController.CellPropertyChangeController(
                 authorDocument,
                 renderTheModel,
             );
@@ -324,7 +324,7 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
     let page: HTMLDivElement;
     let root: ReactDomClient.Root;
     let authorDocument: Storydoc.Document;
-    let controller: CellTextChangeController.CellTextChangeController;
+    let controller: CellPropertyChangeController.CellPropertyChangeController;
     let highlightController: EditedCellHighlightController.EditedCellHighlightController;
 
     function renderTheModel(): void {
@@ -447,7 +447,7 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
             thirdCell,
             fourthCell,
         ]);
-        controller = new CellTextChangeController.CellTextChangeController(
+        controller = new CellPropertyChangeController.CellPropertyChangeController(
             authorDocument,
             renderTheModel,
         );
