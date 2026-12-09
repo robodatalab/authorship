@@ -496,22 +496,8 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
         },
     );
 
-    Vitest.it("highlights the edited cell", async () => {
-        const propertyPane = document.getElementById(
-            "third-cell",
-        ) as HTMLFormElement;
-        const authorField = propertyPane.elements.namedItem(
-            "author",
-        ) as HTMLInputElement;
-        const valueProperty = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!;
-
-        await React.act(async () => {
-            valueProperty.set!.call(authorField, "Clara");
-            authorField.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+    Vitest.it("highlights the cell showing the text", async () => {
+        highlightController.highlightText("Carol");
 
         const cellIds = [
             "first-cell",
@@ -534,55 +520,36 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
         Vitest.expect(backgrounds).toEqual(["", "", "rgb(255, 243, 205)", ""]);
     });
 
-    Vitest.it("moves the highlight to the next edited cell", async () => {
-        const thirdPropertyPane = document.getElementById(
-            "third-cell",
-        ) as HTMLFormElement;
-        const firstPropertyPane = document.getElementById(
-            "first-cell",
-        ) as HTMLFormElement;
-        const thirdAuthorField = thirdPropertyPane.elements.namedItem(
-            "author",
-        ) as HTMLInputElement;
-        const firstAuthorField = firstPropertyPane.elements.namedItem(
-            "author",
-        ) as HTMLInputElement;
-        const valueProperty = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!;
+    Vitest.it(
+        "moves the highlight to the cell showing the next text",
+        async () => {
+            highlightController.highlightText("Carol");
+            highlightController.highlightText("Alice");
 
-        await React.act(async () => {
-            valueProperty.set!.call(thirdAuthorField, "Clara");
-            thirdAuthorField.dispatchEvent(
-                new Event("input", { bubbles: true }),
+            const cellIds = [
+                "first-cell",
+                "second-cell",
+                "third-cell",
+                "fourth-cell",
+            ];
+            const propertyPanes = cellIds.map(
+                (cellId) => document.getElementById(cellId) as HTMLFormElement,
             );
-        });
-        await React.act(async () => {
-            valueProperty.set!.call(firstAuthorField, "Anna");
-            firstAuthorField.dispatchEvent(
-                new Event("input", { bubbles: true }),
+            const authorFields = propertyPanes.map(
+                (shownPropertyPane) =>
+                    shownPropertyPane.elements.namedItem(
+                        "author",
+                    ) as HTMLInputElement,
             );
-        });
-
-        const cellIds = [
-            "first-cell",
-            "second-cell",
-            "third-cell",
-            "fourth-cell",
-        ];
-        const propertyPanes = cellIds.map(
-            (cellId) => document.getElementById(cellId) as HTMLFormElement,
-        );
-        const authorFields = propertyPanes.map(
-            (shownPropertyPane) =>
-                shownPropertyPane.elements.namedItem(
-                    "author",
-                ) as HTMLInputElement,
-        );
-        const backgrounds = authorFields.map(
-            (shownAuthorField) => shownAuthorField.style.backgroundColor,
-        );
-        Vitest.expect(backgrounds).toEqual(["rgb(255, 243, 205)", "", "", ""]);
-    });
+            const backgrounds = authorFields.map(
+                (shownAuthorField) => shownAuthorField.style.backgroundColor,
+            );
+            Vitest.expect(backgrounds).toEqual([
+                "rgb(255, 243, 205)",
+                "",
+                "",
+                "",
+            ]);
+        },
+    );
 });

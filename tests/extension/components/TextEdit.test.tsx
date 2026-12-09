@@ -380,19 +380,8 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
         },
     );
 
-    Vitest.it("highlights the edited cell", async () => {
-        const textEdit = document.getElementById(
-            "third-cell",
-        ) as HTMLTextAreaElement;
-        const valueProperty = Object.getOwnPropertyDescriptor(
-            HTMLTextAreaElement.prototype,
-            "value",
-        )!;
-
-        await React.act(async () => {
-            valueProperty.set!.call(textEdit, "changed ghi");
-            textEdit.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+    Vitest.it("highlights the cell showing the text", async () => {
+        highlightController.highlightText("ghi");
 
         const cellIds = [
             "first-cell",
@@ -409,39 +398,31 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
         Vitest.expect(backgrounds).toEqual(["", "", "rgb(255, 243, 205)", ""]);
     });
 
-    Vitest.it("moves the highlight to the next edited cell", async () => {
-        const thirdTextEdit = document.getElementById(
-            "third-cell",
-        ) as HTMLTextAreaElement;
-        const firstTextEdit = document.getElementById(
-            "first-cell",
-        ) as HTMLTextAreaElement;
-        const valueProperty = Object.getOwnPropertyDescriptor(
-            HTMLTextAreaElement.prototype,
-            "value",
-        )!;
+    Vitest.it(
+        "moves the highlight to the cell showing the next text",
+        async () => {
+            highlightController.highlightText("ghi");
+            highlightController.highlightText("abc");
 
-        await React.act(async () => {
-            valueProperty.set!.call(thirdTextEdit, "changed ghi");
-            thirdTextEdit.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-        await React.act(async () => {
-            valueProperty.set!.call(firstTextEdit, "changed abc");
-            firstTextEdit.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-
-        const cellIds = [
-            "first-cell",
-            "second-cell",
-            "third-cell",
-            "fourth-cell",
-        ];
-        const textEdits = cellIds.map(
-            (cellId) => document.getElementById(cellId) as HTMLTextAreaElement,
-        );
-        const backgrounds = textEdits.map(
-            (shownTextEdit) => shownTextEdit.style.backgroundColor,
-        );
-        Vitest.expect(backgrounds).toEqual(["rgb(255, 243, 205)", "", "", ""]);
-    });
+            const cellIds = [
+                "first-cell",
+                "second-cell",
+                "third-cell",
+                "fourth-cell",
+            ];
+            const textEdits = cellIds.map(
+                (cellId) =>
+                    document.getElementById(cellId) as HTMLTextAreaElement,
+            );
+            const backgrounds = textEdits.map(
+                (shownTextEdit) => shownTextEdit.style.backgroundColor,
+            );
+            Vitest.expect(backgrounds).toEqual([
+                "rgb(255, 243, 205)",
+                "",
+                "",
+                "",
+            ]);
+        },
+    );
 });
