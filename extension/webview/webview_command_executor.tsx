@@ -1,4 +1,4 @@
-import { createRoot, type Root } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { EditorCanvas } from "./author_editor/canvas/EditorCanvas";
 import type { SendMessagesToVscode } from "../vscode_runtime/runtime_commands/send_runtime_commands";
 import { AuthorFileEditorCellRenderer } from "./author_editor/AuthorFileEditorCellRenderer";
@@ -7,9 +7,7 @@ import { deserializeWebviewCommand } from "../vscode_runtime/webview_commands/we
 import { WebviewRenderState } from "../vscode_runtime/webview_render_state";
 import { Document } from "authordoc/storydoc";
 
-declare function acquireVsCodeApi(): { postMessage: SendMessagesToVscode };
-
-class WebviewCommandExecutor {
+export class WebviewCommandExecutor {
     private renderState = new WebviewRenderState();
 
     constructor(
@@ -42,22 +40,3 @@ class WebviewCommandExecutor {
         );
     }
 }
-
-function openTheAuthorFileEditor(): void {
-    const vscodeApi = acquireVsCodeApi();
-    const sendMessagesToVscode: SendMessagesToVscode = vscodeApi.postMessage;
-    const rootElement = document.getElementById("author-file-editor-root")!;
-    const root = createRoot(rootElement);
-    const commandExecutor = new WebviewCommandExecutor(
-        root,
-        sendMessagesToVscode,
-    );
-
-    window.addEventListener("message", (message: MessageEvent) => {
-        commandExecutor.executeMessageReceivedFromVscodeRuntime(message);
-    });
-
-    sendMessagesToVscode({ type: "ready" });
-}
-
-openTheAuthorFileEditor();

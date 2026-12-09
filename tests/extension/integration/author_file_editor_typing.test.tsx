@@ -102,7 +102,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
     }) as typeof window.addEventListener;
     await React.act(async () => {
         await import("../../../extension/webview/cell_types/AuthorFileEditorMarkdownCell");
-        await import("../../../extension/webview/webview_command_executor");
+        await import("../../../extension/webview/main");
     });
     window.addEventListener = addEventListenerItself;
     await settle();

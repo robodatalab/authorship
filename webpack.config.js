@@ -99,7 +99,7 @@ const authorshipPanelViewConfig = {
 /** @type WebpackConfig */
 const authorFileEditorViewConfig = {
   ...authorshipPanelViewConfig,
-  entry: './extension/webview/webview_command_executor.tsx',
+  entry: './extension/webview/main.tsx',
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: 'author_file_editor_view.js'

@@ -1,7 +1,6 @@
 import * as ReactBootstrap from "react-bootstrap";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as StoryGeneration from "../../vscode_runtime/story_generation/story_generation";
-import * as ElapsedTime from "../elapsed_time";
 
 const ANSWER_THE_STORY_GENERATION = "answerTheStoryGeneration";
 const GENERATE_STORY = "generateStory";
@@ -75,11 +74,11 @@ export function AuthorFileEditorStoryGeneration({
     const secondsPerStep = progressOfTheStageAt?.secondsPerItem ?? null;
     const stepsLeft =
         stepsOf === null ? null : stepsOf - stepsDone - shareOfTheStepDone;
-    const timeTheStageHasTaken = ElapsedTime.onTheClock(secondsTheStageHasTaken);
-    const timeTheStageHasLeft =
+    const stageTimeElapsed = timeElapsed(secondsTheStageHasTaken);
+    const stageTimeRemaining =
         stepsLeft === null || secondsPerStep === null
             ? "?"
-            : ElapsedTime.onTheClock(stepsLeft * secondsPerStep);
+            : timeElapsed(stepsLeft * secondsPerStep);
     const rateOfTheStage = rateOfTheSteps(secondsPerStep);
     const stepsOfTheStage = `${stepsDone}/${stepsOf ?? "?"}`;
     const asked = storyGeneration.asked;
@@ -158,7 +157,7 @@ export function AuthorFileEditorStoryGeneration({
                                 now={percentOfTheStageDone}
                             />
                             <span className="font-monospace text-secondary">
-                                {`${stepsOfTheStage} [${timeTheStageHasTaken}<${timeTheStageHasLeft}, ${rateOfTheStage}]`}
+                                {`${stepsOfTheStage} [${stageTimeElapsed}<${stageTimeRemaining}, ${rateOfTheStage}]`}
                             </span>
                         </>
                     )}
@@ -220,4 +219,15 @@ export function AuthorFileEditorStoryGeneration({
             )}
         </ReactBootstrap.Stack>
     );
+}
+
+function timeElapsed(secondsSoFar: number): string {
+    const seconds = Math.max(0, Math.round(secondsSoFar));
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    const afterTheMinutes = String(seconds % 60).padStart(2, "0");
+    if (hours > 0) {
+        return `${hours}:${String(minutes % 60).padStart(2, "0")}:${afterTheMinutes}`;
+    }
+    return `${String(minutes).padStart(2, "0")}:${afterTheMinutes}`;
 }

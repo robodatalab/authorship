@@ -18,7 +18,7 @@ async function openWebview(): Promise<void> {
     });
     vi.resetModules();
     await React.act(async () => {
-        await import("../../extension/webview/webview_command_executor");
+        await import("../../extension/webview/main");
     });
 }
 

@@ -15,7 +15,6 @@ function badgeOfTheStatus(status: string): string {
     return "secondary";
 }
 
-/** null means the server did not answer; a list is its models. */
 export function AuthorshipPanelServingStatus({
     models,
 }: {

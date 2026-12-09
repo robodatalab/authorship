@@ -53,7 +53,7 @@ export function AuthorshipPanelAsyncJobs({
                         bg={job.status === "running" ? "success" : "secondary"}
                         title={job.status}
                     >
-                        {ElapsedTime.timeItHasTaken(job.secondsRunning)}
+                        {timeElapsed(job.secondsRunning)}
                     </ReactBootstrap.Badge>
                     <ReactBootstrap.Button
                         size="sm"
@@ -73,4 +73,17 @@ export function AuthorshipPanelAsyncJobs({
             ))}
         </ReactBootstrap.ListGroup>
     );
+}
+
+function timeElapsed(secondsSoFar: number): string {
+    const seconds = Math.max(0, Math.round(secondsSoFar));
+    const minutes = Math.floor(seconds / 60);
+    const hours = Math.floor(minutes / 60);
+    if (hours > 0) {
+        return `${hours}h ${String(minutes % 60).padStart(2, "0")}m`;
+    }
+    if (minutes > 0) {
+        return `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
+    }
+    return `${seconds}s`;
 }
