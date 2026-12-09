@@ -5,8 +5,8 @@ export interface Scrollable {
     scrollBy(distance: number): void;
 }
 
-export interface LocateableCells {
-    locationOfRenderedCell(cellId: string): number | null;
+export interface LocateableComponent {
+    locationOfRenderedComponent(componentId: string): number | null;
 }
 
 export interface LocateableText {
@@ -18,13 +18,13 @@ export interface LocateableText {
 }
 
 interface RenderTreeRoot {
-    locateableCells: LocateableCells | null;
+    locateableComponents: LocateableComponent | null;
     locateableText: LocateableText | null;
     scrollable: Scrollable | null;
 }
 
-export class CellZoomController {
-    private static instance: CellZoomController | null = null;
+export class ComponentZoomController {
+    private static instance: ComponentZoomController | null = null;
     private renderTrees: Map<string, RenderTreeRoot> = new Map<
         string,
         RenderTreeRoot
@@ -34,22 +34,22 @@ export class CellZoomController {
         private readonly panelActionExecutor: PanelActionExecutor.PanelActionExecutor,
     ) {}
 
-    private static getInstance(): CellZoomController {
-        if (CellZoomController.instance === null) {
+    private static getInstance(): ComponentZoomController {
+        if (ComponentZoomController.instance === null) {
             const panelActionExecutor =
                 new PanelActionExecutor.PanelActionExecutor();
-            CellZoomController.instance = new CellZoomController(
+            ComponentZoomController.instance = new ComponentZoomController(
                 panelActionExecutor,
             );
         }
-        return CellZoomController.instance;
+        return ComponentZoomController.instance;
     }
 
     private tryAddRenderTree(treeId: string): RenderTreeRoot {
         let renderTree = this.renderTrees.get(treeId) ?? null;
         if (renderTree === null) {
             renderTree = {
-                locateableCells: null,
+                locateableComponents: null,
                 locateableText: null,
                 scrollable: null,
             };
@@ -59,72 +59,77 @@ export class CellZoomController {
         return renderTree;
     }
 
-    static registerLocateableCells(treeId: string, i: LocateableCells): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
-        renderTree.locateableCells = i;
+    static registerlocateableComponents(
+        treeId: string,
+        i: LocateableComponent,
+    ): void {
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
+        renderTree.locateableComponents = i;
     }
 
-    static unregisterLocateableCells(treeId: string): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
-        renderTree.locateableCells = null;
+    static unregisterlocateableComponents(treeId: string): void {
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
+        renderTree.locateableComponents = null;
     }
 
     static registerLocateableText(treeId: string, i: LocateableText): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
         renderTree.locateableText = i;
     }
 
     static unregisterLocateableText(treeId: string): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
         renderTree.locateableText = null;
     }
 
     static registerScrollable(treeId: string, i: Scrollable): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
         renderTree.scrollable = i;
     }
 
     static unregisterScrollable(treeId: string): void {
-        const cellZoomController = CellZoomController.getInstance();
-        const renderTree = cellZoomController.tryAddRenderTree(treeId);
+        const zoomController = ComponentZoomController.getInstance();
+        const renderTree = zoomController.tryAddRenderTree(treeId);
         renderTree.scrollable = null;
     }
 
-    private findRenderTree(cellId: string): RenderTreeRoot | null {
+    private findRenderTree(componentId: string): RenderTreeRoot | null {
         const registeredRenderTrees = this.renderTrees.values();
         const renderTrees = Array.from(registeredRenderTrees);
         const renderTree =
             renderTrees.find(
                 (registered) =>
-                    registered.locateableCells !== null &&
-                    registered.locateableCells.locationOfRenderedCell(
-                        cellId,
+                    registered.locateableComponents !== null &&
+                    registered.locateableComponents.locationOfRenderedComponent(
+                        componentId,
                     ) !== null,
             ) ?? null;
 
         return renderTree;
     }
 
-    static zoomOnCell(cellId: string): void {
-        const cellZoomController = CellZoomController.getInstance();
+    static zoomOnCell(componentId: string): void {
+        const zoomController = ComponentZoomController.getInstance();
 
-        cellZoomController.panelActionExecutor.execute(
+        zoomController.panelActionExecutor.execute(
             () => {
-                const renderTree = cellZoomController.findRenderTree(cellId);
+                const renderTree = zoomController.findRenderTree(componentId);
                 if (renderTree === null) {
                     return null;
                 }
-                const { locateableCells, scrollable } = renderTree;
-                if (locateableCells === null || scrollable === null) {
+                const { locateableComponents, scrollable } = renderTree;
+                if (locateableComponents === null || scrollable === null) {
                     return null;
                 }
                 const cellLocation =
-                    locateableCells.locationOfRenderedCell(cellId);
+                    locateableComponents.locationOfRenderedComponent(
+                        componentId,
+                    );
                 if (cellLocation === null) {
                     return null;
                 }
@@ -140,31 +145,33 @@ export class CellZoomController {
         );
     }
 
-    static zoomOnCellText(cellId: string, from: number, to: number): void {
-        const cellZoomController = CellZoomController.getInstance();
+    static zoomOnText(componentId: string, from: number, to: number): void {
+        const zoomController = ComponentZoomController.getInstance();
 
-        cellZoomController.panelActionExecutor.execute(
+        zoomController.panelActionExecutor.execute(
             () => {
-                const renderTree = cellZoomController.findRenderTree(cellId);
+                const renderTree = zoomController.findRenderTree(componentId);
                 if (renderTree === null) {
                     return null;
                 }
-                const { locateableCells, locateableText, scrollable } =
+                const { locateableComponents, locateableText, scrollable } =
                     renderTree;
-                if (locateableCells === null || scrollable === null) {
+                if (locateableComponents === null || scrollable === null) {
                     return null;
                 }
                 const textLocation =
                     locateableText === null
                         ? null
                         : locateableText.locationOfRenderedText(
-                              cellId,
+                              componentId,
                               from,
                               to,
                           );
                 const location =
                     textLocation ??
-                    locateableCells.locationOfRenderedCell(cellId);
+                    locateableComponents.locationOfRenderedComponent(
+                        componentId,
+                    );
                 if (location === null) {
                     return null;
                 }

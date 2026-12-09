@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as React from "react";
 import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as CellZoomController from "../../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../../extension/webview/controllers/component_zoom_controller";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
@@ -85,7 +85,10 @@ Vitest.describe(
             "the %s suggestion button goes through the suggestions in the order they appear on the page, starting over after the last",
             async (_, label, expected) => {
                 const zoomOnCell = vi
-                    .spyOn(CellZoomController.CellZoomController, "zoomOnCell")
+                    .spyOn(
+                        ComponentZoomController.ComponentZoomController,
+                        "zoomOnCell",
+                    )
                     .mockImplementation(() => undefined);
                 const mars = new PlaceCell.PlaceCell("mars", "", false, "m");
                 mars.startSuggestion();

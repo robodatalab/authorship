@@ -2,7 +2,7 @@ import * as ReactBootstrap from "react-bootstrap";
 import * as React from "react";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
-import * as CellZoomController from "../controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../controllers/component_zoom_controller";
 import * as Highlight from "../markdown/Highlight";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorDocumentCellTypes from "../../vscode_runtime/runtime_commands/author_document_cell_types";
@@ -56,7 +56,7 @@ export function AuthorFileEditorSalientConceptCell({
         if (firstSpan === null) {
             return;
         }
-        CellZoomController.CellZoomController.zoomOnCellText(
+        ComponentZoomController.ComponentZoomController.zoomOnText(
             firstSpan.cellId,
             firstSpan.startCharacterOffsetInCell,
             firstSpan.endCharacterOffsetInCell,

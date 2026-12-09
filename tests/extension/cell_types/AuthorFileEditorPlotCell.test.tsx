@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as AuthorFileEditorPlotCell from "../../../extension/webview/cell_types/AuthorFileEditorPlotCell";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
@@ -113,8 +113,10 @@ Vitest.describe("a plot cell", () => {
                             },
                         },
                         storyTextSelected: options.storyTextSelected ?? null,
-                        selectTheStoryAnnotation: (cellKind, annotationCellId) =>
-                            selected.push({ cellKind, annotationCellId }),
+                        selectTheStoryAnnotation: (
+                            cellKind,
+                            annotationCellId,
+                        ) => selected.push({ cellKind, annotationCellId }),
                         selectThePassage: (cellKind, passageId) =>
                             selected.push({ cellKind, passageId }),
                         selectTheStoryText: (storyTextSelected) =>
@@ -177,12 +179,11 @@ Vitest.describe("a plot cell", () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
             isShownInTheManuscript: true,
-                eventIdSelected: null,
+            eventIdSelected: null,
         });
 
-        const titleShown = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!.value;
+        const titleShown =
+            document.querySelector<HTMLInputElement>(".form-control")!.value;
         const descriptionShown = document.querySelector(
             ".markdown-rendered p",
         )?.textContent;
@@ -204,104 +205,131 @@ Vitest.describe("a plot cell", () => {
         );
     });
 
-    Vitest.it("asks for the plot's title to be replaced as the author types it", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR].join("\n"),
-            isShownInTheManuscript: true,
-                eventIdSelected: null,
-        });
-        const titleBox = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!;
-        const setTheValue = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!.set!;
-
-        await React.act(async () => {
-            setTheValue.call(titleBox, "The doors");
-            titleBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "replaceCell",
-                commandArguments: {
-                    cell: '<!-- cell: plot id="p1" title="The doors" -->\n\n<ol title="She finds the door.">\n</ol>\n',
-                },
-            },
-        ]);
-    });
-
-    Vitest.it("asks only for the event whose node is clicked to be selected", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
-            isShownInTheManuscript: true,
-                eventIdSelected: null,
-        });
-        const nodeOfTheEventUntold = document.querySelectorAll(
-            ".author-file-editor-plot-trajectory-node",
-        )[1];
-
-        await click(nodeOfTheEventUntold);
-
-        Vitest.expect([selected, posted]).toEqual([
-            [{ cellKind: "plot", passageId: "e2" }],
-            [],
-        ]);
-    });
-
-    Vitest.it("keeps the concepts the plot references when it is retitled", async () => {
-        await mountPlots({
-            story: [THE_STORY, MOTHERHOOD, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
-            isShownInTheManuscript: true,
-                eventIdSelected: null,
-        });
-        const titleBox = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!;
-        const setTheValue = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!.set!;
-
-        await React.act(async () => {
-            setTheValue.call(titleBox, "The doors");
-            titleBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "replaceCell",
-                commandArguments: {
-                    cell: '<!-- cell: plot id="p1" title="The doors" concepts="k1" -->\n\n<ol title="She finds the door.">\n</ol>\n',
-                },
-            },
-        ]);
-    });
-
-    Vitest.describe("the plot's concepts", () => {
-        Vitest.it("lists the concepts the plot references by their titles", async () => {
+    Vitest.it(
+        "asks for the plot's title to be replaced as the author types it",
+        async () => {
             await mountPlots({
-                story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
+                story: [THE_STORY, THE_DOOR].join("\n"),
                 isShownInTheManuscript: true,
                 eventIdSelected: null,
             });
+            const titleBox =
+                document.querySelector<HTMLInputElement>(".form-control")!;
+            const setTheValue = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                "value",
+            )!.set!;
 
-            const conceptsShown = Array.from(
-                document.querySelectorAll(
-                    ".author-file-editor-plot-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
-                ),
-                (concept) => concept.textContent,
-            );
-            Vitest.expect(conceptsShown).toEqual(["Motherhood"]);
-        });
+            await React.act(async () => {
+                setTheValue.call(titleBox, "The doors");
+                titleBox.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "replaceCell",
+                    commandArguments: {
+                        cell: '<!-- cell: plot id="p1" title="The doors" -->\n\n<ol title="She finds the door.">\n</ol>\n',
+                    },
+                },
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "asks only for the event whose node is clicked to be selected",
+        async () => {
+            await mountPlots({
+                story: [
+                    THE_STORY,
+                    THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
+                ].join("\n"),
+                isShownInTheManuscript: true,
+                eventIdSelected: null,
+            });
+            const nodeOfTheEventUntold = document.querySelectorAll(
+                ".author-file-editor-plot-trajectory-node",
+            )[1];
+
+            await click(nodeOfTheEventUntold);
+
+            Vitest.expect([selected, posted]).toEqual([
+                [{ cellKind: "plot", passageId: "e2" }],
+                [],
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "keeps the concepts the plot references when it is retitled",
+        async () => {
+            await mountPlots({
+                story: [
+                    THE_STORY,
+                    MOTHERHOOD,
+                    THE_DOOR_REFERENCING_MOTHERHOOD,
+                ].join("\n"),
+                isShownInTheManuscript: true,
+                eventIdSelected: null,
+            });
+            const titleBox =
+                document.querySelector<HTMLInputElement>(".form-control")!;
+            const setTheValue = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                "value",
+            )!.set!;
+
+            await React.act(async () => {
+                setTheValue.call(titleBox, "The doors");
+                titleBox.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "replaceCell",
+                    commandArguments: {
+                        cell: '<!-- cell: plot id="p1" title="The doors" concepts="k1" -->\n\n<ol title="She finds the door.">\n</ol>\n',
+                    },
+                },
+            ]);
+        },
+    );
+
+    Vitest.describe("the plot's concepts", () => {
+        Vitest.it(
+            "lists the concepts the plot references by their titles",
+            async () => {
+                await mountPlots({
+                    story: [
+                        THE_STORY,
+                        MOTHERHOOD,
+                        THE_PROMISE,
+                        THE_DOOR_REFERENCING_MOTHERHOOD,
+                    ].join("\n"),
+                    isShownInTheManuscript: true,
+                    eventIdSelected: null,
+                });
+
+                const conceptsShown = Array.from(
+                    document.querySelectorAll(
+                        ".author-file-editor-plot-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
+                    ),
+                    (concept) => concept.textContent,
+                );
+                Vitest.expect(conceptsShown).toEqual(["Motherhood"]);
+            },
+        );
 
         Vitest.it("asks for a concept to stop being referenced", async () => {
             await mountPlots({
-                story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
+                story: [
+                    THE_STORY,
+                    MOTHERHOOD,
+                    THE_PROMISE,
+                    THE_DOOR_REFERENCING_MOTHERHOOD,
+                ].join("\n"),
                 isShownInTheManuscript: true,
                 eventIdSelected: null,
             });
@@ -323,78 +351,102 @@ Vitest.describe("a plot cell", () => {
             ]);
         });
 
-        Vitest.it("offers only the concepts the plot does not reference yet", async () => {
-            await mountPlots({
-                story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
-                isShownInTheManuscript: true,
-                eventIdSelected: null,
-            });
-            const chooseButton = document.querySelector(
-                ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
-            )!;
+        Vitest.it(
+            "offers only the concepts the plot does not reference yet",
+            async () => {
+                await mountPlots({
+                    story: [
+                        THE_STORY,
+                        MOTHERHOOD,
+                        THE_PROMISE,
+                        THE_DOOR_REFERENCING_MOTHERHOOD,
+                    ].join("\n"),
+                    isShownInTheManuscript: true,
+                    eventIdSelected: null,
+                });
+                const chooseButton = document.querySelector(
+                    ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
+                )!;
 
-            await click(chooseButton);
+                await click(chooseButton);
 
-            const conceptsOffered = Array.from(
-                document.querySelectorAll(
+                const conceptsOffered = Array.from(
+                    document.querySelectorAll(
+                        ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
+                    ),
+                    (concept) => concept.textContent,
+                );
+                Vitest.expect(conceptsOffered).toEqual(["The promise"]);
+            },
+        );
+
+        Vitest.it(
+            "asks for the concept chosen to be referenced, and stops offering",
+            async () => {
+                await mountPlots({
+                    story: [
+                        THE_STORY,
+                        MOTHERHOOD,
+                        THE_PROMISE,
+                        THE_DOOR_REFERENCING_MOTHERHOOD,
+                    ].join("\n"),
+                    isShownInTheManuscript: true,
+                    eventIdSelected: null,
+                });
+                const chooseButton = document.querySelector(
+                    ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
+                )!;
+                await click(chooseButton);
+                const thePromise = document.querySelector(
                     ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
-                ),
-                (concept) => concept.textContent,
-            );
-            Vitest.expect(conceptsOffered).toEqual(["The promise"]);
-        });
+                )!;
 
-        Vitest.it("asks for the concept chosen to be referenced, and stops offering", async () => {
-            await mountPlots({
-                story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_MOTHERHOOD].join("\n"),
-                isShownInTheManuscript: true,
-                eventIdSelected: null,
-            });
-            const chooseButton = document.querySelector(
-                ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
-            )!;
-            await click(chooseButton);
-            const thePromise = document.querySelector(
-                ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
-            )!;
+                await click(thePromise);
 
-            await click(thePromise);
-
-            const offering = document.querySelector(
-                ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose",
-            );
-            Vitest.expect(posted).toEqual([
-                {
-                    type: "invoke",
-                    commandName: "addConceptToPlot",
-                    commandArguments: {
-                        annotationCellId: "p1",
-                        conceptCellId: "k2",
+                const offering = document.querySelector(
+                    ".author-file-editor-plot-concepts .author-file-editor-cell-references-to-choose",
+                );
+                Vitest.expect(posted).toEqual([
+                    {
+                        type: "invoke",
+                        commandName: "addConceptToPlot",
+                        commandArguments: {
+                            annotationCellId: "p1",
+                            conceptCellId: "k2",
+                        },
                     },
-                },
-            ]);
-            Vitest.expect(offering).toBeNull();
-        });
+                ]);
+                Vitest.expect(offering).toBeNull();
+            },
+        );
 
-        Vitest.it("offers nothing to reference once the plot references every concept", async () => {
-            await mountPlots({
-                story: [THE_STORY, MOTHERHOOD, THE_PROMISE, THE_DOOR_REFERENCING_BOTH_CONCEPTS].join("\n"),
-                isShownInTheManuscript: true,
-                eventIdSelected: null,
-            });
+        Vitest.it(
+            "offers nothing to reference once the plot references every concept",
+            async () => {
+                await mountPlots({
+                    story: [
+                        THE_STORY,
+                        MOTHERHOOD,
+                        THE_PROMISE,
+                        THE_DOOR_REFERENCING_BOTH_CONCEPTS,
+                    ].join("\n"),
+                    isShownInTheManuscript: true,
+                    eventIdSelected: null,
+                });
 
-            const chooseButton = document.querySelector<HTMLButtonElement>(
-                ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
-            )!;
-            Vitest.expect(chooseButton.disabled).toBe(true);
-        });
+                const chooseButton = document.querySelector<HTMLButtonElement>(
+                    ".author-file-editor-plot-concepts .author-file-editor-cell-reference-chosen",
+                )!;
+                Vitest.expect(chooseButton.disabled).toBe(true);
+            },
+        );
     });
 
     Vitest.it("lists the trajectory in the order it is written", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
-                eventIdSelected: null,
+            eventIdSelected: null,
         });
 
         const nodesShown = [
@@ -414,42 +466,48 @@ Vitest.describe("a plot cell", () => {
                 '<!-- cell: plot id="p1" title="The door" nodes="n1:c2:8-17, n2:c2:8-17" -->\n\nShe finds the door.\n',
             ].join("\n"),
             isShownInTheManuscript: true,
-                eventIdSelected: null,
+            eventIdSelected: null,
         });
 
         Vitest.expect(reactSaid).not.toHaveBeenCalled();
     });
 
-    Vitest.it("selects the second node of the trajectory, and zooms on its words in the manuscript", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "selects the second node of the trajectory, and zooms on its words in the manuscript",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: true,
                 eventIdSelected: null,
-        });
-        const wordsOfTheSecondNode = document.querySelectorAll(
-            ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
-        )[1];
+            });
+            const wordsOfTheSecondNode = document.querySelectorAll(
+                ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
+            )[1];
 
-        const zoomOnCellText = vi
-            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
-            .mockImplementation(() => undefined);
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
+                .mockImplementation(() => undefined);
 
-        await click(wordsOfTheSecondNode);
-        const zoomed = [...zoomOnCellText.mock.calls];
-        zoomOnCellText.mockRestore();
+            await click(wordsOfTheSecondNode);
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
 
-        Vitest.expect([selected, posted, zoomed]).toEqual([
-            [{ cellKind: "plot", passageId: "n2" }],
-            [],
-            [["c3", 9, 18]],
-        ]);
-    });
+            Vitest.expect([selected, posted, zoomed]).toEqual([
+                [{ cellKind: "plot", passageId: "n2" }],
+                [],
+                [["c3", 9, 18]],
+            ]);
+        },
+    );
 
     Vitest.it("marks the node selected", async () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
-                eventIdSelected: "n1",
+            eventIdSelected: "n1",
         });
 
         const nodesMarked = [
@@ -486,7 +544,9 @@ Vitest.describe("a plot cell", () => {
             const nodesShownMarked = [
                 ...document.querySelectorAll(".author-file-editor-plot-event"),
             ].map((event) =>
-                event.classList.contains("author-file-editor-plot-event-selected"),
+                event.classList.contains(
+                    "author-file-editor-plot-event-selected",
+                ),
             );
             Vitest.expect(nodesShownMarked).toEqual(nodesMarked);
         },
@@ -496,7 +556,7 @@ Vitest.describe("a plot cell", () => {
         await mountPlots({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
-                eventIdSelected: null,
+            eventIdSelected: null,
         });
         const secondRemoveButton = document.querySelectorAll(
             "[aria-label='Take this event out of the trajectory']",
@@ -516,234 +576,271 @@ Vitest.describe("a plot cell", () => {
         ]);
     });
 
-    Vitest.it("asks for an untold event to be added, and selected, when no words are selected", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for an untold event to be added, and selected, when no words are selected",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR].join("\n"),
+                isShownInTheManuscript: true,
                 eventIdSelected: null,
-        });
-        vi.spyOn(crypto, "randomUUID").mockReturnValueOnce(
-            "3f1c0e2a-0000-4000-8000-000000000001",
-        );
-        const addButton = document.querySelector(
-            ".author-file-editor-story-annotation-assign",
-        )!;
+            });
+            vi.spyOn(crypto, "randomUUID").mockReturnValueOnce(
+                "3f1c0e2a-0000-4000-8000-000000000001",
+            );
+            const addButton = document.querySelector(
+                ".author-file-editor-story-annotation-assign",
+            )!;
 
-        await click(addButton);
+            await click(addButton);
 
-        Vitest.expect([selected, posted]).toEqual([
-            [
-                {
-                    cellKind: "plot",
-                    passageId: "3f1c0e2a-0000-4000-8000-000000000001",
-                },
-            ],
-            [
-                {
-                    type: "invoke",
-                    commandName: "addEventToPlot",
-                    commandArguments: {
-                        annotationCellId: "p1",
-                        nodeId: "3f1c0e2a-0000-4000-8000-000000000001",
+            Vitest.expect([selected, posted]).toEqual([
+                [
+                    {
+                        cellKind: "plot",
+                        passageId: "3f1c0e2a-0000-4000-8000-000000000001",
                     },
-                },
-            ],
-        ]);
-    });
+                ],
+                [
+                    {
+                        type: "invoke",
+                        commandName: "addEventToPlot",
+                        commandArguments: {
+                            annotationCellId: "p1",
+                            nodeId: "3f1c0e2a-0000-4000-8000-000000000001",
+                        },
+                    },
+                ],
+            ]);
+        },
+    );
 
-    Vitest.it("asks for the selected words to be added to the selected plot", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for the selected words to be added to the selected plot",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR].join("\n"),
+                isShownInTheManuscript: true,
                 eventIdSelected: null,
-            storyTextSelected: {
-                cellId: "m1",
-                startCharacterOffsetInCell: 4,
-                endCharacterOffsetInCell: 8,
-            },
-        });
-        const assignButton = document.querySelector(
-            ".author-file-editor-story-annotation-assign",
-        )!;
-
-        await click(assignButton);
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "assignStoryTextToPlot",
-                commandArguments: {
-                    annotationCellId: "p1",
+                storyTextSelected: {
                     cellId: "m1",
                     startCharacterOffsetInCell: 4,
                     endCharacterOffsetInCell: 8,
                 },
-            },
-        ]);
-    });
+            });
+            const assignButton = document.querySelector(
+                ".author-file-editor-story-annotation-assign",
+            )!;
 
-    Vitest.it("asks for the node dragged from to be connected to the node let go on", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: true,
-            eventIdSelected: null,
-        });
-        const nodes = document.querySelectorAll(
-            ".author-file-editor-plot-trajectory-node",
-        );
+            await click(assignButton);
 
-        await press(nodes[1]);
-        await letGo(nodes[0]);
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "addEdgeToPlot",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    fromNodeId: "n2",
-                    toNodeId: "n1",
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "assignStoryTextToPlot",
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        cellId: "m1",
+                        startCharacterOffsetInCell: 4,
+                        endCharacterOffsetInCell: 8,
+                    },
                 },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
 
-    Vitest.it("asks for the node dragged to take the place of the node dropped on", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: true,
-            eventIdSelected: null,
-        });
-        const grips = document.querySelectorAll(
-            ".author-file-editor-plot-event [aria-label='Drag to move']",
-        );
-        const rows = document.querySelectorAll(
-            ".author-file-editor-reorderable-list-item",
-        );
-
-        await startDragging(grips[1]);
-        await dragOver(rows[0]);
-        await dropOn(rows[0]);
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "moveNodeInPlot",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    nodeId: "n2",
-                    inPlaceOfNodeId: "n1",
-                },
-            },
-        ]);
-    });
-
-    Vitest.it("redraws the lines for where the node lands while dragging", async () => {
-        vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(100);
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
-            isShownInTheManuscript: true,
-            eventIdSelected: null,
-        });
-        const grips = document.querySelectorAll(
-            ".author-file-editor-plot-event [aria-label='Drag to move']",
-        );
-        const rows = document.querySelectorAll(
-            ".author-file-editor-reorderable-list-item",
-        );
-
-        await startDragging(grips[0]);
-        await dragOver(rows[1]);
-
-        const arrowheadDrawn = document
-            .querySelector(".author-file-editor-plot-trajectory-edge-arrowhead")
-            ?.getAttribute("d");
-        Vitest.expect(arrowheadDrawn).toBe("M 3.5 102.5 L 10.5 102.5 L 7 97.5 Z");
-    });
-
-    Vitest.it("asks for the nodes whose line is clicked to be disconnected", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for the node dragged from to be connected to the node let go on",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: true,
                 eventIdSelected: null,
-        });
-        const edge = document.querySelector(
-            ".author-file-editor-plot-trajectory-edge",
-        )!;
+            });
+            const nodes = document.querySelectorAll(
+                ".author-file-editor-plot-trajectory-node",
+            );
 
-        await click(edge);
+            await press(nodes[1]);
+            await letGo(nodes[0]);
 
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "removeEdgeFromPlot",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    edgeId: "e1",
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "addEdgeToPlot",
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        fromNodeId: "n2",
+                        toNodeId: "n1",
+                    },
                 },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "asks for the node dragged to take the place of the node dropped on",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: true,
+                eventIdSelected: null,
+            });
+            const grips = document.querySelectorAll(
+                ".author-file-editor-plot-event [aria-label='Drag to move']",
+            );
+            const rows = document.querySelectorAll(
+                ".author-file-editor-reorderable-list-item",
+            );
+
+            await startDragging(grips[1]);
+            await dragOver(rows[0]);
+            await dropOn(rows[0]);
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "moveNodeInPlot",
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        nodeId: "n2",
+                        inPlaceOfNodeId: "n1",
+                    },
+                },
+            ]);
+        },
+    );
+
+    Vitest.it(
+        "redraws the lines for where the node lands while dragging",
+        async () => {
+            vi.spyOn(
+                HTMLElement.prototype,
+                "offsetHeight",
+                "get",
+            ).mockReturnValue(100);
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
+                isShownInTheManuscript: true,
+                eventIdSelected: null,
+            });
+            const grips = document.querySelectorAll(
+                ".author-file-editor-plot-event [aria-label='Drag to move']",
+            );
+            const rows = document.querySelectorAll(
+                ".author-file-editor-reorderable-list-item",
+            );
+
+            await startDragging(grips[0]);
+            await dragOver(rows[1]);
+
+            const arrowheadDrawn = document
+                .querySelector(
+                    ".author-file-editor-plot-trajectory-edge-arrowhead",
+                )
+                ?.getAttribute("d");
+            Vitest.expect(arrowheadDrawn).toBe(
+                "M 3.5 102.5 L 10.5 102.5 L 7 97.5 Z",
+            );
+        },
+    );
+
+    Vitest.it(
+        "asks for the nodes whose line is clicked to be disconnected",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_LEADING_TO_THE_BELL].join("\n"),
+                isShownInTheManuscript: true,
+                eventIdSelected: null,
+            });
+            const edge = document.querySelector(
+                ".author-file-editor-plot-trajectory-edge",
+            )!;
+
+            await click(edge);
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "removeEdgeFromPlot",
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        edgeId: "e1",
+                    },
+                },
+            ]);
+        },
+    );
 
     Vitest.it.each([
         ["highlighted, while they are not", false, "p1"],
         ["no longer highlighted, while they are", true, null],
-    ])("asks for its words in the manuscript to be %s", async (_, isShownInTheManuscript, annotationCellId) => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript,
-        });
-        const shownInTheManuscript = document.querySelector(
-            "[aria-label='Cell actions'] [aria-pressed]",
-        )!;
+    ])(
+        "asks for its words in the manuscript to be %s",
+        async (_, isShownInTheManuscript, annotationCellId) => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript,
+            });
+            const shownInTheManuscript = document.querySelector(
+                "[aria-label='Cell actions'] [aria-pressed]",
+            )!;
 
-        await click(shownInTheManuscript);
+            await click(shownInTheManuscript);
 
-        Vitest.expect([selected, posted]).toEqual([
-            [{ cellKind: "plot", annotationCellId }],
-            [],
-        ]);
-    });
+            Vitest.expect([selected, posted]).toEqual([
+                [{ cellKind: "plot", annotationCellId }],
+                [],
+            ]);
+        },
+    );
 
-    Vitest.it("draws the button that highlights its words in the cell's menu", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: false,
-        });
+    Vitest.it(
+        "draws the button that highlights its words in the cell's menu",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: false,
+            });
 
-        const inTheMenu = document.querySelectorAll(
-            "[aria-label='Cell actions'] [aria-label='Highlight its words in the manuscript']",
-        ).length;
-        Vitest.expect(inTheMenu).toBe(1);
-    });
+            const inTheMenu = document.querySelectorAll(
+                "[aria-label='Cell actions'] [aria-label='Highlight its words in the manuscript']",
+            ).length;
+            Vitest.expect(inTheMenu).toBe(1);
+        },
+    );
 
-    Vitest.it("asks for its words to be highlighted before an event of it is selected, while they are not", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: false,
-        });
-        const wordsOfTheSecondNode = document.querySelectorAll(
-            ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
-        )[1];
+    Vitest.it(
+        "asks for its words to be highlighted before an event of it is selected, while they are not",
+        async () => {
+            await mountPlots({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: false,
+            });
+            const wordsOfTheSecondNode = document.querySelectorAll(
+                ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
+            )[1];
 
-        const zoomOnCellText = vi
-            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
-            .mockImplementation(() => undefined);
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
+                .mockImplementation(() => undefined);
 
-        await click(wordsOfTheSecondNode);
-        const zoomed = [...zoomOnCellText.mock.calls];
-        zoomOnCellText.mockRestore();
+            await click(wordsOfTheSecondNode);
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
 
-        Vitest.expect([selected, posted, zoomed]).toEqual([
-            [
-                { cellKind: "plot", annotationCellId: "p1" },
-                { cellKind: "plot", passageId: "n2" },
-            ],
-            [],
-            [["c3", 9, 18]],
-        ]);
-    });
-
+            Vitest.expect([selected, posted, zoomed]).toEqual([
+                [
+                    { cellKind: "plot", annotationCellId: "p1" },
+                    { cellKind: "plot", passageId: "n2" },
+                ],
+                [],
+                [["c3", 9, 18]],
+            ]);
+        },
+    );
 
     Vitest.describe("the plot's main characters", () => {
         const FOLLOWING_VARN = [
@@ -758,32 +855,38 @@ Vitest.describe("a plot cell", () => {
             "",
         ].join("\n");
 
-        Vitest.it("lists the characters the plot follows by their names", async () => {
-            await mountPlots({ story: FOLLOWING_VARN });
+        Vitest.it(
+            "lists the characters the plot follows by their names",
+            async () => {
+                await mountPlots({ story: FOLLOWING_VARN });
 
-            const followed = [
-                ...document.querySelectorAll(
-                    ".author-file-editor-plot-characters .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
-                ),
-            ].map((character) => character.textContent);
-            Vitest.expect(followed).toEqual(["Varn"]);
-        });
+                const followed = [
+                    ...document.querySelectorAll(
+                        ".author-file-editor-plot-characters .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
+                    ),
+                ].map((character) => character.textContent);
+                Vitest.expect(followed).toEqual(["Varn"]);
+            },
+        );
 
-        Vitest.it("offers only the characters the plot does not follow yet", async () => {
-            await mountPlots({ story: FOLLOWING_VARN });
-            const chooseButton = document.querySelector(
-                ".author-file-editor-plot-characters .author-file-editor-cell-reference-chosen",
-            )!;
+        Vitest.it(
+            "offers only the characters the plot does not follow yet",
+            async () => {
+                await mountPlots({ story: FOLLOWING_VARN });
+                const chooseButton = document.querySelector(
+                    ".author-file-editor-plot-characters .author-file-editor-cell-reference-chosen",
+                )!;
 
-            await click(chooseButton);
+                await click(chooseButton);
 
-            const offered = [
-                ...document.querySelectorAll(
-                    ".author-file-editor-plot-characters .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
-                ),
-            ].map((character) => character.textContent);
-            Vitest.expect(offered).toEqual(["Lia"]);
-        });
+                const offered = [
+                    ...document.querySelectorAll(
+                        ".author-file-editor-plot-characters .author-file-editor-cell-references-to-choose .author-file-editor-story-annotation-passage-shown",
+                    ),
+                ].map((character) => character.textContent);
+                Vitest.expect(offered).toEqual(["Lia"]);
+            },
+        );
 
         Vitest.it("asks for the character chosen to be followed", async () => {
             await mountPlots({ story: FOLLOWING_VARN });
@@ -803,7 +906,10 @@ Vitest.describe("a plot cell", () => {
                 {
                     type: "invoke",
                     commandName: "addCharacterToPlot",
-                    commandArguments: { annotationCellId: "p1", characterCellId: "d1" },
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        characterCellId: "d1",
+                    },
                 },
             ]);
         });
@@ -821,43 +927,54 @@ Vitest.describe("a plot cell", () => {
                 {
                     type: "invoke",
                     commandName: "removeCharacterFromPlot",
-                    commandArguments: { annotationCellId: "p1", characterCellId: "v1" },
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        characterCellId: "v1",
+                    },
                 },
             ]);
         });
     });
 
-    Vitest.it("asks for the plot's overview, and only that, to be changed as the author types it", async () => {
-        await mountPlots({
-            story: [THE_STORY, THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for the plot's overview, and only that, to be changed as the author types it",
+        async () => {
+            await mountPlots({
+                story: [
+                    THE_STORY,
+                    THE_DOOR_OPENED_BEFORE_THE_STORY_TELLS_IT,
+                ].join("\n"),
+                isShownInTheManuscript: true,
                 eventIdSelected: null,
-        });
-        const descriptionRendered =
-            document.querySelector(".markdown-rendered")!;
+            });
+            const descriptionRendered =
+                document.querySelector(".markdown-rendered")!;
 
-        await React.act(async () => {
-            descriptionRendered.dispatchEvent(
-                new MouseEvent("dblclick", { bubbles: true }),
-            );
-        });
-        const openEditors = monaco.editor.getEditors();
-        const overviewEditor = openEditors[0];
-        const endOfTheOverview = overviewEditor.getModel()!.getPositionAt(19);
-        await React.act(async () => {
-            overviewEditor.setPosition(endOfTheOverview);
-            overviewEditor.trigger("keyboard", "type", { text: "!" });
-        });
+            await React.act(async () => {
+                descriptionRendered.dispatchEvent(
+                    new MouseEvent("dblclick", { bubbles: true }),
+                );
+            });
+            const openEditors = monaco.editor.getEditors();
+            const overviewEditor = openEditors[0];
+            const endOfTheOverview = overviewEditor
+                .getModel()!
+                .getPositionAt(19);
+            await React.act(async () => {
+                overviewEditor.setPosition(endOfTheOverview);
+                overviewEditor.trigger("keyboard", "type", { text: "!" });
+            });
 
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "redescribePlot",
-                commandArguments: {
-                    annotationCellId: "p1",
-                    overview: "She finds the door.!",
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "redescribePlot",
+                    commandArguments: {
+                        annotationCellId: "p1",
+                        overview: "She finds the door.!",
+                    },
                 },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
 });

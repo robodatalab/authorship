@@ -4,7 +4,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as AuthorFileEditorFindBar from "../../../extension/webview/author_editor/AuthorFileEditorFindBar";
-import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -12,8 +12,11 @@ Vitest.describe("finding in the document", () => {
     Vitest.it(
         "zooms on the text of the match the author stands on, then on the next one",
         async () => {
-            const zoomOnCellText = vi
-                .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
                 .mockImplementation(() => undefined);
             function Finds() {
                 AuthorFileEditorFindBar.useAuthorFileEditorFind(
@@ -55,8 +58,8 @@ Vitest.describe("finding in the document", () => {
                     new KeyboardEvent("keydown", { key: "F3" }),
                 );
             });
-            const zoomed = [...zoomOnCellText.mock.calls];
-            zoomOnCellText.mockRestore();
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
             await React.act(async () => {
                 root.unmount();
             });

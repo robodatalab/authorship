@@ -3,7 +3,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
-import * as SingleActiveMarkdownEditorController from "../../../extension/webview/markdown/SingleActiveMarkdownEditorController";
+import * as SingleActiveMarkdownEditorController from "../../../extension/webview/controllers/SingleActiveMarkdownEditorController";
 
 Vitest.describe("SingleActiveMarkdownEditorController", () => {
     let root: ReactDomClient.Root;

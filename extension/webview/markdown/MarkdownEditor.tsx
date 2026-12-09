@@ -3,7 +3,7 @@ import "./MarkdownEditor.css";
 import * as MarkdownViewer from "./MarkdownViewer";
 import * as MonacoMarkdownEditor from "./MonacoMarkdownEditor";
 import * as MultiEditorRenderTextLocator from "./MultiEditorRenderTextLocator";
-import * as SingleActiveMarkdownEditorController from "./SingleActiveMarkdownEditorController";
+import * as SingleActiveMarkdownEditorController from "../controllers/SingleActiveMarkdownEditorController";
 
 export interface MarkdownEditorTextEdge {
     x: number;

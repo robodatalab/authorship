@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as CellZoomController from "../../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../../extension/webview/controllers/component_zoom_controller";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
@@ -110,8 +110,11 @@ Vitest.describe("the metadata and the manuscript panes", () => {
             ].find((tab) => tab.textContent === "Graph")!;
             await CanvasTestHarness.click(graphTab);
 
-            const zoomOnCellText = vi
-                .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
                 .mockImplementation(() => undefined);
 
             await CanvasTestHarness.click(
@@ -119,8 +122,8 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                     ".author-file-editor-story-graph-event",
                 )!,
             );
-            const zoomed = [...zoomOnCellText.mock.calls];
-            zoomOnCellText.mockRestore();
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
 
             Vitest.expect([
                 CanvasTestHarness.selectionShown(),
@@ -329,7 +332,10 @@ Vitest.describe("the metadata and the manuscript panes", () => {
         "zooms on the first cell of the kind the story generation asks the author to review",
         async () => {
             const zoomOnCell = vi
-                .spyOn(CellZoomController.CellZoomController, "zoomOnCell")
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnCell",
+                )
                 .mockImplementation(() => undefined);
             await CanvasTestHarness.mountCanvas({
                 cells: [

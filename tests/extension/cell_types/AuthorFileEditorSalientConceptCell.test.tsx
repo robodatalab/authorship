@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import * as AuthorFileEditorSalientConceptCell from "../../../extension/webview/cell_types/AuthorFileEditorSalientConceptCell";
 import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
@@ -50,7 +50,9 @@ Vitest.describe("a salient concept cell", () => {
         storyTextSelected?: StoryWordsIterator.StoryTextSpan | null;
     }
 
-    async function mountSalientConcepts(options: WhatTheCellIsGiven): Promise<void> {
+    async function mountSalientConcepts(
+        options: WhatTheCellIsGiven,
+    ): Promise<void> {
         posted = [];
         selected = [];
         document.body.innerHTML = "";
@@ -71,8 +73,10 @@ Vitest.describe("a salient concept cell", () => {
                             },
                         },
                         storyTextSelected: options.storyTextSelected ?? null,
-                        selectTheStoryAnnotation: (cellKind, annotationCellId) =>
-                            selected.push({ cellKind, annotationCellId }),
+                        selectTheStoryAnnotation: (
+                            cellKind,
+                            annotationCellId,
+                        ) => selected.push({ cellKind, annotationCellId }),
                         selectThePassage: (cellKind, passageId) =>
                             selected.push({ cellKind, passageId }),
                         selectTheStoryText: (storyTextSelected) =>
@@ -80,7 +84,11 @@ Vitest.describe("a salient concept cell", () => {
                     }}
                 >
                     <AuthorFileEditorSalientConceptCell.AuthorFileEditorSalientConceptCell
-                        cell={story.cellWithId("k1") as SalientConceptCell.SalientConceptCell}
+                        cell={
+                            story.cellWithId(
+                                "k1",
+                            ) as SalientConceptCell.SalientConceptCell
+                        }
                         story={story}
                         sendMessagesToVscode={(message) => posted.push(message)}
                     />
@@ -95,62 +103,68 @@ Vitest.describe("a salient concept cell", () => {
         });
     }
 
-    Vitest.it("shows the concept's title, description and references", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "shows the concept's title, description and references",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
+                isShownInTheManuscript: true,
                 referenceIdSelected: null,
-        });
+            });
 
-        const titleShown = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!.value;
-        const descriptionShown = document.querySelector(
-            ".markdown-rendered p",
-        )?.textContent;
-        const referenceShown = document.querySelector(
-            ".author-file-editor-story-annotation-passage-shown",
-        )?.textContent;
-        Vitest.expect(titleShown).toBe("The door");
-        Vitest.expect(descriptionShown).toBe("She finds the door.");
-        Vitest.expect(referenceShown).toBe("the door.");
-    });
+            const titleShown =
+                document.querySelector<HTMLInputElement>(
+                    ".form-control",
+                )!.value;
+            const descriptionShown = document.querySelector(
+                ".markdown-rendered p",
+            )?.textContent;
+            const referenceShown = document.querySelector(
+                ".author-file-editor-story-annotation-passage-shown",
+            )?.textContent;
+            Vitest.expect(titleShown).toBe("The door");
+            Vitest.expect(descriptionShown).toBe("She finds the door.");
+            Vitest.expect(referenceShown).toBe("the door.");
+        },
+    );
 
-    Vitest.it("asks for the concept's title to be replaced as the author types it", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for the concept's title to be replaced as the author types it",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR].join("\n"),
+                isShownInTheManuscript: true,
                 referenceIdSelected: null,
-        });
-        const titleBox = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!;
-        const setTheValue = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!.set!;
+            });
+            const titleBox =
+                document.querySelector<HTMLInputElement>(".form-control")!;
+            const setTheValue = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                "value",
+            )!.set!;
 
-        await React.act(async () => {
-            setTheValue.call(titleBox, "The doors");
-            titleBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
+            await React.act(async () => {
+                setTheValue.call(titleBox, "The doors");
+                titleBox.dispatchEvent(new Event("input", { bubbles: true }));
+            });
 
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "replaceCell",
-                commandArguments: {
-                    cell: '<!-- cell: salient-concept id="k1" title="The doors" -->\n\nShe finds the door.\n',
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "replaceCell",
+                    commandArguments: {
+                        cell: '<!-- cell: salient-concept id="k1" title="The doors" -->\n\nShe finds the door.\n',
+                    },
                 },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
 
     Vitest.it("lists the references newest first", async () => {
         await mountSalientConcepts({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
-                referenceIdSelected: null,
+            referenceIdSelected: null,
         });
 
         const referencesShown = [
@@ -170,42 +184,48 @@ Vitest.describe("a salient concept cell", () => {
                 '<!-- cell: salient-concept id="k1" title="The door" words="r1:c2:8-17, r2:c2:8-17" -->\n',
             ].join("\n"),
             isShownInTheManuscript: true,
-                referenceIdSelected: null,
+            referenceIdSelected: null,
         });
 
         Vitest.expect(reactSaid).not.toHaveBeenCalled();
     });
 
-    Vitest.it("selects the second reference listed, and zooms on its words in the manuscript", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "selects the second reference listed, and zooms on its words in the manuscript",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: true,
                 referenceIdSelected: null,
-        });
-        const secondReference = document.querySelectorAll(
-            ".author-file-editor-story-annotation-passage-shown",
-        )[1];
+            });
+            const secondReference = document.querySelectorAll(
+                ".author-file-editor-story-annotation-passage-shown",
+            )[1];
 
-        const zoomOnCellText = vi
-            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
-            .mockImplementation(() => undefined);
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
+                .mockImplementation(() => undefined);
 
-        await click(secondReference);
-        const zoomed = [...zoomOnCellText.mock.calls];
-        zoomOnCellText.mockRestore();
+            await click(secondReference);
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
 
-        Vitest.expect([selected, posted, zoomed]).toEqual([
-            [{ cellKind: "salient-concept", passageId: "r1" }],
-            [],
-            [["c2", 8, 17]],
-        ]);
-    });
+            Vitest.expect([selected, posted, zoomed]).toEqual([
+                [{ cellKind: "salient-concept", passageId: "r1" }],
+                [],
+                [["c2", 8, 17]],
+            ]);
+        },
+    );
 
     Vitest.it("marks the reference selected", async () => {
         await mountSalientConcepts({
             story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
             isShownInTheManuscript: true,
-                referenceIdSelected: "r1",
+            referenceIdSelected: "r1",
         });
 
         const referencesMarked = [
@@ -248,35 +268,38 @@ Vitest.describe("a salient concept cell", () => {
         },
     );
 
-    Vitest.it("asks for a reference to be taken out of the concept", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for a reference to be taken out of the concept",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_ITS_PASSAGE].join("\n"),
+                isShownInTheManuscript: true,
                 referenceIdSelected: null,
-        });
-        const removeButton = document.querySelector(
-            ".author-file-editor-story-annotation-passage-removed",
-        )!;
+            });
+            const removeButton = document.querySelector(
+                ".author-file-editor-story-annotation-passage-removed",
+            )!;
 
-        await click(removeButton);
+            await click(removeButton);
 
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "removeReferenceFromSalientConcept",
-                commandArguments: {
-                    annotationCellId: "k1",
-                    referenceId: "r1",
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "removeReferenceFromSalientConcept",
+                    commandArguments: {
+                        annotationCellId: "k1",
+                        referenceId: "r1",
+                    },
                 },
-            },
-        ]);
-    });
+            ]);
+        },
+    );
 
     Vitest.it("cannot assign anything until words are selected", async () => {
         await mountSalientConcepts({
             story: [THE_STORY, THE_DOOR].join("\n"),
             isShownInTheManuscript: true,
-                referenceIdSelected: null,
+            referenceIdSelected: null,
         });
 
         const assignButton = document.querySelector<HTMLButtonElement>(
@@ -285,96 +308,110 @@ Vitest.describe("a salient concept cell", () => {
         Vitest.expect(assignButton.disabled).toBe(true);
     });
 
-    Vitest.it("asks for the selected words to be assigned to the selected concept", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR].join("\n"),
-            isShownInTheManuscript: true,
+    Vitest.it(
+        "asks for the selected words to be assigned to the selected concept",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR].join("\n"),
+                isShownInTheManuscript: true,
                 referenceIdSelected: null,
-            storyTextSelected: {
-                cellId: "m1",
-                startCharacterOffsetInCell: 4,
-                endCharacterOffsetInCell: 8,
-            },
-        });
-        const assignButton = document.querySelector(
-            ".author-file-editor-story-annotation-assign",
-        )!;
-
-        await click(assignButton);
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "assignStoryTextToSalientConcept",
-                commandArguments: {
-                    annotationCellId: "k1",
+                storyTextSelected: {
                     cellId: "m1",
                     startCharacterOffsetInCell: 4,
                     endCharacterOffsetInCell: 8,
                 },
-            },
-        ]);
-    });
+            });
+            const assignButton = document.querySelector(
+                ".author-file-editor-story-annotation-assign",
+            )!;
+
+            await click(assignButton);
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "assignStoryTextToSalientConcept",
+                    commandArguments: {
+                        annotationCellId: "k1",
+                        cellId: "m1",
+                        startCharacterOffsetInCell: 4,
+                        endCharacterOffsetInCell: 8,
+                    },
+                },
+            ]);
+        },
+    );
 
     Vitest.it.each([
         ["highlighted, while they are not", false, "k1"],
         ["no longer highlighted, while they are", true, null],
-    ])("asks for its words in the manuscript to be %s", async (_, isShownInTheManuscript, annotationCellId) => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript,
-        });
-        const shownInTheManuscript = document.querySelector(
-            "[aria-label='Cell actions'] [aria-pressed]",
-        )!;
+    ])(
+        "asks for its words in the manuscript to be %s",
+        async (_, isShownInTheManuscript, annotationCellId) => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript,
+            });
+            const shownInTheManuscript = document.querySelector(
+                "[aria-label='Cell actions'] [aria-pressed]",
+            )!;
 
-        await click(shownInTheManuscript);
+            await click(shownInTheManuscript);
 
-        Vitest.expect([selected, posted]).toEqual([
-            [{ cellKind: "salient-concept", annotationCellId }],
-            [],
-        ]);
-    });
+            Vitest.expect([selected, posted]).toEqual([
+                [{ cellKind: "salient-concept", annotationCellId }],
+                [],
+            ]);
+        },
+    );
 
-    Vitest.it("draws the button that highlights its words in the cell's menu", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: false,
-        });
+    Vitest.it(
+        "draws the button that highlights its words in the cell's menu",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: false,
+            });
 
-        const inTheMenu = document.querySelectorAll(
-            "[aria-label='Cell actions'] [aria-label='Highlight its words in the manuscript']",
-        ).length;
-        Vitest.expect(inTheMenu).toBe(1);
-    });
+            const inTheMenu = document.querySelectorAll(
+                "[aria-label='Cell actions'] [aria-label='Highlight its words in the manuscript']",
+            ).length;
+            Vitest.expect(inTheMenu).toBe(1);
+        },
+    );
 
-    Vitest.it("asks for its words to be highlighted before a reference of it is selected, while they are not", async () => {
-        await mountSalientConcepts({
-            story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
-            isShownInTheManuscript: false,
-        });
-        const secondReference = document.querySelectorAll(
-            ".author-file-editor-story-annotation-passage-shown",
-        )[1];
+    Vitest.it(
+        "asks for its words to be highlighted before a reference of it is selected, while they are not",
+        async () => {
+            await mountSalientConcepts({
+                story: [THE_STORY, THE_DOOR_ON_BOTH_PASSAGES].join("\n"),
+                isShownInTheManuscript: false,
+            });
+            const secondReference = document.querySelectorAll(
+                ".author-file-editor-story-annotation-passage-shown",
+            )[1];
 
-        const zoomOnCellText = vi
-            .spyOn(CellZoomController.CellZoomController, "zoomOnCellText")
-            .mockImplementation(() => undefined);
+            const zoomOnText = vi
+                .spyOn(
+                    ComponentZoomController.ComponentZoomController,
+                    "zoomOnText",
+                )
+                .mockImplementation(() => undefined);
 
-        await click(secondReference);
-        const zoomed = [...zoomOnCellText.mock.calls];
-        zoomOnCellText.mockRestore();
+            await click(secondReference);
+            const zoomed = [...zoomOnText.mock.calls];
+            zoomOnText.mockRestore();
 
-        Vitest.expect([selected, posted, zoomed]).toEqual([
-            [
-                { cellKind: "salient-concept", annotationCellId: "k1" },
-                { cellKind: "salient-concept", passageId: "r1" },
-            ],
-            [],
-            [["c2", 8, 17]],
-        ]);
-    });
-
+            Vitest.expect([selected, posted, zoomed]).toEqual([
+                [
+                    { cellKind: "salient-concept", annotationCellId: "k1" },
+                    { cellKind: "salient-concept", passageId: "r1" },
+                ],
+                [],
+                [["c2", 8, 17]],
+            ]);
+        },
+    );
 });
 
 Vitest.describe("AuthorFileEditorSalientConceptCell", () => {

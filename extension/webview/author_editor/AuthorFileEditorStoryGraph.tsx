@@ -7,7 +7,7 @@ import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
-import * as CellZoomController from "../controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../controllers/component_zoom_controller";
 import * as AuthorFileEditorSelectionFence from "./AuthorFileEditorSelectionFence";
 import * as StoryGraphLayout from "./StoryGraphLayout";
 import "./AuthorFileEditorStoryGraph.css";
@@ -17,7 +17,9 @@ const UNTITLED_EVENT = "Untitled event";
 
 interface AuthorFileEditorStoryGraphView {
     name: string;
-    railsOf: (story: Storydoc.Document) => (readonly [string, string, number])[];
+    railsOf: (
+        story: Storydoc.Document,
+    ) => (readonly [string, string, number])[];
     railIdsOf: (event: StoryGraphLayout.StoryGraphEvent) => readonly string[];
 }
 
@@ -25,7 +27,10 @@ const PLOTS_VIEW: AuthorFileEditorStoryGraphView = {
     name: "Plots",
     railsOf: (story) => {
         const plots = new PlotsIterator.PlotsIterator(story);
-        return Array.from(plots, (plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const);
+        return Array.from(
+            plots,
+            (plot) => [plot.uniqueId, plot.title || UNTITLED, 0] as const,
+        );
     },
     railIdsOf: (event) => event.plotIds,
 };
@@ -35,16 +40,28 @@ const CHARACTERS_VIEW: AuthorFileEditorStoryGraphView = {
     railsOf: (story) =>
         story.cells
             .filter((cell) => cell instanceof CharacterCell.CharacterCell)
-            .map((character) => [character.uniqueId, character.title || UNTITLED, 0] as const),
+            .map(
+                (character) =>
+                    [
+                        character.uniqueId,
+                        character.title || UNTITLED,
+                        0,
+                    ] as const,
+            ),
     railIdsOf: (event) => event.characterIds,
 };
 
-function railsOfTheNestedPlaces(story: Storydoc.Document): (readonly [string, string, number])[] {
-    const topLevelPlaces = new TopLevelPlacesIterator.TopLevelPlacesIterator(story);
+function railsOfTheNestedPlaces(
+    story: Storydoc.Document,
+): (readonly [string, string, number])[] {
+    const topLevelPlaces = new TopLevelPlacesIterator.TopLevelPlacesIterator(
+        story,
+    );
     const rails: (readonly [string, string, number])[] = [];
     for (const place of topLevelPlaces) {
         rails.push([place.uniqueId, place.title || UNTITLED, 0]);
-        const placesWithin = new DepthFirstPlacesIterator.DepthFirstPlacesIterator(story, place);
+        const placesWithin =
+            new DepthFirstPlacesIterator.DepthFirstPlacesIterator(story, place);
         for (const nested of placesWithin) {
             const depth = nested.ancestors(story).length;
             rails.push([nested.uniqueId, nested.title || UNTITLED, depth]);
@@ -65,9 +82,14 @@ interface AuthorFileEditorStoryGraphProps {
     story: Storydoc.Document;
 }
 
-export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraphProps) {
-    const { storyAnnotationsSelected, selectTheStoryAnnotation, selectThePassage } =
-        AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
+export function AuthorFileEditorStoryGraph({
+    story,
+}: AuthorFileEditorStoryGraphProps) {
+    const {
+        storyAnnotationsSelected,
+        selectTheStoryAnnotation,
+        selectThePassage,
+    } = AuthorFileEditorSelectionFence.useAuthorFileEditorSelection();
     const plotEventSelected =
         storyAnnotationsSelected[PlotCell.PLOT] ??
         AuthorFileEditorSelectionFence.NO_STORY_ANNOTATION_SELECTED;
@@ -76,7 +98,11 @@ export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraph
     const arrowheadOfTheSelectedEventId = React.useId();
     const layout = React.useMemo(() => {
         const rails = viewShown.railsOf(story);
-        const laidOut = new StoryGraphLayout.StoryGraphLayout(story, rails, viewShown.railIdsOf);
+        const laidOut = new StoryGraphLayout.StoryGraphLayout(
+            story,
+            rails,
+            viewShown.railIdsOf,
+        );
         return laidOut;
     }, [story, viewShown]);
     const eventSelected = layout.events.find((event) =>
@@ -89,14 +115,17 @@ export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraph
     const eventIdSelected = eventSelected?.eventId ?? null;
     const arrowsOfTheSelectedEvent = layout.arrows.filter(
         (arrow) =>
-            arrow.fromEventId === eventIdSelected || arrow.toEventId === eventIdSelected,
+            arrow.fromEventId === eventIdSelected ||
+            arrow.toEventId === eventIdSelected,
     );
     const arrowsOfOtherEvents = layout.arrows.filter(
         (arrow) => !arrowsOfTheSelectedEvent.includes(arrow),
     );
 
     function chooseTheEvent(box: StoryGraphLayout.StoryGraphBox): void {
-        const event = layout.events.find((laidOut) => laidOut.eventId === box.eventId)!;
+        const event = layout.events.find(
+            (laidOut) => laidOut.eventId === box.eventId,
+        )!;
         const [firstPlotNode] = event.plotNodes;
         const plotNodeOfTheRail = event.plotNodes.find(
             (plotNode) => plotNode.plotId === box.railId,
@@ -113,7 +142,7 @@ export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraph
         if (firstSpan === null) {
             return;
         }
-        CellZoomController.CellZoomController.zoomOnCellText(
+        ComponentZoomController.ComponentZoomController.zoomOnText(
             firstSpan.cellId,
             firstSpan.startCharacterOffsetInCell,
             firstSpan.endCharacterOffsetInCell,
@@ -121,7 +150,9 @@ export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraph
     }
 
     function showTheViewNamed(viewName: string | null): void {
-        const view = STORY_GRAPH_VIEWS.find((storyGraphView) => storyGraphView.name === viewName)!;
+        const view = STORY_GRAPH_VIEWS.find(
+            (storyGraphView) => storyGraphView.name === viewName,
+        )!;
         showTheView(view);
     }
 
@@ -248,7 +279,11 @@ export function AuthorFileEditorStoryGraph({ story }: AuthorFileEditorStoryGraph
                 unmountOnExit={true}
             >
                 {STORY_GRAPH_VIEWS.map((view) => (
-                    <ReactBootstrap.Tab key={view.name} eventKey={view.name} title={view.name}>
+                    <ReactBootstrap.Tab
+                        key={view.name}
+                        eventKey={view.name}
+                        title={view.name}
+                    >
                         {chart}
                     </ReactBootstrap.Tab>
                 ))}

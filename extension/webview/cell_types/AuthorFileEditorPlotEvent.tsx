@@ -2,7 +2,7 @@ import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorCell from "../author_editor/AuthorFileEditorCell";
 import * as AuthorFileEditorCellFields from "../author_editor/AuthorFileEditorCellFields";
 import type * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as CellZoomController from "../controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../controllers/component_zoom_controller";
 import * as MarkdownEditor from "../markdown/MarkdownEditor";
 import * as AuthorFileEditorCellReferences from "./AuthorFileEditorCellReferences";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
@@ -18,20 +18,22 @@ const TOLD_BY_NO_WORDS = "Not told in the story yet";
 const TAKE_THE_NODE_OUT = "Take this event out of the trajectory";
 const ASSIGN_THE_WORDS_SELECTED = "Assign the selected words to this event";
 const DELETE_THE_STORY_TEXT = "Delete the story text of this event";
-const EVENT_PLACE_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording = {
-    heading: "Place",
-    referenceOne: "Choose the place the event happens in",
-    stopReferencing: "Take the event out of this place",
-    noneReferenced: "No place chosen yet",
-    untitled: "Untitled place",
-};
-const EVENT_CHARACTERS_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording = {
-    heading: "Characters",
-    referenceOne: "Add a character to this event",
-    stopReferencing: "Take this character out of the event",
-    noneReferenced: "No characters in the event yet",
-    untitled: "Untitled character",
-};
+const EVENT_PLACE_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording =
+    {
+        heading: "Place",
+        referenceOne: "Choose the place the event happens in",
+        stopReferencing: "Take the event out of this place",
+        noneReferenced: "No place chosen yet",
+        untitled: "Untitled place",
+    };
+const EVENT_CHARACTERS_WORDING: AuthorFileEditorCellReferences.AuthorFileEditorCellReferencesWording =
+    {
+        heading: "Characters",
+        referenceOne: "Add a character to this event",
+        stopReferencing: "Take this character out of the event",
+        noneReferenced: "No characters in the event yet",
+        untitled: "Untitled character",
+    };
 
 interface AuthorFileEditorPlotEventProps {
     story: Storydoc.Document;
@@ -60,16 +62,19 @@ export function AuthorFileEditorPlotEvent({
     onDragEnded,
     sendMessagesToVscode,
 }: AuthorFileEditorPlotEventProps) {
-    const timesTheHostWroteIt = AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
+    const timesTheHostWroteIt =
+        AuthorFileEditorCell.useAuthorFileEditorCellTimesTheHostWroteIt();
 
-    function zoomOnStoryText(storyWordRange: StoryWordRange.StoryWordRange): void {
+    function zoomOnStoryText(
+        storyWordRange: StoryWordRange.StoryWordRange,
+    ): void {
         const storyWords = new StoryWordsIterator.StoryWordsIterator(story);
         const storyTextSpans = storyWords.spans(storyWordRange);
         const firstSpan = storyTextSpans[0] ?? null;
         if (firstSpan === null) {
             return;
         }
-        CellZoomController.CellZoomController.zoomOnCellText(
+        ComponentZoomController.ComponentZoomController.zoomOnText(
             firstSpan.cellId,
             firstSpan.startCharacterOffsetInCell,
             firstSpan.endCharacterOffsetInCell,
@@ -172,7 +177,9 @@ export function AuthorFileEditorPlotEvent({
                     </ReactBootstrap.Card.Header>
                     <ReactBootstrap.ListGroup variant="flush">
                         <ReactBootstrap.ListGroup.Item>
-                            <AuthorFileEditorCellFields.AuthorFileEditorCellFields fields={fields} />
+                            <AuthorFileEditorCellFields.AuthorFileEditorCellFields
+                                fields={fields}
+                            />
                         </ReactBootstrap.ListGroup.Item>
                         <ReactBootstrap.ListGroup.Item>
                             <MarkdownEditor.MarkdownEditor
@@ -253,7 +260,8 @@ export function AuthorFileEditorPlotEvent({
                                                 commandName:
                                                     "assignStoryTextToPlotEvent",
                                                 commandArguments: {
-                                                    annotationCellId: plotCellId,
+                                                    annotationCellId:
+                                                        plotCellId,
                                                     nodeId: plotNode.nodeId,
                                                     ...storyTextSelected,
                                                 },

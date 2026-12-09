@@ -1,93 +1,98 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as CellZoomController from "../../../extension/webview/controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as CanvasTestHarness from "../author_editor/author_file_editor_canvas/canvas_test_harness";
 
-Vitest.describe("CellZoomController", () => {
+Vitest.describe("ComponentZoomController", () => {
     Vitest.beforeEach(() => {
         vi.useFakeTimers();
     });
 
     Vitest.afterEach(() => {
         vi.useRealTimers();
-        CellZoomController.CellZoomController.unregisterLocateableCells(
+        ComponentZoomController.ComponentZoomController.unregisterLocateableCells(
             "metadata",
         );
-        CellZoomController.CellZoomController.unregisterLocateableText(
+        ComponentZoomController.ComponentZoomController.unregisterLocateableText(
             "metadata",
         );
-        CellZoomController.CellZoomController.unregisterScrollable("metadata");
-        CellZoomController.CellZoomController.unregisterLocateableCells(
+        ComponentZoomController.ComponentZoomController.unregisterScrollable(
+            "metadata",
+        );
+        ComponentZoomController.ComponentZoomController.unregisterLocateableCells(
             "manuscript",
         );
-        CellZoomController.CellZoomController.unregisterLocateableText(
+        ComponentZoomController.ComponentZoomController.unregisterLocateableText(
             "manuscript",
         );
-        CellZoomController.CellZoomController.unregisterScrollable(
+        ComponentZoomController.ComponentZoomController.unregisterScrollable(
             "manuscript",
         );
     });
 
-    Vitest.describe("zoomOnCellText", () => {
+    Vitest.describe("zoomOnText", () => {
         Vitest.it(
             "scrolls the scrollable of the render tree that contains the cell by the distance from it to the text, and leaves the other tree alone",
             () => {
                 const manuscriptScrolledBy: number[] = [];
                 const metadataScrolledBy: number[] = [];
-                const manuscriptCells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
-                };
-                const manuscriptText: CellZoomController.LocateableText = {
+                const manuscriptCells: ComponentZoomController.LocateableComponent =
+                    {
+                        locationOfRenderedComponent: () => 500,
+                    };
+                const manuscriptText: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const manuscriptScrollable: CellZoomController.Scrollable = {
-                    locationOnScreen: () => 100,
-                    scrollBy: (distance) => {
-                        manuscriptScrolledBy.push(distance);
-                    },
-                };
-                const metadataCells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => null,
-                };
-                const metadataText: CellZoomController.LocateableText = {
+                const manuscriptScrollable: ComponentZoomController.Scrollable =
+                    {
+                        locationOnScreen: () => 100,
+                        scrollBy: (distance) => {
+                            manuscriptScrolledBy.push(distance);
+                        },
+                    };
+                const metadataCells: ComponentZoomController.LocateableComponent =
+                    {
+                        locationOfRenderedComponent: () => null,
+                    };
+                const metadataText: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 300,
                 };
-                const metadataScrollable: CellZoomController.Scrollable = {
+                const metadataScrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 40,
                     scrollBy: (distance) => {
                         metadataScrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "metadata",
                     metadataCells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "metadata",
                     metadataText,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "metadata",
                     metadataScrollable,
                 );
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     manuscriptCells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     manuscriptText,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     manuscriptScrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -106,36 +111,36 @@ Vitest.describe("CellZoomController", () => {
             () => {
                 const cellsAskedFor: string[] = [];
                 const textAskedFor: unknown[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: (cellId) => {
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: (cellId) => {
                         cellsAskedFor.push(cellId);
                         return 500;
                     },
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: (editorId, from, to) => {
                         textAskedFor.push({ editorId, from, to });
                         return 700;
                     },
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: () => undefined,
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -151,32 +156,36 @@ Vitest.describe("CellZoomController", () => {
 
         Vitest.it("zooms on the cell when its text cannot be located", () => {
             const scrolledBy: number[] = [];
-            const cells: CellZoomController.LocateableCells = {
-                locationOfRenderedCell: () => 500,
+            const cells: ComponentZoomController.LocateableComponent = {
+                locationOfRenderedComponent: () => 500,
             };
-            const text: CellZoomController.LocateableText = {
+            const text: ComponentZoomController.LocateableText = {
                 locationOfRenderedText: () => null,
             };
-            const scrollable: CellZoomController.Scrollable = {
+            const scrollable: ComponentZoomController.Scrollable = {
                 locationOnScreen: () => 100,
                 scrollBy: (distance) => {
                     scrolledBy.push(distance);
                 },
             };
-            CellZoomController.CellZoomController.registerLocateableCells(
+            ComponentZoomController.ComponentZoomController.registerLocateableCells(
                 "manuscript",
                 cells,
             );
-            CellZoomController.CellZoomController.registerLocateableText(
+            ComponentZoomController.ComponentZoomController.registerLocateableText(
                 "manuscript",
                 text,
             );
-            CellZoomController.CellZoomController.registerScrollable(
+            ComponentZoomController.ComponentZoomController.registerScrollable(
                 "manuscript",
                 scrollable,
             );
 
-            CellZoomController.CellZoomController.zoomOnCellText("c1", 3, 9);
+            ComponentZoomController.ComponentZoomController.zoomOnText(
+                "c1",
+                3,
+                9,
+            );
             vi.advanceTimersByTime(5000);
 
             Vitest.expect(scrolledBy).toEqual([400]);
@@ -186,34 +195,34 @@ Vitest.describe("CellZoomController", () => {
             "waits until the locateable cells of the render tree register",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => 500,
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
                 );
                 vi.advanceTimersByTime(500);
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
@@ -227,25 +236,25 @@ Vitest.describe("CellZoomController", () => {
             "zooms on the cell when the render tree has no locateable text",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => 500,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -260,34 +269,34 @@ Vitest.describe("CellZoomController", () => {
             "waits until the scrollable of the render tree registers",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => 500,
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
                 );
                 vi.advanceTimersByTime(500);
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
@@ -301,35 +310,35 @@ Vitest.describe("CellZoomController", () => {
             "scrolls nothing after the locateable cells have unregistered",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => 500,
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
-                CellZoomController.CellZoomController.unregisterLocateableCells(
+                ComponentZoomController.ComponentZoomController.unregisterLocateableCells(
                     "manuscript",
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -344,35 +353,35 @@ Vitest.describe("CellZoomController", () => {
             "scrolls nothing after the scrollable has unregistered",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => 500,
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
-                CellZoomController.CellZoomController.unregisterScrollable(
+                ComponentZoomController.ComponentZoomController.unregisterScrollable(
                     "manuscript",
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -387,32 +396,32 @@ Vitest.describe("CellZoomController", () => {
             "scrolls nothing for a cell that no render tree contains",
             () => {
                 const scrolledBy: number[] = [];
-                const cells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => null,
+                const cells: ComponentZoomController.LocateableComponent = {
+                    locationOfRenderedComponent: () => null,
                 };
-                const text: CellZoomController.LocateableText = {
+                const text: ComponentZoomController.LocateableText = {
                     locationOfRenderedText: () => 700,
                 };
-                const scrollable: CellZoomController.Scrollable = {
+                const scrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 100,
                     scrollBy: (distance) => {
                         scrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     cells,
                 );
-                CellZoomController.CellZoomController.registerLocateableText(
+                ComponentZoomController.ComponentZoomController.registerLocateableText(
                     "manuscript",
                     text,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     scrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     3,
                     9,
@@ -470,7 +479,7 @@ Vitest.describe("CellZoomController", () => {
                 )!;
                 manuscript.scrollTop = 40;
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c1",
                     12,
                     16,
@@ -519,7 +528,7 @@ Vitest.describe("CellZoomController", () => {
                     "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "p2",
                     12,
                     16,
@@ -574,7 +583,7 @@ Vitest.describe("CellZoomController", () => {
                     "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "p3",
                     12,
                     16,
@@ -603,7 +612,7 @@ Vitest.describe("CellZoomController", () => {
                 cell.getBoundingClientRect = () => ({ top: 700 }) as DOMRect;
                 manuscript.scrollTop = 40;
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c8",
                     0,
                     3,
@@ -625,7 +634,7 @@ Vitest.describe("CellZoomController", () => {
                 )!;
                 manuscript.scrollTop = 40;
 
-                CellZoomController.CellZoomController.zoomOnCellText(
+                ComponentZoomController.ComponentZoomController.zoomOnText(
                     "c9",
                     0,
                     3,
@@ -643,42 +652,47 @@ Vitest.describe("CellZoomController", () => {
             () => {
                 const manuscriptScrolledBy: number[] = [];
                 const metadataScrolledBy: number[] = [];
-                const manuscriptCells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => 500,
-                };
-                const manuscriptScrollable: CellZoomController.Scrollable = {
-                    locationOnScreen: () => 100,
-                    scrollBy: (distance) => {
-                        manuscriptScrolledBy.push(distance);
-                    },
-                };
-                const metadataCells: CellZoomController.LocateableCells = {
-                    locationOfRenderedCell: () => null,
-                };
-                const metadataScrollable: CellZoomController.Scrollable = {
+                const manuscriptCells: ComponentZoomController.LocateableComponent =
+                    {
+                        locationOfRenderedComponent: () => 500,
+                    };
+                const manuscriptScrollable: ComponentZoomController.Scrollable =
+                    {
+                        locationOnScreen: () => 100,
+                        scrollBy: (distance) => {
+                            manuscriptScrolledBy.push(distance);
+                        },
+                    };
+                const metadataCells: ComponentZoomController.LocateableComponent =
+                    {
+                        locationOfRenderedComponent: () => null,
+                    };
+                const metadataScrollable: ComponentZoomController.Scrollable = {
                     locationOnScreen: () => 40,
                     scrollBy: (distance) => {
                         metadataScrolledBy.push(distance);
                     },
                 };
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "metadata",
                     metadataCells,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "metadata",
                     metadataScrollable,
                 );
-                CellZoomController.CellZoomController.registerLocateableCells(
+                ComponentZoomController.ComponentZoomController.registerLocateableCells(
                     "manuscript",
                     manuscriptCells,
                 );
-                CellZoomController.CellZoomController.registerScrollable(
+                ComponentZoomController.ComponentZoomController.registerScrollable(
                     "manuscript",
                     manuscriptScrollable,
                 );
 
-                CellZoomController.CellZoomController.zoomOnCell("c1");
+                ComponentZoomController.ComponentZoomController.zoomOnCell(
+                    "c1",
+                );
                 vi.advanceTimersByTime(5000);
 
                 Vitest.expect([
@@ -691,25 +705,25 @@ Vitest.describe("CellZoomController", () => {
         Vitest.it("waits until the cell is rendered", () => {
             const scrolledBy: number[] = [];
             const cellLocations: number[] = [];
-            const cells: CellZoomController.LocateableCells = {
-                locationOfRenderedCell: () => cellLocations[0] ?? null,
+            const cells: ComponentZoomController.LocateableComponent = {
+                locationOfRenderedComponent: () => cellLocations[0] ?? null,
             };
-            const scrollable: CellZoomController.Scrollable = {
+            const scrollable: ComponentZoomController.Scrollable = {
                 locationOnScreen: () => 100,
                 scrollBy: (distance) => {
                     scrolledBy.push(distance);
                 },
             };
-            CellZoomController.CellZoomController.registerLocateableCells(
+            ComponentZoomController.ComponentZoomController.registerLocateableCells(
                 "manuscript",
                 cells,
             );
-            CellZoomController.CellZoomController.registerScrollable(
+            ComponentZoomController.ComponentZoomController.registerScrollable(
                 "manuscript",
                 scrollable,
             );
 
-            CellZoomController.CellZoomController.zoomOnCell("c1");
+            ComponentZoomController.ComponentZoomController.zoomOnCell("c1");
             vi.advanceTimersByTime(500);
             cellLocations.push(500);
             vi.advanceTimersByTime(500);
@@ -719,25 +733,25 @@ Vitest.describe("CellZoomController", () => {
 
         Vitest.it("scrolls nothing for a cell that no render tree has", () => {
             const scrolledBy: number[] = [];
-            const cells: CellZoomController.LocateableCells = {
-                locationOfRenderedCell: () => null,
+            const cells: ComponentZoomController.LocateableComponent = {
+                locationOfRenderedComponent: () => null,
             };
-            const scrollable: CellZoomController.Scrollable = {
+            const scrollable: ComponentZoomController.Scrollable = {
                 locationOnScreen: () => 100,
                 scrollBy: (distance) => {
                     scrolledBy.push(distance);
                 },
             };
-            CellZoomController.CellZoomController.registerLocateableCells(
+            ComponentZoomController.ComponentZoomController.registerLocateableCells(
                 "manuscript",
                 cells,
             );
-            CellZoomController.CellZoomController.registerScrollable(
+            ComponentZoomController.ComponentZoomController.registerScrollable(
                 "manuscript",
                 scrollable,
             );
 
-            CellZoomController.CellZoomController.zoomOnCell("c1");
+            ComponentZoomController.ComponentZoomController.zoomOnCell("c1");
             vi.advanceTimersByTime(5000);
 
             Vitest.expect(scrolledBy).toEqual([]);
@@ -765,7 +779,9 @@ Vitest.describe("CellZoomController", () => {
                 cell.getBoundingClientRect = () => ({ top: 700 }) as DOMRect;
                 manuscript.scrollTop = 40;
 
-                CellZoomController.CellZoomController.zoomOnCell("c6");
+                ComponentZoomController.ComponentZoomController.zoomOnCell(
+                    "c6",
+                );
                 vi.advanceTimersByTime(100);
 
                 Vitest.expect([

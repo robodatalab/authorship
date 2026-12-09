@@ -7,13 +7,13 @@ import * as VisualStorySidebar from "../VisualStorySidebar";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as WebviewRenderState from "../../../vscode_runtime/webview_render_state";
-import * as CellZoomController from "../../controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../controllers/component_zoom_controller";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Parser from "authordoc/storydoc/parser";
 import * as StorySections from "authordoc/story_sections";
 import * as Storydoc from "authordoc/storydoc";
 import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
-import * as SingleActiveMarkdownEditorController from "../../markdown/SingleActiveMarkdownEditorController";
+import * as SingleActiveMarkdownEditorController from "../../controllers/SingleActiveMarkdownEditorController";
 import * as MainMenu from "./MainMenu";
 import * as AuthorFileEditorCellList from "../cell/AuthorFileEditorCellList";
 import * as PaneSplitter from "../../components/PaneSplitter";
@@ -111,7 +111,7 @@ export function EditorCanvas({
         if (firstOfTheKind === null) {
             return;
         }
-        CellZoomController.CellZoomController.zoomOnCell(
+        ComponentZoomController.ComponentZoomController.zoomOnCell(
             firstOfTheKind.uniqueId,
         );
     }, [storyGeneration?.asked?.stage]);

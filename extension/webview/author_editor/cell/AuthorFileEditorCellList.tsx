@@ -2,7 +2,7 @@ import * as React from "react";
 import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
-import * as CellZoomController from "../../controllers/cell_zoom_controller";
+import * as ComponentZoomController from "../../controllers/component_zoom_controller";
 import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
@@ -103,8 +103,8 @@ export function AuthorFileEditorCellList({
         if (listElement === null) {
             return;
         }
-        const locateableCells: CellZoomController.LocateableCells = {
-            locationOfRenderedCell: (cellId) => {
+        const locateableCells: ComponentZoomController.LocateableComponent = {
+            locationOfRenderedComponent: (cellId) => {
                 const listItem = listItems.current.get(cellId) ?? null;
                 if (listItem === null) {
                     return null;
@@ -113,7 +113,7 @@ export function AuthorFileEditorCellList({
                 return listItemOnScreen.top;
             },
         };
-        const locateableText: CellZoomController.LocateableText = {
+        const locateableText: ComponentZoomController.LocateableText = {
             locationOfRenderedText: (editorId, from, to) => {
                 const textOnScreen = renderTextLocator.locationOfRenderedText(
                     editorId,
@@ -126,7 +126,7 @@ export function AuthorFileEditorCellList({
                 return textOnScreen.startsAt.top;
             },
         };
-        const scrollable: CellZoomController.Scrollable = {
+        const scrollable: ComponentZoomController.Scrollable = {
             locationOnScreen: () => {
                 const listOnScreen = listElement.getBoundingClientRect();
                 return listOnScreen.top;
@@ -135,26 +135,28 @@ export function AuthorFileEditorCellList({
                 listElement.scrollTop += distance;
             },
         };
-        CellZoomController.CellZoomController.registerLocateableCells(
+        ComponentZoomController.ComponentZoomController.registerLocateableCells(
             pane,
             locateableCells,
         );
-        CellZoomController.CellZoomController.registerLocateableText(
+        ComponentZoomController.ComponentZoomController.registerLocateableText(
             pane,
             locateableText,
         );
-        CellZoomController.CellZoomController.registerScrollable(
+        ComponentZoomController.ComponentZoomController.registerScrollable(
             pane,
             scrollable,
         );
         return () => {
-            CellZoomController.CellZoomController.unregisterLocateableCells(
+            ComponentZoomController.ComponentZoomController.unregisterLocateableCells(
                 pane,
             );
-            CellZoomController.CellZoomController.unregisterLocateableText(
+            ComponentZoomController.ComponentZoomController.unregisterLocateableText(
                 pane,
             );
-            CellZoomController.CellZoomController.unregisterScrollable(pane);
+            ComponentZoomController.ComponentZoomController.unregisterScrollable(
+                pane,
+            );
         };
     }, [pane, list, renderTextLocator]);
     const topLevelPlaceIds = React.useMemo(() => {
