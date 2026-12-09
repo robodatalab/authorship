@@ -1,38 +1,48 @@
 export class EditedCellHighlightController {
     private page: HTMLElement | null = null;
-    private highlightedEdit: HTMLElement | null = null;
+    private highlightedEdits: HTMLElement[] = [];
 
     constructor(private readonly highlightColour: string) {}
 
     attach(page: HTMLElement): void {
         this.page = page;
-        page.addEventListener("input", this.highlightTheEditedCell);
     }
 
     detach(): void {
         if (this.page === null) {
             return;
         }
-        this.page.removeEventListener("input", this.highlightTheEditedCell);
         this.removeTheHighlight();
         this.page = null;
     }
 
-    private readonly highlightTheEditedCell = (typed: Event): void => {
-        const edit = typed.target;
-        if (!(edit instanceof HTMLElement)) {
+    highlightText(text: string): void {
+        if (this.page === null) {
             return;
         }
         this.removeTheHighlight();
-        edit.style.backgroundColor = this.highlightColour;
-        this.highlightedEdit = edit;
-    };
+        const textAreas = Array.from(this.page.querySelectorAll("textarea"));
+        const inputs = Array.from(this.page.querySelectorAll("input"));
+        const textAreasShowingTheText = textAreas.filter((textArea) =>
+            textArea.value.includes(text),
+        );
+        const inputsShowingTheText = inputs.filter((input) =>
+            input.value.includes(text),
+        );
+        const editsShowingTheText: HTMLElement[] = [
+            ...textAreasShowingTheText,
+            ...inputsShowingTheText,
+        ];
+        for (const edit of editsShowingTheText) {
+            edit.style.backgroundColor = this.highlightColour;
+        }
+        this.highlightedEdits = editsShowingTheText;
+    }
 
     private removeTheHighlight(): void {
-        if (this.highlightedEdit === null) {
-            return;
+        for (const edit of this.highlightedEdits) {
+            edit.style.backgroundColor = "";
         }
-        this.highlightedEdit.style.backgroundColor = "";
-        this.highlightedEdit = null;
+        this.highlightedEdits = [];
     }
 }
