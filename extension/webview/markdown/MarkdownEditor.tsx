@@ -2,8 +2,9 @@ import * as React from "react";
 import "./MarkdownEditor.css";
 import * as MarkdownViewer from "./MarkdownViewer";
 import * as MonacoMarkdownEditor from "./MonacoMarkdownEditor";
-import * as MultiEditorRenderTextLocator from "./MultiEditorRenderTextLocator";
-import * as SingleActiveMarkdownEditorController from "../controllers/SingleActiveMarkdownEditorController";
+import * as RadioPropertyGroupController from "../controllers/radio_property_group_controller";
+
+const EDIT_MODE_GROUP = "markdown editor edit mode";
 
 export interface MarkdownEditorTextEdge {
     x: number;
@@ -62,10 +63,42 @@ export function MarkdownEditor({
     const [renderableText, setRenderableText] =
         React.useState<IRenderableText | null>(null);
     const [isDisabled, setDisabled] = React.useState(disabled);
-    SingleActiveMarkdownEditorController.useSingleActiveMarkdownEditorController(
-        isDisabled,
-        setDisabled,
+    const editMode = React.useMemo<RadioPropertyGroupController.Activatable>(
+        () => ({
+            activate: () => {
+                setDisabled(false);
+            },
+            deactivate: () => {
+                setDisabled(true);
+            },
+        }),
+        [],
     );
+    React.useEffect(() => {
+        if (id === undefined) {
+            return;
+        }
+        RadioPropertyGroupController.RadioPropertyGroupController.registerActivatable(
+            EDIT_MODE_GROUP,
+            id,
+            editMode,
+        );
+        return () => {
+            RadioPropertyGroupController.RadioPropertyGroupController.unregisterActivatable(
+                EDIT_MODE_GROUP,
+                id,
+            );
+        };
+    }, [id, editMode]);
+    React.useEffect(() => {
+        if (isDisabled || id === undefined) {
+            return;
+        }
+        RadioPropertyGroupController.RadioPropertyGroupController.activate(
+            EDIT_MODE_GROUP,
+            id,
+        );
+    }, [isDisabled, id]);
 
     const renderedMarkdown = React.useMemo<IRenderableText>(
         () => ({
@@ -84,7 +117,6 @@ export function MarkdownEditor({
     );
 
     React.useImperativeHandle(ref, () => renderedMarkdown, [renderedMarkdown]);
-    MultiEditorRenderTextLocator.useRegisterRenderedText(id, renderedMarkdown);
 
     const handleQuitEditMode = () => {
         setDisabled(true);

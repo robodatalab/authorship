@@ -13,7 +13,6 @@ import * as Parser from "authordoc/storydoc/parser";
 import * as StorySections from "authordoc/story_sections";
 import * as Storydoc from "authordoc/storydoc";
 import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
-import * as SingleActiveMarkdownEditorController from "../../controllers/SingleActiveMarkdownEditorController";
 import * as MainMenu from "./MainMenu";
 import * as AuthorFileEditorCellList from "../cell/AuthorFileEditorCellList";
 import * as PaneSplitter from "../../components/PaneSplitter";
@@ -156,73 +155,71 @@ export function EditorCanvas({
 
     return (
         <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
-            <SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
-                <MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
-                    <div
-                        className="author-file-editor-canvas"
-                        ref={canvasDrawn}
-                        style={{
-                            gridTemplateColumns: columnsOfThePanesResized,
-                        }}
+            <MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
+                <div
+                    className="author-file-editor-canvas"
+                    ref={canvasDrawn}
+                    style={{
+                        gridTemplateColumns: columnsOfThePanesResized,
+                    }}
+                >
+                    <MainMenu.MainMenu
+                        commands={commands}
+                        cells={authorDocumentCells}
+                        sections={sections}
+                        wordsInTheDocument={wordsInTheDocument}
+                        storyGeneration={storyGeneration}
+                        find={find}
+                        canvas={canvasDrawn}
+                        manuscriptCells={cellsOnThePage}
+                        sendMessagesToVscode={sendMessagesToVscode}
+                    />
+                    <ReactBootstrap.Card
+                        as="section"
+                        aria-label={PaneOfCellKind.METADATA_PANE}
                     >
-                        <MainMenu.MainMenu
-                            commands={commands}
-                            cells={authorDocumentCells}
-                            sections={sections}
-                            wordsInTheDocument={wordsInTheDocument}
-                            storyGeneration={storyGeneration}
-                            find={find}
-                            canvas={canvasDrawn}
-                            manuscriptCells={cellsOnThePage}
-                            sendMessagesToVscode={sendMessagesToVscode}
-                        />
-                        <ReactBootstrap.Card
-                            as="section"
-                            aria-label={PaneOfCellKind.METADATA_PANE}
+                        <ReactBootstrap.Tabs
+                            id="metadata-pane"
+                            defaultActiveKey={PaneOfCellKind.METADATA_PANE}
+                            transition={false}
+                            mountOnEnter={true}
+                            unmountOnExit={true}
                         >
-                            <ReactBootstrap.Tabs
-                                id="metadata-pane"
-                                defaultActiveKey={PaneOfCellKind.METADATA_PANE}
-                                transition={false}
-                                mountOnEnter={true}
-                                unmountOnExit={true}
+                            <ReactBootstrap.Tab
+                                eventKey={PaneOfCellKind.METADATA_PANE}
+                                title={PaneOfCellKind.METADATA_PANE}
                             >
-                                <ReactBootstrap.Tab
-                                    eventKey={PaneOfCellKind.METADATA_PANE}
-                                    title={PaneOfCellKind.METADATA_PANE}
-                                >
-                                    {metadataCells}
-                                </ReactBootstrap.Tab>
-                                <ReactBootstrap.Tab
-                                    eventKey={STORY_GRAPH}
-                                    title={STORY_GRAPH}
-                                >
-                                    <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
-                                        story={authorDocument}
-                                    />
-                                </ReactBootstrap.Tab>
-                            </ReactBootstrap.Tabs>
-                        </ReactBootstrap.Card>
-                        <PaneSplitter.PaneSplitter
-                            canvas={canvasDrawn}
-                            onMetadataPaneResized={resizeTheMetadataPane}
-                        />
-                        <ReactBootstrap.Card
-                            as="section"
-                            aria-label={PaneOfCellKind.MANUSCRIPT_PANE}
-                        >
-                            <ReactBootstrap.Card.Header>
-                                {PaneOfCellKind.MANUSCRIPT_PANE}
-                            </ReactBootstrap.Card.Header>
-                            {manuscriptCells}
-                        </ReactBootstrap.Card>
-                        <VisualStorySidebar.VisualStorySidebar
-                            renderState={renderState}
-                            scrolledList={cellsOnThePage}
-                        />
-                    </div>
-                </MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
-            </SingleActiveMarkdownEditorController.SingleActiveMarkdownEditorController>
+                                {metadataCells}
+                            </ReactBootstrap.Tab>
+                            <ReactBootstrap.Tab
+                                eventKey={STORY_GRAPH}
+                                title={STORY_GRAPH}
+                            >
+                                <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
+                                    story={authorDocument}
+                                />
+                            </ReactBootstrap.Tab>
+                        </ReactBootstrap.Tabs>
+                    </ReactBootstrap.Card>
+                    <PaneSplitter.PaneSplitter
+                        canvas={canvasDrawn}
+                        onMetadataPaneResized={resizeTheMetadataPane}
+                    />
+                    <ReactBootstrap.Card
+                        as="section"
+                        aria-label={PaneOfCellKind.MANUSCRIPT_PANE}
+                    >
+                        <ReactBootstrap.Card.Header>
+                            {PaneOfCellKind.MANUSCRIPT_PANE}
+                        </ReactBootstrap.Card.Header>
+                        {manuscriptCells}
+                    </ReactBootstrap.Card>
+                    <VisualStorySidebar.VisualStorySidebar
+                        renderState={renderState}
+                        scrolledList={cellsOnThePage}
+                    />
+                </div>
+            </MultiEditorRenderTextLocator.MultiEditorRenderTextLocator>
         </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
     );
 }
