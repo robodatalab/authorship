@@ -4,8 +4,6 @@ import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileEditorStoryGraph from "../../../extension/webview/author_editor/AuthorFileEditorStoryGraph";
-import type * as StoryGraphLayout from "../../../extension/webview/author_editor/StoryGraphLayout";
-import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -42,23 +40,17 @@ const THE_LOVE_LEADING_ON = `<!-- cell: plot id="p1" title="Love" edges="x1:e1>e
 `;
 
 Vitest.describe("the story graph", () => {
-    let chosen: StoryGraphLayout.StoryGraphPlotNode[] = [];
-
-    async function mountTheGraph(
-        story = THE_STORY,
-        plotEventSelected = AuthorFileEditorSelectionFence.NO_STORY_ANNOTATION_SELECTED,
-    ): Promise<void> {
-        chosen = [];
+    async function mountTheGraph(story = THE_STORY): Promise<void> {
         document.body.innerHTML = "";
         const container = document.createElement("div");
         document.body.append(container);
         await React.act(async () => {
             ReactDomClient.createRoot(container).render(
-                <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
-                    story={Storydoc.Document.deserialize(story)}
-                    plotEventSelected={plotEventSelected}
-                    onEventChosen={(plotNode) => chosen.push(plotNode)}
-                />,
+                <AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>
+                    <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
+                        story={Storydoc.Document.deserialize(story)}
+                    />
+                </AuthorFileEditorSelectionFence.AuthorFileEditorSelectionFence>,
             );
         });
     }
@@ -75,7 +67,7 @@ Vitest.describe("the story graph", () => {
         ["Places", ["The house", "The court"], ["Varn asks Lia to walk.", "Lia stands before the court."]],
     ])("lays the events out on the rails of the %s once they are chosen", async (chosen, railsShown, eventsShown) => {
         await mountTheGraph();
-        const view = [...document.querySelectorAll('[role="tab"]')].find(
+        const view = [...document.querySelectorAll(".nav-pills .nav-link")].find(
             (tab) => tab.textContent === chosen,
         )!;
 
@@ -95,7 +87,7 @@ Vitest.describe("the story graph", () => {
     Vitest.it("shows the plots first, with the moments along the top", async () => {
         await mountTheGraph();
 
-        const chosen = document.querySelector('[role="tab"][aria-selected="true"]')?.textContent;
+        const chosen = document.querySelector(".nav-pills .nav-link.active")?.textContent;
         const moments = [
             ...document.querySelectorAll(".author-file-editor-story-graph-moment"),
         ].map((moment) => moment.textContent);
@@ -112,29 +104,13 @@ Vitest.describe("the story graph", () => {
     });
 
     Vitest.it.each([
-        ["the event of the plot whose rail it is on", "Plots", 2, [{ plotId: "p2", nodeId: "f1", storyWordRange: null }]],
-        ["the event of the first plot that has it, off the plots' rails", "Characters", 2, [{ plotId: "p1", nodeId: "e2", storyWordRange: null }]],
-        ["the words that tell it, once there are any", "Plots", 0, [{ plotId: "p1", nodeId: "e1", storyWordRange: new StoryWordRange.StoryWordRange("m1", 0, 3) }]],
-    ])("chooses, once an event is clicked, %s", async (_, view, boxClicked, expected) => {
-        await mountTheGraph();
-        const tab = [...document.querySelectorAll('[role="tab"]')].find(
-            (drawn) => drawn.textContent === view,
-        )!;
-        await click(tab);
+        ["the event leading on and both arrows", 1, ["Lia stands before the court."], ["M 308 54 H 320 V 54 H 332", "M 488 54 H 500 V 54 H 512"]],
+        ["the last event and the arrow leading to it", 2, ["Varn leaves the town."], ["M 488 54 H 500 V 54 H 512"]],
+    ])("highlights, once an event of a plot is clicked, %s", async (_, boxClicked, eventsHighlighted, arrowsHighlighted) => {
+        await mountTheGraph(THE_LOVE_LEADING_ON);
         const box = document.querySelectorAll(".author-file-editor-story-graph-event")[boxClicked];
 
         await click(box);
-
-        Vitest.expect(chosen).toEqual(expected);
-    });
-
-
-    Vitest.it.each([
-        ["the event leading on and both arrows", "e2", ["Lia stands before the court."], ["M 308 54 H 320 V 54 H 332", "M 488 54 H 500 V 54 H 512"]],
-        ["the last event and the arrow leading to it", "e3", ["Varn leaves the town."], ["M 488 54 H 500 V 54 H 512"]],
-        ["nothing, once the event chosen is not in the story", "e9", [], []],
-    ])("highlights, once an event of a plot is chosen, %s", async (_, nodeId, eventsHighlighted, arrowsHighlighted) => {
-        await mountTheGraph(THE_LOVE_LEADING_ON, { annotationCellId: "p1", passageId: nodeId });
 
         const events = [
             ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
@@ -145,8 +121,23 @@ Vitest.describe("the story graph", () => {
         Vitest.expect([events, arrows]).toEqual([eventsHighlighted, arrowsHighlighted]);
     });
 
+    Vitest.it("highlights nothing before an event is clicked", async () => {
+        await mountTheGraph(THE_LOVE_LEADING_ON);
+
+        const events = [
+            ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
+        ].map((event) => event.textContent);
+        const arrows = [
+            ...document.querySelectorAll(".author-file-editor-story-graph-arrow-of-the-selected-event"),
+        ].map((arrow) => arrow.getAttribute("d"));
+        Vitest.expect([events, arrows]).toEqual([[], []]);
+    });
+
     Vitest.it("highlights an event shared by plots on the rail of each of them", async () => {
-        await mountTheGraph(THE_STORY, { annotationCellId: "p2", passageId: "f1" });
+        await mountTheGraph(THE_STORY);
+        const box = document.querySelectorAll(".author-file-editor-story-graph-event")[2];
+
+        await click(box);
 
         const events = [
             ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),

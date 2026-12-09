@@ -190,9 +190,7 @@ export function insertMenus(): Element[] {
 
 export function listItems(): Element[] {
     return [
-        ...document.querySelectorAll(
-            ".author-file-editor-manuscript-pane > ul > li",
-        ),
+        ...document.querySelectorAll("[aria-label='Manuscript'] > ul > li"),
     ];
 }
 

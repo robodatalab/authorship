@@ -7,6 +7,7 @@
 // DOM and tested without one.
 
 import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import * as CellZoomController from "../controllers/cell_zoom_controller";
@@ -263,40 +264,45 @@ export function AuthorFileEditorFindBar({
 
     const nothingToStepThrough = find.found.length === 0;
     const at = find.current ? find.found.indexOf(find.current) : -1;
+    const matchTheAuthorStandsOn = nothingToStepThrough
+        ? "No results"
+        : `${at + 1} of ${find.found.length}`;
+    const isQueryUnderstood = FindInTheDocument.isUnderstood(find.query);
 
     return (
-        <div className="author-file-editor-find">
-            <button
-                type="button"
-                className="author-file-editor-find-toggle"
-                title="Toggle Replace"
-                aria-label="Toggle Replace"
-                aria-expanded={find.isReplaceShown}
-                onClick={() => find.showReplace(!find.isReplaceShown)}
+        <ReactBootstrap.Card
+            className="position-absolute top-100 end-0 me-2 z-3 shadow-sm"
+            style={{ width: "28rem" }}
+        >
+            <ReactBootstrap.Stack
+                direction="horizontal"
+                gap={1}
+                className="p-1 align-items-stretch"
             >
-                <i
-                    className={
-                        find.isReplaceShown
-                            ? "codicon codicon-chevron-down"
-                            : "codicon codicon-chevron-right"
-                    }
-                />
-            </button>
-            <div className="author-file-editor-find-rows">
-                <div className="author-file-editor-find-row">
-                    <div
+                <ReactBootstrap.Button
+                    size="sm"
+                    variant="outline-secondary"
+                    title="Toggle Replace"
+                    aria-label="Toggle Replace"
+                    aria-expanded={find.isReplaceShown}
+                    onClick={() => find.showReplace(!find.isReplaceShown)}
+                >
+                    <i
                         className={
-                            FindInTheDocument.isUnderstood(find.query)
-                                ? "author-file-editor-find-box"
-                                : "author-file-editor-find-box author-file-editor-find-box-invalid"
+                            find.isReplaceShown
+                                ? "codicon codicon-chevron-down"
+                                : "codicon codicon-chevron-right"
                         }
-                    >
-                        <input
+                    />
+                </ReactBootstrap.Button>
+                <ReactBootstrap.Stack gap={1}>
+                    <ReactBootstrap.InputGroup size="sm">
+                        <ReactBootstrap.Form.Control
                             ref={find.lookedForBox}
                             type="text"
-                            className="author-file-editor-find-input"
                             placeholder="Find"
                             aria-label="Find"
+                            isInvalid={!isQueryUnderstood}
                             value={find.query.text}
                             onChange={(event) =>
                                 find.askFor({
@@ -311,64 +317,88 @@ export function AuthorFileEditorFindBar({
                                 }
                             }}
                         />
-                        <AuthorFileEditorFindOption
-                            iconClassName="codicon codicon-case-sensitive"
-                            label="Match Case"
-                            isOn={find.query.matchCase}
-                            turn={(on) =>
-                                find.askFor({ ...find.query, matchCase: on })
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Match Case"
+                            aria-label="Match Case"
+                            aria-pressed={find.query.matchCase}
+                            active={find.query.matchCase}
+                            onClick={() =>
+                                find.askFor({
+                                    ...find.query,
+                                    matchCase: !find.query.matchCase,
+                                })
                             }
-                        />
-                        <AuthorFileEditorFindOption
-                            iconClassName="codicon codicon-whole-word"
-                            label="Match Whole Word"
-                            isOn={find.query.wholeWord}
-                            turn={(on) =>
-                                find.askFor({ ...find.query, wholeWord: on })
+                        >
+                            <i className="codicon codicon-case-sensitive" />
+                        </ReactBootstrap.Button>
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Match Whole Word"
+                            aria-label="Match Whole Word"
+                            aria-pressed={find.query.wholeWord}
+                            active={find.query.wholeWord}
+                            onClick={() =>
+                                find.askFor({
+                                    ...find.query,
+                                    wholeWord: !find.query.wholeWord,
+                                })
                             }
-                        />
-                        <AuthorFileEditorFindOption
-                            iconClassName="codicon codicon-regex"
-                            label="Use Regular Expression"
-                            isOn={find.query.regex}
-                            turn={(on) =>
-                                find.askFor({ ...find.query, regex: on })
+                        >
+                            <i className="codicon codicon-whole-word" />
+                        </ReactBootstrap.Button>
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Use Regular Expression"
+                            aria-label="Use Regular Expression"
+                            aria-pressed={find.query.regex}
+                            active={find.query.regex}
+                            onClick={() =>
+                                find.askFor({
+                                    ...find.query,
+                                    regex: !find.query.regex,
+                                })
                             }
-                        />
-                    </div>
-                    <span className="author-file-editor-find-count">
-                        {!find.query.text
-                            ? ""
-                            : nothingToStepThrough
-                              ? "No results"
-                              : `${at + 1} of ${find.found.length}`}
-                    </span>
-                    <AuthorFileEditorFindAction
-                        iconClassName="codicon codicon-arrow-up"
-                        label="Previous Match"
-                        isDisabled={nothingToStepThrough}
-                        act={() => find.step(-1)}
-                    />
-                    <AuthorFileEditorFindAction
-                        iconClassName="codicon codicon-arrow-down"
-                        label="Next Match"
-                        isDisabled={nothingToStepThrough}
-                        act={() => find.step(1)}
-                    />
-                    <AuthorFileEditorFindAction
-                        iconClassName="codicon codicon-close"
-                        label="Close"
-                        isDisabled={false}
-                        act={find.close}
-                    />
-                </div>
-                {find.isReplaceShown && (
-                    <div className="author-file-editor-find-row">
-                        <div className="author-file-editor-find-box">
-                            <input
+                        >
+                            <i className="codicon codicon-regex" />
+                        </ReactBootstrap.Button>
+                        {find.query.text !== "" && (
+                            <ReactBootstrap.InputGroup.Text>
+                                {matchTheAuthorStandsOn}
+                            </ReactBootstrap.InputGroup.Text>
+                        )}
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Previous Match"
+                            aria-label="Previous Match"
+                            disabled={nothingToStepThrough}
+                            onClick={() => find.step(-1)}
+                        >
+                            <i className="codicon codicon-arrow-up" />
+                        </ReactBootstrap.Button>
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Next Match"
+                            aria-label="Next Match"
+                            disabled={nothingToStepThrough}
+                            onClick={() => find.step(1)}
+                        >
+                            <i className="codicon codicon-arrow-down" />
+                        </ReactBootstrap.Button>
+                        <ReactBootstrap.Button
+                            variant="outline-secondary"
+                            title="Close"
+                            aria-label="Close"
+                            onClick={find.close}
+                        >
+                            <i className="codicon codicon-close" />
+                        </ReactBootstrap.Button>
+                    </ReactBootstrap.InputGroup>
+                    {find.isReplaceShown && (
+                        <ReactBootstrap.InputGroup size="sm">
+                            <ReactBootstrap.Form.Control
                                 ref={written}
                                 type="text"
-                                className="author-file-editor-find-input"
                                 placeholder="Replace"
                                 aria-label="Replace"
                                 value={replacement}
@@ -391,80 +421,30 @@ export function AuthorFileEditorFindBar({
                                     }
                                 }}
                             />
-                        </div>
-                        <AuthorFileEditorFindAction
-                            iconClassName="codicon codicon-replace"
-                            label="Replace"
-                            isDisabled={nothingToStepThrough}
-                            act={() => find.replaceCurrent(replacement)}
-                        />
-                        <AuthorFileEditorFindAction
-                            iconClassName="codicon codicon-replace-all"
-                            label="Replace All"
-                            isDisabled={nothingToStepThrough}
-                            act={() => find.replaceEverywhere(replacement)}
-                        />
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-}
-
-interface AuthorFileEditorFindOptionProps {
-    iconClassName: string;
-    label: string;
-    isOn: boolean;
-    turn: (on: boolean) => void;
-}
-
-function AuthorFileEditorFindOption({
-    iconClassName,
-    label,
-    isOn,
-    turn,
-}: AuthorFileEditorFindOptionProps) {
-    return (
-        <button
-            type="button"
-            className={
-                isOn
-                    ? "author-file-editor-find-option author-file-editor-find-option-on"
-                    : "author-file-editor-find-option"
-            }
-            title={label}
-            aria-label={label}
-            aria-pressed={isOn}
-            onClick={() => turn(!isOn)}
-        >
-            <i className={iconClassName} />
-        </button>
-    );
-}
-
-interface AuthorFileEditorFindActionProps {
-    iconClassName: string;
-    label: string;
-    isDisabled: boolean;
-    act: () => void;
-}
-
-function AuthorFileEditorFindAction({
-    iconClassName,
-    label,
-    isDisabled,
-    act,
-}: AuthorFileEditorFindActionProps) {
-    return (
-        <button
-            type="button"
-            className="author-file-editor-find-action"
-            title={label}
-            aria-label={label}
-            disabled={isDisabled}
-            onClick={act}
-        >
-            <i className={iconClassName} />
-        </button>
+                            <ReactBootstrap.Button
+                                variant="outline-secondary"
+                                title="Replace"
+                                aria-label="Replace"
+                                disabled={nothingToStepThrough}
+                                onClick={() => find.replaceCurrent(replacement)}
+                            >
+                                <i className="codicon codicon-replace" />
+                            </ReactBootstrap.Button>
+                            <ReactBootstrap.Button
+                                variant="outline-secondary"
+                                title="Replace All"
+                                aria-label="Replace All"
+                                disabled={nothingToStepThrough}
+                                onClick={() =>
+                                    find.replaceEverywhere(replacement)
+                                }
+                            >
+                                <i className="codicon codicon-replace-all" />
+                            </ReactBootstrap.Button>
+                        </ReactBootstrap.InputGroup>
+                    )}
+                </ReactBootstrap.Stack>
+            </ReactBootstrap.Stack>
+        </ReactBootstrap.Card>
     );
 }

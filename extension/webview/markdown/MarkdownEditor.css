@@ -78,6 +78,10 @@
     white-space: break-spaces;
 }
 
+:where(.markdown-rendered) * {
+    all: revert;
+}
+
 .markdown-rendered img {
     max-width: 100%;
 }

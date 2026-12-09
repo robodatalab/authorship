@@ -1,4 +1,4 @@
-import "./AuthorFileEditorSuggestionNavigator.css";
+import * as ReactBootstrap from "react-bootstrap";
 
 interface AuthorFileEditorSuggestionNavigatorProps {
     suggestionsLeft: number;
@@ -15,30 +15,28 @@ export function AuthorFileEditorSuggestionNavigator({
         return null;
     }
     return (
-        <div className="author-file-editor-suggestion-navigator">
-            <button
-                type="button"
-                className="author-file-editor-main-menu-tool"
+        <ReactBootstrap.InputGroup size="sm" className="w-auto">
+            <ReactBootstrap.Button
+                variant="outline-warning"
                 title="Bring the previous suggestion into view"
                 aria-label="Previous suggestion"
                 onClick={goToThePreviousSuggestion}
             >
                 <i className="codicon codicon-arrow-up" />
-            </button>
-            <span className="author-file-editor-suggestion-navigator-count">
+            </ReactBootstrap.Button>
+            <ReactBootstrap.InputGroup.Text>
                 {suggestionsLeft === 1
                     ? "1 suggestion"
                     : `${suggestionsLeft} suggestions`}
-            </span>
-            <button
-                type="button"
-                className="author-file-editor-main-menu-tool"
+            </ReactBootstrap.InputGroup.Text>
+            <ReactBootstrap.Button
+                variant="outline-warning"
                 title="Bring the next suggestion into view"
                 aria-label="Next suggestion"
                 onClick={goToTheNextSuggestion}
             >
                 <i className="codicon codicon-arrow-down" />
-            </button>
-        </div>
+            </ReactBootstrap.Button>
+        </ReactBootstrap.InputGroup>
     );
 }

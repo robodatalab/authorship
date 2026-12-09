@@ -43,32 +43,32 @@ async function draw(
 async function saidAbout(
     cellIdInView: string | undefined,
     cells: Cell.Cell[] = A_STORY_IN_TWO_PARTS,
-): Promise<string> {
+): Promise<(string | null)[]> {
     await draw(cellIdInView, cells);
-    return (
-        document.querySelector(".author-file-editor-part-and-chapter-said")
-            ?.textContent ?? ""
+    return [...document.querySelectorAll(".breadcrumb-item")].map(
+        (item) => item.textContent,
     );
 }
 
 Vitest.describe("the part and chapter the author is looking at", () => {
     Vitest.it("names the part and the chapter the cell stands in", async () => {
-        Vitest.expect(await saidAbout("m3")).toBe("The Evening / Drinks");
+        Vitest.expect(await saidAbout("m3")).toEqual(["The Evening", "Drinks"]);
     });
 
     Vitest.it(
         "names the chapter the author is looking at as that chapter",
         async () => {
-            Vitest.expect(await saidAbout("c2")).toBe(
-                "The Morning / Breakfast",
-            );
+            Vitest.expect(await saidAbout("c2")).toEqual([
+                "The Morning",
+                "Breakfast",
+            ]);
         },
     );
 
     Vitest.it(
         "names the part alone until the first chapter of it",
         async () => {
-            Vitest.expect(await saidAbout("p2")).toBe("The Evening");
+            Vitest.expect(await saidAbout("p2")).toEqual(["The Evening"]);
         },
     );
 
@@ -81,7 +81,7 @@ Vitest.describe("the part and chapter the author is looking at", () => {
 `);
             Vitest.expect(
                 await saidAbout("m1", [...storyOfOneChapter.cells]),
-            ).toBe("Waking");
+            ).toEqual(["Waking"]);
         },
     );
 
@@ -94,25 +94,25 @@ Vitest.describe("the part and chapter the author is looking at", () => {
 `);
             Vitest.expect(
                 await saidAbout("m1", [...storyOfAnUntitledChapter.cells]),
-            ).toBe("Untitled");
+            ).toEqual(["Untitled"]);
         },
     );
 
     Vitest.it(
         "says nothing above the first part and the first chapter",
         async () => {
-            Vitest.expect(await saidAbout("title")).toBe("");
+            Vitest.expect(await saidAbout("title")).toEqual([]);
         },
     );
 
     Vitest.it("says nothing until a cell is in view", async () => {
-        Vitest.expect(await saidAbout(undefined)).toBe("");
+        Vitest.expect(await saidAbout(undefined)).toEqual([]);
     });
 
     Vitest.it(
         "says nothing about a cell the document has not got",
         async () => {
-            Vitest.expect(await saidAbout("nowhere")).toBe("");
+            Vitest.expect(await saidAbout("nowhere")).toEqual([]);
         },
     );
 });
@@ -120,26 +120,19 @@ Vitest.describe("the part and chapter the author is looking at", () => {
 Vitest.describe("the words of the whole document", () => {
     Vitest.it("are said beside the part and the chapter", async () => {
         await draw("m3", A_STORY_IN_TWO_PARTS, 12043);
-        Vitest.expect(
-            document.querySelector(".author-file-editor-words-in-the-document")
-                ?.textContent,
-        ).toBe("12,043 words");
+        Vitest.expect(document.querySelector(".badge")?.textContent).toBe(
+            "12,043 words",
+        );
     });
 
     Vitest.it(
         "are said even where no part or chapter stands above",
         async () => {
             await draw("title", A_STORY_IN_TWO_PARTS, 7);
-            Vitest.expect(
-                document.querySelector(
-                    ".author-file-editor-part-and-chapter-said",
-                ),
-            ).toBeNull();
-            Vitest.expect(
-                document.querySelector(
-                    ".author-file-editor-words-in-the-document",
-                )?.textContent,
-            ).toBe("7 words");
+            Vitest.expect(document.querySelector(".breadcrumb")).toBeNull();
+            Vitest.expect(document.querySelector(".badge")?.textContent).toBe(
+                "7 words",
+            );
         },
     );
 });

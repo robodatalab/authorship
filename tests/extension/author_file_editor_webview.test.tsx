@@ -115,7 +115,7 @@ one more`,
             ]);
 
             const proposed = document.querySelector(
-                '[data-suggestion-id="m1"] .author-file-editor-suggestion-proposed',
+                '[data-suggestion-id="m1"] > .card-body',
             );
             Vitest.expect(proposed?.textContent).toContain("one more");
         },

@@ -23,24 +23,18 @@ Vitest.describe(
 
                 const drawn = [
                     ...document.querySelectorAll(
-                        ".author-file-editor-manuscript-pane .test-cell",
+                        "[aria-label='Manuscript'] .test-cell",
                     ),
                 ].map((cell) => cell.textContent);
                 const suggestionsDrawn = [
-                    ...document.querySelectorAll(
-                        ".author-file-editor-suggestion",
-                    ),
+                    ...document.querySelectorAll("[data-suggestion-id]"),
                 ].map((drawnSuggestion) => [
                     drawnSuggestion.getAttribute("data-suggestion-id"),
-                    drawnSuggestion.querySelector(
-                        ".author-file-editor-suggestion-says",
-                    )!.textContent,
-                    drawnSuggestion.querySelector(
-                        ".author-file-editor-suggestion-proposed",
-                    )!.textContent,
+                    drawnSuggestion.querySelector(".card-header")!.textContent,
+                    drawnSuggestion.querySelector(".card-body")!.textContent,
                     [
                         ...drawnSuggestion.querySelectorAll(
-                            ".author-file-editor-suggestion-footer button",
+                            ".card-footer .btn",
                         ),
                     ].map((button) => button.getAttribute("aria-label")),
                 ]);
@@ -117,7 +111,7 @@ Vitest.describe(
                     },
                 });
                 const button = document.querySelector(
-                    `.author-file-editor-main-menu [aria-label="${label}"]`,
+                    `.btn-toolbar [aria-label="${label}"]`,
                 ) as HTMLButtonElement;
 
                 await React.act(async () => button.click());
@@ -141,7 +135,7 @@ Vitest.describe(
             await CanvasTestHarness.mountCanvas({ cells: [one, two] });
 
             const counted = document.querySelector(
-                ".author-file-editor-main-menu .author-file-editor-suggestion-navigator-count",
+                ".btn-toolbar .input-group-text",
             );
             Vitest.expect(counted?.textContent).toBe("2 suggestions");
         });

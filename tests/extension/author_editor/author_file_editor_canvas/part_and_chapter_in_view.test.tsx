@@ -39,10 +39,9 @@ Vitest.describe("the part and the chapter the author is looking at", () => {
         });
     }
 
-    function said(): string {
-        return (
-            document.querySelector(".author-file-editor-part-and-chapter-said")
-                ?.textContent ?? ""
+    function said(): (string | null)[] {
+        return [...document.querySelectorAll(".breadcrumb-item")].map(
+            (item) => item.textContent,
         );
     }
 
@@ -66,7 +65,7 @@ Vitest.describe("the part and the chapter the author is looking at", () => {
 
             await scrolledTo("p1", "c1", "m1");
 
-            Vitest.expect(said()).toBe("Book One / The Door");
+            Vitest.expect(said()).toEqual(["Book One", "The Door"]);
         },
     );
 
@@ -77,7 +76,7 @@ Vitest.describe("the part and the chapter the author is looking at", () => {
 
             await scrolledTo("p1");
 
-            Vitest.expect(said()).toBe("Book One");
+            Vitest.expect(said()).toEqual(["Book One"]);
         },
     );
 });

@@ -1,7 +1,6 @@
-import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
-import * as CellMenuButton from "./CellMenuButton";
-import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 
 const PRIMARY_INSERT_MENU_GROUP = "primary";
@@ -21,8 +20,6 @@ export function CellContextMenu({
     insertBeforeCellId,
     sendMessagesToVscode,
 }: AuthorFileEditorInsertCellMenuProps) {
-    const [everyKindIsShown, showEveryKind] = React.useState(false);
-
     if (!insertCommand) {
         return null;
     }
@@ -38,6 +35,14 @@ export function CellContextMenu({
         (cellType) => cellType.cellKind === cellKindHighlighted,
     );
 
+    function addCellOfKind(cellKind: string): void {
+        SendRuntimeCommands.invokeAuthorDocumentCommand(
+            sendMessagesToVscode,
+            insertCommand!.commandName,
+            { beforeCellId: insertBeforeCellId, cellKind },
+        );
+    }
+
     return (
         <div
             className={
@@ -47,45 +52,61 @@ export function CellContextMenu({
             }
         >
             {cellTypesAlwaysShown.map((cellType) => (
-                <CellMenuButton.CellMenuButton
+                <ReactBootstrap.OverlayTrigger
                     key={cellType.cellKind}
-                    insertCommand={insertCommand}
-                    cellType={cellType}
-                    isHighlighted={cellType.cellKind === cellKindHighlighted}
-                    insertBeforeCellId={insertBeforeCellId}
-                    sendMessagesToVscode={sendMessagesToVscode}
-                />
+                    show={cellType.cellKind === cellKindHighlighted}
+                    placement="bottom"
+                    transition={false}
+                    overlay={
+                        <ReactBootstrap.Tooltip>
+                            {`Add every ${cellType.menuLabel.toLowerCase()} your story needs here, then press Continue`}
+                        </ReactBootstrap.Tooltip>
+                    }
+                >
+                    <ReactBootstrap.Button
+                        size="sm"
+                        className="py-0"
+                        variant={
+                            cellType.cellKind === cellKindHighlighted
+                                ? "primary"
+                                : "outline-secondary"
+                        }
+                        title={`Add a ${cellType.menuLabel.toLowerCase()} section here`}
+                        onClick={() => addCellOfKind(cellType.cellKind)}
+                    >
+                        <i className={insertCommand.iconClassName} />
+                        {cellType.menuLabel}
+                    </ReactBootstrap.Button>
+                </ReactBootstrap.OverlayTrigger>
             ))}
             {cellTypesBehindTheEllipsis.length > 0 && (
-                <div className="author-file-editor-insert-cell-menu-overflow">
-                    <button
-                        type="button"
-                        className="author-file-editor-insert-cell-menu-button"
+                <ReactBootstrap.Dropdown>
+                    <ReactBootstrap.Dropdown.Toggle
+                        size="sm"
+                        className="py-0"
+                        variant="outline-secondary"
                         title="Add any kind of section here"
                         aria-label="Add any kind of section here"
-                        aria-expanded={everyKindIsShown}
-                        onClick={() => showEveryKind(!everyKindIsShown)}
                     >
                         <i className="codicon codicon-ellipsis" />
-                    </button>
-                    {everyKindIsShown && (
-                        <div className="author-file-editor-insert-cell-menu-dropdown">
-                            {cellTypesBehindTheEllipsis.map((cellType) => (
-                                <CellMenuButton.CellMenuButton
-                                    key={cellType.cellKind}
-                                    insertCommand={insertCommand}
-                                    cellType={cellType}
-                                    isHighlighted={
-                                        cellType.cellKind ===
-                                        cellKindHighlighted
-                                    }
-                                    insertBeforeCellId={insertBeforeCellId}
-                                    sendMessagesToVscode={sendMessagesToVscode}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </div>
+                    </ReactBootstrap.Dropdown.Toggle>
+                    <ReactBootstrap.Dropdown.Menu>
+                        {cellTypesBehindTheEllipsis.map((cellType) => (
+                            <ReactBootstrap.Dropdown.Item
+                                key={cellType.cellKind}
+                                as="button"
+                                active={
+                                    cellType.cellKind === cellKindHighlighted
+                                }
+                                title={`Add a ${cellType.menuLabel.toLowerCase()} section here`}
+                                onClick={() => addCellOfKind(cellType.cellKind)}
+                            >
+                                <i className={insertCommand.iconClassName} />
+                                {cellType.menuLabel}
+                            </ReactBootstrap.Dropdown.Item>
+                        ))}
+                    </ReactBootstrap.Dropdown.Menu>
+                </ReactBootstrap.Dropdown>
             )}
         </div>
     );

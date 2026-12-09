@@ -189,7 +189,9 @@ Vitest.describe("what the prose checker found", () => {
 
             await hover(warning(), "mouseover");
 
-            Vitest.expect(document.querySelector(".linter-tooltip")).toBeNull();
+            Vitest.expect(
+                document.querySelector("[role='tooltip']"),
+            ).toBeNull();
         },
     );
 });

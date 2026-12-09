@@ -141,7 +141,7 @@ Vitest.describe("a character cell", () => {
     Vitest.it("keeps the concepts the character supports when it is renamed", async () => {
         await mountTheCharacter(VARN_FOR_MOTHERHOOD);
         const nameBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,

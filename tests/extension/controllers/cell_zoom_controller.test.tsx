@@ -463,10 +463,10 @@ Vitest.describe("CellZoomController", () => {
                     },
                 });
                 const manuscript = document.querySelector(
-                    ".author-file-editor-manuscript-pane > ul",
+                    "[aria-label='Manuscript'] > ul",
                 )!;
                 const metadata = document.querySelector(
-                    ".author-file-editor-metadata-pane > ul",
+                    "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
                 manuscript.scrollTop = 40;
 
@@ -513,10 +513,10 @@ Vitest.describe("CellZoomController", () => {
                     },
                 });
                 const manuscript = document.querySelector(
-                    ".author-file-editor-manuscript-pane > ul",
+                    "[aria-label='Manuscript'] > ul",
                 )!;
                 const metadata = document.querySelector(
-                    ".author-file-editor-metadata-pane > ul",
+                    "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
 
                 CellZoomController.CellZoomController.zoomOnCellText(
@@ -559,7 +559,7 @@ Vitest.describe("CellZoomController", () => {
                 });
                 const tabs = [
                     ...document.querySelectorAll(
-                        ".author-file-editor-metadata-pane .author-file-editor-pane-tab",
+                        "[aria-label='Metadata'] .nav-link",
                     ),
                 ];
                 const graphTab = tabs.find(
@@ -571,7 +571,7 @@ Vitest.describe("CellZoomController", () => {
                 await CanvasTestHarness.click(graphTab);
                 await CanvasTestHarness.click(metadataTab);
                 const metadata = document.querySelector(
-                    ".author-file-editor-metadata-pane > ul",
+                    "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
 
                 CellZoomController.CellZoomController.zoomOnCellText(
@@ -595,7 +595,7 @@ Vitest.describe("CellZoomController", () => {
                     ],
                 });
                 const manuscript = document.querySelector(
-                    ".author-file-editor-manuscript-pane > ul",
+                    "[aria-label='Manuscript'] > ul",
                 )!;
                 const cell = document.querySelector('li[data-cell-id="c8"]')!;
                 manuscript.getBoundingClientRect = () =>
@@ -621,7 +621,7 @@ Vitest.describe("CellZoomController", () => {
                     cells: [CanvasTestHarness.markdownCell("one", "c4")],
                 });
                 const manuscript = document.querySelector(
-                    ".author-file-editor-manuscript-pane > ul",
+                    "[aria-label='Manuscript'] > ul",
                 )!;
                 manuscript.scrollTop = 40;
 
@@ -754,10 +754,10 @@ Vitest.describe("CellZoomController", () => {
                     ],
                 });
                 const manuscript = document.querySelector(
-                    ".author-file-editor-manuscript-pane > ul",
+                    "[aria-label='Manuscript'] > ul",
                 )!;
                 const metadata = document.querySelector(
-                    ".author-file-editor-metadata-pane > ul",
+                    "[aria-label='Metadata'] .tab-pane > ul",
                 )!;
                 const cell = document.querySelector('li[data-cell-id="c6"]')!;
                 manuscript.getBoundingClientRect = () =>

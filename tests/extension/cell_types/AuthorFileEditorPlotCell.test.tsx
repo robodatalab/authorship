@@ -181,7 +181,7 @@ Vitest.describe("a plot cell", () => {
         });
 
         const titleShown = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!.value;
         const descriptionShown = document.querySelector(
             ".markdown-rendered p",
@@ -211,7 +211,7 @@ Vitest.describe("a plot cell", () => {
                 eventIdSelected: null,
         });
         const titleBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,
@@ -259,7 +259,7 @@ Vitest.describe("a plot cell", () => {
                 eventIdSelected: null,
         });
         const titleBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,

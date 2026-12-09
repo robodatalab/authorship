@@ -1,0 +1,180 @@
+@import "bootstrap/dist/css/bootstrap.min.css" layer(bootstrap);
+
+:root {
+    --bs-body-font-family: var(--vscode-font-family);
+    --bs-body-font-size: var(--vscode-font-size);
+    --bs-body-line-height: normal;
+    --bs-body-color: var(--vscode-foreground);
+    --bs-body-bg: var(--vscode-editor-background);
+    --bs-emphasis-color: var(--vscode-foreground);
+    --bs-secondary-color: var(--vscode-descriptionForeground);
+    --bs-secondary-bg: var(--vscode-editorWidget-background);
+    --bs-link-color: var(--vscode-textLink-foreground);
+    --bs-link-hover-color: var(--vscode-textLink-activeForeground);
+    --bs-border-color: var(
+        --vscode-widget-border,
+        var(--vscode-panel-border, transparent)
+    );
+    --bs-border-color-translucent: var(--bs-border-color);
+    --bs-tertiary-bg: var(--vscode-editorWidget-background);
+    --bs-tertiary-color: var(--vscode-descriptionForeground);
+    --bs-box-shadow-sm: 0 2px 8px
+        var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+    --bs-success-text-emphasis: var(--vscode-foreground);
+    --bs-success-bg-subtle: var(--vscode-editorWidget-background);
+    --bs-success-border-subtle: var(--bs-border-color);
+    --bs-form-invalid-color: var(--vscode-errorForeground);
+    --bs-form-invalid-border-color: var(
+        --vscode-inputValidation-errorBorder,
+        var(--vscode-errorForeground)
+    );
+    --bs-danger-text-emphasis: var(--vscode-errorForeground);
+    --bs-danger-bg-subtle: transparent;
+    --bs-danger-border-subtle: var(--vscode-errorForeground);
+    --bs-secondary-text-emphasis: var(--vscode-descriptionForeground);
+    --bs-secondary-bg-subtle: transparent;
+    --bs-secondary-border-subtle: var(--bs-border-color);
+}
+
+.btn {
+    --bs-btn-focus-box-shadow: 0 0 0 1px var(--vscode-focusBorder);
+    --bs-btn-disabled-color: var(--vscode-disabledForeground);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--bs-border-color);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--vscode-foreground);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: var(--vscode-foreground);
+    --bs-btn-hover-bg: var(
+        --vscode-toolbar-hoverBackground,
+        var(--vscode-list-hoverBackground)
+    );
+    --bs-btn-hover-border-color: var(--bs-border-color);
+    --bs-btn-active-color: var(
+        --vscode-inputOption-activeForeground,
+        var(--vscode-foreground)
+    );
+    --bs-btn-active-bg: var(--vscode-inputOption-activeBackground);
+    --bs-btn-active-border-color: var(
+        --vscode-inputOption-activeBorder,
+        var(--bs-border-color)
+    );
+}
+
+.btn-outline-warning {
+    --bs-btn-color: var(--vscode-editorWarning-foreground);
+    --bs-btn-border-color: var(--vscode-editorWarning-foreground);
+    --bs-btn-hover-color: var(--vscode-editor-background);
+    --bs-btn-hover-bg: var(--vscode-editorWarning-foreground);
+    --bs-btn-hover-border-color: var(--vscode-editorWarning-foreground);
+    --bs-btn-active-color: var(--vscode-editor-background);
+    --bs-btn-active-bg: var(--vscode-editorWarning-foreground);
+    --bs-btn-active-border-color: var(--vscode-editorWarning-foreground);
+}
+
+.btn-primary {
+    --bs-btn-color: var(--vscode-button-foreground);
+    --bs-btn-bg: var(--vscode-button-background);
+    --bs-btn-border-color: var(--vscode-button-border, transparent);
+    --bs-btn-hover-color: var(--vscode-button-foreground);
+    --bs-btn-hover-bg: var(--vscode-button-hoverBackground);
+    --bs-btn-hover-border-color: var(--vscode-button-border, transparent);
+    --bs-btn-active-color: var(--vscode-button-foreground);
+    --bs-btn-active-bg: var(--vscode-button-hoverBackground);
+    --bs-btn-active-border-color: var(--vscode-button-border, transparent);
+}
+
+.btn-secondary {
+    --bs-btn-color: var(--vscode-button-secondaryForeground);
+    --bs-btn-bg: var(--vscode-button-secondaryBackground);
+    --bs-btn-border-color: var(--vscode-button-border, transparent);
+    --bs-btn-hover-color: var(--vscode-button-secondaryForeground);
+    --bs-btn-hover-bg: var(--vscode-button-secondaryHoverBackground);
+    --bs-btn-hover-border-color: var(--vscode-button-border, transparent);
+    --bs-btn-active-color: var(--vscode-button-secondaryForeground);
+    --bs-btn-active-bg: var(--vscode-button-secondaryHoverBackground);
+    --bs-btn-active-border-color: var(--vscode-button-border, transparent);
+}
+
+.form-control,
+.form-control:focus {
+    color: var(--vscode-input-foreground);
+    background-color: var(--vscode-input-background);
+    border-color: var(--vscode-input-border, var(--bs-border-color));
+    box-shadow: none;
+}
+
+.form-control:focus {
+    border-color: var(--vscode-focusBorder);
+}
+
+textarea.form-control {
+    min-height: 4lh;
+    field-sizing: content;
+}
+
+.form-control::placeholder {
+    color: var(
+        --vscode-input-placeholderForeground,
+        var(--vscode-descriptionForeground)
+    );
+}
+
+.list-group {
+    --bs-list-group-active-color: var(--vscode-list-activeSelectionForeground);
+    --bs-list-group-active-bg: var(--vscode-list-activeSelectionBackground);
+    --bs-list-group-active-border-color: var(
+        --vscode-list-activeSelectionBackground
+    );
+}
+
+.progress {
+    --bs-progress-bar-bg: var(--vscode-progressBar-background);
+}
+
+.nav {
+    --bs-nav-link-color: var(--vscode-descriptionForeground);
+    --bs-nav-link-hover-color: var(--vscode-foreground);
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-color: var(--vscode-button-foreground);
+    --bs-nav-pills-link-active-bg: var(--vscode-button-background);
+}
+
+.dropdown-menu {
+    --bs-dropdown-color: var(
+        --vscode-menu-foreground,
+        var(--vscode-foreground)
+    );
+    --bs-dropdown-bg: var(
+        --vscode-menu-background,
+        var(--vscode-editorWidget-background)
+    );
+    --bs-dropdown-border-color: var(
+        --vscode-menu-border,
+        var(--bs-border-color)
+    );
+    --bs-dropdown-link-color: var(
+        --vscode-menu-foreground,
+        var(--vscode-foreground)
+    );
+    --bs-dropdown-link-hover-color: var(
+        --vscode-menu-selectionForeground,
+        var(--vscode-list-activeSelectionForeground)
+    );
+    --bs-dropdown-link-hover-bg: var(
+        --vscode-menu-selectionBackground,
+        var(--vscode-list-activeSelectionBackground)
+    );
+    --bs-dropdown-link-active-color: var(--vscode-button-foreground);
+    --bs-dropdown-link-active-bg: var(--vscode-button-background);
+}
+
+.tooltip {
+    --bs-tooltip-color: var(--vscode-button-foreground);
+    --bs-tooltip-bg: var(--vscode-button-background);
+    --bs-tooltip-opacity: 1;
+}

@@ -1,8 +1,8 @@
+import * as ReactBootstrap from "react-bootstrap";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as StorySections from "authordoc/story_sections";
-import "./AuthorFileEditorPartAndChapterInView.css";
 
 interface AuthorFileEditorPartAndChapterInViewProps {
     cells: Cell.Cell[];
@@ -50,15 +50,26 @@ export function AuthorFileEditorPartAndChapterInView({
     const said = [partTitle, chapterTitle].filter(Boolean);
 
     return (
-        <div className="author-file-editor-part-and-chapter-in-view">
+        <ReactBootstrap.Stack
+            direction="horizontal"
+            gap={2}
+            className="ms-auto"
+        >
             {said.length > 0 && (
-                <span className="author-file-editor-part-and-chapter-said">
-                    {said.join(" / ")}
-                </span>
+                <ReactBootstrap.Breadcrumb listProps={{ className: "mb-0" }}>
+                    {said.map((title, standing) => (
+                        <ReactBootstrap.Breadcrumb.Item
+                            key={standing}
+                            active={true}
+                        >
+                            {title}
+                        </ReactBootstrap.Breadcrumb.Item>
+                    ))}
+                </ReactBootstrap.Breadcrumb>
             )}
-            <span className="author-file-editor-words-in-the-document">
+            <ReactBootstrap.Badge bg="secondary">
                 {wordsInTheDocument.toLocaleString()} words
-            </span>
-        </div>
+            </ReactBootstrap.Badge>
+        </ReactBootstrap.Stack>
     );
 }

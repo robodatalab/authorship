@@ -6,6 +6,7 @@ import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
+import * as Storydoc from "authordoc/storydoc";
 import * as CanvasTestHarness from "./canvas_test_harness";
 
 Vitest.describe("the metadata and the manuscript panes", () => {
@@ -18,6 +19,28 @@ Vitest.describe("the metadata and the manuscript panes", () => {
         character: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
         place: (cell) => <div className="test-cell">{cell.uniqueId}</div>,
     };
+
+    const A_STORY_WITH_AN_EVENT_SHARED_BY_PLOTS = `<!-- cell: character id="v1" title="Varn" -->
+
+<!-- cell: character id="d1" title="Lia" -->
+
+<!-- cell: place id="h1" title="The house" -->
+
+<!-- cell: place id="h2" title="The court" -->
+
+<!-- cell: plot id="p1" title="Love" edges="x1:e1>e2" -->
+
+<ol>
+<li id="e1" timestamp="1" place="h1" characters="v1">Varn asks Lia to walk.</li>
+<li id="e2" timestamp="2" place="h2" characters="v1, d1">Lia stands before the court.</li>
+</ol>
+
+<!-- cell: plot id="p2" title="Injustice" -->
+
+<ol>
+<li id="f1" timestamp="2" place="h2" characters="d1">Lia pleads for the weavers.</li>
+</ol>
+`;
 
     function cellsDrawnIn(pane: string): (string | null)[] {
         return [...document.querySelectorAll(`${pane} .test-cell`)].map(
@@ -34,14 +57,14 @@ Vitest.describe("the metadata and the manuscript panes", () => {
 
             const metadataTabs = [
                 ...document.querySelectorAll(
-                    ".author-file-editor-metadata-pane .author-file-editor-pane-tab",
+                    "[aria-label='Metadata'] .nav-link",
                 ),
             ].map((tab) => [
                 tab.textContent,
                 tab.getAttribute("aria-selected"),
             ]);
             const manuscriptTitle = document.querySelector(
-                ".author-file-editor-manuscript-pane .author-file-editor-pane-title",
+                "[aria-label='Manuscript'] > .card-header",
             )?.textContent;
 
             Vitest.expect([metadataTabs, manuscriptTitle]).toEqual([
@@ -82,7 +105,7 @@ Vitest.describe("the metadata and the manuscript panes", () => {
             });
             const graphTab = [
                 ...document.querySelectorAll(
-                    ".author-file-editor-metadata-pane .author-file-editor-pane-tab",
+                    "[aria-label='Metadata'] .nav-link",
                 ),
             ].find((tab) => tab.textContent === "Graph")!;
             await CanvasTestHarness.click(graphTab);
@@ -117,6 +140,57 @@ Vitest.describe("the metadata and the manuscript panes", () => {
     );
 
     Vitest.it.each([
+        [
+            "the plot whose rail the event is on",
+            "Plots",
+            2,
+            { annotationCellId: "p2", passageId: "f1" },
+        ],
+        [
+            "the first plot that has the event, off the rails of the plots",
+            "Characters",
+            2,
+            { annotationCellId: "p1", passageId: "e2" },
+        ],
+    ])(
+        "selects, once an event shared by plots is clicked in the graph, %s",
+        async (_, view, boxClicked, expected) => {
+            const story = Storydoc.Document.deserialize(
+                A_STORY_WITH_AN_EVENT_SHARED_BY_PLOTS,
+            );
+            await CanvasTestHarness.mountCanvas({
+                cells: [
+                    CanvasTestHarness.markdownCell("Once upon a time", "m1"),
+                    ...story.cells,
+                ],
+                cellDrawings: DRAWN_BY_THEIR_IDS,
+            });
+            const graphTab = [
+                ...document.querySelectorAll(
+                    "[aria-label='Metadata'] .nav-link",
+                ),
+            ].find((tab) => tab.textContent === "Graph")!;
+            await CanvasTestHarness.click(graphTab);
+            const viewTab = [
+                ...document.querySelectorAll(
+                    "[aria-label='Metadata'] .nav-pills .nav-link",
+                ),
+            ].find((tab) => tab.textContent === view)!;
+            await CanvasTestHarness.click(viewTab);
+            const box = document.querySelectorAll(
+                ".author-file-editor-story-graph-event",
+            )[boxClicked];
+
+            await CanvasTestHarness.click(box);
+
+            Vitest.expect(CanvasTestHarness.selectionShown()).toEqual({
+                storyAnnotationsSelected: { plot: expected },
+                storyTextSelected: null,
+            });
+        },
+    );
+
+    Vitest.it.each([
         ["Metadata", ["p1", "k1"], false],
         ["Graph", [], true],
     ])(
@@ -138,25 +212,25 @@ Vitest.describe("the metadata and the manuscript panes", () => {
             });
             const tab = [
                 ...document.querySelectorAll(
-                    ".author-file-editor-metadata-pane .author-file-editor-pane-tab",
+                    "[aria-label='Metadata'] .nav-link",
                 ),
             ].find((drawn) => drawn.textContent === chosen)!;
 
             await CanvasTestHarness.click(tab);
 
             const graph = document.querySelector(
-                ".author-file-editor-metadata-pane .author-file-editor-story-graph",
+                "[aria-label='Metadata'] .author-file-editor-story-graph",
             );
             Vitest.expect([
-                cellsDrawnIn(".author-file-editor-metadata-pane"),
+                cellsDrawnIn("[aria-label='Metadata']"),
                 graph !== null,
             ]).toEqual([cellsShown, graphShown]);
         },
     );
 
     Vitest.it.each([
-        [".author-file-editor-metadata-pane", ["p1", "k1", "v1", "h1"]],
-        [".author-file-editor-manuscript-pane", ["m1", "m2"]],
+        ["[aria-label='Metadata']", ["p1", "k1", "v1", "h1"]],
+        ["[aria-label='Manuscript']", ["m1", "m2"]],
     ])("draws in %s the cells it holds", async (pane, expected) => {
         await CanvasTestHarness.mountCanvas({
             cells: [
@@ -181,10 +255,10 @@ Vitest.describe("the metadata and the manuscript panes", () => {
 
     Vitest.it.each([
         [
-            ".author-file-editor-metadata-pane",
+            "[aria-label='Metadata']",
             ["plot", "salient-concept", "character", "place"],
         ],
-        [".author-file-editor-manuscript-pane", ["markdown", "chapter"]],
+        ["[aria-label='Manuscript']", ["markdown", "chapter"]],
     ])("offers in %s the kinds it holds", async (pane, expected) => {
         await CanvasTestHarness.mountCanvas({
             cellTypes: [
@@ -240,14 +314,12 @@ Vitest.describe("the metadata and the manuscript panes", () => {
 
         const highlighted = [
             ...document.querySelectorAll(
-                ".author-file-editor-metadata-pane .author-file-editor-insert-cell-menu",
+                "[aria-label='Metadata'] .author-file-editor-insert-cell-menu",
             ),
         ].map((menu) =>
-            [
-                ...menu.querySelectorAll(
-                    ".author-file-editor-insert-cell-menu-button-highlighted",
-                ),
-            ].map((button) => button.textContent),
+            [...menu.querySelectorAll(".btn-primary")].map(
+                (button) => button.textContent,
+            ),
         );
 
         Vitest.expect(highlighted).toEqual(expected);
@@ -317,11 +389,9 @@ Vitest.describe("the metadata and the manuscript panes", () => {
                 },
             });
 
-            const bubbles = [
-                ...document.querySelectorAll(
-                    ".author-file-editor-insert-cell-menu-bubble",
-                ),
-            ].map((bubble) => bubble.textContent);
+            const bubbles = [...document.querySelectorAll(".tooltip")].map(
+                (bubble) => bubble.textContent,
+            );
 
             Vitest.expect(bubbles).toEqual([
                 "Add every salient-concept your story needs here, then press Continue",
@@ -337,7 +407,7 @@ Vitest.describe("the metadata and the manuscript panes", () => {
             });
 
             const menus = document.querySelectorAll(
-                ".author-file-editor-metadata-pane .author-file-editor-insert-cell-menu",
+                "[aria-label='Metadata'] .author-file-editor-insert-cell-menu",
             );
 
             Vitest.expect(menus.length).toBe(0);
@@ -345,8 +415,8 @@ Vitest.describe("the metadata and the manuscript panes", () => {
     );
 
     Vitest.it.each([
-        [".author-file-editor-metadata-pane", ["p1", "k1", null]],
-        [".author-file-editor-manuscript-pane", ["m1", "m2", "p1"]],
+        ["[aria-label='Metadata']", ["p1", "k1", null]],
+        ["[aria-label='Manuscript']", ["m1", "m2", "p1"]],
     ])(
         "inserts in %s before what follows each menu",
         async (pane, expected) => {

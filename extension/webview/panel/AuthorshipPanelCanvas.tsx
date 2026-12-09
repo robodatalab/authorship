@@ -1,4 +1,4 @@
-import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorshipPanelServingStatus from "./AuthorshipPanelServingStatus";
 import * as AuthorshipPanelAsyncJobs from "./AuthorshipPanelAsyncJobs";
 import "./AuthorshipPanelCanvas.css";
@@ -18,7 +18,6 @@ const JOBS_STATUS_TAB: AuthorshipPanelTab = {
     label: "Jobs Status",
     iconClassName: "codicon codicon-tasklist",
 };
-const AUTHORSHIP_PANEL_TABS = [JOBS_STATUS_TAB, SERVING_STATUS_TAB];
 
 interface AuthorshipPanelCanvasProps {
     models?: AuthorshipPanelServingStatus.ModelServingStatus[] | null;
@@ -31,39 +30,43 @@ export function AuthorshipPanelCanvas({
     jobs,
     sendMessagesToVscode,
 }: AuthorshipPanelCanvasProps) {
-    const [tabShown, showTab] = React.useState(JOBS_STATUS_TAB);
-
     return (
-        <>
-            <div className="authorship-panel-tabs" role="tablist">
-                {AUTHORSHIP_PANEL_TABS.map((tab) => (
-                    <button
-                        key={tab.label}
-                        type="button"
-                        role="tab"
-                        className="authorship-panel-tab"
-                        title={tab.label}
-                        aria-label={tab.label}
-                        aria-selected={tab === tabShown}
-                        onClick={() => showTab(tab)}
-                    >
-                        <i className={tab.iconClassName} />
-                    </button>
-                ))}
-            </div>
-            <div className="authorship-panel-tab-body" role="tabpanel">
-                {tabShown === JOBS_STATUS_TAB && jobs !== undefined && (
+        <ReactBootstrap.Tabs
+            id="authorship-panel"
+            defaultActiveKey={JOBS_STATUS_TAB.label}
+            transition={false}
+            mountOnEnter={true}
+            unmountOnExit={true}
+        >
+            <ReactBootstrap.Tab
+                eventKey={JOBS_STATUS_TAB.label}
+                title={<i className={JOBS_STATUS_TAB.iconClassName} />}
+                tabAttrs={{
+                    title: JOBS_STATUS_TAB.label,
+                    "aria-label": JOBS_STATUS_TAB.label,
+                }}
+            >
+                {jobs !== undefined && (
                     <AuthorshipPanelAsyncJobs.AuthorshipPanelAsyncJobs
                         jobs={jobs}
                         sendMessagesToVscode={sendMessagesToVscode}
                     />
                 )}
-                {tabShown === SERVING_STATUS_TAB && models !== undefined && (
+            </ReactBootstrap.Tab>
+            <ReactBootstrap.Tab
+                eventKey={SERVING_STATUS_TAB.label}
+                title={<i className={SERVING_STATUS_TAB.iconClassName} />}
+                tabAttrs={{
+                    title: SERVING_STATUS_TAB.label,
+                    "aria-label": SERVING_STATUS_TAB.label,
+                }}
+            >
+                {models !== undefined && (
                     <AuthorshipPanelServingStatus.AuthorshipPanelServingStatus
                         models={models}
                     />
                 )}
-            </div>
-        </>
+            </ReactBootstrap.Tab>
+        </ReactBootstrap.Tabs>
     );
 }

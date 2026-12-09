@@ -1,7 +1,7 @@
+import * as ReactBootstrap from "react-bootstrap";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as StoryGeneration from "../../vscode_runtime/story_generation/story_generation";
 import * as ElapsedTime from "../elapsed_time";
-import "./AuthorFileEditorStoryGeneration.css";
 
 const ANSWER_THE_STORY_GENERATION = "answerTheStoryGeneration";
 const GENERATE_STORY = "generateStory";
@@ -116,8 +116,8 @@ export function AuthorFileEditorStoryGeneration({
           : "left-off";
 
     return (
-        <div className="author-file-editor-story-generation">
-            <ol className="author-file-editor-story-generation-stages">
+        <ReactBootstrap.Stack gap={1} className="w-100 pt-1 border-top">
+            <ReactBootstrap.ListGroup horizontal={true} as="ol">
                 {stages.map((stage, index) => {
                     const state = stage.done
                         ? "done"
@@ -125,50 +125,47 @@ export function AuthorFileEditorStoryGeneration({
                           ? stateOfTheStageAt
                           : "to-come";
                     return (
-                        <li
+                        <ReactBootstrap.ListGroup.Item
                             key={stage.name}
-                            className={`author-file-editor-story-generation-stage author-file-editor-story-generation-stage-${state}`}
+                            as="li"
+                            variant={state === "done" ? "success" : undefined}
+                            active={index === currentStage}
+                            disabled={state === "to-come"}
                             aria-current={
                                 index === currentStage ? "step" : undefined
                             }
                         >
                             <i className={ICON_OF_EACH_STATE[state]} />
                             {stage.name}
-                        </li>
+                        </ReactBootstrap.ListGroup.Item>
                     );
                 })}
-            </ol>
+            </ReactBootstrap.ListGroup>
             {stageAt !== undefined && (
-                <div className="author-file-editor-story-generation-status">
-                    <span className="author-file-editor-story-generation-doing">
+                <ReactBootstrap.Stack direction="horizontal" gap={1}>
+                    <span className="me-auto text-secondary">
                         {stateOfTheStageAt === "working" || stageDoes === null
                             ? stageAt.name
                             : `${stageAt.name}: ${stageDoes}`}
                     </span>
                     {stateOfTheStageAt === "working" && (
                         <>
-                            <span className="author-file-editor-story-generation-progress-percent">
+                            <span className="font-monospace text-secondary">
                                 {`${wholePercentOfTheStageDone}%`}
                             </span>
-                            <div
-                                className="author-file-editor-story-generation-progress"
-                                role="progressbar"
-                                aria-valuenow={wholePercentOfTheStageDone}
-                            >
-                                <div
-                                    className="author-file-editor-story-generation-progress-done"
-                                    style={{ width: `${percentOfTheStageDone}%` }}
-                                />
-                            </div>
-                            <span className="author-file-editor-story-generation-progress-steps-and-time">
+                            <ReactBootstrap.ProgressBar
+                                className="flex-grow-1"
+                                now={percentOfTheStageDone}
+                            />
+                            <span className="font-monospace text-secondary">
                                 {`${stepsOfTheStage} [${timeTheStageHasTaken}<${timeTheStageHasLeft}, ${rateOfTheStage}]`}
                             </span>
                         </>
                     )}
                     {stateOfTheStageAt === "left-off" && (
-                        <button
-                            type="button"
-                            className="author-file-editor-story-generation-answer author-file-editor-story-generation-answer-default"
+                        <ReactBootstrap.Button
+                            size="sm"
+                            variant="primary"
                             onClick={() =>
                                 SendRuntimeCommands.invokeAuthorDocumentCommand(
                                     sendMessagesToVscode,
@@ -178,13 +175,13 @@ export function AuthorFileEditorStoryGeneration({
                             }
                         >
                             Resume
-                        </button>
+                        </ReactBootstrap.Button>
                     )}
                     {asked !== null && (
                         <>
-                            <button
-                                type="button"
-                                className="author-file-editor-story-generation-answer author-file-editor-story-generation-answer-default"
+                            <ReactBootstrap.Button
+                                size="sm"
+                                variant="primary"
                                 title={
                                     suggestionsLeft > 0
                                         ? "Accept or reject every suggestion first"
@@ -194,20 +191,20 @@ export function AuthorFileEditorStoryGeneration({
                                 onClick={() => answer("accept")}
                             >
                                 Continue
-                            </button>
-                            <button
-                                type="button"
-                                className="author-file-editor-story-generation-answer"
+                            </ReactBootstrap.Button>
+                            <ReactBootstrap.Button
+                                size="sm"
+                                variant="secondary"
                                 title="Throw away what this stage made and run it again"
                                 onClick={() => answer("reject")}
                             >
                                 Reject
-                            </button>
+                            </ReactBootstrap.Button>
                         </>
                     )}
-                    <button
-                        type="button"
-                        className="author-file-editor-story-generation-answer"
+                    <ReactBootstrap.Button
+                        size="sm"
+                        variant="secondary"
                         title="Quit the story generation altogether"
                         onClick={() =>
                             SendRuntimeCommands.invokeAuthorDocumentCommand(
@@ -218,9 +215,9 @@ export function AuthorFileEditorStoryGeneration({
                         }
                     >
                         Quit
-                    </button>
-                </div>
+                    </ReactBootstrap.Button>
+                </ReactBootstrap.Stack>
             )}
-        </div>
+        </ReactBootstrap.Stack>
     );
 }

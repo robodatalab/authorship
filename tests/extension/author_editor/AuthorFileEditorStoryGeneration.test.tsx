@@ -154,11 +154,11 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(WRITES);
 
         const [titles, concepts] = document.querySelectorAll(
-            ".author-file-editor-story-generation-stage-done",
+            ".list-group-item-success",
         );
         const current = document.querySelector('[aria-current="step"]')!;
         const [mesh] = document.querySelectorAll(
-            ".author-file-editor-story-generation-stage-to-come",
+            ".list-group-item.disabled",
         );
         Vitest.expect(titles.textContent).toBe("concept titles");
         Vitest.expect(concepts.textContent).toBe("concepts");
@@ -191,7 +191,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(LEFT_OFF);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe("plots: left off hereResumeQuit");
     });
@@ -215,19 +215,17 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(WRITES);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
-        const bar = status.querySelector('[role="progressbar"]')!;
-        const filled = bar.firstElementChild as HTMLElement;
-        Vitest.expect(bar.getAttribute("aria-valuenow")).toBe("20");
-        Vitest.expect(filled.style.width).toBe("20%");
+        const bar = status.querySelector<HTMLElement>('[role="progressbar"]')!;
+        Vitest.expect([bar.getAttribute("aria-valuenow"), bar.style.width]).toEqual(["20", "20%"]);
     });
 
     Vitest.it("says, like tqdm, the steps done, the time taken and left, and the time a step takes", async () => {
         await mountTheStoryGeneration(WRITES);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe("plots20%3/15 [00:12<00:48, 4.00s/it]Quit");
     });
@@ -236,7 +234,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(WRITES_THE_FIRST_STEP);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe("plots0%0/15 [00:03<?, ?it/s]Quit");
     });
@@ -245,7 +243,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(WRITES_QUICK_STEPS);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe("plots20%3/15 [00:01<00:03, 4.00it/s]Quit");
     });
@@ -253,17 +251,15 @@ Vitest.describe("the story generation under the main menu's tools", () => {
     Vitest.it("fills the bar with the work done in the step it is at, too", async () => {
         await mountTheStoryGeneration(PLAYS_THE_STORY);
 
-        const bar = document.querySelector('[role="progressbar"]')!;
-        const filled = bar.firstElementChild as HTMLElement;
-        Vitest.expect(bar.getAttribute("aria-valuenow")).toBe("38");
-        Vitest.expect(filled.style.width).toBe("37.5%");
+        const bar = document.querySelector<HTMLElement>('[role="progressbar"]')!;
+        Vitest.expect([bar.getAttribute("aria-valuenow"), bar.style.width]).toEqual(["37.5", "37.5%"]);
     });
 
     Vitest.it("leaves the work done in the step it is at out of the time left", async () => {
         await mountTheStoryGeneration(PLAYS_THE_STORY);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe("validity38%1/4 [01:20<03:20, 80.00s/it]Quit");
     });
@@ -272,7 +268,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(ASKS_FOR_THE_CONCEPTS);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         Vitest.expect(status.textContent).toBe(
             "concept titlesContinueRejectQuit",
@@ -283,7 +279,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(ASKS_FOR_A_REVIEW, 3);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         const continueButton = [...status.querySelectorAll("button")].find(
             (button) => button.textContent === "Continue",
@@ -298,7 +294,7 @@ Vitest.describe("the story generation under the main menu's tools", () => {
         await mountTheStoryGeneration(ASKS_FOR_A_REVIEW, 0);
 
         const status = document.querySelector(
-            ".author-file-editor-story-generation-status",
+            ".hstack",
         )!;
         const continueButton = [...status.querySelectorAll("button")].find(
             (button) => button.textContent === "Continue",

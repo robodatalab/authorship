@@ -156,7 +156,7 @@ Vitest.describe("the event of a plot", () => {
         });
 
         const timestampShown = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-plot-event .author-file-editor-cell-field-input",
+            ".author-file-editor-plot-event .form-control",
         )?.value;
         const wordsShown = document.querySelector(
             ".author-file-editor-plot-event-story-text .author-file-editor-story-annotation-passage-shown",
@@ -173,7 +173,7 @@ Vitest.describe("the event of a plot", () => {
         });
 
         const placeholder = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-plot-event .author-file-editor-cell-field-input",
+            ".author-file-editor-plot-event .form-control",
         )?.placeholder;
         Vitest.expect(placeholder).toBe("Story time");
     });
@@ -185,7 +185,7 @@ Vitest.describe("the event of a plot", () => {
             passage: new StoryAnnotationsIterator.StoryPassage("e1", "c2", 8, 17, "the door."),
         });
         const timestampBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-plot-event .author-file-editor-cell-field-input",
+            ".author-file-editor-plot-event .form-control",
         )!;
 
         await type(timestampBox, "2.1");

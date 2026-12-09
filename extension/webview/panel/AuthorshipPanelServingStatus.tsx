@@ -1,18 +1,18 @@
-import "./AuthorshipPanelServingStatus.css";
+import * as ReactBootstrap from "react-bootstrap";
 
 export interface ModelServingStatus {
     model: string;
     status: string;
 }
 
-function phaseClass(status: string): string {
+function badgeOfTheStatus(status: string): string {
     if (status === "running") {
-        return "authorship-panel-model-running";
+        return "success";
     }
     if (status === "not_started" || status === "deploying") {
-        return "authorship-panel-model-deploying";
+        return "warning";
     }
-    return "authorship-panel-model-stopped";
+    return "secondary";
 }
 
 /** null means the server did not answer; a list is its models. */
@@ -23,33 +23,30 @@ export function AuthorshipPanelServingStatus({
 }) {
     if (models === null) {
         return (
-            <div className="authorship-panel-models">
-                <div className="authorship-panel-offline">
-                    Model server offline
-                </div>
-            </div>
+            <ReactBootstrap.Alert variant="danger" className="m-2">
+                Model server offline
+            </ReactBootstrap.Alert>
         );
     }
 
     return (
-        <div className="authorship-panel-models">
+        <ReactBootstrap.ListGroup variant="flush">
             {models.map((model) => (
-                <div key={model.model} className="authorship-panel-model">
+                <ReactBootstrap.ListGroup.Item
+                    key={model.model}
+                    className="d-flex align-items-center gap-2"
+                >
                     <span
-                        className="authorship-panel-model-name"
+                        className="text-truncate text-secondary me-auto"
                         title={model.model}
                     >
                         {model.model}
                     </span>
-                    <span
-                        className={`authorship-panel-model-phase ${phaseClass(
-                            model.status,
-                        )}`}
-                    >
+                    <ReactBootstrap.Badge bg={badgeOfTheStatus(model.status)}>
                         {model.status}
-                    </span>
-                </div>
+                    </ReactBootstrap.Badge>
+                </ReactBootstrap.ListGroup.Item>
             ))}
-        </div>
+        </ReactBootstrap.ListGroup>
     );
 }

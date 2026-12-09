@@ -1,38 +1,43 @@
+import * as ReactBootstrap from "react-bootstrap";
 import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
-import "./LinterTooltip.css";
+
+const BADGE_OF_EACH_KIND_OF_ERROR = { style: "info", grammar: "danger" };
 
 interface LinterTooltipProps {
+    id?: string;
     errors: CheckProse.ProseCheckError[];
-    onFixAsked: (error: CheckProse.ProseCheckError) => void;
+    onFixAsked?: (error: CheckProse.ProseCheckError) => void;
 }
 
-export function LinterTooltip({ errors, onFixAsked }: LinterTooltipProps) {
+export function LinterTooltip({ id, errors, onFixAsked }: LinterTooltipProps) {
     return (
-        <div className="linter-tooltip" role="tooltip">
+        <ReactBootstrap.ListGroup
+            id={id}
+            role="tooltip"
+            className="shadow-sm"
+            style={{ maxWidth: 320 }}
+        >
             {errors.map((error) => (
-                <div
+                <ReactBootstrap.ListGroup.Item
                     key={`${error.cellId}:${error.startCharacterOffsetInCell}`}
-                    className="linter-tooltip-error"
                 >
-                    <p
-                        className={`linter-tooltip-kind linter-tooltip-${error.isAnErrorOf}`}
+                    <ReactBootstrap.Badge
+                        bg={BADGE_OF_EACH_KIND_OF_ERROR[error.isAnErrorOf]}
                     >
                         {error.isAnErrorOf}
-                    </p>
-                    <p className="linter-tooltip-said">
-                        {error.reasonForError}
-                    </p>
+                    </ReactBootstrap.Badge>
+                    <div>{error.reasonForError}</div>
                     {error.correctVersion !== "" && (
-                        <button
-                            type="button"
-                            className="linter-tooltip-fix"
-                            onClick={() => onFixAsked(error)}
+                        <ReactBootstrap.Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => onFixAsked?.(error)}
                         >
                             Fix It
-                        </button>
+                        </ReactBootstrap.Button>
                     )}
-                </div>
+                </ReactBootstrap.ListGroup.Item>
             ))}
-        </div>
+        </ReactBootstrap.ListGroup>
     );
 }

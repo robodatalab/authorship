@@ -459,9 +459,7 @@ Vitest.describe("the visual story sidebar beside the story", () => {
             400,
         );
         await mountTheStoryOfTheDoor({});
-        const story = document.querySelector(
-            ".author-file-editor-manuscript-pane > ul",
-        )!;
+        const story = document.querySelector("[aria-label='Manuscript'] > ul")!;
 
         scrolledTo.mockReturnValue(600);
         await React.act(async () => {

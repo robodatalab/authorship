@@ -109,9 +109,11 @@
     },
     "dependencies": {
         "authordoc": "^0.2.3",
+        "bootstrap": "^5.3.9",
         "marked": "^18.0.11",
         "monaco-editor": "^0.56.0",
         "react": "^19.2.8",
+        "react-bootstrap": "^2.10.10",
         "react-dom": "^19.2.8",
         "yaml": "^2.9.0"
     }

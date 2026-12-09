@@ -1,6 +1,8 @@
 import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorFindBar from "../AuthorFileEditorFindBar";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
+import * as AuthorFileEditorStoryGraph from "../AuthorFileEditorStoryGraph";
 import * as VisualStorySidebar from "../VisualStorySidebar";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
@@ -14,13 +16,13 @@ import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderT
 import * as SingleActiveMarkdownEditorController from "../../markdown/SingleActiveMarkdownEditorController";
 import * as MainMenu from "./MainMenu";
 import * as AuthorFileEditorCellList from "../cell/AuthorFileEditorCellList";
-import * as AuthorFileEditorManuscriptPane from "./AuthorFileEditorManuscriptPane";
-import * as MetadataPane from "./MetadataPane";
 import * as PaneSplitter from "./PaneSplitter";
 import * as AuthorFileEditorCommandSelection from "./author_file_editor_command_selection";
 import * as PaneOfCellKind from "./pane_of_cell_kind";
 import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import "./EditorCanvas.css";
+
+const STORY_GRAPH = "Graph";
 
 export interface CellRenderer {
     render(cell: Cell.Cell): React.ReactNode;
@@ -174,16 +176,46 @@ export function EditorCanvas({
                             manuscriptCells={cellsOnThePage}
                             sendMessagesToVscode={sendMessagesToVscode}
                         />
-                        <MetadataPane.MetadataPane story={authorDocument}>
-                            {metadataCells}
-                        </MetadataPane.MetadataPane>
+                        <ReactBootstrap.Card
+                            as="section"
+                            aria-label={PaneOfCellKind.METADATA_PANE}
+                        >
+                            <ReactBootstrap.Tabs
+                                id="metadata-pane"
+                                defaultActiveKey={PaneOfCellKind.METADATA_PANE}
+                                transition={false}
+                                mountOnEnter={true}
+                                unmountOnExit={true}
+                            >
+                                <ReactBootstrap.Tab
+                                    eventKey={PaneOfCellKind.METADATA_PANE}
+                                    title={PaneOfCellKind.METADATA_PANE}
+                                >
+                                    {metadataCells}
+                                </ReactBootstrap.Tab>
+                                <ReactBootstrap.Tab
+                                    eventKey={STORY_GRAPH}
+                                    title={STORY_GRAPH}
+                                >
+                                    <AuthorFileEditorStoryGraph.AuthorFileEditorStoryGraph
+                                        story={authorDocument}
+                                    />
+                                </ReactBootstrap.Tab>
+                            </ReactBootstrap.Tabs>
+                        </ReactBootstrap.Card>
                         <PaneSplitter.PaneSplitter
                             canvas={canvasDrawn}
                             onMetadataPaneResized={resizeTheMetadataPane}
                         />
-                        <AuthorFileEditorManuscriptPane.AuthorFileEditorManuscriptPane>
+                        <ReactBootstrap.Card
+                            as="section"
+                            aria-label={PaneOfCellKind.MANUSCRIPT_PANE}
+                        >
+                            <ReactBootstrap.Card.Header>
+                                {PaneOfCellKind.MANUSCRIPT_PANE}
+                            </ReactBootstrap.Card.Header>
                             {manuscriptCells}
-                        </AuthorFileEditorManuscriptPane.AuthorFileEditorManuscriptPane>
+                        </ReactBootstrap.Card>
                         <VisualStorySidebar.VisualStorySidebar
                             renderState={renderState}
                             scrolledList={cellsOnThePage}

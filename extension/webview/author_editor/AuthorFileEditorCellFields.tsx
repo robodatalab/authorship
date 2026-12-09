@@ -1,5 +1,5 @@
 import * as React from "react";
-import "./AuthorFileEditorCellFields.css";
+import * as ReactBootstrap from "react-bootstrap";
 
 export interface AuthorFileEditorCellField {
     label: string;
@@ -24,45 +24,51 @@ export function AuthorFileEditorCellFields({
     fields,
     checkboxes = [],
 }: AuthorFileEditorCellFieldsProps) {
+    const fieldsId = React.useId();
+
     return (
-        <div className="author-file-editor-cell-fields">
+        <ReactBootstrap.Stack gap={1}>
             {fields.map((field) => (
-                <label className="author-file-editor-cell-field" key={field.label}>
-                    <span className="author-file-editor-cell-field-label">
+                <ReactBootstrap.Form.Group
+                    key={field.label}
+                    as={ReactBootstrap.Row}
+                    className="gx-2 align-items-center"
+                    controlId={`${fieldsId}-${field.label}`}
+                >
+                    <ReactBootstrap.Form.Label
+                        column="sm"
+                        xs={3}
+                        className="text-secondary"
+                    >
                         {field.label}
-                    </span>
-                    <AuthorFileEditorCellFieldBox
-                        className="author-file-editor-cell-field-input"
-                        said={field.said}
-                        placeholder={field.placeholder ?? ""}
-                        multiline={field.multiline ?? false}
-                        onSaid={field.onSaid}
-                    />
-                </label>
+                    </ReactBootstrap.Form.Label>
+                    <ReactBootstrap.Col xs={9}>
+                        <AuthorFileEditorCellFieldBox
+                            said={field.said}
+                            placeholder={field.placeholder ?? ""}
+                            multiline={field.multiline ?? false}
+                            onSaid={field.onSaid}
+                        />
+                    </ReactBootstrap.Col>
+                </ReactBootstrap.Form.Group>
             ))}
             {checkboxes.map((checkbox) => (
-                <label
-                    className="author-file-editor-cell-field"
+                <ReactBootstrap.Form.Check
                     key={checkbox.label}
-                >
-                    <span className="author-file-editor-cell-field-label">
-                        {checkbox.label}
-                    </span>
-                    <input
-                        type="checkbox"
-                        checked={checkbox.isChecked}
-                        onChange={(event) =>
-                            checkbox.onChecked(event.currentTarget.checked)
-                        }
-                    />
-                </label>
+                    type="checkbox"
+                    id={`${fieldsId}-${checkbox.label}`}
+                    label={checkbox.label}
+                    checked={checkbox.isChecked}
+                    onChange={(event) =>
+                        checkbox.onChecked(event.currentTarget.checked)
+                    }
+                />
             ))}
-        </div>
+        </ReactBootstrap.Stack>
     );
 }
 
 interface AuthorFileEditorCellFieldBoxProps {
-    className: string;
     said: string;
     placeholder: string;
     multiline: boolean;
@@ -70,7 +76,6 @@ interface AuthorFileEditorCellFieldBoxProps {
 }
 
 function AuthorFileEditorCellFieldBox({
-    className,
     said,
     placeholder,
     multiline,
@@ -78,23 +83,18 @@ function AuthorFileEditorCellFieldBox({
 }: AuthorFileEditorCellFieldBoxProps) {
     const [beingTyped, setBeingTyped] = React.useState<string | null>(null);
 
-    const boxProps = {
-        className,
-        value: beingTyped ?? said,
-        placeholder,
-        onFocus: () => setBeingTyped(said),
-        onBlur: () => setBeingTyped(null),
-        onChange: (
-            event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-        ) => {
-            setBeingTyped(event.currentTarget.value);
-            onSaid(event.currentTarget.value);
-        },
-    };
-
-    return multiline ? (
-        <textarea {...boxProps} />
-    ) : (
-        <input type="text" {...boxProps} />
+    return (
+        <ReactBootstrap.Form.Control
+            as={multiline ? "textarea" : "input"}
+            size="sm"
+            value={beingTyped ?? said}
+            placeholder={placeholder}
+            onFocus={() => setBeingTyped(said)}
+            onBlur={() => setBeingTyped(null)}
+            onChange={(event) => {
+                setBeingTyped(event.currentTarget.value);
+                onSaid(event.currentTarget.value);
+            }}
+        />
     );
 }

@@ -12,7 +12,7 @@ Vitest.describe("invoking a main menu command", () => {
         });
 
         const buttons = document.querySelectorAll(
-            ".author-file-editor-main-menu-tool",
+            ".btn-toolbar > .btn-group > .btn",
         );
         await CanvasTestHarness.click(buttons[1]);
 
@@ -38,7 +38,7 @@ Vitest.describe("invoking a main menu command", () => {
                 ],
             });
             Vitest.expect(
-                document.querySelectorAll(".author-file-editor-main-menu-tool"),
+                document.querySelectorAll(".btn-toolbar > .btn-group > .btn"),
             ).toHaveLength(3);
         },
     );
@@ -56,7 +56,7 @@ Vitest.describe("invoking a main menu command", () => {
                 ],
             });
             Vitest.expect(
-                document.querySelectorAll(".author-file-editor-main-menu-tool"),
+                document.querySelectorAll(".btn-toolbar > .btn-group > .btn"),
             ).toHaveLength(1);
         },
     );
@@ -82,7 +82,7 @@ Vitest.describe("invoking a main menu command", () => {
             });
             Vitest.expect(
                 document
-                    .querySelector(".author-file-editor-main-menu-tool")
+                    .querySelector(".btn-toolbar > .btn-group > .btn")
                     ?.getAttribute("title"),
             ).toBe("foldAll");
 
@@ -95,7 +95,7 @@ Vitest.describe("invoking a main menu command", () => {
             });
             Vitest.expect(
                 document
-                    .querySelector(".author-file-editor-main-menu-tool")
+                    .querySelector(".btn-toolbar > .btn-group > .btn")
                     ?.getAttribute("title"),
             ).toBe("unfoldAll");
         },
@@ -123,7 +123,7 @@ Vitest.describe("invoking a main menu command", () => {
             Vitest.expect(
                 [
                     ...document.querySelectorAll(
-                        ".author-file-editor-main-menu-tool",
+                        ".btn-toolbar > .btn-group > .btn",
                     ),
                 ].map((tool) => tool.getAttribute("title")),
             ).toEqual(["foldAll"]);
@@ -148,28 +148,32 @@ Vitest.describe("invoking a main menu command", () => {
             });
             Vitest.expect(
                 document
-                    .querySelector(".author-file-editor-main-menu-tool")
+                    .querySelector(".btn-toolbar > .btn-group > .btn")
                     ?.getAttribute("title"),
             ).toBe("foldAll");
         },
     );
 
-    Vitest.it(
-        "separates the categories with one divider between each",
-        async () => {
-            await CanvasTestHarness.mountCanvas({
-                commands: [
-                    CanvasTestHarness.command("compile", "manuscript"),
-                    CanvasTestHarness.command("checkProse", "manuscript"),
-                    CanvasTestHarness.command("exportMarkdown", "transfer"),
-                    CanvasTestHarness.command("openAsText", "view"),
-                ],
-            });
-            Vitest.expect(
-                document.querySelectorAll(
-                    ".author-file-editor-main-menu-divider",
-                ),
-            ).toHaveLength(2);
-        },
-    );
+    Vitest.it("groups the commands of each category", async () => {
+        await CanvasTestHarness.mountCanvas({
+            commands: [
+                CanvasTestHarness.command("compile", "manuscript"),
+                CanvasTestHarness.command("checkProse", "manuscript"),
+                CanvasTestHarness.command("exportMarkdown", "transfer"),
+                CanvasTestHarness.command("openAsText", "view"),
+            ],
+        });
+        const groups = [
+            ...document.querySelectorAll(".btn-toolbar > .btn-group"),
+        ].map((group) =>
+            [...group.querySelectorAll(".btn")].map((tool) =>
+                tool.getAttribute("title"),
+            ),
+        );
+        Vitest.expect(groups).toEqual([
+            ["compile", "checkProse"],
+            ["exportMarkdown"],
+            ["openAsText"],
+        ]);
+    });
 });

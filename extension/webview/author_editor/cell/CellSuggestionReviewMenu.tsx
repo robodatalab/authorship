@@ -1,4 +1,5 @@
 import type * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 
 const REVIEW_THE_SUGGESTION = "reviewTheSuggestion";
@@ -23,38 +24,37 @@ export function CellSuggestionReviewMenu({
     }
 
     return (
-        <div
-            className="author-file-editor-suggestion"
+        <ReactBootstrap.Card
+            border="warning"
+            className="my-1"
             data-suggestion-id={cellId}
         >
-            <div className="author-file-editor-suggestion-heading">
-                <span className="author-file-editor-suggestion-says">
-                    Suggested change
-                </span>
-            </div>
-            <div className="author-file-editor-suggestion-proposed">
+            <ReactBootstrap.Card.Header className="text-bg-warning py-0">
+                Suggested change
+            </ReactBootstrap.Card.Header>
+            <ReactBootstrap.Card.Body className="p-0">
                 {children}
-            </div>
-            <div className="author-file-editor-suggestion-footer">
-                <button
-                    type="button"
-                    className="author-file-editor-suggestion-accept"
-                    title="Take up the suggestion"
-                    aria-label="Accept the suggestion"
-                    onClick={() => reviewTheSuggestion("accept")}
-                >
-                    <i className="codicon codicon-check" />
-                </button>
-                <button
-                    type="button"
-                    className="author-file-editor-suggestion-reject"
-                    title="Drop the suggestion"
-                    aria-label="Reject the suggestion"
-                    onClick={() => reviewTheSuggestion("reject")}
-                >
-                    <i className="codicon codicon-close" />
-                </button>
-            </div>
-        </div>
+            </ReactBootstrap.Card.Body>
+            <ReactBootstrap.Card.Footer className="text-bg-warning text-end p-0">
+                <ReactBootstrap.ButtonGroup size="sm">
+                    <ReactBootstrap.Button
+                        variant="warning"
+                        title="Take up the suggestion"
+                        aria-label="Accept the suggestion"
+                        onClick={() => reviewTheSuggestion("accept")}
+                    >
+                        <i className="codicon codicon-check" />
+                    </ReactBootstrap.Button>
+                    <ReactBootstrap.Button
+                        variant="warning"
+                        title="Drop the suggestion"
+                        aria-label="Reject the suggestion"
+                        onClick={() => reviewTheSuggestion("reject")}
+                    >
+                        <i className="codicon codicon-close" />
+                    </ReactBootstrap.Button>
+                </ReactBootstrap.ButtonGroup>
+            </ReactBootstrap.Card.Footer>
+        </ReactBootstrap.Card>
     );
 }

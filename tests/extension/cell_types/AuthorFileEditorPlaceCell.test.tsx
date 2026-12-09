@@ -46,7 +46,7 @@ Vitest.describe("a place cell", () => {
     Vitest.it("keeps its parent when it is renamed", async () => {
         await mountThePlace("hv");
         const nameBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,

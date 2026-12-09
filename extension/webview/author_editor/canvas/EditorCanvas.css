@@ -1,10 +1,30 @@
-body {
-    margin: 0;
-    padding: 0;
-    font-family: var(--vscode-font-family);
-    font-size: var(--vscode-font-size);
-    color: var(--vscode-foreground);
-    background: var(--vscode-editor-background);
+@import "../../bootstrap_theme.css";
+@import "../../../../media/codicon.css";
+
+@font-face {
+    font-family: "authorship-icons";
+    font-display: block;
+    src: url("../../../../media/authorship-icons.woff") format("woff");
+}
+
+.aicon {
+    font-family: "authorship-icons";
+    font-size: 16px;
+    line-height: 1;
+    display: inline-block;
+}
+
+.aicon-import-markdown::before {
+    content: "\E001";
+}
+.aicon-export-markdown::before {
+    content: "\E002";
+}
+.aicon-export-epub::before {
+    content: "\E003";
+}
+.aicon-export-parts::before {
+    content: "\E004";
 }
 
 .author-file-editor-canvas {
@@ -15,7 +35,7 @@ body {
     overflow: hidden;
 }
 
-.author-file-editor-canvas > .author-file-editor-main-menu {
+.author-file-editor-canvas > .btn-toolbar {
     grid-column: 1 / -1;
 }
 
@@ -25,10 +45,18 @@ body {
     list-style: none;
 }
 
-.author-file-editor-pane {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+.author-file-editor-canvas > .card {
     min-height: 0;
+    border-radius: 0;
+}
+
+.author-file-editor-canvas .tab-content {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.author-file-editor-canvas .tab-pane {
+    height: 100%;
 }
 
 .author-file-editor-pane-splitter {
@@ -43,41 +71,11 @@ body {
     background: var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
 }
 
-.author-file-editor-pane-title {
-    margin: 0;
-    padding: 6px 12px;
-    font-size: 0.85em;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--vscode-descriptionForeground);
-    border-bottom: 1px solid
-        var(--vscode-widget-border, var(--vscode-panel-border, transparent));
-}
-
-.author-file-editor-pane-tabs {
-    display: flex;
-    gap: 12px;
-}
-
-.author-file-editor-pane-tab {
-    padding: 0;
-    font: inherit;
-    text-transform: inherit;
-    letter-spacing: inherit;
-    color: var(--vscode-descriptionForeground);
-    background: none;
-    border: none;
-    border-bottom: 1px solid transparent;
-    cursor: pointer;
-}
-
-.author-file-editor-pane-tab[aria-selected="true"] {
-    color: var(--vscode-foreground);
-    border-bottom-color: var(--vscode-focusBorder);
-}
-
-.author-file-editor-pane > ul {
+.author-file-editor-canvas .card-header + ul,
+.author-file-editor-canvas .tab-pane > ul {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
     overflow-y: auto;
     padding: 6px 12px 40vh;
 }
@@ -149,8 +147,8 @@ body {
     opacity: 1;
 }
 
-.author-file-editor-pane
-    > ul:hover
+.author-file-editor-canvas
+    ul:hover
     .author-file-editor-insert-cell-menu:not(:hover):not(
         .author-file-editor-insert-cell-menu-highlighted
     ) {
@@ -167,162 +165,4 @@ body {
         var(--vscode-panel-border, currentColor)
     );
     opacity: 0.4;
-}
-
-.author-file-editor-insert-cell-menu-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    font-family: inherit;
-    font-size: 0.9em;
-    color: var(--vscode-foreground);
-    background: var(--vscode-editorWidget-background);
-    border: 1px solid
-        var(--vscode-widget-border, var(--vscode-panel-border, transparent));
-    border-radius: 4px;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.author-file-editor-insert-cell-menu-button:hover {
-    background: var(
-        --vscode-toolbar-hoverBackground,
-        var(--vscode-list-hoverBackground)
-    );
-}
-
-.author-file-editor-insert-cell-menu-overflow {
-    position: relative;
-    display: inline-flex;
-}
-
-.author-file-editor-insert-cell-menu-dropdown {
-    position: absolute;
-    top: calc(100% + 2px);
-    left: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    min-width: 180px;
-    padding: 4px 0;
-    background: var(
-        --vscode-menu-background,
-        var(--vscode-editorWidget-background)
-    );
-    border: 1px solid
-        var(
-            --vscode-menu-border,
-            var(--vscode-widget-border, var(--vscode-panel-border, transparent))
-        );
-    border-radius: 4px;
-    box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
-}
-
-.author-file-editor-insert-cell-menu-dropdown
-    .author-file-editor-insert-cell-menu-button {
-    justify-content: flex-start;
-    width: 100%;
-    padding: 4px 12px;
-    color: var(--vscode-menu-foreground, var(--vscode-foreground));
-    background: none;
-    border: none;
-    border-radius: 0;
-}
-
-.author-file-editor-insert-cell-menu-dropdown
-    .author-file-editor-insert-cell-menu-button:hover {
-    color: var(
-        --vscode-menu-selectionForeground,
-        var(--vscode-list-activeSelectionForeground)
-    );
-    background: var(
-        --vscode-menu-selectionBackground,
-        var(--vscode-list-activeSelectionBackground)
-    );
-}
-
-.author-file-editor-suggestion {
-    margin: 6px 0;
-    border: 3px solid var(--vscode-editorWarning-foreground, #cca700);
-    border-radius: 6px;
-}
-
-.author-file-editor-suggestion-heading {
-    padding: 2px 8px;
-    color: var(--vscode-editor-background);
-    background: var(--vscode-editorWarning-foreground, #cca700);
-}
-
-.author-file-editor-suggestion-says {
-    font-size: 0.9em;
-}
-
-.author-file-editor-suggestion-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 2px;
-    padding: 2px 4px;
-    color: var(--vscode-editor-background);
-    background: var(--vscode-editorWarning-foreground, #cca700);
-}
-
-.author-file-editor-suggestion-footer button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 20px;
-    padding: 0;
-    color: inherit;
-    background: none;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-}
-
-.author-file-editor-suggestion-footer button:hover {
-    background: rgba(0, 0, 0, 0.15);
-}
-
-.author-file-editor-insert-cell-menu-button-pointed-at {
-    position: relative;
-    display: inline-flex;
-}
-
-.author-file-editor-insert-cell-menu-bubble {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 50%;
-    z-index: 3;
-    width: max-content;
-    max-width: 260px;
-    padding: 6px 10px;
-    font-size: 0.9em;
-    line-height: 1.4;
-    text-align: center;
-    white-space: normal;
-    color: var(--vscode-button-foreground);
-    background: var(--vscode-button-background);
-    border-radius: 8px;
-    box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
-    transform: translateX(-50%);
-    pointer-events: none;
-}
-
-.author-file-editor-insert-cell-menu-bubble::before {
-    content: "";
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    border: 7px solid transparent;
-    border-bottom-color: var(--vscode-button-background);
-    transform: translateX(-50%);
-}
-
-.author-file-editor-insert-cell-menu-button-highlighted,
-.author-file-editor-insert-cell-menu-button-highlighted:hover {
-    color: var(--vscode-button-foreground);
-    background: var(--vscode-button-background);
-    outline: 1px solid var(--vscode-focusBorder);
 }

@@ -4,28 +4,6 @@
     min-height: 0;
 }
 
-.author-file-editor-story-graph-views {
-    display: flex;
-    gap: 4px;
-    padding: 6px 12px;
-}
-
-.author-file-editor-story-graph-view {
-    padding: 3px 10px;
-    font: inherit;
-    color: var(--vscode-descriptionForeground);
-    background: none;
-    border: 1px solid
-        var(--vscode-widget-border, var(--vscode-panel-border, transparent));
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.author-file-editor-story-graph-view[aria-selected="true"] {
-    color: var(--vscode-button-foreground);
-    background: var(--vscode-button-background);
-}
-
 .author-file-editor-story-graph-chart {
     overflow: auto;
     padding: 0 12px 12px;

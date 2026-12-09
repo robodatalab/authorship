@@ -1,7 +1,6 @@
-import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import type * as AuthorshipPanelCanvas from "./AuthorshipPanelCanvas";
 import * as ElapsedTime from "../elapsed_time";
-import "./AuthorshipPanelAsyncJobs.css";
 
 export interface AsyncJobStatus {
     kind: string;
@@ -25,43 +24,42 @@ export function AuthorshipPanelAsyncJobs({
 }: AuthorshipPanelAsyncJobsProps) {
     if (jobs === null) {
         return (
-            <div className="authorship-panel-jobs">
-                <div className="authorship-panel-offline">
-                    Model server offline
-                </div>
-            </div>
+            <ReactBootstrap.Alert variant="danger" className="m-2">
+                Model server offline
+            </ReactBootstrap.Alert>
         );
     }
     if (jobs.length === 0) {
         return (
-            <div className="authorship-panel-jobs">
-                <div className="authorship-panel-idle">Nothing queued</div>
-            </div>
+            <ReactBootstrap.Alert variant="secondary" className="m-2">
+                Nothing queued
+            </ReactBootstrap.Alert>
         );
     }
 
     return (
-        <div className="authorship-panel-jobs">
+        <ReactBootstrap.ListGroup variant="flush">
             {jobs.map((job) => (
-                <React.Fragment key={job.path}>
-                    <div className="authorship-panel-job-what" title={job.name}>
-                        <span className="authorship-panel-job-kind">
-                            {job.kind}
-                        </span>
-                        <span className="authorship-panel-job-name">
-                            {job.name}
-                        </span>
-                    </div>
-                    <span
-                        className={`authorship-panel-job-elapsed authorship-panel-job-${job.status}`}
+                <ReactBootstrap.ListGroup.Item
+                    key={job.path}
+                    className="d-flex align-items-center gap-2"
+                    title={job.name}
+                >
+                    <span>{job.kind}</span>
+                    <span className="text-truncate text-secondary me-auto">
+                        {job.name}
+                    </span>
+                    <ReactBootstrap.Badge
+                        bg={job.status === "running" ? "success" : "secondary"}
                         title={job.status}
                     >
                         {ElapsedTime.timeItHasTaken(job.secondsRunning)}
-                    </span>
-                    <button
-                        type="button"
-                        className="authorship-panel-job-stop"
+                    </ReactBootstrap.Badge>
+                    <ReactBootstrap.Button
+                        size="sm"
+                        variant="outline-secondary"
                         title={`Stop this ${job.kind}`}
+                        aria-label={`Stop this ${job.kind}`}
                         onClick={() =>
                             sendMessagesToVscode({
                                 type: "stopJob",
@@ -69,10 +67,10 @@ export function AuthorshipPanelAsyncJobs({
                             })
                         }
                     >
-                        <i />
-                    </button>
-                </React.Fragment>
+                        <i className="codicon codicon-debug-stop" />
+                    </ReactBootstrap.Button>
+                </ReactBootstrap.ListGroup.Item>
             ))}
-        </div>
+        </ReactBootstrap.ListGroup>
     );
 }

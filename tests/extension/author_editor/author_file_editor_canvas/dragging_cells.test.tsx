@@ -22,9 +22,9 @@ Vitest.describe("moving cells by dragging them", () => {
     ];
 
     const FIRST_GAP_OF_THE_METADATA =
-        ".author-file-editor-metadata-pane > ul > li:first-child > .author-file-editor-cell-drop-zone";
+        "[aria-label='Metadata'] .tab-pane > ul > li:first-child > .author-file-editor-cell-drop-zone";
     const FIRST_GAP_OF_THE_MANUSCRIPT =
-        ".author-file-editor-manuscript-pane > ul > li:first-child > .author-file-editor-cell-drop-zone";
+        "[aria-label='Manuscript'] > ul > li:first-child > .author-file-editor-cell-drop-zone";
     const FIRST_GAP_WITHIN_ENGLAND =
         "li[data-cell-id='en'] > .author-file-editor-place-scope > li:first-child > .author-file-editor-cell-drop-zone";
 

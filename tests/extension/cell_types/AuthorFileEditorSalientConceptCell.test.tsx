@@ -103,7 +103,7 @@ Vitest.describe("a salient concept cell", () => {
         });
 
         const titleShown = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!.value;
         const descriptionShown = document.querySelector(
             ".markdown-rendered p",
@@ -123,7 +123,7 @@ Vitest.describe("a salient concept cell", () => {
                 referenceIdSelected: null,
         });
         const titleBox = document.querySelector<HTMLInputElement>(
-            ".author-file-editor-cell-field-input",
+            ".form-control",
         )!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,

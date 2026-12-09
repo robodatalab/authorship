@@ -64,17 +64,11 @@ Vitest.describe("adding a cell", () => {
 
             const menu = CanvasTestHarness.insertMenus()[0];
             Vitest.expect(menu.querySelectorAll("button")).toHaveLength(2);
-            Vitest.expect(
-                menu.querySelector(
-                    ".author-file-editor-insert-cell-menu-dropdown",
-                ),
-            ).toBeNull();
+            Vitest.expect(menu.querySelector(".dropdown-menu")).toBeNull();
 
             await CanvasTestHarness.click(menu.querySelectorAll("button")[1]);
 
-            const dropdown = menu.querySelector(
-                ".author-file-editor-insert-cell-menu-dropdown",
-            )!;
+            const dropdown = menu.querySelector(".dropdown-menu")!;
             Vitest.expect(dropdown).not.toBeNull();
             await CanvasTestHarness.click(dropdown.querySelector("button")!);
             Vitest.expect(
@@ -89,9 +83,7 @@ Vitest.describe("adding a cell", () => {
             cellTypes: [CanvasTestHarness.cellType("markdown", "primary")],
         });
         Vitest.expect(
-            CanvasTestHarness.insertMenus()[0].querySelector(
-                ".author-file-editor-insert-cell-menu-overflow",
-            ),
+            CanvasTestHarness.insertMenus()[0].querySelector(".dropdown"),
         ).toBeNull();
     });
 });

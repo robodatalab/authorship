@@ -171,9 +171,7 @@ async function settle(): Promise<void> {
 async function openTheCellForTyping(): Promise<void> {
     await React.act(async () => {
         document
-            .querySelector(
-                ".author-file-editor-manuscript-pane .markdown-rendered",
-            )
+            .querySelector("[aria-label='Manuscript'] .markdown-rendered")
             ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     });
 }
@@ -1076,7 +1074,7 @@ Vitest.describe("a salient concept's cell beside the manuscript", () => {
             });
             await settle();
             const assign = document.querySelector(
-                ".author-file-editor-metadata-pane .author-file-editor-story-annotation-assign",
+                "[aria-label='Metadata'] .author-file-editor-story-annotation-assign",
             )!;
 
             await React.act(async () => {

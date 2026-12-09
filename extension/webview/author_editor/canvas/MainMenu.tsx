@@ -1,12 +1,12 @@
 import * as React from "react";
+import * as ReactBootstrap from "react-bootstrap";
 import * as AuthorFileEditorFindBar from "../AuthorFileEditorFindBar";
-import * as AuthorFileEditorMainMenu from "../AuthorFileEditorMainMenu";
 import * as AuthorFileEditorPartAndChapterInView from "../AuthorFileEditorPartAndChapterInView";
 import * as AuthorFileEditorStoryGeneration from "../AuthorFileEditorStoryGeneration";
 import * as AuthorFileEditorSuggestionNavigator from "../AuthorFileEditorSuggestionNavigator";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
 import * as CellZoomController from "../../controllers/cell_zoom_controller";
-import type * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
+import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as StoryGeneration from "../../../vscode_runtime/story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 import type * as StorySections from "authordoc/story_sections";
@@ -41,6 +41,10 @@ export function MainMenu({
             commands,
             cells,
         );
+    const buttonGroupsOfTheCommands = mainMenuCommands.map(
+        (command) => command.buttonGroup,
+    );
+    const buttonGroups = [...new Set(buttonGroupsOfTheCommands)];
     const cellsWithASuggestion = cells.filter((cell) => cell.hasSuggestion());
     const suggestionsLeft = cellsWithASuggestion.length;
     const cellIdInView =
@@ -80,10 +84,32 @@ export function MainMenu({
     }
 
     return (
-        <AuthorFileEditorMainMenu.AuthorFileEditorMainMenu
-            commands={mainMenuCommands}
-            sendMessagesToVscode={sendMessagesToVscode}
-        >
+        <ReactBootstrap.ButtonToolbar className="position-relative align-items-center gap-2 px-2 py-1 border-bottom">
+            {buttonGroups.map((buttonGroup) => (
+                <ReactBootstrap.ButtonGroup key={buttonGroup} size="sm">
+                    {mainMenuCommands
+                        .filter(
+                            (command) => command.buttonGroup === buttonGroup,
+                        )
+                        .map((command) => (
+                            <ReactBootstrap.Button
+                                key={command.iconClassName}
+                                variant="outline-secondary"
+                                title={command.tooltip}
+                                aria-label={command.tooltip}
+                                onClick={() =>
+                                    SendRuntimeCommands.invokeAuthorDocumentCommand(
+                                        sendMessagesToVscode,
+                                        command.commandName,
+                                        {},
+                                    )
+                                }
+                            >
+                                <i className={command.iconClassName} />
+                            </ReactBootstrap.Button>
+                        ))}
+                </ReactBootstrap.ButtonGroup>
+            ))}
             <AuthorFileEditorSuggestionNavigator.AuthorFileEditorSuggestionNavigator
                 suggestionsLeft={suggestionsLeft}
                 goToThePreviousSuggestion={() => bringTheSuggestionIntoView(-1)}
@@ -100,6 +126,6 @@ export function MainMenu({
                 suggestionsLeft={suggestionsLeft}
                 sendMessagesToVscode={sendMessagesToVscode}
             />
-        </AuthorFileEditorMainMenu.AuthorFileEditorMainMenu>
+        </ReactBootstrap.ButtonToolbar>
     );
 }
