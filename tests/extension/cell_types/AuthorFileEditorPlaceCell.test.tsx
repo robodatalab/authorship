@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as AuthorFileEditorPlaceCell from "../../../extension/webview/cell_types/AuthorFileEditorPlaceCell";
-import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
@@ -45,9 +45,8 @@ Vitest.describe("a place cell", () => {
 
     Vitest.it("keeps its parent when it is renamed", async () => {
         await mountThePlace("hv");
-        const nameBox = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!;
+        const nameBox =
+            document.querySelector<HTMLInputElement>(".form-control")!;
         const setTheValue = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,
             "value",

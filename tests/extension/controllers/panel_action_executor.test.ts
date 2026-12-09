@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as PanelActionExecutor from "../../../extension/webview/controllers/panel_action_executor";
+import * as PanelActionExecutor from "../../../extension/webview/view_controllers/panel_action_executor";
 
 Vitest.describe("PanelActionExecutor", () => {
     Vitest.it(

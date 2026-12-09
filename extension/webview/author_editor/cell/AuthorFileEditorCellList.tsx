@@ -2,7 +2,7 @@ import * as React from "react";
 import * as AuthorFileEditorCell from "../AuthorFileEditorCell";
 import * as AuthorFileEditorSelectionFence from "../AuthorFileEditorSelectionFence";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
-import * as ComponentZoomController from "../../controllers/component_zoom_controller";
+import * as ComponentZoomController from "../../view_controllers/component_zoom_controller";
 import * as MultiEditorRenderTextLocator from "../../markdown/MultiEditorRenderTextLocator";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";

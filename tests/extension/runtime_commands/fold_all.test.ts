@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as FoldAll from "../../../extension/vscode_runtime/runtime_commands/fold_all";
-import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
+import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor_old/author_file_editor_command_cards";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as OpenStory from "./open_story";
 

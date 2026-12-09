@@ -10,7 +10,7 @@ import * as React from "react";
 import * as ReactBootstrap from "react-bootstrap";
 import * as FindInTheDocument from "../../vscode_runtime/runtime_commands/find_in_the_document";
 import * as SendRuntimeCommands from "../../vscode_runtime/runtime_commands/send_runtime_commands";
-import * as ComponentZoomController from "../controllers/component_zoom_controller";
+import * as ComponentZoomController from "../view_controllers/component_zoom_controller";
 import "./AuthorFileEditorFindBar.css";
 
 const NOTHING_LOOKED_FOR: FindInTheDocument.AuthorFileEditorFindQuery = {

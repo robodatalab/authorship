@@ -2,8 +2,8 @@ import * as Vitest from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as VisualStorySidebar from "../../../extension/webview/author_editor/VisualStorySidebar";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
+import * as VisualStorySidebar from "../../../extension/webview/author_editor_old/VisualStorySidebar";
 import * as MultiEditorRenderTextLocator from "../../../extension/webview/markdown/MultiEditorRenderTextLocator";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as WebviewRenderState from "../../../extension/vscode_runtime/webview_render_state";

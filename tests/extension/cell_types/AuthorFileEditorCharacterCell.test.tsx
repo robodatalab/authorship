@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as AuthorFileEditorCharacterCell from "../../../extension/webview/cell_types/AuthorFileEditorCharacterCell";
-import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";
@@ -52,16 +52,19 @@ Vitest.describe("a character cell", () => {
         });
     }
 
-    Vitest.it("lists the concepts the character supports by their titles", async () => {
-        await mountTheCharacter(VARN_FOR_MOTHERHOOD);
+    Vitest.it(
+        "lists the concepts the character supports by their titles",
+        async () => {
+            await mountTheCharacter(VARN_FOR_MOTHERHOOD);
 
-        const supported = [
-            ...document.querySelectorAll(
-                ".author-file-editor-character-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
-            ),
-        ].map((concept) => concept.textContent);
-        Vitest.expect(supported).toEqual(["Motherhood"]);
-    });
+            const supported = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-character-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
+                ),
+            ].map((concept) => concept.textContent);
+            Vitest.expect(supported).toEqual(["Motherhood"]);
+        },
+    );
 
     Vitest.it("asks for the concept chosen to be supported", async () => {
         await mountTheCharacter(VARN_FOR_MOTHERHOOD);
@@ -81,44 +84,60 @@ Vitest.describe("a character cell", () => {
             {
                 type: "invoke",
                 commandName: "addConceptToCharacter",
-                commandArguments: { characterCellId: "v1", conceptCellId: "k2" },
+                commandArguments: {
+                    characterCellId: "v1",
+                    conceptCellId: "k2",
+                },
             },
         ]);
     });
 
-    Vitest.it("shows an X on the button that lists the concepts to choose, while the list is open", async () => {
-        await mountTheCharacter(VARN_FOR_MOTHERHOOD);
-        const listButton = document.querySelector(
-            ".author-file-editor-character-concepts .author-file-editor-cell-reference-chosen",
-        )!;
+    Vitest.it(
+        "shows an X on the button that lists the concepts to choose, while the list is open",
+        async () => {
+            await mountTheCharacter(VARN_FOR_MOTHERHOOD);
+            const listButton = document.querySelector(
+                ".author-file-editor-character-concepts .author-file-editor-cell-reference-chosen",
+            )!;
 
-        await click(listButton);
+            await click(listButton);
 
-        Vitest.expect([listButton.getAttribute("aria-label"), listButton.querySelector("i")!.className]).toEqual([
-            "Close the list without choosing",
-            "codicon codicon-close",
-        ]);
-    });
+            Vitest.expect([
+                listButton.getAttribute("aria-label"),
+                listButton.querySelector("i")!.className,
+            ]).toEqual([
+                "Close the list without choosing",
+                "codicon codicon-close",
+            ]);
+        },
+    );
 
-    Vitest.it("closes the concepts to choose when the X is clicked, leaving the concepts the character supports as they are", async () => {
-        await mountTheCharacter(VARN_FOR_MOTHERHOOD);
-        const listButton = document.querySelector(
-            ".author-file-editor-character-concepts .author-file-editor-cell-reference-chosen",
-        )!;
-        await click(listButton);
+    Vitest.it(
+        "closes the concepts to choose when the X is clicked, leaving the concepts the character supports as they are",
+        async () => {
+            await mountTheCharacter(VARN_FOR_MOTHERHOOD);
+            const listButton = document.querySelector(
+                ".author-file-editor-character-concepts .author-file-editor-cell-reference-chosen",
+            )!;
+            await click(listButton);
 
-        await click(listButton);
+            await click(listButton);
 
-        const listed = document.querySelector(
-            ".author-file-editor-character-concepts .author-file-editor-cell-references-to-choose",
-        );
-        const supported = [
-            ...document.querySelectorAll(
-                ".author-file-editor-character-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
-            ),
-        ].map((concept) => concept.textContent);
-        Vitest.expect([listed, supported, posted]).toEqual([null, ["Motherhood"], []]);
-    });
+            const listed = document.querySelector(
+                ".author-file-editor-character-concepts .author-file-editor-cell-references-to-choose",
+            );
+            const supported = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-character-concepts .author-file-editor-cell-references-referenced .author-file-editor-story-annotation-passage-shown",
+                ),
+            ].map((concept) => concept.textContent);
+            Vitest.expect([listed, supported, posted]).toEqual([
+                null,
+                ["Motherhood"],
+                [],
+            ]);
+        },
+    );
 
     Vitest.it("asks for a concept to stop being supported", async () => {
         await mountTheCharacter(VARN_FOR_MOTHERHOOD);
@@ -133,36 +152,41 @@ Vitest.describe("a character cell", () => {
             {
                 type: "invoke",
                 commandName: "removeConceptFromCharacter",
-                commandArguments: { characterCellId: "v1", conceptCellId: "k1" },
-            },
-        ]);
-    });
-
-    Vitest.it("keeps the concepts the character supports when it is renamed", async () => {
-        await mountTheCharacter(VARN_FOR_MOTHERHOOD);
-        const nameBox = document.querySelector<HTMLInputElement>(
-            ".form-control",
-        )!;
-        const setTheValue = Object.getOwnPropertyDescriptor(
-            HTMLInputElement.prototype,
-            "value",
-        )!.set!;
-
-        await React.act(async () => {
-            setTheValue.call(nameBox, "Captain Varn");
-            nameBox.dispatchEvent(new Event("input", { bubbles: true }));
-        });
-
-        Vitest.expect(posted).toEqual([
-            {
-                type: "invoke",
-                commandName: "replaceCell",
                 commandArguments: {
-                    cell: '<!-- cell: character id="v1" title="Captain Varn" concepts="k1" -->\n\nShe left the fleet.\n',
+                    characterCellId: "v1",
+                    conceptCellId: "k1",
                 },
             },
         ]);
     });
+
+    Vitest.it(
+        "keeps the concepts the character supports when it is renamed",
+        async () => {
+            await mountTheCharacter(VARN_FOR_MOTHERHOOD);
+            const nameBox =
+                document.querySelector<HTMLInputElement>(".form-control")!;
+            const setTheValue = Object.getOwnPropertyDescriptor(
+                HTMLInputElement.prototype,
+                "value",
+            )!.set!;
+
+            await React.act(async () => {
+                setTheValue.call(nameBox, "Captain Varn");
+                nameBox.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            Vitest.expect(posted).toEqual([
+                {
+                    type: "invoke",
+                    commandName: "replaceCell",
+                    commandArguments: {
+                        cell: '<!-- cell: character id="v1" title="Captain Varn" concepts="k1" -->\n\nShe left the fleet.\n',
+                    },
+                },
+            ]);
+        },
+    );
 });
 
 Vitest.describe("AuthorFileEditorCharacterCell", () => {

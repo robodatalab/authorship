@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as AuthorFileEditorPlotCell from "../../../extension/webview/cell_types/AuthorFileEditorPlotCell";
-import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
+import * as ComponentZoomController from "../../../extension/webview/view_controllers/component_zoom_controller";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";

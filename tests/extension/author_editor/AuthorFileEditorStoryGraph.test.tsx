@@ -3,8 +3,8 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileEditorStoryGraph from "../../../extension/webview/author_editor/AuthorFileEditorStoryGraph";
-import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import * as AuthorFileEditorStoryGraph from "../../../extension/webview/author_editor_old/AuthorFileEditorStoryGraph";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -62,110 +62,193 @@ Vitest.describe("the story graph", () => {
     }
 
     Vitest.it.each([
-        ["Plots", ["Love", "Injustice"], ["Varn asks Lia to walk.", "Lia stands before the court.", "Lia stands before the court."]],
-        ["Characters", ["Varn", "Lia"], ["Varn asks Lia to walk.", "Lia stands before the court.", "Lia stands before the court."]],
-        ["Places", ["The house", "The court"], ["Varn asks Lia to walk.", "Lia stands before the court."]],
-    ])("lays the events out on the rails of the %s once they are chosen", async (chosen, railsShown, eventsShown) => {
-        await mountTheGraph();
-        const view = [...document.querySelectorAll(".nav-pills .nav-link")].find(
-            (tab) => tab.textContent === chosen,
-        )!;
+        [
+            "Plots",
+            ["Love", "Injustice"],
+            [
+                "Varn asks Lia to walk.",
+                "Lia stands before the court.",
+                "Lia stands before the court.",
+            ],
+        ],
+        [
+            "Characters",
+            ["Varn", "Lia"],
+            [
+                "Varn asks Lia to walk.",
+                "Lia stands before the court.",
+                "Lia stands before the court.",
+            ],
+        ],
+        [
+            "Places",
+            ["The house", "The court"],
+            ["Varn asks Lia to walk.", "Lia stands before the court."],
+        ],
+    ])(
+        "lays the events out on the rails of the %s once they are chosen",
+        async (chosen, railsShown, eventsShown) => {
+            await mountTheGraph();
+            const view = [
+                ...document.querySelectorAll(".nav-pills .nav-link"),
+            ].find((tab) => tab.textContent === chosen)!;
 
-        await React.act(async () => {
-            view.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        });
+            await React.act(async () => {
+                view.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            });
 
-        const rails = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-rail-title"),
-        ].map((rail) => rail.textContent);
-        const events = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-event"),
-        ].map((event) => event.textContent);
-        Vitest.expect([rails, events]).toEqual([railsShown, eventsShown]);
-    });
+            const rails = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-rail-title",
+                ),
+            ].map((rail) => rail.textContent);
+            const events = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-event",
+                ),
+            ].map((event) => event.textContent);
+            Vitest.expect([rails, events]).toEqual([railsShown, eventsShown]);
+        },
+    );
 
-    Vitest.it("shows the plots first, with the moments along the top", async () => {
-        await mountTheGraph();
+    Vitest.it(
+        "shows the plots first, with the moments along the top",
+        async () => {
+            await mountTheGraph();
 
-        const chosen = document.querySelector(".nav-pills .nav-link.active")?.textContent;
-        const moments = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-moment"),
-        ].map((moment) => moment.textContent);
-        Vitest.expect([chosen, moments]).toEqual(["Plots", ["1", "2"]]);
-    });
+            const chosen = document.querySelector(
+                ".nav-pills .nav-link.active",
+            )?.textContent;
+            const moments = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-moment",
+                ),
+            ].map((moment) => moment.textContent);
+            Vitest.expect([chosen, moments]).toEqual(["Plots", ["1", "2"]]);
+        },
+    );
 
-    Vitest.it("draws an arrow for every way the plot leads from one event to the next", async () => {
-        await mountTheGraph();
+    Vitest.it(
+        "draws an arrow for every way the plot leads from one event to the next",
+        async () => {
+            await mountTheGraph();
 
-        const arrows = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-arrow"),
-        ].map((arrow) => arrow.getAttribute("d"));
-        Vitest.expect(arrows).toEqual(["M 308 54 H 320 V 54 H 332"]);
-    });
+            const arrows = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-arrow",
+                ),
+            ].map((arrow) => arrow.getAttribute("d"));
+            Vitest.expect(arrows).toEqual(["M 308 54 H 320 V 54 H 332"]);
+        },
+    );
 
     Vitest.it.each([
-        ["the event leading on and both arrows", 1, ["Lia stands before the court."], ["M 308 54 H 320 V 54 H 332", "M 488 54 H 500 V 54 H 512"]],
-        ["the last event and the arrow leading to it", 2, ["Varn leaves the town."], ["M 488 54 H 500 V 54 H 512"]],
-    ])("highlights, once an event of a plot is clicked, %s", async (_, boxClicked, eventsHighlighted, arrowsHighlighted) => {
-        await mountTheGraph(THE_LOVE_LEADING_ON);
-        const box = document.querySelectorAll(".author-file-editor-story-graph-event")[boxClicked];
+        [
+            "the event leading on and both arrows",
+            1,
+            ["Lia stands before the court."],
+            ["M 308 54 H 320 V 54 H 332", "M 488 54 H 500 V 54 H 512"],
+        ],
+        [
+            "the last event and the arrow leading to it",
+            2,
+            ["Varn leaves the town."],
+            ["M 488 54 H 500 V 54 H 512"],
+        ],
+    ])(
+        "highlights, once an event of a plot is clicked, %s",
+        async (_, boxClicked, eventsHighlighted, arrowsHighlighted) => {
+            await mountTheGraph(THE_LOVE_LEADING_ON);
+            const box = document.querySelectorAll(
+                ".author-file-editor-story-graph-event",
+            )[boxClicked];
 
-        await click(box);
+            await click(box);
 
-        const events = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
-        ].map((event) => event.textContent);
-        const arrows = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-arrow-of-the-selected-event"),
-        ].map((arrow) => arrow.getAttribute("d"));
-        Vitest.expect([events, arrows]).toEqual([eventsHighlighted, arrowsHighlighted]);
-    });
+            const events = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-event-selected",
+                ),
+            ].map((event) => event.textContent);
+            const arrows = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-arrow-of-the-selected-event",
+                ),
+            ].map((arrow) => arrow.getAttribute("d"));
+            Vitest.expect([events, arrows]).toEqual([
+                eventsHighlighted,
+                arrowsHighlighted,
+            ]);
+        },
+    );
 
     Vitest.it("highlights nothing before an event is clicked", async () => {
         await mountTheGraph(THE_LOVE_LEADING_ON);
 
         const events = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
+            ...document.querySelectorAll(
+                ".author-file-editor-story-graph-event-selected",
+            ),
         ].map((event) => event.textContent);
         const arrows = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-arrow-of-the-selected-event"),
+            ...document.querySelectorAll(
+                ".author-file-editor-story-graph-arrow-of-the-selected-event",
+            ),
         ].map((arrow) => arrow.getAttribute("d"));
         Vitest.expect([events, arrows]).toEqual([[], []]);
     });
 
-    Vitest.it("highlights an event shared by plots on the rail of each of them", async () => {
-        await mountTheGraph(THE_STORY);
-        const box = document.querySelectorAll(".author-file-editor-story-graph-event")[2];
+    Vitest.it(
+        "highlights an event shared by plots on the rail of each of them",
+        async () => {
+            await mountTheGraph(THE_STORY);
+            const box = document.querySelectorAll(
+                ".author-file-editor-story-graph-event",
+            )[2];
 
-        await click(box);
+            await click(box);
 
-        const events = [
-            ...document.querySelectorAll(".author-file-editor-story-graph-event-selected"),
-        ].map((event) => event.textContent);
-        Vitest.expect(events).toEqual(["Lia stands before the court.", "Lia stands before the court."]);
-    });
+            const events = [
+                ...document.querySelectorAll(
+                    ".author-file-editor-story-graph-event-selected",
+                ),
+            ].map((event) => event.textContent);
+            Vitest.expect(events).toEqual([
+                "Lia stands before the court.",
+                "Lia stands before the court.",
+            ]);
+        },
+    );
 
-    Vitest.it("lays the places out as rails nested in the rails of the places they lie within", async () => {
-        await mountTheGraph(
-            [
-                '<!-- cell: place id="hv" title="Hollowmere" parent="en" -->',
-                '<!-- cell: place id="hg" title="Harrowgate" -->',
-                '<!-- cell: place id="en" title="England" -->',
-                '<!-- cell: place id="ln" title="The lane" parent="hv" -->',
-                "",
-            ].join("\n"),
-        );
-        await click([...document.querySelectorAll('[role="tab"]')].find((tab) => tab.textContent === "Places")!);
+    Vitest.it(
+        "lays the places out as rails nested in the rails of the places they lie within",
+        async () => {
+            await mountTheGraph(
+                [
+                    '<!-- cell: place id="hv" title="Hollowmere" parent="en" -->',
+                    '<!-- cell: place id="hg" title="Harrowgate" -->',
+                    '<!-- cell: place id="en" title="England" -->',
+                    '<!-- cell: place id="ln" title="The lane" parent="hv" -->',
+                    "",
+                ].join("\n"),
+            );
+            await click(
+                [...document.querySelectorAll('[role="tab"]')].find(
+                    (tab) => tab.textContent === "Places",
+                )!,
+            );
 
-        const rails = [...document.querySelectorAll<HTMLElement>(".author-file-editor-story-graph-rail")].map(
-            (rail) => [rail.textContent, rail.style.left],
-        );
-        Vitest.expect(rails).toEqual([
-            ["Harrowgate", "0px"],
-            ["England", "0px"],
-            ["Hollowmere", "12px"],
-            ["The lane", "24px"],
-        ]);
-    });
-
+            const rails = [
+                ...document.querySelectorAll<HTMLElement>(
+                    ".author-file-editor-story-graph-rail",
+                ),
+            ].map((rail) => [rail.textContent, rail.style.left]);
+            Vitest.expect(rails).toEqual([
+                ["Harrowgate", "0px"],
+                ["England", "0px"],
+                ["Hollowmere", "12px"],
+                ["The lane", "24px"],
+            ]);
+        },
+    );
 });

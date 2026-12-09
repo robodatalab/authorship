@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
+import * as ComponentZoomController from "../../../extension/webview/view_controllers/component_zoom_controller";
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";

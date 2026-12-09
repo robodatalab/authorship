@@ -3,8 +3,8 @@ import { vi } from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as AuthorFileEditorFindBar from "../../../extension/webview/author_editor/AuthorFileEditorFindBar";
-import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
+import * as AuthorFileEditorFindBar from "../../../extension/webview/author_editor_old/AuthorFileEditorFindBar";
+import * as ComponentZoomController from "../../../extension/webview/view_controllers/component_zoom_controller";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 

@@ -5,7 +5,7 @@ import * as AuthorFileEditorPartAndChapterInView from "../AuthorFileEditorPartAn
 import * as AuthorFileEditorStoryGeneration from "../AuthorFileEditorStoryGeneration";
 import * as AuthorFileEditorSuggestionNavigator from "../AuthorFileEditorSuggestionNavigator";
 import type * as AuthorFileEditorCommandCards from "../author_file_editor_command_cards";
-import * as ComponentZoomController from "../../controllers/component_zoom_controller";
+import * as ComponentZoomController from "../../view_controllers/component_zoom_controller";
 import * as SendRuntimeCommands from "../../../vscode_runtime/runtime_commands/send_runtime_commands";
 import type * as StoryGeneration from "../../../vscode_runtime/story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";

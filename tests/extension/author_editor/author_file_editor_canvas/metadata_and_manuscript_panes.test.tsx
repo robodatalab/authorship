@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as ComponentZoomController from "../../../../extension/webview/controllers/component_zoom_controller";
+import * as ComponentZoomController from "../../../../extension/webview/view_controllers/component_zoom_controller";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";

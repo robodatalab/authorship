@@ -2,9 +2,9 @@ import * as Vitest from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import type * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import type * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor/author_file_editor_command_cards";
+import type * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor_old/author_file_editor_command_cards";
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 

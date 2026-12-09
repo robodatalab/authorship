@@ -4,7 +4,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 import * as monaco from "monaco-editor/editor/editor.api";
 
-import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import * as AuthorFileEditorTableOfContentsCell from "../../../extension/webview/cell_types/AuthorFileEditorTableOfContentsCell";
 import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 

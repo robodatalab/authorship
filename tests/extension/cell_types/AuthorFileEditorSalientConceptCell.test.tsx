@@ -1,9 +1,9 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as AuthorFileEditorSalientConceptCell from "../../../extension/webview/cell_types/AuthorFileEditorSalientConceptCell";
-import * as AuthorFileEditorCell from "../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
-import * as ComponentZoomController from "../../../extension/webview/controllers/component_zoom_controller";
+import * as AuthorFileEditorCell from "../../../extension/webview/author_editor_old/AuthorFileEditorCell";
+import * as AuthorFileEditorSelectionFence from "../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
+import * as ComponentZoomController from "../../../extension/webview/view_controllers/component_zoom_controller";
 import * as React from "react";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as ReactDomClient from "react-dom/client";

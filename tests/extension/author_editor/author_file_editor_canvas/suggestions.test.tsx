@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as React from "react";
-import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import * as ComponentZoomController from "../../../../extension/webview/controllers/component_zoom_controller";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor_old/AuthorFileEditorCell";
+import * as ComponentZoomController from "../../../../extension/webview/view_controllers/component_zoom_controller";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";
 

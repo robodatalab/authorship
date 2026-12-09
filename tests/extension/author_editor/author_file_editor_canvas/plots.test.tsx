@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
-import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor_old/AuthorFileEditorCell";
+import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";

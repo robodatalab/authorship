@@ -1,4 +1,4 @@
-import * as PanelActionExecutor from "./panel_action_executor";
+import * as PanelActionExecutor from "../view_controllers/panel_action_executor";
 
 export interface Activatable {
     activate(): void;

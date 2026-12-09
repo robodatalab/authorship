@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as RadioPropertyGroupController from "../../../extension/webview/controllers/radio_property_group_controller";
+import * as RadioPropertyGroupController from "../../../extension/webview/model_controllers/radio_property_group_controller";
 
 Vitest.describe("RadioPropertyGroupController", () => {
     Vitest.beforeEach(() => {

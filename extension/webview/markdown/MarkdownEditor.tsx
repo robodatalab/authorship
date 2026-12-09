@@ -2,7 +2,7 @@ import * as React from "react";
 import "./MarkdownEditor.css";
 import * as MarkdownViewer from "./MarkdownViewer";
 import * as MonacoMarkdownEditor from "./MonacoMarkdownEditor";
-import * as RadioPropertyGroupController from "../controllers/radio_property_group_controller";
+import * as RadioPropertyGroupController from "../model_controllers/radio_property_group_controller";
 
 const EDIT_MODE_GROUP = "markdown editor edit mode";
 

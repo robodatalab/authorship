@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 import * as React from "react";
-import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";

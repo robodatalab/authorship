@@ -1,5 +1,5 @@
 import * as Vitest from "vitest";
-import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor_old/AuthorFileEditorCell";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 import * as CanvasTestHarness from "./canvas_test_harness";

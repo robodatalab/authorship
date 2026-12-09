@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as AuthorFileEditorPartAndChapterInView from "../../../extension/webview/author_editor/AuthorFileEditorPartAndChapterInView";
+import * as AuthorFileEditorPartAndChapterInView from "../../../extension/webview/author_editor_old/AuthorFileEditorPartAndChapterInView";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Storydoc from "authordoc/storydoc";
 

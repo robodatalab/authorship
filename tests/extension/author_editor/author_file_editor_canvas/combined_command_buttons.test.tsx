@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
-import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor/AuthorFileEditorCell";
-import type * as AuthorFileEditorCommandCards from "../../../../extension/webview/author_editor/author_file_editor_command_cards";
+import * as AuthorFileEditorCell from "../../../../extension/webview/author_editor_old/AuthorFileEditorCell";
+import type * as AuthorFileEditorCommandCards from "../../../../extension/webview/author_editor_old/author_file_editor_command_cards";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as CanvasTestHarness from "./canvas_test_harness";

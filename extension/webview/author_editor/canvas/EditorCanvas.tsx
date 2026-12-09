@@ -7,7 +7,7 @@ import * as VisualStorySidebar from "../VisualStorySidebar";
 import type * as AuthorDocumentCellTypes from "../../../vscode_runtime/runtime_commands/author_document_cell_types";
 import type * as FindInTheDocument from "../../../vscode_runtime/runtime_commands/find_in_the_document";
 import type * as WebviewRenderState from "../../../vscode_runtime/webview_render_state";
-import * as ComponentZoomController from "../../controllers/component_zoom_controller";
+import * as ComponentZoomController from "../../view_controllers/component_zoom_controller";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Parser from "authordoc/storydoc/parser";
 import * as StorySections from "authordoc/story_sections";

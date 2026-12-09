@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as React from "react";
-import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor/AuthorFileEditorSelectionFence";
+import type * as AuthorFileEditorSelectionFence from "../../../../extension/webview/author_editor_old/AuthorFileEditorSelectionFence";
 import * as MarkdownEditor from "../../../../extension/webview/markdown/MarkdownEditor";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";

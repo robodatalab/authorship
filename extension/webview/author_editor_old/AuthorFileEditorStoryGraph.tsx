@@ -7,7 +7,7 @@ import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
 import * as TopLevelPlacesIterator from "authordoc/iterators/top_level_places_iterator";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
-import * as ComponentZoomController from "../controllers/component_zoom_controller";
+import * as ComponentZoomController from "../view_controllers/component_zoom_controller";
 import * as AuthorFileEditorSelectionFence from "./AuthorFileEditorSelectionFence";
 import * as StoryGraphLayout from "./StoryGraphLayout";
 import "./AuthorFileEditorStoryGraph.css";
