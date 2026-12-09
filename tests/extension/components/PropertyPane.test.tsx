@@ -22,7 +22,7 @@ Vitest.describe("PropertyPane", () => {
                 {cells.map((cell) => (
                     <PropertyPane.PropertyPane
                         key={cell.uniqueId}
-                        id={cell.uniqueId}
+                        itemId={cell.uniqueId}
                         properties={{ title: cell.title, author: cell.author }}
                     />
                 ))}
@@ -68,22 +68,19 @@ Vitest.describe("PropertyPane", () => {
     });
 
     Vitest.it("displays the model's properties", () => {
-        const propertyPane = document.getElementById(
-            "selected-cell",
-        ) as HTMLFormElement;
         const fields = ["title", "author"].map(
-            (key) => propertyPane.elements.namedItem(key) as HTMLInputElement,
+            (key) =>
+                document.querySelector(
+                    `[itemid="selected-cell"] [itemprop="${key}"]`,
+                ) as HTMLInputElement,
         );
         const values = fields.map((field) => field.value);
         Vitest.expect(values).toEqual(["The Lantern", "Alice"]);
     });
 
     Vitest.it("controller changes the model on property change", async () => {
-        const propertyPane = document.getElementById(
-            "selected-cell",
-        ) as HTMLFormElement;
-        const authorField = propertyPane.elements.namedItem(
-            "author",
+        const authorField = document.querySelector(
+            '[itemid="selected-cell"] [itemprop="author"]',
         ) as HTMLInputElement;
         const valueProperty = Object.getOwnPropertyDescriptor(
             HTMLInputElement.prototype,
@@ -124,11 +121,8 @@ Vitest.describe("PropertyPane", () => {
                 renderTheModel();
             });
 
-            const propertyPane = document.getElementById(
-                "selected-cell",
-            ) as HTMLFormElement;
-            const authorField = propertyPane.elements.namedItem(
-                "author",
+            const authorField = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="author"]',
             ) as HTMLInputElement;
             Vitest.expect(authorField.value).toBe("Bob");
         },
@@ -137,11 +131,8 @@ Vitest.describe("PropertyPane", () => {
     Vitest.it(
         "displayed property changes as a result of the editing only through the model",
         async () => {
-            const propertyPane = document.getElementById(
-                "selected-cell",
-            ) as HTMLFormElement;
-            const authorField = propertyPane.elements.namedItem(
-                "author",
+            const authorField = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="author"]',
             ) as HTMLInputElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLInputElement.prototype,
@@ -160,11 +151,8 @@ Vitest.describe("PropertyPane", () => {
     Vitest.it(
         "allows custom controller to operate through html api",
         async () => {
-            const propertyPane = document.getElementById(
-                "selected-cell",
-            ) as HTMLFormElement;
-            const authorField = propertyPane.elements.namedItem(
-                "author",
+            const authorField = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="author"]',
             ) as HTMLInputElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLInputElement.prototype,
@@ -177,13 +165,9 @@ Vitest.describe("PropertyPane", () => {
                 authorField.dispatchEvent(new Event("input", { bubbles: true }));
             });
 
-            const propertyPaneAfterTheChange = document.getElementById(
-                "selected-cell",
-            ) as HTMLFormElement;
-            const authorFieldAfterTheChange =
-                propertyPaneAfterTheChange.elements.namedItem(
-                    "author",
-                ) as HTMLInputElement;
+            const authorFieldAfterTheChange = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="author"]',
+            ) as HTMLInputElement;
             Vitest.expect(authorFieldAfterTheChange.style.backgroundColor).toBe(
                 "rgb(18, 52, 86)",
             );
@@ -205,7 +189,7 @@ Vitest.describe("PropertyPane with three cells", () => {
                 {cells.map((cell) => (
                     <PropertyPane.PropertyPane
                         key={cell.uniqueId}
-                        id={cell.uniqueId}
+                        itemId={cell.uniqueId}
                         properties={{ title: cell.title, author: cell.author }}
                     />
                 ))}
@@ -286,11 +270,8 @@ Vitest.describe("PropertyPane with three cells", () => {
     Vitest.it(
         "controllers change only the model of the cell whose property changed",
         async () => {
-            const propertyPane = document.getElementById(
-                "second-cell",
-            ) as HTMLFormElement;
-            const authorField = propertyPane.elements.namedItem(
-                "author",
+            const authorField = document.querySelector(
+                '[itemid="second-cell"] [itemprop="author"]',
             ) as HTMLInputElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLInputElement.prototype,
@@ -349,7 +330,7 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
                             <header>{cell.uniqueId}</header>
                             <div className="card-body">
                                 <PropertyPane.PropertyPane
-                                    id={cell.uniqueId}
+                                    itemId={cell.uniqueId}
                                     properties={{
                                         title: cell.title,
                                         author: cell.author,
@@ -366,7 +347,7 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
                             <li key={cell.uniqueId}>
                                 {cell.uniqueId}
                                 <PropertyPane.PropertyPane
-                                    id={cell.uniqueId}
+                                    itemId={cell.uniqueId}
                                     properties={{
                                         title: cell.title,
                                         author: cell.author,
@@ -454,6 +435,7 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
         controller.attach(page);
         highlightController =
             new EditedCellHighlightController.EditedCellHighlightController(
+                authorDocument,
                 "rgb(255, 243, 205)",
             );
         highlightController.attach(page);
@@ -473,11 +455,8 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
     Vitest.it(
         "controller changes only the model of the cell whose property changed",
         async () => {
-            const propertyPane = document.getElementById(
-                "third-cell",
-            ) as HTMLFormElement;
-            const authorField = propertyPane.elements.namedItem(
-                "author",
+            const authorField = document.querySelector(
+                '[itemid="third-cell"] [itemprop="author"]',
             ) as HTMLInputElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLInputElement.prototype,
@@ -505,13 +484,10 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
             "third-cell",
             "fourth-cell",
         ];
-        const propertyPanes = cellIds.map(
-            (cellId) => document.getElementById(cellId) as HTMLFormElement,
-        );
-        const authorFields = propertyPanes.map(
-            (shownPropertyPane) =>
-                shownPropertyPane.elements.namedItem(
-                    "author",
+        const authorFields = cellIds.map(
+            (cellId) =>
+                document.querySelector(
+                    `[itemid="${cellId}"] [itemprop="author"]`,
                 ) as HTMLInputElement,
         );
         const backgrounds = authorFields.map(
@@ -532,13 +508,10 @@ Vitest.describe("PropertyPane in a two-panel layout", () => {
                 "third-cell",
                 "fourth-cell",
             ];
-            const propertyPanes = cellIds.map(
-                (cellId) => document.getElementById(cellId) as HTMLFormElement,
-            );
-            const authorFields = propertyPanes.map(
-                (shownPropertyPane) =>
-                    shownPropertyPane.elements.namedItem(
-                        "author",
+            const authorFields = cellIds.map(
+                (cellId) =>
+                    document.querySelector(
+                        `[itemid="${cellId}"] [itemprop="author"]`,
                     ) as HTMLInputElement,
             );
             const backgrounds = authorFields.map(

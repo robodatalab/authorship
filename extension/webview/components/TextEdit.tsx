@@ -1,17 +1,31 @@
 import type * as React from "react";
 
 interface TextEditProps {
-    id: string;
+    itemId: string;
+    itemProp: string;
     text: string;
     onTextChanged?: (text: string) => void;
 }
 
-export function TextEdit({ id, text, onTextChanged }: TextEditProps) {
+export function TextEdit({
+    itemId,
+    itemProp,
+    text,
+    onTextChanged,
+}: TextEditProps) {
     function notifyTextChanged(
         changed: React.ChangeEvent<HTMLTextAreaElement>,
     ): void {
         onTextChanged?.(changed.target.value);
     }
 
-    return <textarea id={id} value={text} onChange={notifyTextChanged} />;
+    return (
+        <div itemScope itemID={itemId}>
+            <textarea
+                itemProp={itemProp}
+                value={text}
+                onChange={notifyTextChanged}
+            />
+        </div>
+    );
 }

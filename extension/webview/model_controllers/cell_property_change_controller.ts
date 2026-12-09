@@ -37,17 +37,29 @@ export class CellPropertyChangeController {
 
     private readonly changeTheCellProperty = (typed: Event): void => {
         const edit = typed.target;
-        if (!(edit instanceof HTMLInputElement) || edit.form === null) {
+        if (!(edit instanceof HTMLInputElement)) {
             return;
         }
-        const cell = this.authorDocument.cellWithId(edit.form.id);
+        const key = edit.getAttribute("itemprop");
+        if (key === null) {
+            return;
+        }
+        const item = edit.closest("[itemscope]");
+        if (item === null) {
+            return;
+        }
+        const cellId = item.getAttribute("itemid");
+        if (cellId === null) {
+            return;
+        }
+        const cell = this.authorDocument.cellWithId(cellId);
         if (cell === undefined) {
             return;
         }
         const cellText = cell.serialize();
         const kind = Parser.deserializeKind(cellText);
         const attributes = Parser.deserializeAttributes(cellText);
-        const changedAttributes = { ...attributes, [edit.name]: edit.value };
+        const changedAttributes = { ...attributes, [key]: edit.value };
         const folded = Parser.deserializeFolded(cellText);
         const source = Parser.deserializeSource(cellText);
         const changedCellText = Parser.serializeCell(

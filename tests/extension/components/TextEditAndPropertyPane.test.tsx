@@ -29,7 +29,8 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
                             <header>{cell.uniqueId}</header>
                             <div className="card-body">
                                 <TextEdit.TextEdit
-                                    id={cell.uniqueId}
+                                    itemId={cell.uniqueId}
+                                    itemProp="authorsBio"
                                     text={cell.authorsBio}
                                 />
                             </div>
@@ -43,7 +44,7 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
                             <li key={cell.uniqueId}>
                                 {cell.uniqueId}
                                 <PropertyPane.PropertyPane
-                                    id={cell.uniqueId}
+                                    itemId={cell.uniqueId}
                                     properties={{
                                         website: cell.website,
                                         substack: cell.substack,
@@ -107,6 +108,7 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
         propertyController.attach(page);
         highlightController =
             new EditedCellHighlightController.EditedCellHighlightController(
+                authorDocument,
                 "rgb(255, 243, 205)",
             );
         highlightController.attach(page);
@@ -129,16 +131,13 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
         const textEdits = cellIds.map(
             (cellId) =>
                 document.querySelector(
-                    `textarea#${cellId}`,
+                    `[itemid="${cellId}"] [itemprop="authorsBio"]`,
                 ) as HTMLTextAreaElement,
         );
-        const propertyPanes = cellIds.map(
-            (cellId) => document.forms.namedItem(cellId) as HTMLFormElement,
-        );
-        const websiteFields = propertyPanes.map(
-            (shownPropertyPane) =>
-                shownPropertyPane.elements.namedItem(
-                    "website",
+        const websiteFields = cellIds.map(
+            (cellId) =>
+                document.querySelector(
+                    `[itemid="${cellId}"] [itemprop="website"]`,
                 ) as HTMLInputElement,
         );
         const edits = [...textEdits, ...websiteFields];
@@ -158,16 +157,13 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
         const textEdits = cellIds.map(
             (cellId) =>
                 document.querySelector(
-                    `textarea#${cellId}`,
+                    `[itemid="${cellId}"] [itemprop="authorsBio"]`,
                 ) as HTMLTextAreaElement,
         );
-        const propertyPanes = cellIds.map(
-            (cellId) => document.forms.namedItem(cellId) as HTMLFormElement,
-        );
-        const websiteFields = propertyPanes.map(
-            (shownPropertyPane) =>
-                shownPropertyPane.elements.namedItem(
-                    "website",
+        const websiteFields = cellIds.map(
+            (cellId) =>
+                document.querySelector(
+                    `[itemid="${cellId}"] [itemprop="website"]`,
                 ) as HTMLInputElement,
         );
         const typedBios = ["changed abc", "changed def", "changed ghi"];
@@ -221,16 +217,13 @@ Vitest.describe("TextEdit and PropertyPane in a two-panel layout", () => {
             const textEdits = cellIds.map(
                 (cellId) =>
                     document.querySelector(
-                        `textarea#${cellId}`,
+                        `[itemid="${cellId}"] [itemprop="authorsBio"]`,
                     ) as HTMLTextAreaElement,
             );
-            const propertyPanes = cellIds.map(
-                (cellId) => document.forms.namedItem(cellId) as HTMLFormElement,
-            );
-            const websiteFields = propertyPanes.map(
-                (shownPropertyPane) =>
-                    shownPropertyPane.elements.namedItem(
-                        "website",
+            const websiteFields = cellIds.map(
+                (cellId) =>
+                    document.querySelector(
+                        `[itemid="${cellId}"] [itemprop="website"]`,
                     ) as HTMLInputElement,
             );
             const edits = [...textEdits, ...websiteFields];

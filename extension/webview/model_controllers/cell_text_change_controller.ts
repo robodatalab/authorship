@@ -39,7 +39,15 @@ export class CellTextChangeController {
         if (!(edit instanceof HTMLTextAreaElement)) {
             return;
         }
-        const cell = this.authorDocument.cellWithId(edit.id);
+        const item = edit.closest("[itemscope]");
+        if (item === null) {
+            return;
+        }
+        const cellId = item.getAttribute("itemid");
+        if (cellId === null) {
+            return;
+        }
+        const cell = this.authorDocument.cellWithId(cellId);
         if (!(cell instanceof MarkdownCell.MarkdownCell)) {
             return;
         }

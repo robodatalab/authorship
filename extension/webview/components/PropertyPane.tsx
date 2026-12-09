@@ -1,35 +1,38 @@
 import type * as React from "react";
 
 interface PropertyPaneProps {
-    id: string;
+    itemId: string;
     properties: Readonly<Record<string, string>>;
     onPropertyChanged?: (key: string, value: string) => void;
 }
 
 export function PropertyPane({
-    id,
+    itemId,
     properties,
     onPropertyChanged,
 }: PropertyPaneProps) {
     function notifyPropertyChanged(
+        key: string,
         changed: React.ChangeEvent<HTMLInputElement>,
     ): void {
-        onPropertyChanged?.(changed.target.name, changed.target.value);
+        onPropertyChanged?.(key, changed.target.value);
     }
 
     const shownProperties = Object.entries(properties);
     return (
-        <form id={id}>
+        <div itemScope itemID={itemId}>
             {shownProperties.map(([key, value]) => (
                 <label key={key}>
                     {key}
                     <input
-                        name={key}
+                        itemProp={key}
                         value={value}
-                        onChange={notifyPropertyChanged}
+                        onChange={(changed) =>
+                            notifyPropertyChanged(key, changed)
+                        }
                     />
                 </label>
             ))}
-        </form>
+        </div>
     );
 }

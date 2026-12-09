@@ -22,7 +22,8 @@ Vitest.describe("TextEdit", () => {
                 {cells.map((cell) => (
                     <TextEdit.TextEdit
                         key={cell.uniqueId}
-                        id={cell.uniqueId}
+                        itemId={cell.uniqueId}
+                        itemProp="markdownText"
                         text={cell.markdownText}
                     />
                 ))}
@@ -59,15 +60,15 @@ Vitest.describe("TextEdit", () => {
     });
 
     Vitest.it("displays the model's text", () => {
-        const textEdit = document.getElementById(
-            "selected-cell",
+        const textEdit = document.querySelector(
+            '[itemid="selected-cell"] [itemprop="markdownText"]',
         ) as HTMLTextAreaElement;
         Vitest.expect(textEdit.value).toBe("abc");
     });
 
     Vitest.it("controller changes the model on text change", async () => {
-        const textEdit = document.getElementById(
-            "selected-cell",
+        const textEdit = document.querySelector(
+            '[itemid="selected-cell"] [itemprop="markdownText"]',
         ) as HTMLTextAreaElement;
         const valueProperty = Object.getOwnPropertyDescriptor(
             HTMLTextAreaElement.prototype,
@@ -98,8 +99,8 @@ Vitest.describe("TextEdit", () => {
                 renderTheModel();
             });
 
-            const textEdit = document.getElementById(
-                "selected-cell",
+            const textEdit = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             Vitest.expect(textEdit.value).toBe("changed abc");
         },
@@ -108,8 +109,8 @@ Vitest.describe("TextEdit", () => {
     Vitest.it(
         "displayed text changes as a result of the editing only through the model",
         async () => {
-            const textEdit = document.getElementById(
-                "selected-cell",
+            const textEdit = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLTextAreaElement.prototype,
@@ -128,8 +129,8 @@ Vitest.describe("TextEdit", () => {
     Vitest.it(
         "allows custom controller to operate through html api",
         async () => {
-            const textEdit = document.getElementById(
-                "selected-cell",
+            const textEdit = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLTextAreaElement.prototype,
@@ -142,8 +143,8 @@ Vitest.describe("TextEdit", () => {
                 textEdit.dispatchEvent(new Event("input", { bubbles: true }));
             });
 
-            const textEditAfterTheChange = document.getElementById(
-                "selected-cell",
+            const textEditAfterTheChange = document.querySelector(
+                '[itemid="selected-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             Vitest.expect(textEditAfterTheChange.style.backgroundColor).toBe(
                 "rgb(18, 52, 86)",
@@ -166,7 +167,8 @@ Vitest.describe("TextEdit with three cells", () => {
                 {cells.map((cell) => (
                     <TextEdit.TextEdit
                         key={cell.uniqueId}
-                        id={cell.uniqueId}
+                        itemId={cell.uniqueId}
+                        itemProp="markdownText"
                         text={cell.markdownText}
                     />
                 ))}
@@ -220,8 +222,8 @@ Vitest.describe("TextEdit with three cells", () => {
     Vitest.it(
         "controllers change only the model of the cell whose text changed",
         async () => {
-            const textEdit = document.getElementById(
-                "second-cell",
+            const textEdit = document.querySelector(
+                '[itemid="second-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLTextAreaElement.prototype,
@@ -276,7 +278,8 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
                             <header>{cell.uniqueId}</header>
                             <div className="card-body">
                                 <TextEdit.TextEdit
-                                    id={cell.uniqueId}
+                                    itemId={cell.uniqueId}
+                                    itemProp="markdownText"
                                     text={cell.markdownText}
                                 />
                             </div>
@@ -291,7 +294,8 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
                                 <label>
                                     {cell.uniqueId}
                                     <TextEdit.TextEdit
-                                        id={cell.uniqueId}
+                                        itemId={cell.uniqueId}
+                                        itemProp="markdownText"
                                         text={cell.markdownText}
                                     />
                                 </label>
@@ -341,6 +345,7 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
         controller.attach(page);
         highlightController =
             new EditedCellHighlightController.EditedCellHighlightController(
+                authorDocument,
                 "rgb(255, 243, 205)",
             );
         highlightController.attach(page);
@@ -360,8 +365,8 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
     Vitest.it(
         "controller changes only the model of the cell whose text changed",
         async () => {
-            const textEdit = document.getElementById(
-                "third-cell",
+            const textEdit = document.querySelector(
+                '[itemid="third-cell"] [itemprop="markdownText"]',
             ) as HTMLTextAreaElement;
             const valueProperty = Object.getOwnPropertyDescriptor(
                 HTMLTextAreaElement.prototype,
@@ -390,7 +395,10 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
             "fourth-cell",
         ];
         const textEdits = cellIds.map(
-            (cellId) => document.getElementById(cellId) as HTMLTextAreaElement,
+            (cellId) =>
+            document.querySelector(
+                `[itemid="${cellId}"] [itemprop="markdownText"]`,
+            ) as HTMLTextAreaElement,
         );
         const backgrounds = textEdits.map(
             (shownTextEdit) => shownTextEdit.style.backgroundColor,
@@ -412,7 +420,9 @@ Vitest.describe("TextEdit in a two-panel layout", () => {
             ];
             const textEdits = cellIds.map(
                 (cellId) =>
-                    document.getElementById(cellId) as HTMLTextAreaElement,
+                    document.querySelector(
+                        `[itemid="${cellId}"] [itemprop="markdownText"]`,
+                    ) as HTMLTextAreaElement,
             );
             const backgrounds = textEdits.map(
                 (shownTextEdit) => shownTextEdit.style.backgroundColor,

@@ -1,8 +1,13 @@
+import type * as Storydoc from "authordoc/storydoc";
+
 export class EditedCellHighlightController {
     private page: HTMLElement | null = null;
-    private highlightedEdits: HTMLElement[] = [];
+    private highlightedFields: HTMLElement[] = [];
 
-    constructor(private readonly highlightColour: string) {}
+    constructor(
+        private readonly authorDocument: Storydoc.Document,
+        private readonly highlightColour: string,
+    ) {}
 
     attach(page: HTMLElement): void {
         this.page = page;
@@ -21,28 +26,43 @@ export class EditedCellHighlightController {
             return;
         }
         this.removeTheHighlight();
-        const textAreas = Array.from(this.page.querySelectorAll("textarea"));
-        const inputs = Array.from(this.page.querySelectorAll("input"));
-        const textAreasShowingTheText = textAreas.filter((textArea) =>
-            textArea.value.includes(text),
-        );
-        const inputsShowingTheText = inputs.filter((input) =>
-            input.value.includes(text),
-        );
-        const editsShowingTheText: HTMLElement[] = [
-            ...textAreasShowingTheText,
-            ...inputsShowingTheText,
-        ];
-        for (const edit of editsShowingTheText) {
-            edit.style.backgroundColor = this.highlightColour;
+        const fieldList = this.page.querySelectorAll<HTMLElement>("[itemprop]");
+        const fields = Array.from(fieldList);
+        const fieldsShowingTheText = fields.filter((field) => {
+            const fieldValue = this.cellFieldValue(field);
+            return fieldValue.includes(text);
+        });
+        for (const field of fieldsShowingTheText) {
+            field.style.backgroundColor = this.highlightColour;
         }
-        this.highlightedEdits = editsShowingTheText;
+        this.highlightedFields = fieldsShowingTheText;
+    }
+
+    private cellFieldValue(field: HTMLElement): string {
+        const fieldName = field.getAttribute("itemprop");
+        const item = field.closest("[itemscope]");
+        if (fieldName === null || item === null) {
+            return "";
+        }
+        const cellId = item.getAttribute("itemid");
+        if (cellId === null) {
+            return "";
+        }
+        const cell = this.authorDocument.cellWithId(cellId);
+        if (cell === undefined) {
+            return "";
+        }
+        const fieldValue: unknown = Reflect.get(cell, fieldName);
+        if (typeof fieldValue !== "string") {
+            return "";
+        }
+        return fieldValue;
     }
 
     private removeTheHighlight(): void {
-        for (const edit of this.highlightedEdits) {
-            edit.style.backgroundColor = "";
+        for (const field of this.highlightedFields) {
+            field.style.backgroundColor = "";
         }
-        this.highlightedEdits = [];
+        this.highlightedFields = [];
     }
 }
