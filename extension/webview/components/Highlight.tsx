@@ -1,5 +1,5 @@
 import * as React from "react";
-import * as MarkdownEditor from "./MarkdownEditor";
+import * as MarkdownEditor from "../markdown/MarkdownEditor";
 
 interface HighlightProps {
     id?: string;

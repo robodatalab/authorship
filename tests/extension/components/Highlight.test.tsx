@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
-import * as Highlight from "../../../extension/webview/markdown/Highlight";
+import * as Highlight from "../../../extension/webview/components/Highlight";
 import * as MarkdownEditor from "../../../extension/webview/markdown/MarkdownEditor";
 
 Vitest.describe("Highlight", () => {
