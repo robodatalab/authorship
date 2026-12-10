@@ -670,6 +670,43 @@ He heard the bell.
     );
 });
 
+Vitest.describe("modifying the document asynchronously", () => {
+    Vitest.it(
+        "replaces the document with the one the modification gives once it is done",
+        async () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+`,
+            );
+
+            await session.modifyDocumentAsync(async () => {
+                await Promise.resolve();
+                const anotherDocument = Storydoc.Document.deserialize(
+                    `<!-- cell: markdown id="c3" -->
+
+The house was empty.
+`,
+                );
+                return anotherDocument;
+            });
+            await session.save(
+                Vscode.Uri.file("/stories/the_door.author") as never,
+            );
+            const savedText = Vscode.files.get("/stories/the_door.author");
+
+            Vitest.expect(savedText).toBe(
+                `<!-- cell: markdown id="c3" -->
+
+The house was empty.
+`,
+            );
+        },
+    );
+});
+
 Vitest.describe("attaching and detaching a listener", () => {
     Vitest.it(
         "tells a document listener when it is attached and when it is detached",

@@ -3,14 +3,6 @@ import * as Storydoc from "authordoc/storydoc";
 
 export type SendMessagesToVscode = (message: unknown) => void;
 
-export function sayTheAuthorTypedInTheCell(
-    sendMessagesToVscode: SendMessagesToVscode,
-    cellId: string,
-    markdown: string,
-): void {
-    sendMessagesToVscode({ type: "typed", cellId, markdown });
-}
-
 export function invokeAuthorDocumentCommand(
     sendMessagesToVscode: SendMessagesToVscode,
     commandName: string,

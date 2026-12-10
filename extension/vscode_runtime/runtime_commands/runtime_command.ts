@@ -43,7 +43,6 @@ import * as ReviewTheSuggestion from "./review_the_suggestion";
 import * as RunAll from "./run_all";
 import * as SendDocument from "./send_document";
 import * as SetCellBeingEdited from "./set_cell_being_edited";
-import * as TypeInCell from "./type_in_cell";
 import * as WriteBlurb from "./write_blurb";
 import * as WriteStorySoFar from "./write_story_so_far";
 import * as WriteTableOfContents from "./write_table_of_contents";
@@ -199,7 +198,6 @@ const RUNTIME_COMMAND_DESERIALIZERS = new Map<
         SetCellBeingEdited.SET_CELL_BEING_EDITED,
         SetCellBeingEdited.SetCellBeingEditedCommand.deserialize,
     ],
-    [TypeInCell.TYPE_IN_CELL, TypeInCell.TypeInCellCommand.deserialize],
     [WriteBlurb.WRITE_BLURB, WriteBlurb.WriteBlurbCommand.deserialize],
     [
         WriteStorySoFar.WRITE_STORY_SO_FAR,

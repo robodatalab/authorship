@@ -5,15 +5,10 @@ import * as InvokeNamedCommand from "../../../extension/vscode_runtime/runtime_c
 import * as RuntimeCommand from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
 import * as SendDocument from "../../../extension/vscode_runtime/runtime_commands/send_document";
 import * as SetCellBeingEdited from "../../../extension/vscode_runtime/runtime_commands/set_cell_being_edited";
-import * as TypeInCell from "../../../extension/vscode_runtime/runtime_commands/type_in_cell";
 
 Vitest.describe("deserializing a runtime command", () => {
     Vitest.it.each([
         [{ type: "ready" }, new SendDocument.SendDocumentCommand()],
-        [
-            { type: "typed", cellId: "c1", markdown: "She saw the door." },
-            new TypeInCell.TypeInCellCommand("c1", "She saw the door."),
-        ],
         [
             { type: "editing", cellId: "c1" },
             new SetCellBeingEdited.SetCellBeingEditedCommand("c1"),

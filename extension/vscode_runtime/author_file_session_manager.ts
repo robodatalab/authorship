@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import * as Storydoc from "authordoc/storydoc";
 import {
     authorFileEditorPage,
     whereTheWebviewMayReadFrom,
@@ -11,9 +12,7 @@ import { ProseErrors } from "./representation_synchronizers/prose_errors_synchro
 import { WordCounts } from "./representation_synchronizers/word_counts_synchronizer";
 import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
 import { StoryGenerationWorkflow } from "./story_generation/story_generation_workflow";
-import { RevertDocumentCommand } from "./runtime_commands/revert_document";
-import { SaveDocumentCommand } from "./runtime_commands/save_document";
-import { SaveDocumentAsCommand } from "./runtime_commands/save_document_as";
+import type * as RuntimeCommand from "./runtime_commands/runtime_command";
 import { VsCodeCommandExecutor } from "./vscode_command_executor";
 import { loadTemplates, watchSettings } from "./settings/file";
 import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watcher";
@@ -36,6 +35,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         private readonly log: vscode.LogOutputChannel,
     ) {}
 
+    /** Creates the session for a file VS Code opens, reading it from the file or, after a crash, from its backup. */
     async openCustomDocument(
         uri: vscode.Uri,
         openContext: vscode.CustomDocumentOpenContext,
@@ -49,6 +49,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         return session;
     }
 
+    /** Connects one editor panel to an open session: draws the webview and attaches everything that keeps the panel, the undo history and the jobs in step with the document. */
     resolveCustomEditor(
         session: AuthorFileSession,
         panel: vscode.WebviewPanel,
@@ -131,12 +132,14 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         this.commandExecutors.delete(session.uri.toString());
     }
 
+    /** Writes the session's document over its own file. */
     async saveCustomDocument(session: AuthorFileSession): Promise<void> {
         await this.commandExecutors
             .get(session.uri.toString())
             ?.processCommand(new SaveDocumentCommand());
     }
 
+    /** Writes the session's document to another file the author picked. */
     async saveCustomDocumentAs(
         session: AuthorFileSession,
         destination: vscode.Uri,
@@ -146,12 +149,14 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             ?.processCommand(new SaveDocumentAsCommand(destination));
     }
 
+    /** Throws away the session's unsaved changes by loading the document back from its file. */
     async revertCustomDocument(session: AuthorFileSession): Promise<void> {
         await this.commandExecutors
             .get(session.uri.toString())
             ?.processCommand(new RevertDocumentCommand());
     }
 
+    /** Keeps a copy of the unsaved document where VS Code asks, so VS Code can bring it back after a crash or a reload. */
     async backupCustomDocument(
         session: AuthorFileSession,
         context: vscode.CustomDocumentBackupContext,
@@ -167,5 +172,33 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
                     () => undefined,
                 ),
         };
+    }
+}
+
+// These commands are local, for the use of session manager, which when interacting with
+// the document needs to go through a queue in order to preserve the ordering
+// of commands that modify the document issued from other parts of the system.
+
+class SaveDocumentCommand implements RuntimeCommand.RuntimeCommand {
+    async invoke(session: AuthorFileSession): Promise<void> {
+        await session.save(session.uri);
+    }
+}
+
+class SaveDocumentAsCommand implements RuntimeCommand.RuntimeCommand {
+    constructor(private readonly destination: vscode.Uri) {}
+
+    async invoke(session: AuthorFileSession): Promise<void> {
+        await session.save(this.destination);
+    }
+}
+
+class RevertDocumentCommand implements RuntimeCommand.RuntimeCommand {
+    async invoke(session: AuthorFileSession): Promise<void> {
+        await session.modifyDocumentAsync(async () => {
+            const bytes = await vscode.workspace.fs.readFile(session.uri);
+            const text = new TextDecoder().decode(bytes);
+            return Storydoc.Document.deserialize(text, session.uri.fsPath);
+        });
     }
 }

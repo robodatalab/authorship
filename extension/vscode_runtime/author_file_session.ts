@@ -93,6 +93,14 @@ export class AuthorFileSession implements vscode.CustomDocument {
         this.notifyDiffListeners(documentBefore, diff);
     }
 
+    async modifyDocumentAsync(
+        modification: (document: Document) => Promise<Document>,
+    ): Promise<void> {
+        const documentToModify = this.editedDocument.clone();
+        const modifiedDocument = await modification(documentToModify);
+        this.modifyDocument(() => modifiedDocument);
+    }
+
     async save(destination: vscode.Uri): Promise<void> {
         const text = this.editedDocument.serialize();
         const bytes = new TextEncoder().encode(text);
