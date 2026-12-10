@@ -117,7 +117,7 @@ Vitest.describe(
         );
 
         Vitest.it(
-            "deletes nothing when the author answers neither",
+            "deletes the cell alone when the author answers neither",
             async () => {
                 const session = OpenStory.openStory(A_STORY_IN_A_PART);
 
@@ -125,12 +125,7 @@ Vitest.describe(
                     cellId: "p1",
                 }).invoke(session);
 
-                Vitest.expect(cellIds(session)).toEqual([
-                    "p1",
-                    "c1",
-                    "m1",
-                    "c2",
-                ]);
+                Vitest.expect(cellIds(session)).toEqual(["c1", "m1", "c2"]);
             },
         );
     },
