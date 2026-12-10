@@ -39,7 +39,7 @@ const RenderableTextContext = React.createContext<IRenderableText | null>(null);
 
 interface MarkdownEditorProps {
     id?: string;
-    disabled: boolean;
+    disabled?: boolean;
     markdown: string;
     children?: React.ReactNode;
     onTextSelected?: (selectedFrom: number, selectedTo: number) => void;

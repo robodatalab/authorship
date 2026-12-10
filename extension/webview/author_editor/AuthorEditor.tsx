@@ -1,159 +1,110 @@
 import * as React from "react";
-import * as ReactDom from "react-dom";
-import * as ReactDomClient from "react-dom/client";
-import { MainMenu } from "../author_editor_old/canvas/MainMenu";
+import * as ui from "react-bootstrap";
+import * as Cells from "authordoc/storydoc/cells/index";
+import { MarkdownEditor } from "../markdown/MarkdownEditor";
 
 interface RenderedCell {
+    kind: string;
     markdown: string;
     title: string;
-    properties: dict[string, string];
+    properties: Readonly<Record<string, string>>;
 }
 
 interface AuthorEditorProps {
-    cells: RenderedCell;
+    cells: readonly RenderedCell[];
 }
 
-interface Scrollable {
-    scrollBy(distance: number): void;
-}
+const METADATA_KINDS = [
+    Cells.PLOT,
+    Cells.CHARACTER,
+    Cells.PLACE,
+    Cells.SALIENT_CONCEPT,
+];
 
-interface LocateableText {
-    distanceToText(text: string): number | null;
-}
-
-export class AuthorEditor
-    extends React.Component<AuthorEditorProps>
-    implements Scrollable, LocateableText
-{
-    private readonly storyPane = React.createRef<HTMLDivElement>();
-
+export class AuthorEditor extends React.Component<AuthorEditorProps> {
     render() {
         const { cells } = this.props;
         return (
-            <VerticalContainer>
-                <MainMenu>
-                    <MenuOption command={}/>
-                    <MenuOption command={}/>
-                </MainMenu>
-                <HorizontalContainer>
-                    <Tabs>
-                        <Card title="Graph">
+            <ui.Stack>
+                <ui.ButtonToolbar>
+                    <ui.Button />
+                    <ui.Button />
+                </ui.ButtonToolbar>
+                <ui.Stack direction="horizontal">
+                    <ui.Tabs>
+                        <ui.Tab eventKey="graph" title="Graph">
                             <Graph></Graph>
-                        </Card>
-                        <Card title="Metadata">
+                        </ui.Tab>
+                        <ui.Tab eventKey="metadata" title="Metadata">
                             {cells
                                 .filter((cell) => isMetadataCell(cell))
                                 .map((cell) => (
                                     <CellRenderer cell={cell} />
                                 ))}
-                        </Card>
-                    </Tabs>
-                    <Card title="Story" ref={this.storyPane}>
-                        {cells
-                            .filter((cell) => isContentCell(cell))
-                            .map((cell) => (
-                                <CellRenderer cell={cell} />
-                            ))}
-                    </Card>
-                </HorizontalContainer>
-            </VerticalContainer>
+                        </ui.Tab>
+                    </ui.Tabs>
+                    <ui.Card>
+                        <ui.Card.Header>Story</ui.Card.Header>
+                        <ui.Card.Body>
+                            {cells
+                                .filter((cell) => isContentCell(cell))
+                                .map((cell) => (
+                                    <CellRenderer cell={cell} />
+                                ))}
+                        </ui.Card.Body>
+                    </ui.Card>
+                </ui.Stack>
+            </ui.Stack>
         );
     }
-
-    scrollBy(distance: number): void {
-        const storyPane = this.storyPane.current;
-        if (storyPane === null) {
-            return;
-        }
-        storyPane.scrollTop += distance;
-    }
-
-    distanceToText(text: string): number | null {
-        const storyPane = this.storyPane.current;
-        if (storyPane === null) {
-            return null;
-        }
-        const storyPaneOnScreen = storyPane.getBoundingClientRect();
-        const textNodes = document.createTreeWalker(storyPane, NodeFilter.SHOW_TEXT);
-        for (let textNode = textNodes.nextNode(); textNode !== null; textNode = textNodes.nextNode()) {
-            const nodeText = textNode.textContent ?? "";
-            const textStart = nodeText.indexOf(text);
-            if (textStart >= 0) {
-                const textRange = document.createRange();
-                textRange.setStart(textNode, textStart);
-                textRange.setEnd(textNode, textStart + text.length);
-                const textOnScreen = textRange.getBoundingClientRect();
-                return textOnScreen.top - storyPaneOnScreen.top;
-            }
-        }
-        return null;
-    }
 }
 
-class ZoomController {
-    constructor(private readonly editor: Scrollable & LocateableText) {}
-
-    focusOn(text: string): void {
-        const distance = this.editor.distanceToText(text);
-        if (distance === null) {
-            return;
-        }
-        this.editor.scrollBy(distance);
-    }
+interface CellRendererProps {
+    cell: RenderedCell;
 }
 
-function mountAuthorEditor(cells: RenderedCell) {
-    const page = document.getElementById("author-file-editor-root")!;
-    const root = ReactDomClient.createRoot(page);
-    const editorRef = React.createRef<AuthorEditor>();
-    const authorEditor = <AuthorEditor cells={cells} ref={editorRef} />;
-    ReactDom.flushSync(() => {
-        root.render(authorEditor);
-    });
-    const editor = editorRef.current!;
-    const zoom = new ZoomController(editor);
-    zoom.focusOn("hello world");
+function CellRenderer({ cell }: CellRendererProps) {
+    return (
+        <ui.Card>
+            <ui.Card.Header>{cell.markdown}</ui.Card.Header>
+            <ui.Card.Body>
+                <KeyValueEditor keyValues={cell.properties} />
+                <MarkdownEditor markdown={cell.markdown} />
+            </ui.Card.Body>
+        </ui.Card>
+    );
 }
 
-function CellRenderer({markdown, title, properties}: RenderedCell) {
-    return <Card>
-        <Header>{markdown}</Header>
-        <Body>
-            <KeyValueEditor properties={properties}/>
-            <MarkdownEditor markdown={markdown} />
-        </Body>
-    </Card>;
+interface KeyValueEditorProps {
+    keyValues: Readonly<Record<string, string>>;
 }
 
-function KeyValueEditor({properties}) {
-    return <ul>
-        {properties.keyValueMap((key, value) => <li>
-            <HorizontalLine>
-                <label>{key}</label>
-                <textedit>{value}</textedit>
-            </HorizontalLine>
-        </li>)}
-    </ul>
-}
-
-function isContentCell(cell: RenderedCell) {
-    return true;
+function KeyValueEditor({ keyValues }: KeyValueEditorProps) {
+    const shownKeyValues = Object.entries(keyValues);
+    return (
+        <ui.ListGroup>
+            {shownKeyValues.map(([key, value]) => (
+                <ui.ListGroup.Item key={key}>
+                    <ui.InputGroup>
+                        <ui.InputGroup.Text>{key}</ui.InputGroup.Text>
+                        <ui.Form.Control value={value} />
+                    </ui.InputGroup>
+                </ui.ListGroup.Item>
+            ))}
+        </ui.ListGroup>
+    );
 }
 
 function isMetadataCell(cell: RenderedCell) {
-    return true;
+    const isMetadata = METADATA_KINDS.includes(cell.kind);
+    return isMetadata;
+}
+
+function isContentCell(cell: RenderedCell) {
+    return !isMetadataCell(cell);
 }
 
 // TODO: delete those styubs after replacing the callsites with react bootstrap
-function HorizontalContainer() {
-    return <></>;
-}
-function Tabs() {
-    return <></>;
-}
-function Card() {
-    return <></>;
-}
 function Graph() {
     return <></>;
 }
