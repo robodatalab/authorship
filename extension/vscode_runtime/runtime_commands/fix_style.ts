@@ -26,7 +26,6 @@ function putCorrectedSectionsIn(
     session: AuthorFileSession.AuthorFileSession,
     corrected: CorrectedSection[],
 ): void {
-    let anySectionChanged = false;
     session.modifyDocument((story) => {
         for (const { cellId, source } of corrected) {
             const cell = story.cellWithId(cellId);
@@ -35,14 +34,10 @@ function putCorrectedSectionsIn(
                 cell.markdownText !== source
             ) {
                 cell.setMarkdownText(source);
-                anySectionChanged = true;
             }
         }
         return story;
     });
-    if (anySectionChanged) {
-        session.sendDocument();
-    }
 }
 
 function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
