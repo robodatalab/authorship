@@ -2,16 +2,10 @@ import * as React from "react";
 import * as ui from "react-bootstrap";
 import * as Cells from "authordoc/storydoc/cells/index";
 import { MarkdownEditor } from "../markdown/MarkdownEditor";
-
-interface RenderedCell {
-    kind: string;
-    markdown: string;
-    title: string;
-    properties: Readonly<Record<string, string>>;
-}
+import type * as state from "../../vscode_runtime/webview_render_state";
 
 interface AuthorEditorProps {
-    cells: readonly RenderedCell[];
+    document: state.RenderedDocument;
 }
 
 const METADATA_KINDS = [
@@ -23,7 +17,7 @@ const METADATA_KINDS = [
 
 export class AuthorEditor extends React.Component<AuthorEditorProps> {
     render() {
-        const { cells } = this.props;
+        const { document } = this.props;
         return (
             <ui.Stack>
                 <ui.ButtonToolbar>
@@ -36,7 +30,7 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
                             <Graph></Graph>
                         </ui.Tab>
                         <ui.Tab eventKey="metadata" title="Metadata">
-                            {cells
+                            {document.cells
                                 .filter((cell) => isMetadataCell(cell))
                                 .map((cell) => (
                                     <CellRenderer cell={cell} />
@@ -46,7 +40,7 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
                     <ui.Card>
                         <ui.Card.Header>Story</ui.Card.Header>
                         <ui.Card.Body>
-                            {cells
+                            {document.cells
                                 .filter((cell) => isContentCell(cell))
                                 .map((cell) => (
                                     <CellRenderer cell={cell} />
@@ -60,7 +54,7 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
 }
 
 interface CellRendererProps {
-    cell: RenderedCell;
+    cell: state.RenderedCell;
 }
 
 function CellRenderer({ cell }: CellRendererProps) {
@@ -95,12 +89,12 @@ function KeyValueEditor({ keyValues }: KeyValueEditorProps) {
     );
 }
 
-function isMetadataCell(cell: RenderedCell) {
+function isMetadataCell(cell: state.RenderedCell) {
     const isMetadata = METADATA_KINDS.includes(cell.kind);
     return isMetadata;
 }
 
-function isContentCell(cell: RenderedCell) {
+function isContentCell(cell: state.RenderedCell) {
     return !isMetadataCell(cell);
 }
 

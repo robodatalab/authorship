@@ -1,14 +1,32 @@
-import * as AuthorFileEditorCommandCards from "../webview/author_editor_old/author_file_editor_command_cards";
 import type * as CheckProse from "./runtime_commands/check_prose";
 import type * as FindInTheDocument from "./runtime_commands/find_in_the_document";
 import type * as StoryGeneration from "./story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 
+export interface RenderedCell {
+    kind: string;
+    markdown: string;
+    title: string;
+    properties: Readonly<Record<string, string>>;
+}
+
+export class RenderedDocument {
+    cells: RenderedCell[] = [];
+    cellRevisionCounter: Record<string, number> = {};
+
+    incrementCellRevisions(
+        cells: readonly Cell.Cell[],
+    ): Record<string, number> {
+        const cellRevisionCounter = { ...this.cellRevisionCounter };
+        for (const cell of cells) {
+            const timesBefore = cellRevisionCounter[cell.uniqueId] ?? 0;
+            cellRevisionCounter[cell.uniqueId] = timesBefore + 1;
+        }
+        return cellRevisionCounter;
+    }
+}
+
 export class WebviewRenderState {
-    readonly cells: Cell.Cell[] = [];
-    readonly timesTheHostWroteEachCell: Record<string, number> = {};
-    readonly commands: AuthorFileEditorCommandCards.WebviewAuthorDocumentCommandCard[] =
-        AuthorFileEditorCommandCards.AUTHOR_FILE_EDITOR_COMMAND_CARDS;
     readonly proseErrors: CheckProse.ProseCheckError[] = [];
     readonly findMatches: FindInTheDocument.AuthorFileEditorFindMatch[] = [];
     readonly cellsBeingWritten: Record<string, number> = {};
@@ -19,16 +37,5 @@ export class WebviewRenderState {
     with(changed: Partial<WebviewRenderState>): WebviewRenderState {
         const newState = Object.assign(new WebviewRenderState(), this, changed);
         return newState;
-    }
-
-    incrementCellRevisions(
-        cells: readonly Cell.Cell[],
-    ): Record<string, number> {
-        const timesTheHostWroteEachCell = { ...this.timesTheHostWroteEachCell };
-        for (const cell of cells) {
-            const timesBefore = timesTheHostWroteEachCell[cell.uniqueId] ?? 0;
-            timesTheHostWroteEachCell[cell.uniqueId] = timesBefore + 1;
-        }
-        return timesTheHostWroteEachCell;
     }
 }
