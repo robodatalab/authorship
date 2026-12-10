@@ -19,13 +19,13 @@ export interface DiffListener {
 export class AuthorFileSession implements vscode.CustomDocument {
     private readonly documentListeners: DocumentListener[] = [];
     private readonly diffListeners: DiffListener[] = [];
-    private document: Document;
+    private editedDocument: Document;
 
     constructor(
         readonly uri: vscode.Uri,
         document: Document,
     ) {
-        this.document = document;
+        this.editedDocument = document;
     }
 
     static fromText(uri: vscode.Uri, text: string): AuthorFileSession {
@@ -34,12 +34,17 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return session;
     }
 
+    get document(): Document {
+        const copy = this.editedDocument.clone();
+        return copy;
+    }
+
     dispose(): void {}
 
     subscribeToDocument(listener: DocumentListener): vscode.Disposable {
         this.documentListeners.push(listener);
         listener.onAttached();
-        listener.onDocument(this.document);
+        listener.onDocument(this.editedDocument);
         const subscription = new vscode.Disposable(() => {
             const index = this.documentListeners.indexOf(listener);
             this.documentListeners.splice(index, 1);
@@ -63,18 +68,18 @@ export class AuthorFileSession implements vscode.CustomDocument {
         if (documentDiff.isEmpty()) {
             return;
         }
-        const baseline = this.document;
+        const baseline = this.editedDocument;
         // Every change comes as a diff between two consistent documents (an edit
         // made with `withCell` or `withCells`, its undo or redo, the file read
         // back), so applying it keeps the document consistent.
         const changedDocument = documentDiff.apply(baseline);
-        this.document = changedDocument;
+        this.editedDocument = changedDocument;
         this.notifyDocumentListeners(changedDocument);
         this.notifyDiffListeners(baseline, documentDiff);
     }
 
     modifyDocument(modification: (document: Document) => Document): void {
-        const documentBefore = this.document;
+        const documentBefore = this.editedDocument;
         const documentToModify = documentBefore.clone();
         const modifiedDocument = modification(documentToModify);
         const synchronizedDocument =
@@ -82,14 +87,14 @@ export class AuthorFileSession implements vscode.CustomDocument {
                 documentBefore,
                 modifiedDocument,
             );
-        this.document = synchronizedDocument;
+        this.editedDocument = synchronizedDocument;
         const diff = AuthorDocDiff.diff(documentBefore, synchronizedDocument);
         this.notifyDocumentListeners(synchronizedDocument);
         this.notifyDiffListeners(documentBefore, diff);
     }
 
     async save(destination: vscode.Uri): Promise<void> {
-        const text = this.document.serialize();
+        const text = this.editedDocument.serialize();
         const bytes = new TextEncoder().encode(text);
         await vscode.workspace.fs.writeFile(destination, bytes);
     }
