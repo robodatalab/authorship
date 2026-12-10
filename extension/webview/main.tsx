@@ -21,8 +21,6 @@ function openTheAuthorFileEditor(): void {
     window.addEventListener("message", (message: MessageEvent) => {
         commandExecutor.executeMessageReceivedFromVscodeRuntime(message);
     });
-
-    sendMessagesToVscode({ type: "ready" });
 }
 
 openTheAuthorFileEditor();

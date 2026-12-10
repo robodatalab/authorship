@@ -86,7 +86,6 @@ async function openEditor(text: string): Promise<OpenEditor> {
         onDidChangeViewState: () => ({ dispose: () => undefined }),
     };
     provider.resolveCustomEditor(session, panel as never);
-    receiveFromThePage({ type: "ready" });
     await new Promise((settled) => setTimeout(settled, 0));
 
     return {
