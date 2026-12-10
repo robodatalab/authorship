@@ -1,6 +1,5 @@
 import * as ReactBootstrap from "react-bootstrap";
 import type * as AuthorshipPanelCanvas from "./AuthorshipPanelCanvas";
-import * as ElapsedTime from "../elapsed_time";
 
 export interface AsyncJobStatus {
     kind: string;
