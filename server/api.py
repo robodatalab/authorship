@@ -111,17 +111,11 @@ class WritingJob(jobs.Job):
         super().__init__(target)
         self.cell_kind = cell_kind
         self.text = ""
-        self.written = 0
-        self.chapters = 0
-
-    def reached(self, written: int, chapters: int) -> None:
-        self.written, self.chapters = written, chapters
 
     def snapshot(self) -> dict[str, typing.Any]:
         return {
             "kind": self.cell_kind,
             "text": self.text,
-            "progress": {"written": self.written, "chapters": self.chapters},
         }
 
 
@@ -143,9 +137,7 @@ class BlurbJob(WritingJob):
     async def execute(self) -> None:
         model = self._deployment.client_async()
         document = storydoc.Document.deserialize(self._story, self._path)
-        self.text = await writing_tools.write_blurb(
-            model, document, progress=self.reached
-        )
+        self.text = await writing_tools.write_blurb(model, document)
 
 
 class RecapRequest(pydantic.BaseModel):
@@ -165,9 +157,7 @@ class RecapJob(WritingJob):
     async def execute(self) -> None:
         model = self._deployment.client_async()
         earlier = [storydoc.Document.load(volume) for volume in self._earlier]
-        self.text = await writing_tools.write_recap(
-            model, earlier, progress=self.reached
-        )
+        self.text = await writing_tools.write_recap(model, earlier)
 
 
 @jobs.job_endpoint(app, post="/generate/blurb", get="/generate/blurb/status")

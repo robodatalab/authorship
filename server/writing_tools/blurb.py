@@ -14,13 +14,12 @@ tool that reads a book rather than for this one.
 
 from __future__ import annotations
 
-import collections.abc
-
 import cortexgrid_infer
 
 from authordoc.iterators import chapters_iterator
 from authordoc import storydoc
 from authordoc.storydoc import cells
+from server import progress
 
 # A blurb that runs longer than this has stopped being a blurb.
 BLURB_TOKENS = 320
@@ -38,14 +37,8 @@ BLURB_INSTRUCTION = (
 async def write_blurb(
     model: cortexgrid_infer.CompletingModel,
     document: storydoc.Document,
-    progress: collections.abc.Callable[[int, int], None] = lambda written, chapters: None,
 ) -> str:
     """The story's blurb, written a chapter at a time.
-
-    `progress` is told how many chapters have been read of how many, and is all
-    this says while it runs. It is told the total before the first chapter is
-    read, so a caller drawing a bar has its length before it has anything to fill
-    it with.
 
     Raises `ValueError` if the document has no chapters with prose in them: a
     blurb for an empty book is one the model has to invent.
@@ -61,8 +54,7 @@ async def write_blurb(
     title_page = title_pages[0] if title_pages else cells.TitlePageCell()
     book_title = title_page.title or "Anonymous"
     blurb = ""
-    progress(0, len(chapters))
-    for written, (title, prose) in enumerate(chapters, start=1):
+    for title, prose in progress.with_progress(chapters, "chapters"):
         blurb = "".join(
             [
                 chunk.content
@@ -79,7 +71,6 @@ async def write_blurb(
                 )
             ]
         ).strip()
-        progress(written, len(chapters))
     return blurb
 
 

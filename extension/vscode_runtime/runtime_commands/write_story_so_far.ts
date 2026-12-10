@@ -7,13 +7,6 @@ import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 
 interface WrittenSection extends Jobs.ServerJob {
     text: string;
-    progress: { written: number; chapters: number };
-}
-
-function howFarAlong(section: WrittenSection): number {
-    return section.progress.chapters === 0
-        ? 0
-        : section.progress.written / section.progress.chapters;
 }
 
 export const WRITE_STORY_SO_FAR = "writeStorySoFar";
@@ -46,7 +39,6 @@ export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
         }
 
         try {
-            session?.writingCell(this.cellId, 0);
             const jobId = await Jobs.startServerJob("/generate/recap", {
                 path: session.document.path,
                 text: session.document.text,
@@ -55,8 +47,7 @@ export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
             const storySoFar = await Jobs.awaitServerJob<WrittenSection>(
                 "/generate/recap/status",
                 jobId,
-                (written) =>
-                    session?.writingCell(this.cellId, howFarAlong(written)),
+                this.cellId,
             );
             session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
@@ -70,8 +61,6 @@ export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
             void vscode.window.showErrorMessage(
                 `Cannot write the story so far — is the server running? (${failure instanceof Error ? failure.message : String(failure)})`,
             );
-        } finally {
-            session?.stopWritingCell(this.cellId);
         }
     }
 }

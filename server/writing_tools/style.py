@@ -10,7 +10,7 @@ import typing
 import cortexgrid
 import cortexgrid_infer
 
-from server import jobs
+from server import jobs, progress
 from authordoc.iterators import prose_cells_iterator
 from authordoc import storydoc
 from authordoc.storydoc import cells
@@ -41,7 +41,6 @@ FIX_REQUEST = "Fix the writing style and the grammar in the following section."
 async def fix_style(
     model: cortexgrid_infer.CompletingModel,
     document: storydoc.Document,
-    progress: collections.abc.Callable[[int, int], None] = lambda fixed, sections: None,
     revised: collections.abc.Callable[[str, str], None] = lambda cell_id, source: None,
     left_alone: collections.abc.Callable[[str, str], None] = lambda opening, why: None,
 ) -> None:
@@ -50,15 +49,13 @@ async def fix_style(
         raise ValueError("There is no prose there to correct.")
 
     corrected: list[str] = []
-    progress(0, len(sections))
-    for fixed, section in enumerate(sections, start=1):
+    for section in progress.with_progress(sections, "sections"):
         fix, why = await _corrected(model, corrected, section)
         if why:
             left_alone(_opening(section.markdown_text), why)
         corrected.append(section.markdown_text if fix is None else fix)
         if fix is not None and fix != section.markdown_text:
             revised(section.unique_id, fix)
-        progress(fixed, len(sections))
 
 
 async def _corrected(
@@ -138,8 +135,6 @@ class StyleFixJob(jobs.Job):
         self._path = path
         self._story = story
         self.sections: list[dict[str, typing.Any]] = []
-        self.fixed = 0
-        self.to_fix = 0
         self.left_alone: list[dict[str, str]] = []
 
     async def execute(self) -> None:
@@ -148,7 +143,6 @@ class StyleFixJob(jobs.Job):
         await fix_style(
             model,
             document,
-            self._reached,
             self._revised,
             self._left_alone,
         )
@@ -159,11 +153,7 @@ class StyleFixJob(jobs.Job):
         return {
             "leftAlone": left_alone,
             "sections": sections,
-            "progress": {"fixed": self.fixed, "sections": self.to_fix},
         }
-
-    def _reached(self, fixed: int, sections: int) -> None:
-        self.fixed, self.to_fix = fixed, sections
 
     def _revised(self, cell_id: str, source: str) -> None:
         self.sections.append({"cellId": cell_id, "source": source})

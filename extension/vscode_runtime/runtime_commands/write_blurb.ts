@@ -7,13 +7,6 @@ import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 
 interface WrittenSection extends Jobs.ServerJob {
     text: string;
-    progress: { written: number; chapters: number };
-}
-
-function howFarAlong(section: WrittenSection): number {
-    return section.progress.chapters === 0
-        ? 0
-        : section.progress.written / section.progress.chapters;
 }
 
 export const WRITE_BLURB = "writeBlurb";
@@ -34,7 +27,6 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
         }
 
         try {
-            session?.writingCell(this.cellId, 0);
             const jobId = await Jobs.startServerJob("/generate/blurb", {
                 path: session.document.path,
                 text: session.document.text,
@@ -42,8 +34,7 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
             const blurb = await Jobs.awaitServerJob<WrittenSection>(
                 "/generate/blurb/status",
                 jobId,
-                (written) =>
-                    session?.writingCell(this.cellId, howFarAlong(written)),
+                this.cellId,
             );
             session?.modifyDocument((story) => {
                 const cell = story.cellWithId(this.cellId);
@@ -57,8 +48,6 @@ export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
             void vscode.window.showErrorMessage(
                 `Cannot write the blurb — is the server running? (${failure instanceof Error ? failure.message : String(failure)})`,
             );
-        } finally {
-            session?.stopWritingCell(this.cellId);
         }
     }
 }

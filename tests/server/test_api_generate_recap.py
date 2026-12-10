@@ -109,7 +109,6 @@ class GenerateRecap(unittest.TestCase):
             {
                 "kind": cells.RECAP,
                 "text": "She has lost her name.",
-                "progress": {"written": 2, "chapters": 2},
             },
         )
 
@@ -150,7 +149,7 @@ class GenerateRecap(unittest.TestCase):
             "error": None,
             "kind": cells.RECAP,
             "text": "",
-            "progress": {"written": 1, "chapters": 1},
+            "progress": 1.0,
         }
 
         response = fastapi.testclient.TestClient(api.app).get("/generate/recap/status", params={"id": str(self.document)})
@@ -162,7 +161,7 @@ class GenerateRecap(unittest.TestCase):
                 "error": None,
                 "kind": cells.RECAP,
                 "text": "",
-                "progress": {"written": 1, "chapters": 1},
+                "progress": 1.0,
             },
         )
 

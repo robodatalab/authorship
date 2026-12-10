@@ -150,17 +150,6 @@ class WriteBlurb(unittest.TestCase):
         with self.assertRaises(ValueError):
             blurb_written(build_model(), document)
 
-    def test_the_length_of_the_book_is_told_before_the_first_chapter_is_read(
-        self,
-    ) -> None:
-        # The bar has to have a length before it has anything to fill it with:
-        # the first chapter is the longest wait of the job.
-        seen: list[tuple[int, int]] = []
-        blurb_written(
-            build_model(), storydoc.Document.deserialize(STORY), progress=lambda *counts: seen.append(counts)
-        )
-        self.assertEqual(seen, [(0, 2), (1, 2), (2, 2)])
-
 
 if __name__ == "__main__":
     unittest.main()

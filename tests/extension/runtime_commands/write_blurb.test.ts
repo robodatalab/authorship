@@ -37,7 +37,7 @@ Vitest.describe("WriteBlurbCommand — writes the blurb", () => {
                                       running: stillReading,
                                       error: null,
                                       text: "A woman loses her name.",
-                                      progress: { written: 1, chapters: 2 },
+                                      progress: 0.5,
                                   }
                                 : { id: "job-1" },
                         ),
@@ -64,18 +64,6 @@ Vitest.describe("WriteBlurbCommand — writes the blurb", () => {
             );
             const blurb = session.document.cells[0] as BlurbCell.BlurbCell;
             Vitest.expect(blurb.blurbText).toBe("A woman loses her name.");
-            Vitest.expect(OpenStory.sentToThePage).toContainEqual({
-                type: "setCellsBeingWritten",
-                cellsBeingWritten: { b1: 0 },
-            });
-            Vitest.expect(OpenStory.sentToThePage).toContainEqual({
-                type: "setCellsBeingWritten",
-                cellsBeingWritten: { b1: 0.5 },
-            });
-            Vitest.expect(OpenStory.sentToThePage.at(-1)).toEqual({
-                type: "setCellsBeingWritten",
-                cellsBeingWritten: {},
-            });
         },
     );
 });
@@ -107,7 +95,7 @@ Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
                                       running: stillRunning,
                                       error: null,
                                       text: "A woman loses her name.",
-                                      progress: { written: 1, chapters: 2 },
+                                      progress: 0.5,
                                   }
                                 : { id: "job-1" },
                         ),

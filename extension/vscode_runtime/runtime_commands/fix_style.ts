@@ -76,6 +76,7 @@ export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
             const pass = await Jobs.awaitServerJob<StyleFixJob>(
                 STYLE_FIX_STATUS,
                 jobId,
+                null,
                 (sofar) => putCorrectedSectionsIn(session, sofar.sections),
             );
             putCorrectedSectionsIn(session, pass.sections);

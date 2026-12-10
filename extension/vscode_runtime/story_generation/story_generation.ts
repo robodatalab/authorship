@@ -32,18 +32,6 @@ export interface StoryGenerationAsked {
     shown: StoryGenerationShown;
 }
 
-// A stage of the story generation, and how many of its steps are done of how
-// many it has.
-export interface StoryGenerationStage {
-    doing: string;
-    done: number;
-    of: number | null;
-    seconds: number;
-    secondsPerItem: number | null;
-    state: "waiting" | "running" | "done";
-    steps: StoryGenerationStage[];
-}
-
 // A stage of the story generation's workflow, and whether it is finished.
 export interface StoryGenerationWorkflowStage {
     name: string;
@@ -51,13 +39,10 @@ export interface StoryGenerationWorkflowStage {
 }
 
 export interface StoryGenerationStageJob extends Jobs.ServerJob {
-    progress: { steps: StoryGenerationStage[] };
     story: string | null;
 }
 
 export interface StoryGeneration {
-    running: boolean;
-    progress: StoryGenerationStageJob["progress"];
     // Every stage, in the order they run.
     stages: StoryGenerationWorkflowStage[];
     asked: StoryGenerationAsked | null;

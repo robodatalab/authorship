@@ -346,23 +346,12 @@ function withoutTheCheckpoint(document: Storydoc.Document): Storydoc.Document {
 
 export function storyGenerationOf(
     document: Storydoc.Document,
-    progressOfTheStageRunning: StoryGeneration.StoryGenerationStageJob["progress"] | null,
 ): StoryGeneration.StoryGeneration | null {
     const stages = stagesOf(document);
-    if (progressOfTheStageRunning !== null) {
-        return {
-            running: true,
-            progress: progressOfTheStageRunning,
-            stages,
-            asked: null,
-        };
-    }
     const stageAwaiting = stageAwaitingReview(document);
     if (stageAwaiting !== undefined) {
         const shown = SHOWN_BY_THE_STAGE[stageAwaiting];
         return {
-            running: false,
-            progress: { steps: [] },
             stages,
             asked: { stage: stageAwaiting, shown },
         };
@@ -374,8 +363,6 @@ export function storyGenerationOf(
         return null;
     }
     return {
-        running: false,
-        progress: { steps: [] },
         stages,
         asked: null,
     };
@@ -503,7 +490,6 @@ export class StoryGenerationWorkflow {
             this.session.rejectTheSuggestion(cell.uniqueId);
         }
         this.session.modifyDocument(withoutTheCheckpoint);
-        this.session.showNoStageRunning();
         await this.session.writeTheDocumentToItsFile();
     }
 
@@ -518,7 +504,6 @@ export class StoryGenerationWorkflow {
             return;
         }
         if (stageJob.running) {
-            this.session.showTheStageRunning(stageJob.progress);
             await this.followTheStage(path);
             if (this.session.isShownInItsEditor) {
                 await this.showWhereItStands();
@@ -585,12 +570,11 @@ export class StoryGenerationWorkflow {
             await Jobs.awaitServerJob<StoryGeneration.StoryGenerationStageJob>(
                 "/generate/story/status",
                 path,
-                (stageJob) => this.session.showTheStageRunning(stageJob.progress),
+                null,
             );
         } catch (failure) {
             showTheFailureToGenerate(failure);
         }
-        this.session.showNoStageRunning();
     }
 
     private async dropWhatTheStageAsks(): Promise<void> {

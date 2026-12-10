@@ -95,7 +95,6 @@ class FixStyle(unittest.TestCase):
                     {"cellId": "lantern", "source": CORRECTED},
                     {"cellId": "door", "source": CORRECTED},
                 ],
-                "progress": {"fixed": 2, "sections": 2},
             },
         )
 

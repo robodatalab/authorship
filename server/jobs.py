@@ -37,6 +37,11 @@ class Job(abc.ABC):
     def snapshot(self) -> dict[str, typing.Any]:
         pass
 
+    def status(self) -> dict[str, typing.Any]:
+        snapshot = self.snapshot()
+        fraction_completed = self.progress.fraction_completed()
+        return {"progress": fraction_completed, **snapshot}
+
 
 @dataclasses.dataclass(frozen=True)
 class _JobSnapshotSent:
@@ -81,8 +86,8 @@ def _exit_once_the_server_is_gone(lifeline: multiprocessing.connection.Connectio
 
 def _send_snapshots_until_finished(job: Job, reporting: multiprocessing.connection.Connection, finished: threading.Event) -> None:
     while True:
-        snapshot = job.snapshot()
-        snapshot_sent = _JobSnapshotSent(snapshot)
+        status = job.status()
+        snapshot_sent = _JobSnapshotSent(status)
         reporting.send(snapshot_sent)
         if finished.wait(_SECONDS_BETWEEN_SNAPSHOTS):
             return
@@ -103,8 +108,8 @@ def _run_in_its_process(job: Job, reporting: multiprocessing.connection.Connecti
         _log.exception("%s failed for %s", job.kind, job.target)
     finished.set()
     sending.join()
-    last_snapshot = job.snapshot()
-    last_snapshot_sent = _JobSnapshotSent(last_snapshot)
+    last_status = job.status()
+    last_snapshot_sent = _JobSnapshotSent(last_status)
     reporting.send(last_snapshot_sent)
     if failure is not None:
         job_failed = _JobFailed(failure)
@@ -138,8 +143,8 @@ class ParallelJobsManager:
         process.start()
         reporting_sent.close()
         lifeline_watched.close()
-        first_snapshot = job.snapshot()
-        running = _JobInItsProcess(job, process, first_snapshot)
+        first_status = job.status()
+        running = _JobInItsProcess(job, process, first_status)
         self._by_target[job.target] = running
         following = threading.Thread(target=self._follow, args=(running, reporting_received, lifeline_held), daemon=True)
         following.start()

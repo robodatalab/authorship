@@ -37,6 +37,7 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
             const checked = await Jobs.awaitServerJob<CheckErrorsJob>(
                 "/check/errors/status",
                 jobId,
+                null,
                 (job) => session.showProseErrors(job.findings),
             );
             session.showProseErrors(checked.findings);

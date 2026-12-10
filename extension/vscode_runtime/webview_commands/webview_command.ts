@@ -1,5 +1,6 @@
 import * as UpdateCells from "./update_cells";
-import * as SetCellsBeingWritten from "./set_cells_being_written";
+import * as DeleteJobProgress from "./delete_job_progress";
+import * as SetJobProgress from "./set_job_progress";
 import * as SetAllCells from "./set_all_cells";
 import * as SetFindMatches from "./set_find_matches";
 import * as SetProseErrors from "./set_prose_errors";
@@ -35,8 +36,12 @@ const WEBVIEW_COMMAND_DESERIALIZERS = new Map<
         SetFindMatches.SetFindMatchesWebviewCommand.deserialize,
     ],
     [
-        SetCellsBeingWritten.SET_CELLS_BEING_WRITTEN,
-        SetCellsBeingWritten.SetCellsBeingWrittenWebviewCommand.deserialize,
+        SetJobProgress.SET_JOB_PROGRESS,
+        SetJobProgress.SetJobProgressWebviewCommand.deserialize,
+    ],
+    [
+        DeleteJobProgress.DELETE_JOB_PROGRESS,
+        DeleteJobProgress.DeleteJobProgressWebviewCommand.deserialize,
     ],
     [
         SetWordCounts.SET_WORD_COUNTS,

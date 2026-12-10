@@ -114,19 +114,7 @@ const STAGES_LEFT_OFF_AT_THE_CONCEPTS = [
 const DESCRIBES_THE_CONCEPTS: StoryGeneration.StoryGenerationStageJob = {
     running: true,
     error: null,
-    progress: {
-        steps: [
-            {
-                doing: "concepts",
-                done: 0,
-                of: 1,
-                seconds: 0,
-                secondsPerItem: null,
-                state: "running",
-                steps: [],
-            },
-        ],
-    },
+    progress: 0,
     story: null,
 };
 
@@ -134,44 +122,18 @@ const ASKS_FOR_A_REVIEW_OF_THE_CONCEPTS: StoryGeneration.StoryGenerationStageJob
     {
         running: false,
         error: null,
-        progress: {
-            steps: [
-                {
-                    doing: "concepts",
-                    done: 1,
-                    of: 1,
-                    seconds: 0,
-                    secondsPerItem: null,
-                    state: "done",
-                    steps: [],
-                },
-            ],
-        },
+        progress: 1,
         story: THE_STORY_REVIEWED,
     };
 
 const STOPPED_IN_THE_CONCEPTS: StoryGeneration.StoryGenerationStageJob = {
     running: false,
     error: null,
-    progress: {
-        steps: [
-            {
-                doing: "concepts",
-                done: 0,
-                of: 1,
-                seconds: 0,
-                secondsPerItem: null,
-                state: "done",
-                steps: [],
-            },
-        ],
-    },
+    progress: 1,
     story: null,
 };
 
 const REVIEWS_THE_CONCEPTS = {
-    running: false,
-    progress: { steps: [] },
     stages: [
         { name: "concept titles", done: true },
         { name: "concepts", done: false },
@@ -315,15 +277,6 @@ Vitest.describe(
 
                 await session.storyGenerationWorkflow.runTheNextStage();
 
-                Vitest.expect(OpenStory.sentToThePage).toContainEqual({
-                    type: "setStoryGeneration",
-                    storyGeneration: {
-                        running: true,
-                        progress: DESCRIBES_THE_CONCEPTS.progress,
-                        stages: STAGES_LEFT_OFF_AT_THE_CONCEPTS,
-                        asked: null,
-                    },
-                });
                 Vitest.expect([
                     Vscode.files.get(OpenStory.STORY_FILE),
                     session.document.text,
@@ -604,8 +557,6 @@ Vitest.describe(
                 await session.storyGenerationWorkflow.reject();
 
                 Vitest.expect(session.theStoryGeneration).toEqual({
-                    running: false,
-                    progress: { steps: [] },
                     stages: STAGES_LEFT_OFF_AT_THE_CONCEPTS,
                     asked: null,
                 });
@@ -743,8 +694,6 @@ Vitest.describe(
                 await session.storyGenerationWorkflow.showWhereItStands();
 
                 Vitest.expect(session.theStoryGeneration).toEqual({
-                    running: false,
-                    progress: { steps: [] },
                     stages: STAGES_LEFT_OFF_AT_THE_CONCEPTS,
                     asked: null,
                 });
@@ -949,15 +898,6 @@ stage: validity: False
 
                 await session.storyGenerationWorkflow.showWhereItStands();
 
-                Vitest.expect(OpenStory.sentToThePage).toContainEqual({
-                    type: "setStoryGeneration",
-                    storyGeneration: {
-                        running: true,
-                        progress: DESCRIBES_THE_CONCEPTS.progress,
-                        stages: STAGES_LEFT_OFF_AT_THE_CONCEPTS,
-                        asked: null,
-                    },
-                });
                 Vitest.expect(session.theStoryGeneration?.asked).toBeNull();
             },
         );

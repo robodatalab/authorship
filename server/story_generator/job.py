@@ -31,5 +31,4 @@ class StoryGenerationJob(jobs.Job):
         self.story_generated = document.serialize()
 
     def snapshot(self) -> dict[str, typing.Any]:
-        progress = self.progress.reported()
-        return {"progress": progress, "story": self.story_generated}
+        return {"story": self.story_generated}

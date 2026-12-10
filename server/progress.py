@@ -37,6 +37,17 @@ class WorkProgress:
         self.last_item_done = now
         self.done += 1
 
+    def fraction_completed(self) -> float:
+        if self.ended is not None:
+            return 1.0
+        steps = list(self.steps)
+        step_in_progress = next((step for step in reversed(steps) if step.ended is None), None)
+        fraction_of_step_in_progress = 0.0 if step_in_progress is None else step_in_progress.fraction_completed()
+        if not self.of:
+            return fraction_of_step_in_progress
+        fraction = (self.done + fraction_of_step_in_progress) / self.of
+        return min(fraction, 1.0)
+
     def reported(self) -> dict[str, typing.Any]:
         now = time.monotonic()
         return {

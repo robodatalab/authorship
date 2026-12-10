@@ -31,7 +31,7 @@ Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
                                       running: false,
                                       error: null,
                                       text: "She had lost her name.",
-                                      progress: { written: 2, chapters: 2 },
+                                      progress: 1,
                                   }
                                 : { id: "job-1" },
                         ),
@@ -116,7 +116,7 @@ Vitest.describe(
                                           running: stillRunning,
                                           error: null,
                                           text: "She had lost her name.",
-                                          progress: { written: 1, chapters: 2 },
+                                          progress: 0.5,
                                       }
                                     : { id: "job-1" },
                             ),

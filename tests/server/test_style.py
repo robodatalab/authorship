@@ -188,15 +188,6 @@ class FixStyle(unittest.TestCase):
         self.assertIn(FIRST, third)
         self.assertNotIn("Dark.", third)
 
-    def test_says_how_far_it_has_read_before_it_starts_and_after_each_section(
-        self,
-    ) -> None:
-        seen: list[tuple[int, int]] = []
-        styled(
-            build_model(), storydoc.Document.deserialize(STORY), progress=lambda *reached: seen.append(reached)
-        )
-        self.assertEqual(seen, [(0, 4), (1, 4), (2, 4), (3, 4), (4, 4)])
-
     def test_a_failure_that_is_not_about_the_section_ends_the_pass(self) -> None:
         model = build_model()
         model.complete.side_effect = RuntimeError("the model is not serving")

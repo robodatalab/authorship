@@ -2,7 +2,6 @@ import collections.abc
 import pathlib
 import tempfile
 import asyncio
-import threading
 import unittest
 from unittest import mock
 
@@ -84,7 +83,6 @@ class GenerateBlurb(unittest.TestCase):
             {
                 "kind": cells.BLURB,
                 "text": "A woman loses her name.",
-                "progress": {"written": 2, "chapters": 2},
             },
         )
 
@@ -117,7 +115,7 @@ class GenerateBlurb(unittest.TestCase):
             "error": None,
             "kind": cells.BLURB,
             "text": "",
-            "progress": {"written": 1, "chapters": 2},
+            "progress": 0.5,
         }
 
         response = client.get("/generate/blurb/status", params={"id": str(self.document)})
@@ -129,37 +127,9 @@ class GenerateBlurb(unittest.TestCase):
                 "error": None,
                 "kind": cells.BLURB,
                 "text": "",
-                "progress": {"written": 1, "chapters": 2},
+                "progress": 0.5,
             },
         )
-
-    def test_says_how_much_of_the_story_it_has_read_while_it_reads(self) -> None:
-        # The one division the work has is chapters, and it is what the editor
-        # draws its bar from — so it has to be answerable mid-job, not after.
-        entered = threading.Semaphore(0)
-        release = threading.Event()
-
-        async def complete(*_args, **_kwargs) -> collections.abc.AsyncIterator[cortexgrid_infer.CompletionChunk]:
-            entered.release()
-            await asyncio.to_thread(release.wait, 5)
-            yield cortexgrid_infer.CompletionChunk(content="A woman loses her name.")
-
-        self.model.complete.side_effect = complete
-        fastapi.testclient.TestClient(api.app).post(
-            "/generate/blurb",
-            json={"path": str(self.document), "text": self.document.read_text()},
-        )
-        job = api.app.state.jobs.start.call_args.args[0]
-        executing = job.execute()
-        running = threading.Thread(target=asyncio.run, args=(executing,))
-        running.start()
-        self.assertTrue(entered.acquire(timeout=5))
-
-        self.assertEqual(job.snapshot()["progress"], {"written": 0, "chapters": 2})
-
-        release.set()
-        running.join(5)
-        self.assertEqual(job.snapshot()["progress"], {"written": 2, "chapters": 2})
 
 
 if __name__ == "__main__":

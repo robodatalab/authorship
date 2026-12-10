@@ -225,3 +225,52 @@ class ReportingProgressOfAJobTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FractionCompletedTests(unittest.TestCase):
+    def test_is_zero_before_any_item_is_done(self) -> None:
+        writing = progress.WorkProgress("writing")
+
+        with progress.reporting_progress_to(writing):
+            chapters = iter(progress.with_progress(["One", "Two", "Three", "Four"], "chapters"))
+            next(chapters)
+            fraction_completed = writing.fraction_completed()
+
+        self.assertEqual(fraction_completed, 0.0)
+
+    def test_is_the_share_of_items_done(self) -> None:
+        writing = progress.WorkProgress("writing")
+
+        with progress.reporting_progress_to(writing):
+            chapters = iter(progress.with_progress(["One", "Two", "Three", "Four"], "chapters"))
+            next(chapters)
+            next(chapters)
+            next(chapters)
+            fraction_completed = writing.fraction_completed()
+
+        self.assertEqual(fraction_completed, 0.5)
+
+    def test_counts_the_share_done_inside_the_item_in_progress(self) -> None:
+        writing = progress.WorkProgress("writing")
+
+        with progress.reporting_progress_to(writing):
+            passes = iter(progress.with_progress(["first", "second"], "passes"))
+            next(passes)
+            for _ in progress.with_progress(["One", "Two"], "chapters"):
+                pass
+            next(passes)
+            chapters = iter(progress.with_progress(["One", "Two"], "chapters"))
+            next(chapters)
+            next(chapters)
+            fraction_completed = writing.fraction_completed()
+
+        self.assertEqual(fraction_completed, 0.75)
+
+    def test_is_one_once_the_work_is_done(self) -> None:
+        writing = progress.WorkProgress("writing")
+
+        with progress.reporting_progress_to(writing):
+            for _ in progress.with_progress(["One", "Two"], "chapters"):
+                pass
+
+        self.assertEqual(writing.fraction_completed(), 1.0)

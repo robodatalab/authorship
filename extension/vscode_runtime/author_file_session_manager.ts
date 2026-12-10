@@ -5,7 +5,7 @@ import {
     whereTheWebviewMayReadFrom,
 } from "./author_file_editor_page";
 import { AuthorFileSession } from "./author_file_session";
-import { AsyncJobStates } from "./async_jobs/async_job_states";
+import * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
 import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
 import { FindResultsHighlightsSynchronizer } from "./representation_synchronizers/find_results_highlights_synchronizer";
 import { ProseErrors } from "./representation_synchronizers/prose_errors_synchronizer";
@@ -66,13 +66,11 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             this.context.extensionUri,
             session.uri,
         );
-        const asyncJobStates = new AsyncJobStates(panel);
         const observers = [
             new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
                 panel,
             ),
             new WordCounts(panel),
-            asyncJobStates,
         ];
         const observerSubscriptions = observers.map((observer) =>
             session.subscribeToDocument(observer),
@@ -88,6 +86,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const synchronizerSubscriptions = synchronizers.map((synchronizer) =>
             session.subscribeToDiffs(synchronizer),
         );
+        const jobProgressTracker =
+            AsyncJobProgressTracker.AsyncJobProgressTracker.getInstance();
+        jobProgressTracker.setPanel(panel);
         const storyGenerationWorkflow = new StoryGenerationWorkflow(session);
         void storyGenerationWorkflow.showWhereItStands();
         const commandExecutor = new VsCodeCommandExecutor(session, this.log);
