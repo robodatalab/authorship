@@ -9,7 +9,7 @@ import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
 import { FindResultsHighlightsSynchronizer } from "./representation_synchronizers/find_results_highlights_synchronizer";
 import { ProseErrors } from "./representation_synchronizers/prose_errors_synchronizer";
 import { WordCounts } from "./representation_synchronizers/word_counts_synchronizer";
-import { WebviewRenderStateSynchronizer } from "./webview_commands/webview_render_state_synchronizer";
+import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
 import { StoryGenerationWorkflow } from "./story_generation/story_generation_workflow";
 import { RevertDocumentCommand } from "./runtime_commands/revert_document";
 import { SaveDocumentCommand } from "./runtime_commands/save_document";
@@ -67,7 +67,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         );
         const asyncJobStates = new AsyncJobStates(panel);
         const observers = [
-            new WebviewRenderStateSynchronizer(panel),
+            new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
+                panel,
+            ),
             new WordCounts(panel),
             asyncJobStates,
         ];
@@ -75,6 +77,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             session.subscribeToDocument(observer),
         );
         const synchronizers = [
+            new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
+                panel,
+            ),
             new ProseErrors(panel),
             new FindResultsHighlightsSynchronizer(panel),
             new VsCodeUndoTracker(session, this.edited),
@@ -82,11 +87,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const synchronizerSubscriptions = synchronizers.map((synchronizer) =>
             session.subscribeToDiffs(synchronizer),
         );
-        const storyGenerationWorkflow = new StoryGenerationWorkflow(
-            session,
-            asyncJobStates,
-            panel,
-        );
+        const storyGenerationWorkflow = new StoryGenerationWorkflow(session);
         void storyGenerationWorkflow.showWhereItStands();
         const commandExecutor = new VsCodeCommandExecutor(session, this.log);
         this.commandExecutors.set(session.uri.toString(), commandExecutor);
