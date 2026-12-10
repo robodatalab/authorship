@@ -1,6 +1,5 @@
 import type * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
-import type * as CheckProse from "./runtime_commands/check_prose";
-import type * as FindInTheDocument from "./runtime_commands/find_in_the_document";
+import type * as TextReferencesSynchronizer from "./representation_synchronizers/text_references_synchronizer";
 import type * as StoryGeneration from "./story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 
@@ -28,8 +27,10 @@ export class RenderedDocument {
 }
 
 export class WebviewRenderState {
-    readonly proseErrors: CheckProse.ProseCheckError[] = [];
-    readonly findMatches: FindInTheDocument.AuthorFileEditorFindMatch[] = [];
+    readonly textReferences: Record<
+        string,
+        TextReferencesSynchronizer.TextReference[]
+    > = {};
     readonly jobProgress: Record<string, AsyncJobProgressTracker.JobProgress> =
         {};
     readonly wordsInEverySection: Record<string, number> = {};

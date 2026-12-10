@@ -1,12 +1,9 @@
 import * as React from "react";
-import * as ReactDom from "react-dom";
 import * as monaco from "monaco-editor/editor/editor.api";
 import * as MonacoMarkdown from "monaco-editor/languages/definitions/markdown/markdown.js";
 import "monaco-editor/editor/contrib/multicursor/browser/multicursor.js";
-import * as LinterTooltip from "../linter/LinterTooltip";
 
 import * as TextWordsIterator from "authordoc/iterators/text_words_iterator";
-import type * as CheckProse from "../../vscode_runtime/runtime_commands/check_prose";
 import type * as MarkdownEditor from "./MarkdownEditor";
 
 monaco.languages.register({ id: "markdown" });
@@ -32,14 +29,11 @@ monaco.editor.addKeybindingRules([
     { keybinding: monaco.KeyMod.Shift | monaco.KeyCode.F3, command: null },
 ]);
 
-const TOOLTIP_HIDE_DELAY_MS = 200;
 const MONACO_THEME_FROM_VSCODE = "author-file-editor";
 
 interface MonacoMarkdownEditorProps {
     id?: string;
     children: string;
-    errors?: CheckProse.ProseCheckError[];
-    onFixAsked?: (error: CheckProse.ProseCheckError) => void;
     onTextSelected?: (selectedFrom: number, selectedTo: number) => void;
     onTextClicked?: (clickedFrom: number, clickedTo: number) => void;
     onChanged?: (markdown: string) => void;
@@ -47,17 +41,9 @@ interface MonacoMarkdownEditorProps {
     ref?: React.Ref<MarkdownEditor.IRenderableText>;
 }
 
-interface HoveredProseError {
-    error: CheckProse.ProseCheckError;
-    top: number;
-    left: number;
-}
-
 export function MonacoMarkdownEditor({
     id,
     children: markdown,
-    errors = [],
-    onFixAsked = () => undefined,
     onTextSelected = () => undefined,
     onTextClicked = () => undefined,
     onChanged = () => undefined,
@@ -68,14 +54,6 @@ export function MonacoMarkdownEditor({
     const editorRef = React.useRef<monaco.editor.IStandaloneCodeEditor | null>(
         null,
     );
-    const latestErrors = React.useRef(errors);
-    latestErrors.current = errors;
-    const [hoveredError, setHoveredError] =
-        React.useState<HoveredProseError | null>(null);
-    const tooltipHideTimer = React.useRef<
-        ReturnType<typeof setTimeout> | undefined
-    >(undefined);
-    const isPointerOverTooltip = React.useRef(false);
     const latestCallbacks = React.useRef({
         onChanged,
         onQuitEditMode,
@@ -166,56 +144,8 @@ export function MonacoMarkdownEditor({
             editor.layout();
         };
 
-        const findErrorAtPointer = (
-            event: monaco.editor.IEditorMouseEvent,
-        ): HoveredProseError | null => {
-            const model = editor.getModel();
-            const position = event.target.position;
-            if (!model || !position) {
-                return null;
-            }
-            const offset = model.getOffsetAt(position);
-            const error = latestErrors.current.find(
-                (proseError) =>
-                    offset >= proseError.startCharacterOffsetInCell &&
-                    offset <= proseError.endCharacterOffsetInCell,
-            );
-            const visiblePosition =
-                error && editor.getScrolledVisiblePosition(position);
-            if (!error || !visiblePosition) {
-                return null;
-            }
-            const editorRectangle = editorContainer.getBoundingClientRect();
-            return {
-                error,
-                top:
-                    editorRectangle.top +
-                    visiblePosition.top +
-                    visiblePosition.height,
-                left: editorRectangle.left + visiblePosition.left,
-            };
-        };
-
         const contentSizeSubscription =
             editor.onDidContentSizeChange(fitToContent);
-        const scheduleTooltipHide = (): void => {
-            clearTimeout(tooltipHideTimer.current);
-            tooltipHideTimer.current = setTimeout(() => {
-                if (!isPointerOverTooltip.current) {
-                    setHoveredError(null);
-                }
-            }, TOOLTIP_HIDE_DELAY_MS);
-        };
-        const mouseMoveSubscription = editor.onMouseMove((event) => {
-            const errorAtPointer = findErrorAtPointer(event);
-            if (errorAtPointer) {
-                clearTimeout(tooltipHideTimer.current);
-                setHoveredError(errorAtPointer);
-            } else {
-                scheduleTooltipHide();
-            }
-        });
-        const mouseLeaveSubscription = editor.onMouseLeave(scheduleTooltipHide);
         const contentChangeSubscription = editor.onDidChangeModelContent(
             (event) => {
                 if (event.isFlush) {
@@ -276,10 +206,7 @@ export function MonacoMarkdownEditor({
         return () => {
             editorRef.current = null;
             window.removeEventListener("keydown", handleKeyDown, true);
-            clearTimeout(tooltipHideTimer.current);
             contentSizeSubscription.dispose();
-            mouseMoveSubscription.dispose();
-            mouseLeaveSubscription.dispose();
             contentChangeSubscription.dispose();
             selectionChangeSubscription.dispose();
             mouseUpSubscription.dispose();
@@ -416,33 +343,7 @@ export function MonacoMarkdownEditor({
     );
 
     return (
-        <>
-            <div id={id} className="markdown-editor" ref={editorContainerRef} />
-            {hoveredError &&
-                ReactDom.createPortal(
-                    <div
-                        className="markdown-editor-error-tooltip"
-                        style={{
-                            top: hoveredError.top,
-                            left: hoveredError.left,
-                        }}
-                        onMouseEnter={() => {
-                            isPointerOverTooltip.current = true;
-                            clearTimeout(tooltipHideTimer.current);
-                        }}
-                        onMouseLeave={() => {
-                            isPointerOverTooltip.current = false;
-                            setHoveredError(null);
-                        }}
-                    >
-                        <LinterTooltip.LinterTooltip
-                            errors={[hoveredError.error]}
-                            onFixAsked={onFixAsked}
-                        />
-                    </div>,
-                    document.body,
-                )}
-        </>
+        <div id={id} className="markdown-editor" ref={editorContainerRef} />
     );
 }
 

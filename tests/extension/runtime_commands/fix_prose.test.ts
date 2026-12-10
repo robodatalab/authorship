@@ -13,11 +13,6 @@ Vitest.describe("FixProseCommand — fixes one prose error", () => {
                 cellId: "c2",
                 startCharacterOffsetInCell: 4,
                 endCharacterOffsetInCell: 7,
-                wordsInTheCell: "saw",
-                isVisible: true,
-                ruleThatFoundTheError: "filter-word",
-                isAnErrorOf: "style",
-                reasonForError: "It reports.",
                 correctVersion: "opened",
             }).invoke(session);
             const cell = session.document.cells[1] as MarkdownCell.MarkdownCell;
@@ -33,11 +28,6 @@ Vitest.describe("FixProseCommand — fixes one prose error", () => {
                 cellId: "c2",
                 startCharacterOffsetInCell: 4,
                 endCharacterOffsetInCell: 7,
-                wordsInTheCell: "saw",
-                isVisible: true,
-                ruleThatFoundTheError: "monotony",
-                isAnErrorOf: "style",
-                reasonForError: "Every sentence opens the same way.",
                 correctVersion: "",
             }).invoke(session);
             const cell = session.document.cells[1] as MarkdownCell.MarkdownCell;

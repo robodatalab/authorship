@@ -9,6 +9,7 @@ import type * as AuthorFileSession from "../author_file_session";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
+import * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
 import type * as RuntimeCommand from "./runtime_command";
 
 export interface AuthorFileEditorFindQuery {
@@ -16,15 +17,6 @@ export interface AuthorFileEditorFindQuery {
     matchCase: boolean;
     wholeWord: boolean;
     regex: boolean;
-}
-
-/** One match: which cell, and where in its text. */
-export interface AuthorFileEditorFindMatch {
-    cellId: string;
-    startCharacterOffsetInCell: number;
-    endCharacterOffsetInCell: number;
-    wordsInTheCell: string;
-    isVisible: boolean;
 }
 
 /**
@@ -48,7 +40,12 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
-        session.showFindMatches(findMatches);
+        const textReferencesSynchronizer =
+            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
+        textReferencesSynchronizer.setTextReferences(
+            FIND_IN_THE_DOCUMENT,
+            findMatches,
+        );
     }
 }
 
@@ -60,7 +57,7 @@ export class ReplaceFindMatchesCommand
     constructor(
         private readonly query: AuthorFileEditorFindQuery,
         private readonly replacement: string,
-        private readonly findMatches: AuthorFileEditorFindMatch[],
+        private readonly findMatches: TextReferencesSynchronizer.TextReference[],
     ) {}
 
     static deserialize(
@@ -69,7 +66,7 @@ export class ReplaceFindMatchesCommand
         const query = serialized.query as AuthorFileEditorFindQuery;
         const replacement = serialized.replacement as string;
         const findMatches =
-            serialized.findMatches as AuthorFileEditorFindMatch[];
+            serialized.findMatches as TextReferencesSynchronizer.TextReference[];
         const command = new ReplaceFindMatchesCommand(
             query,
             replacement,
@@ -125,12 +122,12 @@ export function isUnderstood(query: AuthorFileEditorFindQuery): boolean {
 function findMatchesIn(
     document: Storydoc.Document,
     query: AuthorFileEditorFindQuery,
-): AuthorFileEditorFindMatch[] {
+): TextReferencesSynchronizer.TextReference[] {
     const pattern = patternOf(query);
     if (!pattern) {
         return [];
     }
-    const found: AuthorFileEditorFindMatch[] = [];
+    const found: TextReferencesSynchronizer.TextReference[] = [];
     for (const cell of document.cells) {
         const cellText = cell.serialize();
         const prose = Parser.deserializeSource(cellText);
@@ -143,6 +140,7 @@ function findMatchesIn(
                 endCharacterOffsetInCell: span.end,
                 wordsInTheCell,
                 isVisible: true,
+                payload: null,
             });
         }
     }

@@ -7,8 +7,7 @@ import {
 import { AuthorFileSession } from "./author_file_session";
 import * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
 import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
-import { FindResultsHighlightsSynchronizer } from "./representation_synchronizers/find_results_highlights_synchronizer";
-import { ProseErrors } from "./representation_synchronizers/prose_errors_synchronizer";
+import * as TextReferencesSynchronizer from "./representation_synchronizers/text_references_synchronizer";
 import { WordCounts } from "./representation_synchronizers/word_counts_synchronizer";
 import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
 import { StoryGenerationWorkflow } from "./story_generation/story_generation_workflow";
@@ -75,12 +74,14 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const observerSubscriptions = observers.map((observer) =>
             session.subscribeToDocument(observer),
         );
+        const textReferencesSynchronizer =
+            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
+        textReferencesSynchronizer.setPanel(panel);
         const synchronizers = [
             new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
                 panel,
             ),
-            new ProseErrors(panel),
-            new FindResultsHighlightsSynchronizer(panel),
+            textReferencesSynchronizer,
             new VsCodeUndoTracker(session, this.edited),
         ];
         const synchronizerSubscriptions = synchronizers.map((synchronizer) =>

@@ -3,21 +3,10 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-
-export interface ProseCheckError {
-    cellId: string;
-    startCharacterOffsetInCell: number;
-    endCharacterOffsetInCell: number;
-    wordsInTheCell: string;
-    isVisible: boolean;
-    ruleThatFoundTheError: string;
-    isAnErrorOf: "style" | "grammar";
-    reasonForError: string;
-    correctVersion: string;
-}
+import * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
 
 interface CheckErrorsJob extends Jobs.ServerJob {
-    findings: ProseCheckError[];
+    findings: TextReferencesSynchronizer.TextReference[];
 }
 
 export const CHECK_PROSE = "checkProse";
@@ -29,6 +18,8 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
+        const textReferencesSynchronizer =
+            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
         try {
             const jobId = await Jobs.startServerJob("/check/errors", {
                 path: session.document.path,
@@ -38,9 +29,16 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
                 "/check/errors/status",
                 jobId,
                 null,
-                (job) => session.showProseErrors(job.findings),
+                (job) =>
+                    textReferencesSynchronizer.setTextReferences(
+                        CHECK_PROSE,
+                        job.findings,
+                    ),
             );
-            session.showProseErrors(checked.findings);
+            textReferencesSynchronizer.setTextReferences(
+                CHECK_PROSE,
+                checked.findings,
+            );
         } catch (failure) {
             void vscode.window.showErrorMessage(
                 `Cannot check the prose — is the model server running? (${failure instanceof Error ? failure.message : String(failure)})`,

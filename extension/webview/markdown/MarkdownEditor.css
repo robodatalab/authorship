@@ -41,11 +41,6 @@
     background-position: 0 100%;
 }
 
-.markdown-editor-error-tooltip {
-    position: fixed;
-    z-index: 20;
-}
-
 .markdown-editor {
     width: 100%;
     min-height: 1.4em;

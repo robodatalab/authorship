@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as TextReferencesSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/text_references_synchronizer";
 import * as OpenStory from "./open_story";
 
 const A_STYLE_ERROR = {
@@ -11,10 +11,11 @@ const A_STYLE_ERROR = {
     endCharacterOffsetInCell: 7,
     wordsInTheCell: "saw",
     isVisible: true,
-    ruleThatFoundTheError: "filter-word",
-    isAnErrorOf: "style",
-    reasonForError: "It reports rather than shows.",
-    correctVersion: "",
+    payload: {
+        title: "style",
+        description: "It reports rather than shows.",
+        command: null,
+    },
 };
 
 const A_GRAMMAR_ERROR = {
@@ -23,10 +24,20 @@ const A_GRAMMAR_ERROR = {
     endCharacterOffsetInCell: 2,
     wordsInTheCell: "He",
     isVisible: true,
-    ruleThatFoundTheError: "grammar:agreement",
-    isAnErrorOf: "grammar",
-    reasonForError: "He hear the bell.",
-    correctVersion: "He heard",
+    payload: {
+        title: "grammar",
+        description: "He hear the bell.",
+        command: {
+            title: "Fix It",
+            message: {
+                type: "fixProse",
+                cellId: "c3",
+                startCharacterOffsetInCell: 0,
+                endCharacterOffsetInCell: 2,
+                correctVersion: "He heard",
+            },
+        },
+    },
 };
 
 Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
@@ -49,6 +60,7 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
                                 ? {
                                       running: stillReading,
                                       error: null,
+                                      progress: stillReading ? 0.5 : 1,
                                       findings: stillReading
                                           ? [A_STYLE_ERROR]
                                           : [A_STYLE_ERROR, A_GRAMMAR_ERROR],
@@ -57,18 +69,33 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
                         ),
                 });
             });
-
+            const sentToThePage: unknown[] = [];
+            const panel = {
+                webview: {
+                    postMessage: (message: unknown) => {
+                        sentToThePage.push(message);
+                    },
+                },
+            };
+            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance().setPanel(
+                panel as never,
+            );
             const session = OpenStory.storyOfThreeCells();
 
             await new CheckProse.CheckProseCommand().invoke(session);
 
             Vitest.expect(asked[0]).toContain("/check/errors");
             Vitest.expect(asked[1]).toContain("/check/errors/status?id=job-1");
-            Vitest.expect(OpenStory.sentToThePage).toEqual([
-                { type: "setProseErrors", proseErrors: [A_STYLE_ERROR] },
+            Vitest.expect(sentToThePage).toEqual([
                 {
-                    type: "setProseErrors",
-                    proseErrors: [A_STYLE_ERROR, A_GRAMMAR_ERROR],
+                    type: "setTextReferences",
+                    textReferences: { checkProse: [A_STYLE_ERROR] },
+                },
+                {
+                    type: "setTextReferences",
+                    textReferences: {
+                        checkProse: [A_STYLE_ERROR, A_GRAMMAR_ERROR],
+                    },
                 },
             ]);
         },

@@ -75,6 +75,17 @@ def _errors_of(
         cell_text = cell_texts_covering_both[0]
         start_offset = cell_text.offset_of(at.line, at.character)
         end_offset = cell_text.offset_of(end.line, end.character)
+        correct_version = finding.replacements[0] if finding.replacements else ""
+        fix_prose_command = {
+            "title": "Fix It",
+            "message": {
+                "type": "fixProse",
+                "cellId": cell_text.cell_id,
+                "startCharacterOffsetInCell": start_offset,
+                "endCharacterOffsetInCell": end_offset,
+                "correctVersion": correct_version,
+            },
+        }
         errors.append(
             {
                 "cellId": cell_text.cell_id,
@@ -82,12 +93,11 @@ def _errors_of(
                 "endCharacterOffsetInCell": end_offset,
                 "wordsInTheCell": cell_text.text[start_offset:end_offset],
                 "isVisible": True,
-                "ruleThatFoundTheError": finding.rule,
-                "isAnErrorOf": "style" if finding.kind == "style" else "grammar",
-                "reasonForError": finding.detail,
-                "correctVersion": finding.replacements[0]
-                if finding.replacements
-                else "",
+                "payload": {
+                    "title": "style" if finding.kind == "style" else "grammar",
+                    "description": finding.detail,
+                    "command": fix_prose_command if correct_version else None,
+                },
             }
         )
     return errors
