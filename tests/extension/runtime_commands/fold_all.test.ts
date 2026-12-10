@@ -1,7 +1,6 @@
 import * as Vitest from "vitest";
 
 import * as FoldAll from "../../../extension/vscode_runtime/runtime_commands/fold_all";
-import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor_old/author_file_editor_command_cards";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as OpenStory from "./open_story";
 
@@ -48,23 +47,5 @@ Vitest.describe("FoldAllCommand — folds and unfolds the whole document", () =>
         FOLD_ALL.invoke(session);
 
         Vitest.expect(session.document.cells).toEqual([]);
-    });
-});
-
-Vitest.describe("FoldAllCommand — which of the two is drawn", () => {
-    Vitest.it("offers to fold a cell that is not folded", () => {
-        Vitest.expect(
-            AuthorFileEditorCommandCards.AUTHOR_FILE_EDITOR_COMMAND_CARDS.find(
-                (card) => card.commandName === "foldAll",
-            )?.drawnWhenTheCellIsFolded,
-        ).toBe(false);
-    });
-
-    Vitest.it("offers to unfold a cell that is folded", () => {
-        Vitest.expect(
-            AuthorFileEditorCommandCards.AUTHOR_FILE_EDITOR_COMMAND_CARDS.find(
-                (card) => card.commandName === "unfoldAll",
-            )?.drawnWhenTheCellIsFolded,
-        ).toBe(true);
     });
 });

@@ -76,11 +76,11 @@ He heard the bell twice.
                         },
                     },
                 };
-                const webviewRenderStateSynchronizer =
-                    new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                const documentRenderStateSynchronizer =
+                    new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
                         panel as never,
                     );
-                session.subscribeToDocument(webviewRenderStateSynchronizer);
+                session.subscribeToDiffs(documentRenderStateSynchronizer);
 
                 await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize(
                     {
@@ -113,12 +113,12 @@ He heard the bell twice.
                         },
                     },
                 };
-                const webviewRenderStateSynchronizer =
-                    new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+                const documentRenderStateInitializer =
+                    new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
                         panel as never,
                     );
 
-                session.subscribeToDocument(webviewRenderStateSynchronizer);
+                session.subscribeToDocument(documentRenderStateInitializer);
 
                 Vitest.expect(messagesSent[0]).toEqual({
                     type: "setAllCells",

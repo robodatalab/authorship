@@ -1,7 +1,6 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
-import * as AuthorFileEditorCommandCards from "../../../extension/webview/author_editor_old/author_file_editor_command_cards";
 import * as FixStyle from "../../../extension/vscode_runtime/runtime_commands/fix_style";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Vscode from "../vscode";
@@ -51,14 +50,6 @@ Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => {
-    Vitest.it("is in the main menu as the sparkle", () => {
-        Vitest.expect(
-            AuthorFileEditorCommandCards.AUTHOR_FILE_EDITOR_COMMAND_CARDS.find(
-                (card) => card.commandName === "fixStyle",
-            )?.iconClassName,
-        ).toBe("codicon codicon-sparkle");
-    });
-
     Vitest.it(
         "sends the document and puts each corrected section in the cell it came from",
         async () => {

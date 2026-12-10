@@ -29,11 +29,11 @@ He heard the bell.
                     },
                 },
             };
-            const webviewRenderStateSynchronizer =
-                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+            const documentRenderStateSynchronizer =
+                new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
                     panel as never,
                 );
-            session.subscribeToDocument(webviewRenderStateSynchronizer);
+            session.subscribeToDiffs(documentRenderStateSynchronizer);
             messagesSent = [];
             const diff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -81,11 +81,11 @@ He heard the bell.
                     },
                 },
             };
-            const webviewRenderStateSynchronizer =
-                new WebviewRenderStateSynchronizer.WebviewRenderStateSynchronizer(
+            const documentRenderStateSynchronizer =
+                new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
                     panel as never,
                 );
-            session.subscribeToDocument(webviewRenderStateSynchronizer);
+            session.subscribeToDiffs(documentRenderStateSynchronizer);
             messagesSent = [];
             const diff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
