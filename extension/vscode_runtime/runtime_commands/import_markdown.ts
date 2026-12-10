@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Exporter from "../markdown/exporter";
+import * as Storydoc from "authordoc/storydoc";
 
 export const IMPORT_MARKDOWN = "importMarkdown";
 
@@ -37,12 +38,18 @@ export class ImportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
         if (answer !== "Replace") {
             return;
         }
-        const manuscriptBytes = await vscode.workspace.fs.readFile(manuscript);
-
-        session?.importDocumentFromText(
-            Exporter.fromMarkdown(new TextDecoder().decode(manuscriptBytes)),
-        );
-        await session?.writeTheDocumentToItsFile();
+        await session.modifyDocumentAsync(async () => {
+            const manuscriptBytes =
+                await vscode.workspace.fs.readFile(manuscript);
+            const markdown = new TextDecoder().decode(manuscriptBytes);
+            const importedText = Exporter.fromMarkdown(markdown);
+            const importedDocument = Storydoc.Document.deserialize(
+                importedText,
+                session.uri.fsPath,
+            );
+            return importedDocument;
+        });
+        await session.save(session.uri);
         void vscode.window.showInformationMessage(
             `Imported ${vscode.workspace.asRelativePath(manuscript)} into ${vscode.workspace.asRelativePath(session.uri)}`,
         );

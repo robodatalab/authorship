@@ -3,14 +3,9 @@ import * as Vitest from "vitest";
 import * as FoldCell from "../../../extension/vscode_runtime/runtime_commands/fold_cell";
 import * as InvokeNamedCommand from "../../../extension/vscode_runtime/runtime_commands/invoke_named_command";
 import * as RuntimeCommand from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
-import * as SetCellBeingEdited from "../../../extension/vscode_runtime/runtime_commands/set_cell_being_edited";
 
 Vitest.describe("deserializing a runtime command", () => {
     Vitest.it.each([
-        [
-            { type: "editing", cellId: "c1" },
-            new SetCellBeingEdited.SetCellBeingEditedCommand("c1"),
-        ],
         [
             {
                 type: "invoke",

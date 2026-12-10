@@ -11,7 +11,6 @@ const DOCUMENT_PATH = "/stories/expat_pet.author";
 
 interface OpenEditor {
     typeIntoTheCell(cellId: string, markdown: string): Promise<void>;
-    theAuthorIsEditingTheCell(cellId: string | null): Promise<void>;
     save(): Promise<void>;
     theFileWasWrittenElsewhere(text: string): Promise<void>;
     theCellsOnThePage(): string[];
@@ -93,10 +92,6 @@ async function openEditor(text: string): Promise<OpenEditor> {
             receiveFromThePage({ type: "typed", cellId, markdown });
             await new Promise((settled) => setTimeout(settled, 0));
         },
-        theAuthorIsEditingTheCell: async (cellId: string | null) => {
-            receiveFromThePage({ type: "editing", cellId });
-            await new Promise((settled) => setTimeout(settled, 0));
-        },
         theFileWasWrittenElsewhere: async (text: string) => {
             Vscode.files.set(DOCUMENT_PATH, text);
             await Vscode.watchersOnTheFiles[0].theFileChanged();
@@ -163,32 +158,6 @@ Vitest.describe("the watcher on the author file, when the editor saves it itself
 
 Vitest.describe("the watcher on the author file, when somebody else writes it", () => {
     Vitest.it("takes the whole file when no cell is being edited", async () => {
-        await editor.theFileWasWrittenElsewhere(
-            theFileNowReads("A lantern", "A door"),
-        );
-
-        Vitest.expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
-    });
-
-    Vitest.it("leaves the cell being edited as the author has it and takes the rest", async () => {
-        await editor.theAuthorIsEditingTheCell("one");
-        await editor.typeIntoTheCell("one", "The lantern went out");
-
-        await editor.theFileWasWrittenElsewhere(
-            theFileNowReads("A lantern", "A door"),
-        );
-
-        Vitest.expect(editor.theCellsOnThePage()).toEqual([
-            "The lantern went out",
-            "A door",
-        ]);
-    });
-
-    Vitest.it("takes that cell too once the author has left it", async () => {
-        await editor.theAuthorIsEditingTheCell("one");
-        await editor.typeIntoTheCell("one", "The lantern went out");
-        await editor.theAuthorIsEditingTheCell(null);
-
         await editor.theFileWasWrittenElsewhere(
             theFileNowReads("A lantern", "A door"),
         );

@@ -41,7 +41,6 @@ import * as RemoveStoryTextFromPlotEvent from "./remove_story_text_from_plot_eve
 import * as ReplaceCell from "./replace_cell";
 import * as ReviewTheSuggestion from "./review_the_suggestion";
 import * as RunAll from "./run_all";
-import * as SetCellBeingEdited from "./set_cell_being_edited";
 import * as WriteBlurb from "./write_blurb";
 import * as WriteStorySoFar from "./write_story_so_far";
 import * as WriteTableOfContents from "./write_table_of_contents";
@@ -192,10 +191,6 @@ const RUNTIME_COMMAND_DESERIALIZERS = new Map<
         ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize,
     ],
     [RunAll.RUN_ALL, RunAll.RunAllCommand.deserialize],
-    [
-        SetCellBeingEdited.SET_CELL_BEING_EDITED,
-        SetCellBeingEdited.SetCellBeingEditedCommand.deserialize,
-    ],
     [WriteBlurb.WRITE_BLURB, WriteBlurb.WriteBlurbCommand.deserialize],
     [
         WriteStorySoFar.WRITE_STORY_SO_FAR,
