@@ -15,7 +15,10 @@ export class WordCounts implements AuthorFileSession.DocumentListener {
 
     onDetached(): void {}
 
-    onDocument(document: Storydoc.Document): void {
+    onDocument(
+        session: AuthorFileSession.AuthorFileSession,
+        document: Storydoc.Document,
+    ): void {
         const sections = StorySections.cellsBySection(document.cells);
         const wordsInEverySection = wordsInTheSections(sections);
         const wordsInTheDocument = wordsInTheCells(document.cells);

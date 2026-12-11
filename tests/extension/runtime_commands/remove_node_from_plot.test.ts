@@ -89,10 +89,7 @@ She saw the door. He heard the bell.
 She finds the door.
 `,
             );
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
                 annotationCellId: "p1",

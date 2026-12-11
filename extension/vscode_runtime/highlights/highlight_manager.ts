@@ -5,21 +5,12 @@ import type * as TextReferencesSynchronizer from "../representation_synchronizer
 import * as SetTextReferences from "../webview_commands/set_text_references";
 
 export class HighlightManager {
-    private static instance: HighlightManager | null = null;
-    private panel: vscode.WebviewPanel | null = null;
     private readonly highlights = new Map<
         string,
         TextReferencesSynchronizer.TextReference[]
     >();
 
-    static getInstance(): HighlightManager {
-        HighlightManager.instance ??= new HighlightManager();
-        return HighlightManager.instance;
-    }
-
-    setPanel(panel: vscode.WebviewPanel): void {
-        this.panel = panel;
-    }
+    constructor(private readonly panel: vscode.WebviewPanel) {}
 
     setHighlights(
         commandType: string,
@@ -30,7 +21,9 @@ export class HighlightManager {
     }
 
     updateHighlights(
-        update: (highlights: TextReferencesSynchronizer.TextReference[]) => void,
+        update: (
+            highlights: TextReferencesSynchronizer.TextReference[],
+        ) => void,
     ): void {
         const allHighlights = [...this.highlights.values()].flat();
         update(allHighlights);
@@ -43,6 +36,6 @@ export class HighlightManager {
             highlights,
         );
         const message = command.serialize();
-        void this.panel?.webview.postMessage(message);
+        void this.panel.webview.postMessage(message);
     }
 }

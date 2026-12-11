@@ -77,10 +77,11 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
                     },
                 },
             };
-            const highlightManager =
-                HighlightManager.HighlightManager.getInstance();
-            highlightManager.setPanel(panel as never);
             const session = OpenStory.storyOfThreeCells();
+            const highlightManager = new HighlightManager.HighlightManager(
+                panel as never,
+            );
+            session.registerManager(highlightManager);
 
             await new CheckProse.CheckProseCommand().invoke(session);
 

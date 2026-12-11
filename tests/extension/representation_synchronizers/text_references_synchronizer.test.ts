@@ -30,11 +30,12 @@ He heard the bell.
                     },
                 },
             };
-            const highlightManager =
-                HighlightManager.HighlightManager.getInstance();
-            highlightManager.setPanel(panel as never);
+            const highlightManager = new HighlightManager.HighlightManager(
+                panel as never,
+            );
+            session.registerManager(highlightManager);
             const textReferencesSynchronizer =
-                TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
+                new TextReferencesSynchronizer.TextReferencesSynchronizer();
             const subscription = session.subscribeToDiffs(
                 textReferencesSynchronizer,
             );
@@ -107,11 +108,12 @@ He heard the bell.
                     },
                 },
             };
-            const highlightManager =
-                HighlightManager.HighlightManager.getInstance();
-            highlightManager.setPanel(panel as never);
+            const highlightManager = new HighlightManager.HighlightManager(
+                panel as never,
+            );
+            session.registerManager(highlightManager);
             const textReferencesSynchronizer =
-                TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
+                new TextReferencesSynchronizer.TextReferencesSynchronizer();
             const subscription = session.subscribeToDiffs(
                 textReferencesSynchronizer,
             );

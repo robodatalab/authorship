@@ -22,7 +22,10 @@ export class DocumentRenderStateInitializer
 
     onDetached(): void {}
 
-    onDocument(document: Storydoc.Document): void {
+    onDocument(
+        session: AuthorFileSession.AuthorFileSession,
+        document: Storydoc.Document,
+    ): void {
         if (this.isFirstDocumentSent) {
             return;
         }
@@ -44,7 +47,9 @@ export class DocumentRenderStateSynchronizer
 
     onDetached(): void {}
 
+    // CHANGE 6: listeners get the session they listen to
     onDiff(
+        _session: AuthorFileSession.AuthorFileSession,
         baseline: Storydoc.Document,
         baselineDiff: Diff.AuthorDocDiff,
     ): void {

@@ -8,7 +8,6 @@ import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
-// CHANGE 2: the synchronizer keeps the manager's highlights in sync with the document
 import * as HighlightManager from "../highlights/highlight_manager";
 
 export interface TextReferenceCommand {
@@ -34,25 +33,19 @@ export interface TextReference {
 export class TextReferencesSynchronizer
     implements AuthorFileSession.DiffListener
 {
-    private static instance: TextReferencesSynchronizer | null = null;
-
-    static getInstance(): TextReferencesSynchronizer {
-        TextReferencesSynchronizer.instance ??= new TextReferencesSynchronizer();
-        return TextReferencesSynchronizer.instance;
-    }
-
     onAttached(): void {}
 
     onDetached(): void {}
 
     onDiff(
+        session: AuthorFileSession.AuthorFileSession,
         baseline: Storydoc.Document,
         baselineDiff: Diff.AuthorDocDiff,
     ): void {
-        // CHANGE 2: the offsets are updated in the highlights the manager holds, and the manager sends them
-        const highlightManager =
-            HighlightManager.HighlightManager.getInstance();
-        highlightManager.updateHighlights((highlights) => {
+        const highlightManager = session.getManager(
+            HighlightManager.HighlightManager,
+        );
+        highlightManager?.updateHighlights((highlights) => {
             const textReferenceOffsetUpdater = new TextReferenceOffsetUpdater(
                 baseline,
                 highlights,
@@ -64,9 +57,7 @@ export class TextReferencesSynchronizer
     }
 }
 
-class TextReferenceOffsetUpdater
-    implements AuthorDocChangeVisitor.AuthorDocChangeVisitor<void>
-{
+class TextReferenceOffsetUpdater implements AuthorDocChangeVisitor.AuthorDocChangeVisitor<void> {
     constructor(
         private readonly baseline: Storydoc.Document,
         private readonly textReferences: TextReference[],

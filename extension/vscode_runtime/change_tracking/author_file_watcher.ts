@@ -8,7 +8,8 @@ export function watchTheAuthorFileForChanges(
     session: AuthorFileSession.AuthorFileSession,
     _commandExecutor: VscodeCommandExecutor.VsCodeCommandExecutor,
 ): vscode.Disposable {
-    const documentTextListener = new DocumentTextListener(session);
+    // CHANGE 8: the file watcher gets the session when it is attached
+    const documentTextListener = new DocumentTextListener();
     const subscription = session.subscribeToDocument(documentTextListener);
     return subscription;
 }
@@ -17,19 +18,16 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
     private text = "";
     private fileWatcherDisposable: vscode.Disposable | null = null;
 
-    constructor(
-        private readonly session: AuthorFileSession.AuthorFileSession,
-    ) {}
-
-    onAttached(): void {
-        const folder = vscode.Uri.joinPath(this.session.uri, "..");
-        const pathSegments = this.session.uri.path.split("/");
+    // CHANGE 8: the file watcher gets the session when it is attached
+    onAttached(session: AuthorFileSession.AuthorFileSession): void {
+        const folder = vscode.Uri.joinPath(session.uri, "..");
+        const pathSegments = session.uri.path.split("/");
         const fileName = pathSegments.pop() ?? "";
         const filePattern = new vscode.RelativePattern(folder, fileName);
         const fileWatcher =
             vscode.workspace.createFileSystemWatcher(filePattern);
         const fileChangeSubscription = fileWatcher.onDidChange(() =>
-            this.onFileChanged(),
+            this.onFileChanged(session),
         );
         this.fileWatcherDisposable = vscode.Disposable.from(
             fileChangeSubscription,
@@ -37,7 +35,10 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
         );
     }
 
-    onDocument(document: Storydoc.Document): void {
+    onDocument(
+        _session: AuthorFileSession.AuthorFileSession,
+        document: Storydoc.Document,
+    ): void {
         this.text = document.serialize();
     }
 
@@ -46,16 +47,18 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
         this.fileWatcherDisposable = null;
     }
 
-    private async onFileChanged(): Promise<void> {
-        const bytes = await vscode.workspace.fs.readFile(this.session.uri);
+    private async onFileChanged(
+        session: AuthorFileSession.AuthorFileSession,
+    ): Promise<void> {
+        const bytes = await vscode.workspace.fs.readFile(session.uri);
         const savedText = new TextDecoder().decode(bytes);
         if (savedText === this.text) {
             return;
         }
         const reloadedDocument = Storydoc.Document.deserialize(
             savedText,
-            this.session.uri.fsPath,
+            session.uri.fsPath,
         );
-        this.session.modifyDocument(() => reloadedDocument);
+        session.modifyDocument(() => reloadedDocument);
     }
 }

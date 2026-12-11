@@ -34,10 +34,7 @@ function openSession(text: string): OpenSession {
         Vscode.Uri.file(DOCUMENT_PATH) as never,
         text,
     );
-    const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-        session,
-        edited as never,
-    );
+    const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
     session.subscribeToDiffs(undoTracker);
     return {
         session,
@@ -163,10 +160,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
         const editsRecorded: { undo(): void; redo(): void }[] = [];
         edited.event((edit) => editsRecorded.push(edit));
-        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-            session,
-            edited as never,
-        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
         session.subscribeToDiffs(undoTracker);
         const log = Vscode.window.createOutputChannel("Authorship");
         const commandExecutor = new VscodeCommandExecutor.VsCodeCommandExecutor(

@@ -12,9 +12,9 @@ Vitest.describe("HighlightManager", () => {
                 },
             },
         };
-        const highlightManager =
-            HighlightManager.HighlightManager.getInstance();
-        highlightManager.setPanel(panel as never);
+        const highlightManager = new HighlightManager.HighlightManager(
+            panel as never,
+        );
 
         highlightManager.setHighlights("checkProse", [
             {
@@ -55,9 +55,9 @@ Vitest.describe("HighlightManager", () => {
                     },
                 },
             };
-            const highlightManager =
-                HighlightManager.HighlightManager.getInstance();
-            highlightManager.setPanel(panel as never);
+            const highlightManager = new HighlightManager.HighlightManager(
+                panel as never,
+            );
 
             highlightManager.setHighlights("checkProse", [
                 {

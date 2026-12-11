@@ -41,9 +41,10 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
-        const highlightManager =
-            HighlightManager.HighlightManager.getInstance();
-        highlightManager.setHighlights(FIND_IN_THE_DOCUMENT, findMatches);
+        const highlightManager = session.getManager(
+            HighlightManager.HighlightManager,
+        );
+        highlightManager?.setHighlights(FIND_IN_THE_DOCUMENT, findMatches);
     }
 }
 

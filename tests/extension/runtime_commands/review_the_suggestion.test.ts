@@ -155,10 +155,7 @@ He heard the bell.
                 }>();
                 const editsRecorded: { undo(): void; redo(): void }[] = [];
                 edited.event((edit) => editsRecorded.push(edit));
-                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                    session,
-                    edited as never,
-                );
+                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 const command =
                     ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
@@ -216,10 +213,7 @@ He heard the bell.
                 }>();
                 const editsRecorded: { undo(): void; redo(): void }[] = [];
                 edited.event((edit) => editsRecorded.push(edit));
-                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                    session,
-                    edited as never,
-                );
+                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 const command =
                     ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({

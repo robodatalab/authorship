@@ -16,6 +16,7 @@ import { VsCodeCommandExecutor } from "./vscode_command_executor";
 import { loadTemplates, watchSettings } from "./settings/file";
 import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watcher";
 import { useTemplates } from "./settings/model";
+import { HighlightManager } from "./highlights/highlight_manager";
 
 export class AuthorFileSessionManager implements vscode.CustomEditorProvider<AuthorFileSession> {
     public static readonly viewType = "authorship.authorEditor";
@@ -74,15 +75,15 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const observerSubscriptions = observers.map((observer) =>
             session.subscribeToDocument(observer),
         );
-        const textReferencesSynchronizer =
-            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
-        textReferencesSynchronizer.setPanel(panel);
+        const highlightManagerDestructor = session.registerManager(
+            new HighlightManager(panel),
+        );
         const synchronizers = [
             new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
                 panel,
             ),
-            textReferencesSynchronizer,
-            new VsCodeUndoTracker(session, this.edited),
+            new TextReferencesSynchronizer.TextReferencesSynchronizer(),
+            new VsCodeUndoTracker(this.edited),
         ];
         const synchronizerSubscriptions = synchronizers.map((synchronizer) =>
             session.subscribeToDiffs(synchronizer),
@@ -118,6 +119,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             templatesWatcher,
             watchingTheFile,
             onMessageFromWebView,
+            highlightManagerDestructor,
         ];
         panel.onDidDispose(() => {
             this.deleteAuthorEditorProvider(session, disposables);

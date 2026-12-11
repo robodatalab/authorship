@@ -32,10 +32,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -98,10 +95,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -158,10 +152,7 @@ He heard the bell.
         }>();
         const editsRecorded: { undo(): void; redo(): void }[] = [];
         edited.event((edit) => editsRecorded.push(edit));
-        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-            session,
-            edited as never,
-        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
         session.subscribeToDiffs(undoTracker);
         const change = CellTextChanged.CellTextChanged.fromTexts(
             "c1",
@@ -199,10 +190,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const firstDiff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -275,10 +263,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const firstDiff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -353,10 +338,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 CellTextChanged.CellTextChanged.fromTexts(
@@ -421,10 +403,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 new CellRemoved.CellRemoved(
@@ -486,10 +465,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const sheSaw = new MarkdownCell.MarkdownCell(
                 "She saw the door.",
@@ -553,10 +529,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 new CellsMoved.CellsMoved(["c1", "c2"], ["c2", "c1"]),
@@ -615,10 +588,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const diff = new Diff.AuthorDocDiff([
                 new CellsMoved.CellsMoved(["c1", "c2"], ["c2", "c1"]),
@@ -680,10 +650,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const cellAdded = new MarkdownCell.MarkdownCell(
                 "It opened.",
@@ -747,10 +714,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const cellAdded = new MarkdownCell.MarkdownCell(
                 "It opened.",
@@ -816,10 +780,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const cellUnfolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",
@@ -887,10 +848,7 @@ He heard the bell.
             }>();
             const editsRecorded: { undo(): void; redo(): void }[] = [];
             edited.event((edit) => editsRecorded.push(edit));
-            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                session,
-                edited as never,
-            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
             const cellUnfolded = new MarkdownCell.MarkdownCell(
                 "He heard the bell.",

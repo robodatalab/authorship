@@ -19,8 +19,9 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        const highlightManager =
-            HighlightManager.HighlightManager.getInstance();
+        const highlightManager = session.getManager(
+            HighlightManager.HighlightManager,
+        );
         try {
             const jobId = await Jobs.startServerJob("/check/errors", {
                 path: session.document.path,
@@ -31,9 +32,9 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
                 jobId,
                 null,
                 (job) =>
-                    highlightManager.setHighlights(CHECK_PROSE, job.findings),
+                    highlightManager?.setHighlights(CHECK_PROSE, job.findings),
             );
-            highlightManager.setHighlights(CHECK_PROSE, checked.findings);
+            highlightManager?.setHighlights(CHECK_PROSE, checked.findings);
         } catch (failure) {
             void vscode.window.showErrorMessage(
                 `Cannot check the prose — is the model server running? (${failure instanceof Error ? failure.message : String(failure)})`,

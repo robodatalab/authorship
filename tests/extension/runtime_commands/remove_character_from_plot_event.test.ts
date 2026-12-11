@@ -69,10 +69,7 @@ Vitest.describe(
                     vscode.Uri.file(OpenStory.STORY_FILE),
                     THE_STORY,
                 );
-                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(
-                    session,
-                    edited as never,
-                );
+                const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand.deserialize(
                     {

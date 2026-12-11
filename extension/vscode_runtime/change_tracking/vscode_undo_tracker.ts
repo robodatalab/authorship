@@ -8,7 +8,6 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
     private isReplayingUndoStep = false;
 
     constructor(
-        private readonly session: AuthorFileSession.AuthorFileSession,
         private readonly edited: vscode.EventEmitter<
             vscode.CustomDocumentEditEvent<AuthorFileSession.AuthorFileSession>
         >,
@@ -19,6 +18,7 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
     onDetached(): void {}
 
     onDiff(
+        session: AuthorFileSession.AuthorFileSession,
         _documentBaseline: Storydoc.Document,
         diff: Diff.AuthorDocDiff,
     ): void {
@@ -26,22 +26,26 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
             return;
         }
         this.edited.fire({
-            document: this.session,
+            document: session,
             label: "Edit",
             undo: () => {
                 const inverseDiff = diff.invert();
-                this.replay(inverseDiff);
+                this.replay(session, inverseDiff);
             },
             redo: () => {
-                this.replay(diff);
+                this.replay(session, diff);
             },
         });
     }
 
-    private replay(diff: Diff.AuthorDocDiff): void {
+    // CHANGE 8: the undo tracker replays undo steps on the session it listens to
+    private replay(
+        session: AuthorFileSession.AuthorFileSession,
+        diff: Diff.AuthorDocDiff,
+    ): void {
         this.isReplayingUndoStep = true;
         try {
-            this.session.modifyDocument((document: Storydoc.Document) => {
+            session.modifyDocument((document: Storydoc.Document) => {
                 const replayedDocument = diff.apply(document);
                 return replayedDocument;
             });

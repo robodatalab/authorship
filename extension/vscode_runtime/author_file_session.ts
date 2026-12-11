@@ -5,20 +5,29 @@ import * as PassagesSynchronizer from "authordoc/passages_synchronizer";
 import { Document } from "authordoc/storydoc";
 
 export interface DocumentListener {
-    onAttached(): void;
-    onDocument(document: Document): void;
-    onDetached(): void;
+    // CHANGE 8: listeners get the session they are attached to and detached from
+    onAttached(session: AuthorFileSession): void;
+    onDocument(session: AuthorFileSession, document: Document): void;
+    // CHANGE 8: listeners get the session they are attached to and detached from
+    onDetached(session: AuthorFileSession): void;
 }
 
 export interface DiffListener {
-    onAttached(): void;
-    onDiff(baseline: Document, baselineDiff: AuthorDocDiff): void;
-    onDetached(): void;
+    // CHANGE 8: listeners get the session they are attached to and detached from
+    onAttached(session: AuthorFileSession): void;
+    onDiff(
+        session: AuthorFileSession,
+        baseline: Document,
+        baselineDiff: AuthorDocDiff,
+    ): void;
+    // CHANGE 8: listeners get the session they are attached to and detached from
+    onDetached(session: AuthorFileSession): void;
 }
 
 export class AuthorFileSession implements vscode.CustomDocument {
     private readonly documentListeners: DocumentListener[] = [];
     private readonly diffListeners: DiffListener[] = [];
+    private readonly managers: object[] = [];
     private editedDocument: Document;
 
     constructor(
@@ -43,25 +52,44 @@ export class AuthorFileSession implements vscode.CustomDocument {
 
     subscribeToDocument(listener: DocumentListener): vscode.Disposable {
         this.documentListeners.push(listener);
-        listener.onAttached();
-        listener.onDocument(this.editedDocument);
+        listener.onAttached(this);
+        listener.onDocument(this, this.editedDocument);
         const subscription = new vscode.Disposable(() => {
             const index = this.documentListeners.indexOf(listener);
             this.documentListeners.splice(index, 1);
-            listener.onDetached();
+            listener.onDetached(this);
         });
         return subscription;
     }
 
     subscribeToDiffs(listener: DiffListener): vscode.Disposable {
         this.diffListeners.push(listener);
-        listener.onAttached();
+        listener.onAttached(this);
         const subscription = new vscode.Disposable(() => {
             const index = this.diffListeners.indexOf(listener);
             this.diffListeners.splice(index, 1);
-            listener.onDetached();
+            listener.onDetached(this);
         });
         return subscription;
+    }
+
+    registerManager(manager: object): vscode.Disposable {
+        this.managers.push(manager);
+        const registration = new vscode.Disposable(() => {
+            const index = this.managers.indexOf(manager);
+            this.managers.splice(index, 1);
+        });
+        return registration;
+    }
+
+    getManager<Manager extends object>(
+        managerType: abstract new (...args: never[]) => Manager,
+    ): Manager | null {
+        const foundManager =
+            this.managers.find(
+                (manager): manager is Manager => manager instanceof managerType,
+            ) ?? null;
+        return foundManager;
     }
 
     applyDiffFromWebview(documentDiff: AuthorDocDiff): void {
@@ -109,7 +137,7 @@ export class AuthorFileSession implements vscode.CustomDocument {
 
     private notifyDocumentListeners(document: Document): void {
         for (const listener of this.documentListeners) {
-            listener.onDocument(document);
+            listener.onDocument(this, document);
         }
     }
 
@@ -118,7 +146,7 @@ export class AuthorFileSession implements vscode.CustomDocument {
         baselineDiff: AuthorDocDiff,
     ): void {
         for (const listener of this.diffListeners) {
-            listener.onDiff(baseline, baselineDiff);
+            listener.onDiff(this, baseline, baselineDiff);
         }
     }
 }
