@@ -24,10 +24,15 @@ export interface DiffListener {
     onDetached(session: AuthorFileSession): void;
 }
 
+export interface ContentManager {
+    onAttached(session: AuthorFileSession): void;
+    onDetached(session: AuthorFileSession): void;
+}
+
 export class AuthorFileSession implements vscode.CustomDocument {
     private readonly documentListeners: DocumentListener[] = [];
     private readonly diffListeners: DiffListener[] = [];
-    private readonly managers: object[] = [];
+    private readonly managers: ContentManager[] = [];
     private editedDocument: Document;
 
     constructor(
@@ -48,7 +53,13 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return copy;
     }
 
-    dispose(): void {}
+    // CHANGE 9: the managers still registered are detached when the session ends
+    dispose(): void {
+        const managersRegistered = this.managers.splice(0);
+        for (const manager of managersRegistered) {
+            manager.onDetached(this);
+        }
+    }
 
     subscribeToDocument(listener: DocumentListener): vscode.Disposable {
         this.documentListeners.push(listener);
@@ -73,16 +84,22 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return subscription;
     }
 
-    registerManager(manager: object): vscode.Disposable {
+    // CHANGE 9: a manager is told when it is registered with a session and when it is unregistered
+    registerManager(manager: ContentManager): vscode.Disposable {
         this.managers.push(manager);
+        manager.onAttached(this);
         const registration = new vscode.Disposable(() => {
             const index = this.managers.indexOf(manager);
+            if (index === -1) {
+                return;
+            }
             this.managers.splice(index, 1);
+            manager.onDetached(this);
         });
         return registration;
     }
 
-    getManager<Manager extends object>(
+    getManager<Manager extends ContentManager>(
         managerType: abstract new (...args: never[]) => Manager,
     ): Manager | null {
         const foundManager =

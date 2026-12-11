@@ -18,6 +18,10 @@ import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watc
 import { useTemplates } from "./settings/model";
 import { HighlightManager } from "./highlights/highlight_manager";
 
+export interface ManagerFactory {
+    buildManager(session: AuthorFileSession): void;
+}
+
 export class AuthorFileSessionManager implements vscode.CustomEditorProvider<AuthorFileSession> {
     public static readonly viewType = "authorship.authorEditor";
 
@@ -33,6 +37,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
     constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly log: vscode.LogOutputChannel,
+        private readonly managerFactories: ManagerFactory[],
     ) {}
 
     /** Creates the session for a file VS Code opens, reading it from the file or, after a crash, from its backup. */
@@ -46,6 +51,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const bytes = await vscode.workspace.fs.readFile(fileToOpen);
         const text = new TextDecoder().decode(bytes);
         const session = AuthorFileSession.fromText(uri, text);
+        for (const managerFactory of this.managerFactories) {
+            managerFactory.buildManager(session);
+        }
         return session;
     }
 

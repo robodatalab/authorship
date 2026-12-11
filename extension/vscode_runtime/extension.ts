@@ -17,7 +17,7 @@ export function activate(context: vscode.ExtensionContext) {
         context,
     );
     const authorFileEditor =
-        new AuthorFileSessionManager.AuthorFileSessionManager(context, log);
+        new AuthorFileSessionManager.AuthorFileSessionManager(context, log, []);
     context.subscriptions.push(
         vscode.window.registerCustomEditorProvider(
             AuthorFileSessionManager.AuthorFileSessionManager.viewType,
