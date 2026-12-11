@@ -28,6 +28,7 @@ export class RenderedDocument {
 }
 
 export class WebviewRenderState {
+    readonly document = new RenderedDocument();
     readonly textReferences: Record<
         string,
         TextReferencesSynchronizer.TextReference[]
