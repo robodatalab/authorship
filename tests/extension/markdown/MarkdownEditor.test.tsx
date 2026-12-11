@@ -179,3 +179,75 @@ Vitest.describe("MarkdownEditor", () => {
         );
     });
 });
+
+Vitest.describe("MarkdownEditor text locator", () => {
+    let root: ReactDomClient.Root;
+
+    Vitest.beforeEach(() => {
+        (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
+        const container = document.createElement("div");
+        document.body.replaceChildren(container);
+        root = ReactDomClient.createRoot(container);
+    });
+
+    Vitest.afterEach(async () => {
+        await React.act(async () => {
+            root.unmount();
+        });
+        Vitest.vi.restoreAllMocks();
+    });
+
+    Vitest.it("names the function that locates its text", async () => {
+        await React.act(async () => {
+            root.render(
+                <MarkdownEditor.MarkdownEditor
+                    disabled={true}
+                    markdown="111 *222* 333"
+                />,
+            );
+        });
+
+        Vitest.expect(
+            document
+                .querySelector("[data-text-locator]")!
+                .getAttribute("data-text-locator"),
+        ).toBe("rectanglesOfRenderedText");
+    });
+
+    Vitest.it(
+        "locates the drawn text of the markdown characters it is given",
+        async () => {
+            const getClientRects = Vitest.vi
+                .spyOn(Range.prototype, "getClientRects")
+                .mockReturnValue([
+                    { left: 10, right: 40, top: 100, bottom: 118 },
+                ] as unknown as DOMRectList);
+            await React.act(async () => {
+                root.render(
+                    <MarkdownEditor.MarkdownEditor
+                        disabled={true}
+                        markdown="111 *222* 333"
+                    />,
+                );
+            });
+            const textLocatorElement = document.querySelector(
+                "[data-text-locator]",
+            ) as unknown as Record<
+                string,
+                (from: number, to: number) => unknown
+            >;
+
+            const textRectangles = textLocatorElement.rectanglesOfRenderedText(
+                4,
+                9,
+            );
+
+            Vitest.expect(textRectangles).toEqual([
+                { left: 10, top: 100, right: 40, bottom: 118 },
+            ]);
+            Vitest.expect(getClientRects.mock.contexts.at(-1)!.toString()).toBe(
+                "222",
+            );
+        },
+    );
+});

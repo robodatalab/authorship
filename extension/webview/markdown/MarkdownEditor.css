@@ -11,16 +11,6 @@
     text-underline-offset: 2px;
 }
 
-.markdown-editor-mark-grammar {
-    text-decoration: underline wavy
-        var(--vscode-editorError-foreground, #f14c4c);
-}
-
-.markdown-editor-mark-spelling {
-    text-decoration: underline wavy
-        var(--vscode-editorWarning-foreground, #cca700);
-}
-
 .markdown-editor-mark-style {
     background-image: linear-gradient(
         to right,
@@ -81,71 +71,3 @@
     max-width: 100%;
 }
 
-.markdown-editor-story-text-highlight-0 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-blue,
-        #3794ff
-    );
-}
-
-.markdown-editor-story-text-highlight-1 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-orange,
-        #d18616
-    );
-}
-
-.markdown-editor-story-text-highlight-2 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-green,
-        #89d185
-    );
-}
-
-.markdown-editor-story-text-highlight-3 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-purple,
-        #b180d7
-    );
-}
-
-.markdown-editor-story-text-highlight-4 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-red,
-        #f14c4c
-    );
-}
-
-.markdown-editor-story-text-highlight-5 {
-    --markdown-editor-story-text-highlight-color: var(
-        --vscode-charts-yellow,
-        #cca700
-    );
-}
-
-.markdown-editor-story-text-highlight {
-    background-color: color-mix(
-        in srgb,
-        var(--markdown-editor-story-text-highlight-color) 30%,
-        transparent
-    );
-}
-
-.markdown-editor-story-text-highlight-emphasized {
-    background-color: color-mix(
-        in srgb,
-        var(--markdown-editor-story-text-highlight-color) 65%,
-        transparent
-    );
-}
-
-.markdown-editor-highlight {
-    position: absolute;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-}
-
-.markdown-editor-highlight > div {
-    position: absolute;
-}

@@ -3,7 +3,8 @@ import * as vscode from "vscode";
 
 import type * as RuntimeCommand from "./runtime_command";
 import * as Jobs from "../async_jobs/jobs";
-import * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
+import type * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
+import * as HighlightManager from "../highlights/highlight_manager";
 
 interface CheckErrorsJob extends Jobs.ServerJob {
     findings: TextReferencesSynchronizer.TextReference[];
@@ -18,8 +19,8 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        const textReferencesSynchronizer =
-            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
+        const highlightManager =
+            HighlightManager.HighlightManager.getInstance();
         try {
             const jobId = await Jobs.startServerJob("/check/errors", {
                 path: session.document.path,
@@ -30,15 +31,9 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
                 jobId,
                 null,
                 (job) =>
-                    textReferencesSynchronizer.setTextReferences(
-                        CHECK_PROSE,
-                        job.findings,
-                    ),
+                    highlightManager.setHighlights(CHECK_PROSE, job.findings),
             );
-            textReferencesSynchronizer.setTextReferences(
-                CHECK_PROSE,
-                checked.findings,
-            );
+            highlightManager.setHighlights(CHECK_PROSE, checked.findings);
         } catch (failure) {
             void vscode.window.showErrorMessage(
                 `Cannot check the prose — is the model server running? (${failure instanceof Error ? failure.message : String(failure)})`,

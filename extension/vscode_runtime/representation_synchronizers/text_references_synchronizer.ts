@@ -1,5 +1,3 @@
-import type * as vscode from "vscode";
-
 import type * as AuthorDocChangeVisitor from "authordoc/diff/author_doc_change_visitor";
 import type * as CellAdded from "authordoc/diff/changes/cell_added";
 import type * as CellHeaderChanged from "authordoc/diff/changes/cell_header_changed";
@@ -10,7 +8,8 @@ import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
-import * as SetTextReferences from "../webview_commands/set_text_references";
+// CHANGE 2: the synchronizer keeps the manager's highlights in sync with the document
+import * as HighlightManager from "../highlights/highlight_manager";
 
 export interface TextReferenceCommand {
     title: string;
@@ -36,24 +35,10 @@ export class TextReferencesSynchronizer
     implements AuthorFileSession.DiffListener
 {
     private static instance: TextReferencesSynchronizer | null = null;
-    private panel: vscode.WebviewPanel | null = null;
-    private readonly textReferences = new Map<string, TextReference[]>();
 
     static getInstance(): TextReferencesSynchronizer {
         TextReferencesSynchronizer.instance ??= new TextReferencesSynchronizer();
         return TextReferencesSynchronizer.instance;
-    }
-
-    setPanel(panel: vscode.WebviewPanel): void {
-        this.panel = panel;
-    }
-
-    setTextReferences(
-        commandType: string,
-        textReferences: TextReference[],
-    ): void {
-        this.textReferences.set(commandType, [...textReferences]);
-        this.send();
     }
 
     onAttached(): void {}
@@ -64,24 +49,18 @@ export class TextReferencesSynchronizer
         baseline: Storydoc.Document,
         baselineDiff: Diff.AuthorDocDiff,
     ): void {
-        const allTextReferences = [...this.textReferences.values()].flat();
-        const textReferenceOffsetUpdater = new TextReferenceOffsetUpdater(
-            baseline,
-            allTextReferences,
-        );
-        for (const change of baselineDiff.changes) {
-            change.accept(textReferenceOffsetUpdater);
-        }
-        this.send();
-    }
-
-    private send(): void {
-        const textReferences = Object.fromEntries(this.textReferences);
-        const command = new SetTextReferences.SetTextReferencesWebviewCommand(
-            textReferences,
-        );
-        const message = command.serialize();
-        void this.panel?.webview.postMessage(message);
+        // CHANGE 2: the offsets are updated in the highlights the manager holds, and the manager sends them
+        const highlightManager =
+            HighlightManager.HighlightManager.getInstance();
+        highlightManager.updateHighlights((highlights) => {
+            const textReferenceOffsetUpdater = new TextReferenceOffsetUpdater(
+                baseline,
+                highlights,
+            );
+            for (const change of baselineDiff.changes) {
+                change.accept(textReferenceOffsetUpdater);
+            }
+        });
     }
 }
 

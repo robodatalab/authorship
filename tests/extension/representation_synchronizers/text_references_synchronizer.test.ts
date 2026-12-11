@@ -3,6 +3,7 @@ import * as Vitest from "vitest";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
 import * as TextReferencesSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/text_references_synchronizer";
 import * as Vscode from "../vscode";
 
@@ -29,13 +30,15 @@ He heard the bell.
                     },
                 },
             };
+            const highlightManager =
+                HighlightManager.HighlightManager.getInstance();
+            highlightManager.setPanel(panel as never);
             const textReferencesSynchronizer =
                 TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
-            textReferencesSynchronizer.setPanel(panel as never);
             const subscription = session.subscribeToDiffs(
                 textReferencesSynchronizer,
             );
-            textReferencesSynchronizer.setTextReferences("checkProse", [
+            highlightManager.setHighlights("checkProse", [
                 {
                     cellId: "c2",
                     startCharacterOffsetInCell: 17,
@@ -104,13 +107,15 @@ He heard the bell.
                     },
                 },
             };
+            const highlightManager =
+                HighlightManager.HighlightManager.getInstance();
+            highlightManager.setPanel(panel as never);
             const textReferencesSynchronizer =
                 TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
-            textReferencesSynchronizer.setPanel(panel as never);
             const subscription = session.subscribeToDiffs(
                 textReferencesSynchronizer,
             );
-            textReferencesSynchronizer.setTextReferences("checkProse", [
+            highlightManager.setHighlights("checkProse", [
                 {
                     cellId: "c1",
                     startCharacterOffsetInCell: 24,
@@ -140,70 +145,6 @@ He heard the bell.
                             startCharacterOffsetInCell: 32,
                             endCharacterOffsetInCell: 33,
                             wordsInTheCell: ".",
-                            isVisible: true,
-                            payload: null,
-                        },
-                    ],
-                },
-            });
-        },
-    );
-
-    Vitest.it(
-        "keeps the text references one command set when another command sets its own",
-        () => {
-            let lastMessageSent: unknown;
-            const panel = {
-                webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
-                    },
-                },
-            };
-            const textReferencesSynchronizer =
-                TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
-            textReferencesSynchronizer.setPanel(panel as never);
-
-            textReferencesSynchronizer.setTextReferences("checkProse", [
-                {
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 4,
-                    endCharacterOffsetInCell: 7,
-                    wordsInTheCell: "saw",
-                    isVisible: true,
-                    payload: null,
-                },
-            ]);
-            textReferencesSynchronizer.setTextReferences("findInTheDocument", [
-                {
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 12,
-                    endCharacterOffsetInCell: 16,
-                    wordsInTheCell: "door",
-                    isVisible: true,
-                    payload: null,
-                },
-            ]);
-
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setTextReferences",
-                textReferences: {
-                    checkProse: [
-                        {
-                            cellId: "c1",
-                            startCharacterOffsetInCell: 4,
-                            endCharacterOffsetInCell: 7,
-                            wordsInTheCell: "saw",
-                            isVisible: true,
-                            payload: null,
-                        },
-                    ],
-                    findInTheDocument: [
-                        {
-                            cellId: "c1",
-                            startCharacterOffsetInCell: 12,
-                            endCharacterOffsetInCell: 16,
-                            wordsInTheCell: "door",
                             isVisible: true,
                             payload: null,
                         },

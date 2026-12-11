@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import * as TextReferencesSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/text_references_synchronizer";
+import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
 import * as OpenStory from "./open_story";
 
 const A_STYLE_ERROR = {
@@ -77,9 +77,9 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
                     },
                 },
             };
-            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance().setPanel(
-                panel as never,
-            );
+            const highlightManager =
+                HighlightManager.HighlightManager.getInstance();
+            highlightManager.setPanel(panel as never);
             const session = OpenStory.storyOfThreeCells();
 
             await new CheckProse.CheckProseCommand().invoke(session);

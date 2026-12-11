@@ -4,6 +4,7 @@ import type * as StoryGeneration from "./story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 
 export interface RenderedCell {
+    uniqueId: string;
     kind: string;
     markdown: string;
     title: string;

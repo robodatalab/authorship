@@ -9,7 +9,8 @@ import type * as AuthorFileSession from "../author_file_session";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
+import type * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
+import * as HighlightManager from "../highlights/highlight_manager";
 import type * as RuntimeCommand from "./runtime_command";
 
 export interface AuthorFileEditorFindQuery {
@@ -40,12 +41,9 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
-        const textReferencesSynchronizer =
-            TextReferencesSynchronizer.TextReferencesSynchronizer.getInstance();
-        textReferencesSynchronizer.setTextReferences(
-            FIND_IN_THE_DOCUMENT,
-            findMatches,
-        );
+        const highlightManager =
+            HighlightManager.HighlightManager.getInstance();
+        highlightManager.setHighlights(FIND_IN_THE_DOCUMENT, findMatches);
     }
 }
 

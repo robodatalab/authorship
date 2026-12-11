@@ -118,6 +118,17 @@ export function MarkdownEditor({
 
     React.useImperativeHandle(ref, () => renderedMarkdown, [renderedMarkdown]);
 
+    const textLocatorRef = React.useRef<HTMLDivElement>(null);
+    React.useLayoutEffect(() => {
+        const textLocatorElement = textLocatorRef.current;
+        if (textLocatorElement === null) {
+            return;
+        }
+        Object.assign(textLocatorElement, {
+            rectanglesOfRenderedText: renderedMarkdown.rectanglesOfRenderedText,
+        });
+    }, [renderedMarkdown]);
+
     const handleQuitEditMode = () => {
         setDisabled(true);
     };
@@ -131,28 +142,33 @@ export function MarkdownEditor({
 
     return (
         <>
-            {isDisabled ? (
-                <MarkdownViewer.MarkdownViewer
-                    ref={setRenderableText}
-                    id={id}
-                    onTextSelected={onTextSelected}
-                    onTextClicked={onTextClicked}
-                    onDoubleClick={handleDoubleClick}
-                >
-                    {markdown}
-                </MarkdownViewer.MarkdownViewer>
-            ) : (
-                <MonacoMarkdownEditor.MonacoMarkdownEditor
-                    ref={setRenderableText}
-                    id={id}
-                    onTextSelected={onTextSelected}
-                    onTextClicked={onTextClicked}
-                    onChanged={onChanged}
-                    onQuitEditMode={handleQuitEditMode}
-                >
-                    {markdown}
-                </MonacoMarkdownEditor.MonacoMarkdownEditor>
-            )}
+            <div
+                data-text-locator="rectanglesOfRenderedText"
+                ref={textLocatorRef}
+            >
+                {isDisabled ? (
+                    <MarkdownViewer.MarkdownViewer
+                        ref={setRenderableText}
+                        id={id}
+                        onTextSelected={onTextSelected}
+                        onTextClicked={onTextClicked}
+                        onDoubleClick={handleDoubleClick}
+                    >
+                        {markdown}
+                    </MarkdownViewer.MarkdownViewer>
+                ) : (
+                    <MonacoMarkdownEditor.MonacoMarkdownEditor
+                        ref={setRenderableText}
+                        id={id}
+                        onTextSelected={onTextSelected}
+                        onTextClicked={onTextClicked}
+                        onChanged={onChanged}
+                        onQuitEditMode={handleQuitEditMode}
+                    >
+                        {markdown}
+                    </MonacoMarkdownEditor.MonacoMarkdownEditor>
+                )}
+            </div>
             <RenderableTextContext.Provider value={renderedMarkdown}>
                 {children}
             </RenderableTextContext.Provider>
