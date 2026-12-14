@@ -5,7 +5,6 @@ import * as AddConceptToCharacter from "./add_concept_to_character";
 import * as AddConceptToPlot from "./add_concept_to_plot";
 import * as AddEdgeToPlot from "./add_edge_to_plot";
 import * as AddEventToPlot from "./add_event_to_plot";
-import * as AnswerTheStoryGeneration from "./answer_the_story_generation";
 import * as AssignStoryTextToPlot from "./assign_story_text_to_plot";
 import * as AssignStoryTextToPlotEvent from "./assign_story_text_to_plot_event";
 import * as AssignStoryTextToSalientConcept from "./assign_story_text_to_salient_concept";
@@ -76,10 +75,6 @@ const RUNTIME_COMMAND_DESERIALIZERS = new Map<
     [
         AddEventToPlot.ADD_EVENT_TO_PLOT,
         AddEventToPlot.AddEventToPlotCommand.deserialize,
-    ],
-    [
-        AnswerTheStoryGeneration.ANSWER_THE_STORY_GENERATION,
-        AnswerTheStoryGeneration.AnswerTheStoryGenerationCommand.deserialize,
     ],
     [
         AssignStoryTextToPlot.ASSIGN_STORY_TEXT_TO_PLOT,

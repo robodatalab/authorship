@@ -25,7 +25,6 @@ async function openEditor(text: string): Promise<OpenEditor> {
     const provider = new AuthorFileSessionManager.AuthorFileSessionManager(
         { extensionUri: Vscode.Uri.file("/extension") } as never,
         Vscode.window.createOutputChannel("Authorship") as never,
-        [],
     );
     const session = await provider.openCustomDocument(
         Vscode.Uri.file(DOCUMENT_PATH) as never,
