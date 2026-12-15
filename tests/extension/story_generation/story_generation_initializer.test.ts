@@ -18,6 +18,15 @@ She saw the door.
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
 `;
 
+const WITH_A_FINISHED_PROGRESS_CELL = `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: True
+`;
+
 Vitest.beforeEach(() => {
     vi.stubGlobal("fetch", () => new Promise(() => undefined));
 });
@@ -74,6 +83,20 @@ Vitest.describe(
             ).toBeNull();
         });
 
+        Vitest.it("never with a finished progress cell", () => {
+            const session = OpenStory.openStory(WITH_A_FINISHED_PROGRESS_CELL);
+
+            session.subscribeToDocument(
+                new StoryGenerationInitializer.StoryGenerationInitializer(),
+            );
+
+            Vitest.expect(
+                session.getManager(
+                    StoryGenerationWorkflow.StoryGenerationWorkflow,
+                ),
+            ).toBeNull();
+        });
+
         Vitest.it("and the same one when the progress cell comes back", () => {
             const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
             session.subscribeToDocument(
@@ -112,7 +135,6 @@ Vitest.describe("StoryGenerationInitializer — starts the workflow", () => {
         );
 
         Vitest.expect(start).toHaveBeenCalledTimes(1);
-        Vitest.expect(start.mock.calls[0][1].uniqueId).toBe("g1");
     });
 
     Vitest.it("when a progress cell is added", () => {
@@ -130,10 +152,9 @@ Vitest.describe("StoryGenerationInitializer — starts the workflow", () => {
         );
 
         Vitest.expect(start).toHaveBeenCalledTimes(1);
-        Vitest.expect(start.mock.calls[0][1].uniqueId).toBe("g1");
     });
 
-    Vitest.it("again only after the progress cell moves on", () => {
+    Vitest.it("only once while the progress cell moves on", () => {
         const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
         session.subscribeToDocument(
             new StoryGenerationInitializer.StoryGenerationInitializer(),
@@ -157,43 +178,58 @@ stage: mesh: False
 stage: scenes: False
 stage: choices: False
 stage: validity: False
+finished: False
 `,
             ),
         );
 
-        Vitest.expect(start).toHaveBeenCalledTimes(1);
-        Vitest.expect(start.mock.calls[0][1].stages).toEqual([
-            { name: "concepts", state: "True" },
-            { name: "plots", state: "False" },
-            { name: "mesh", state: "False" },
-            { name: "scenes", state: "False" },
-            { name: "choices", state: "False" },
-            { name: "validity", state: "False" },
-        ]);
-        Vitest.expect(onDetached).toHaveBeenCalledBefore(start);
+        Vitest.expect(start).not.toHaveBeenCalled();
+        Vitest.expect(onDetached).not.toHaveBeenCalled();
     });
-});
 
-Vitest.describe("StoryGenerationInitializer — takes the workflow away", () => {
-    Vitest.it("when the progress cell is deleted", () => {
-        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
+    Vitest.it("for the progress cell after a finished one", () => {
+        const start = vi.spyOn(
+            StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
+            "start",
+        );
+        const session = OpenStory.openStory(WITH_A_FINISHED_PROGRESS_CELL);
         session.subscribeToDocument(
             new StoryGenerationInitializer.StoryGenerationInitializer(),
         );
 
         session.modifyDocument(() =>
-            Storydoc.Document.deserialize(WITHOUT_A_PROGRESS_CELL),
+            Storydoc.Document.deserialize(`${WITH_A_FINISHED_PROGRESS_CELL}
+<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
+`),
         );
+
+        Vitest.expect(start).toHaveBeenCalledTimes(1);
+    });
+});
+
+Vitest.describe("StoryGenerationInitializer — takes the workflow away", () => {
+    Vitest.it("when the document is closed", () => {
+        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
+        const subscription = session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+
+        subscription.dispose();
 
         Vitest.expect(
             session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
         ).toBeNull();
     });
 
-    Vitest.it("when the document is closed", () => {
+    Vitest.it("every one it gave when the document is closed", () => {
         const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
         const subscription = session.subscribeToDocument(
             new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+        session.modifyDocument(() =>
+            Storydoc.Document.deserialize(`${WITH_A_FINISHED_PROGRESS_CELL}
+<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
+`),
         );
 
         subscription.dispose();

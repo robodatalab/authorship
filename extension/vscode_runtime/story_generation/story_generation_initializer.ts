@@ -2,16 +2,16 @@ import type * as vscode from "vscode";
 
 import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
-import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
 import * as StoryGenerationWorkflow from "./story_generation_workflow";
 
 export class StoryGenerationInitializer
     implements AuthorFileSession.DocumentListener
 {
-    private readonly workflow =
-        new StoryGenerationWorkflow.StoryGenerationWorkflow();
-    private workflowRegistration: vscode.Disposable | null = null;
-    private initializedWorkflows: string[] = [];
+    private readonly workflows = new Map<
+        string,
+        StoryGenerationWorkflow.StoryGenerationWorkflow
+    >();
+    private readonly workflowRegistrations: vscode.Disposable[] = [];
 
     onAttached(): void {}
 
@@ -19,29 +19,27 @@ export class StoryGenerationInitializer
         session: AuthorFileSession.AuthorFileSession,
         document: Storydoc.Document,
     ): void {
-        const progressCell = document.getCell(
-            StoryGenerationProgressCell.StoryGenerationProgressCell,
-            StoryGenerationProgressCell.STORY_GENERATION_PROGRESS,
-        ) as
-            StoryGenerationProgressCell.StoryGenerationProgressCell | undefined;
-        const isInitialized = this.initializedWorkflows.some(
-            (workflowId) => workflowId === progressCell?.uniqueId,
-        );
-        if (isInitialized) {
-            // nothing to do - this workflow has already been initialized once
+        const progressCell =
+            StoryGenerationWorkflow.getActiveProgressCell(document);
+        if (progressCell === null) {
             return;
         }
 
-        this.initializedWorkflows.push(progressCell?.uniqueId);
-        this.workflowRegistration?.dispose();
-        this.workflowRegistration = null;
-        if (progressCell !== undefined) {
-            this.workflowRegistration = session.registerManager(this.workflow);
-            this.workflow.start(session, progressCell);
+        let workflow = this.workflows.get(progressCell.uniqueId) ?? null;
+        if (workflow === null) {
+            workflow = new StoryGenerationWorkflow.StoryGenerationWorkflow(
+                progressCell,
+            );
+            this.workflows.set(progressCell.uniqueId, workflow);
+            const workflowRegistration = session.registerManager(workflow);
+            this.workflowRegistrations.push(workflowRegistration);
+            workflow.start(session);
         }
     }
 
     onDetached(): void {
-        this.workflowRegistration?.dispose();
+        for (const workflowRegistration of this.workflowRegistrations) {
+            workflowRegistration.dispose();
+        }
     }
 }

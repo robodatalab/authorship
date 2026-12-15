@@ -14,9 +14,14 @@ const STAGES = ["concepts", "plots", "mesh", "scenes", "choices", "validity"];
 export class StoryGenerationWorkflow
     implements AuthorFileSession.ContentManager
 {
-    private progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell | null =
-        null;
+    private progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell | null;
     private reviewSubscription: vscode.Disposable | null = null;
+
+    constructor(
+        progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell,
+    ) {
+        this.progressCell = progressCell;
+    }
 
     onAttached(): void {}
 
@@ -25,11 +30,7 @@ export class StoryGenerationWorkflow
         this.reviewSubscription?.dispose();
     }
 
-    start(
-        session: AuthorFileSession.AuthorFileSession,
-        progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell,
-    ): void {
-        this.progressCell = progressCell;
+    start(session: AuthorFileSession.AuthorFileSession): void {
         const step = () => this.step(session);
         const listener = new ReviewListener(step);
         this.reviewSubscription = session.subscribeToDiffs(listener);
@@ -37,7 +38,7 @@ export class StoryGenerationWorkflow
 
     quit(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((document) => {
-            const progressCell = getProgressCell(document);
+            const progressCell = getActiveProgressCell(document);
             const generatedCellIds = progressCell?.generatedCellIds ?? [];
             const cells = getCellsInReview(document, generatedCellIds);
             cells.forEach((cell) => cell.rejectSuggestion());
@@ -60,7 +61,7 @@ class ReviewListener implements AuthorFileSession.DiffListener {
     constructor(private readonly runNextStage: () => void) {}
 
     onAttached(session: AuthorFileSession.AuthorFileSession): void {
-        const progressCell = getProgressCell(session.document);
+        const progressCell = getActiveProgressCell(session.document);
         const generatedCellIds = progressCell?.generatedCellIds ?? [];
         const cellsInReview = getCellsInReview(
             session.document,
@@ -76,8 +77,8 @@ class ReviewListener implements AuthorFileSession.DiffListener {
         documentBefore: Storydoc.Document,
     ): void {
         const document = session.document;
-        const progressCellBefore = getProgressCell(documentBefore);
-        const progressCell = getProgressCell(document);
+        const progressCellBefore = getActiveProgressCell(documentBefore);
+        const progressCell = getActiveProgressCell(document);
         if (progressCellBefore === null || progressCell === null) {
             return;
         }
@@ -128,7 +129,7 @@ async function generateStage(
     progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell,
     getCurrentProgressCell: () => StoryGenerationProgressCell.StoryGenerationProgressCell | null,
 ): Promise<void> {
-    const progressCellInDocument = getProgressCell(session.document);
+    const progressCellInDocument = getActiveProgressCell(session.document);
     if (progressCellInDocument === null) {
         return;
     }
@@ -195,7 +196,7 @@ function suggestCells(
     generatedCells: Cell.Cell[],
     stage: string,
 ): void {
-    const progressCell = getProgressCell(session.document);
+    const progressCell = getActiveProgressCell(session.document);
     if (progressCell === null) {
         return;
     }
@@ -269,10 +270,11 @@ function getChangedCells(
     return changedCells;
 }
 
-function getProgressCell(
+export function getActiveProgressCell(
     document: Storydoc.Document,
 ): StoryGenerationProgressCell.StoryGenerationProgressCell | null {
-    const progressCell = document.cells.find(isProgressCell) ?? null;
+    const progressCells = document.cells.filter(isProgressCell);
+    const progressCell = progressCells.find((cell) => !cell.isFinished) ?? null;
     return progressCell;
 }
 
@@ -313,6 +315,7 @@ function createProgressCell(
             stages,
             generatedCellIds,
             folded,
+            progressCell.isFinished,
             progressCell.uniqueId,
         );
     return newProgressCell;

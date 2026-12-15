@@ -13,6 +13,8 @@ const NOTHING_GENERATED = `<!-- cell: markdown id="c1" -->
 She saw the door.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
 `;
 
 const GENERATED_BY_THE_SERVER = `<!-- cell: markdown id="c1" -->
@@ -20,6 +22,8 @@ const GENERATED_BY_THE_SERVER = `<!-- cell: markdown id="c1" -->
 She saw the door at last.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
 
 <!-- cell: salient-concept id="k1" title="Motherhood" -->
 
@@ -39,6 +43,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 
 <!-- cell: salient-concept id="k1" title="Motherhood" suggestion="<!-- cell: salient-concept id=\"k1\" --\>" -->
 
@@ -58,6 +63,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 
 <!-- cell: salient-concept id="k1" title="Motherhood" -->
 
@@ -77,6 +83,7 @@ stage: scenes: True
 stage: choices: True
 stage: validity: Review
 proposed by the stage: k1
+finished: False
 
 <!-- cell: salient-concept id="k1" title="Motherhood" suggestion="<!-- cell: salient-concept id=\"k1\" --\>" -->
 
@@ -95,6 +102,7 @@ stage: mesh: True
 stage: scenes: True
 stage: choices: True
 stage: validity: False
+finished: False
 `;
 
 const LAST_STAGE_REVIEWED = `<!-- cell: markdown id="c1" -->
@@ -109,6 +117,7 @@ stage: mesh: True
 stage: scenes: True
 stage: choices: True
 stage: validity: True
+finished: False
 `;
 
 const STAGE_STARTED = {
@@ -252,6 +261,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 `,
             stage: "plots",
         });
@@ -336,6 +346,8 @@ proposed by the stage: c1, k1
 She opened the door.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
 `),
         );
 
@@ -353,6 +365,7 @@ stage: mesh: False
 stage: scenes: False
 stage: choices: False
 stage: validity: False
+finished: False
 `),
         );
     });
@@ -397,7 +410,8 @@ stage: mesh: False
 stage: scenes: False
 stage: choices: False
 stage: validity: False
-proposed by the stage: c1, k1, k2`,
+proposed by the stage: c1, k1, k2
+finished: False`,
             ),
         );
     });
@@ -799,6 +813,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 `);
     });
 
@@ -836,6 +851,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 `);
         session.subscribeToDocument(
             new StoryGenerationInitializer.StoryGenerationInitializer(),
@@ -871,6 +887,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: c1, k1
+finished: False
 
 <!-- cell: salient-concept id="k1" -->
 `),
@@ -892,6 +909,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: k1
+finished: False
 
 <!-- cell: salient-concept id="k1" -->
 `;
@@ -905,6 +923,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: k1
+finished: False
 `);
         session.subscribeToDocument(
             new StoryGenerationInitializer.StoryGenerationInitializer(),

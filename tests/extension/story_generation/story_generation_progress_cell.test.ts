@@ -174,6 +174,7 @@ stage: concepts: True
 stage: plots: Review
 stage: mesh: False
 proposed by the stage: c1, k1
+finished: False
 `);
     });
 
@@ -199,6 +200,7 @@ proposed by the stage: c1, k1
             .toBe(`<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
 
 stage: concepts: True
+finished: False
 `);
     });
 
@@ -215,7 +217,7 @@ stage: concepts: True
         const document = new Storydoc.Document([progressCell]);
 
         Vitest.expect(document.serialize()).toBe(
-            '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n',
+            '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n\nfinished: False\n',
         );
     });
 

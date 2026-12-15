@@ -21,7 +21,7 @@ Vitest.describe("GenerateStoryCommand — when no generation is running", () => 
         new GenerateStory.GenerateStoryCommand().invoke(session);
 
         Vitest.expect(session.document.serialize()).toMatch(
-            /^<!-- cell: markdown id="c1" -->\n\nShe saw the door\.\n\n<!-- cell: GeneratedDocumentCheckpoint id="[^"]+" -->\n$/,
+            /^<!-- cell: markdown id="c1" -->\n\nShe saw the door\.\n\n<!-- cell: GeneratedDocumentCheckpoint id="[^"]+" -->\n\nfinished: False\n$/,
         );
     });
 
@@ -76,6 +76,7 @@ stage: scenes: False
 stage: choices: False
 stage: validity: False
 proposed by the stage: k1
+finished: False
 
 <!-- cell: salient-concept id="k1" title="Motherhood" suggestion="<!-- cell: salient-concept id=\"k1\" --\>" -->
 
@@ -110,6 +111,7 @@ stage: mesh: True
 stage: scenes: True
 stage: choices: True
 stage: validity: False
+finished: False
 `,
         );
         session.subscribeToDocument(
@@ -130,6 +132,7 @@ stage: mesh: True
 stage: scenes: True
 stage: choices: True
 stage: validity: False
+finished: False
 `,
         );
     });

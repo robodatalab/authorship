@@ -11,6 +11,8 @@ const GENERATED_STORY = `<!-- cell: markdown id="c1" -->
 She saw the door.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
 `;
 
 Vitest.beforeEach(() => {
