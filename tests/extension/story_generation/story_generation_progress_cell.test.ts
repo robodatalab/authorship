@@ -36,6 +36,7 @@ proposed by the stage: c1, k1
                 ],
                 ["c1", "k1"],
                 false,
+                false,
                 "g1",
             ),
         ]);
@@ -72,6 +73,7 @@ stage: cast: True
                 ],
                 [],
                 false,
+                false,
                 "g1",
             ),
         ]);
@@ -87,6 +89,7 @@ stage: cast: True
                 [],
                 [],
                 false,
+                false,
                 "g1",
             ),
         ]);
@@ -101,6 +104,33 @@ stage: cast: True
             new StoryGenerationProgressCell.StoryGenerationProgressCell(
                 [],
                 [],
+                true,
+                false,
+                "g1",
+            ),
+        ]);
+    });
+
+    Vitest.it("finished", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+finished: True
+`,
+        );
+
+        Vitest.expect(document.cells).toEqual([
+            new StoryGenerationProgressCell.StoryGenerationProgressCell(
+                [
+                    new StoryGenerationProgressCell.StoryGenerationStage(
+                        "concepts",
+                        StoryGenerationProgressCell.StoryGenerationStageState
+                            .Done,
+                    ),
+                ],
+                [],
+                false,
                 true,
                 "g1",
             ),
@@ -131,6 +161,7 @@ Vitest.describe("StoryGenerationProgressCell — written to a story", () => {
                 ],
                 ["c1", "k1"],
                 false,
+                false,
                 "g1",
             );
 
@@ -158,6 +189,7 @@ proposed by the stage: c1, k1
                 ],
                 [],
                 false,
+                false,
                 "g1",
             );
 
@@ -176,6 +208,7 @@ stage: concepts: True
                 [],
                 [],
                 false,
+                false,
                 "g1",
             );
 
@@ -184,5 +217,31 @@ stage: concepts: True
         Vitest.expect(document.serialize()).toBe(
             '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n',
         );
+    });
+
+    Vitest.it("finished", () => {
+        const progressCell =
+            new StoryGenerationProgressCell.StoryGenerationProgressCell(
+                [
+                    new StoryGenerationProgressCell.StoryGenerationStage(
+                        "concepts",
+                        StoryGenerationProgressCell.StoryGenerationStageState
+                            .Done,
+                    ),
+                ],
+                [],
+                false,
+                true,
+                "g1",
+            );
+
+        const document = new Storydoc.Document([progressCell]);
+
+        Vitest.expect(document.serialize())
+            .toBe(`<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+finished: True
+`);
     });
 });

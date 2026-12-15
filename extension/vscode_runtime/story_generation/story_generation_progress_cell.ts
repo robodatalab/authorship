@@ -12,6 +12,10 @@ const STATE_SEPARATOR = ": ";
 
 const CELL_ID_SEPARATOR = ", ";
 
+const FINISHED_LINE = "finished: True";
+
+const UNFINISHED_LINE = "finished: False";
+
 export enum StoryGenerationStageState {
     Done = "True",
     AwaitingReview = "Review",
@@ -31,6 +35,7 @@ export class StoryGenerationProgressCell extends Cell.Cell {
         readonly stages: readonly StoryGenerationStage[] = [],
         readonly generatedCellIds: readonly string[] = [],
         private folded: boolean = false,
+        private isFinishedFlag: boolean = false,
         uniqueId: string = crypto.randomUUID(),
     ) {
         super(uniqueId);
@@ -44,6 +49,14 @@ export class StoryGenerationProgressCell extends Cell.Cell {
         this.folded = folded;
     }
 
+    get isFinished(): boolean {
+        return this.isFinishedFlag;
+    }
+
+    set isFinished(val: boolean) {
+        this.isFinishedFlag = val;
+    }
+
     protected serializeImpl(): string {
         const stageLines = this.stages.map(
             (stage) =>
@@ -54,7 +67,10 @@ export class StoryGenerationProgressCell extends Cell.Cell {
             this.generatedCellIds.length === 0
                 ? []
                 : [`${GENERATED_CELLS_LINE}${cellIds}`];
-        const lines = [...stageLines, ...generatedCellsLines];
+        const finishedLines = this.isFinishedFlag
+            ? [FINISHED_LINE]
+            : [UNFINISHED_LINE];
+        const lines = [...stageLines, ...generatedCellsLines, ...finishedLines];
         const source = lines.join("\n");
         const text = Parser.serializeCell(
             STORY_GENERATION_PROGRESS,
@@ -79,12 +95,14 @@ export class StoryGenerationProgressCell extends Cell.Cell {
         const lines = source.split("\n");
         const stages = deserializeStages(lines);
         const generatedCellIds = deserializeGeneratedCellIds(lines);
+        const isFinished = lines.includes(FINISHED_LINE);
         const folded = Parser.deserializeFolded(text);
         const uniqueId = Parser.deserializeUniqueId(text);
         const progressCell = new StoryGenerationProgressCell(
             stages,
             generatedCellIds,
             folded,
+            isFinished,
             uniqueId,
         );
         return progressCell;
