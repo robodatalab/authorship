@@ -5,22 +5,18 @@ import * as PassagesSynchronizer from "authordoc/passages_synchronizer";
 import { Document } from "authordoc/storydoc";
 
 export interface DocumentListener {
-    // CHANGE 8: listeners get the session they are attached to and detached from
     onAttached(session: AuthorFileSession): void;
     onDocument(session: AuthorFileSession, document: Document): void;
-    // CHANGE 8: listeners get the session they are attached to and detached from
     onDetached(session: AuthorFileSession): void;
 }
 
 export interface DiffListener {
-    // CHANGE 8: listeners get the session they are attached to and detached from
     onAttached(session: AuthorFileSession): void;
     onDiff(
         session: AuthorFileSession,
         baseline: Document,
         baselineDiff: AuthorDocDiff,
     ): void;
-    // CHANGE 8: listeners get the session they are attached to and detached from
     onDetached(session: AuthorFileSession): void;
 }
 
@@ -53,7 +49,6 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return copy;
     }
 
-    // CHANGE 9: the managers still registered are detached when the session ends
     dispose(): void {
         const managersRegistered = this.managers.splice(0);
         for (const manager of managersRegistered) {
@@ -84,7 +79,6 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return subscription;
     }
 
-    // CHANGE 9: a manager is told when it is registered with a session and when it is unregistered
     registerManager(manager: ContentManager): vscode.Disposable {
         this.managers.push(manager);
         manager.onAttached(this);
