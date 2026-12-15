@@ -21,6 +21,15 @@ stage: validity: False
 finished: False
 `;
 
+const STORY_WITHOUT_A_PROGRESS_CELL = `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+`;
+
+Vitest.afterEach(() => {
+    vi.restoreAllMocks();
+});
+
 Vitest.describe("StoryGenerationWorkflow.stop", () => {
     Vitest.it("marks its progress cell finished", () => {
         const session = OpenStory.openStory(STORY_BEING_GENERATED);
@@ -71,6 +80,22 @@ finished: True
         Vitest.expect(documentBefore.serialize()).toBe(STORY_BEING_GENERATED);
     });
 
+    Vitest.it("unregisters it from the session", () => {
+        const session = OpenStory.openStory(STORY_BEING_GENERATED);
+        session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+        const workflow = session.getManager(
+            StoryGenerationWorkflow.StoryGenerationWorkflow,
+        );
+
+        workflow?.stop(session);
+
+        Vitest.expect(
+            session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
+        ).toBeNull();
+    });
+
     Vitest.it("keeps what the author changed in its progress cell", () => {
         const session = OpenStory.openStory(STORY_BEING_GENERATED);
         session.subscribeToDocument(
@@ -113,5 +138,91 @@ stage: choices: False
 stage: validity: False
 finished: True
 `);
+    });
+});
+
+Vitest.describe(
+    "StoryGenerationWorkflow — when its progress cell is deleted",
+    () => {
+        Vitest.it("unregisters from the session", () => {
+            const session = OpenStory.openStory(STORY_BEING_GENERATED);
+            session.subscribeToDocument(
+                new StoryGenerationInitializer.StoryGenerationInitializer(),
+            );
+
+            session.modifyDocument(() =>
+                Storydoc.Document.deserialize(STORY_WITHOUT_A_PROGRESS_CELL),
+            );
+
+            Vitest.expect(
+                session.getManager(
+                    StoryGenerationWorkflow.StoryGenerationWorkflow,
+                ),
+            ).toBeNull();
+        });
+
+        Vitest.it("lets the session's other listeners see the deletion", () => {
+            const session = OpenStory.openStory(STORY_BEING_GENERATED);
+            session.subscribeToDocument(
+                new StoryGenerationInitializer.StoryGenerationInitializer(),
+            );
+            const onDiff = vi.fn();
+            session.subscribeToDiffs({
+                onAttached: () => undefined,
+                onDiff,
+                onDetached: () => undefined,
+            });
+
+            session.modifyDocument(() =>
+                Storydoc.Document.deserialize(STORY_WITHOUT_A_PROGRESS_CELL),
+            );
+
+            Vitest.expect(onDiff).toHaveBeenCalledTimes(1);
+        });
+    },
+);
+
+Vitest.describe("StoryGenerationWorkflow — leaves the session", () => {
+    Vitest.it("when the session ends", () => {
+        const session = OpenStory.openStory(STORY_BEING_GENERATED);
+        session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+
+        session.dispose();
+
+        Vitest.expect(
+            session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
+        ).toBeNull();
+    });
+
+    Vitest.it("never when the author only writes or folds cells", () => {
+        const session = OpenStory.openStory(STORY_BEING_GENERATED);
+        session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+        const onDetached = vi.spyOn(
+            StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
+            "onDetached",
+        );
+
+        session.modifyDocument(() =>
+            Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
+
+She opened the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" folded="true" -->
+
+stage: concepts: True
+stage: plots: False
+stage: mesh: False
+stage: scenes: False
+stage: choices: False
+stage: validity: False
+finished: False
+`),
+        );
+
+        Vitest.expect(onDetached).not.toHaveBeenCalled();
     });
 });

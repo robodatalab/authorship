@@ -97,12 +97,12 @@ Vitest.describe(
             ).toBeNull();
         });
 
-        Vitest.it("and the same one when the progress cell comes back", () => {
+        Vitest.it("and a new one when the progress cell comes back", () => {
             const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
             session.subscribeToDocument(
                 new StoryGenerationInitializer.StoryGenerationInitializer(),
             );
-            const workflow = session.getManager(
+            const workflowBefore = session.getManager(
                 StoryGenerationWorkflow.StoryGenerationWorkflow,
             );
 
@@ -113,11 +113,11 @@ Vitest.describe(
                 Storydoc.Document.deserialize(WITH_A_PROGRESS_CELL),
             );
 
-            Vitest.expect(
-                session.getManager(
-                    StoryGenerationWorkflow.StoryGenerationWorkflow,
-                ),
-            ).toBe(workflow);
+            const workflowAfter = session.getManager(
+                StoryGenerationWorkflow.StoryGenerationWorkflow,
+            );
+            Vitest.expect(workflowAfter).not.toBeNull();
+            Vitest.expect(workflowAfter).not.toBe(workflowBefore);
         });
     },
 );
@@ -221,6 +221,75 @@ finished: False
 `);
     });
 
+    Vitest.it(
+        "for the next unfinished progress cell once the one before is stopped",
+        () => {
+            const session = OpenStory.openStory(`${WITH_A_PROGRESS_CELL}
+<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
+`);
+            session.subscribeToDocument(
+                new StoryGenerationInitializer.StoryGenerationInitializer(),
+            );
+            const workflow = session.getManager(
+                StoryGenerationWorkflow.StoryGenerationWorkflow,
+            );
+
+            workflow?.stop(session);
+
+            const nextWorkflow = session.getManager(
+                StoryGenerationWorkflow.StoryGenerationWorkflow,
+            );
+            Vitest.expect(nextWorkflow?.progressCell.uniqueId).toBe("g2");
+        },
+    );
+
+    Vitest.it(
+        "again once a stopped progress cell is no longer finished",
+        () => {
+            const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
+            session.subscribeToDocument(
+                new StoryGenerationInitializer.StoryGenerationInitializer(),
+            );
+            const workflow = session.getManager(
+                StoryGenerationWorkflow.StoryGenerationWorkflow,
+            );
+            workflow?.stop(session);
+            const start = vi.spyOn(
+                StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
+                "start",
+            );
+
+            session.modifyDocument(() =>
+                Storydoc.Document.deserialize(WITH_A_PROGRESS_CELL),
+            );
+
+            Vitest.expect(start).toHaveBeenCalledTimes(1);
+        },
+    );
+
+    Vitest.it("never while the progress cell is gone", () => {
+        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
+        session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+        const start = vi.spyOn(
+            StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
+            "start",
+        );
+
+        session.modifyDocument(() =>
+            Storydoc.Document.deserialize(WITHOUT_A_PROGRESS_CELL),
+        );
+        session.modifyDocument(() =>
+            Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
+
+She opened the door.
+`),
+        );
+
+        Vitest.expect(start).not.toHaveBeenCalled();
+    });
+
     Vitest.it("for the progress cell after a finished one", () => {
         const start = vi.spyOn(
             StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
@@ -238,60 +307,5 @@ finished: False
         );
 
         Vitest.expect(start).toHaveBeenCalledTimes(1);
-    });
-});
-
-Vitest.describe("StoryGenerationInitializer — takes the workflow away", () => {
-    Vitest.it("when the document is closed", () => {
-        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
-        const subscription = session.subscribeToDocument(
-            new StoryGenerationInitializer.StoryGenerationInitializer(),
-        );
-
-        subscription.dispose();
-
-        Vitest.expect(
-            session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
-        ).toBeNull();
-    });
-
-    Vitest.it("every one it gave when the document is closed", () => {
-        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
-        const subscription = session.subscribeToDocument(
-            new StoryGenerationInitializer.StoryGenerationInitializer(),
-        );
-        session.modifyDocument(() =>
-            Storydoc.Document.deserialize(`${WITH_A_FINISHED_PROGRESS_CELL}
-<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
-`),
-        );
-
-        subscription.dispose();
-
-        Vitest.expect(
-            session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
-        ).toBeNull();
-    });
-
-    Vitest.it("never when the author only writes or folds cells", () => {
-        const session = OpenStory.openStory(WITH_A_PROGRESS_CELL);
-        session.subscribeToDocument(
-            new StoryGenerationInitializer.StoryGenerationInitializer(),
-        );
-        const onDetached = vi.spyOn(
-            StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,
-            "onDetached",
-        );
-
-        session.modifyDocument(() =>
-            Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
-
-She opened the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" folded="true" -->
-`),
-        );
-
-        Vitest.expect(onDetached).not.toHaveBeenCalled();
     });
 });

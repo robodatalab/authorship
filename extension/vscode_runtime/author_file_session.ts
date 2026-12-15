@@ -153,7 +153,8 @@ export class AuthorFileSession implements vscode.CustomDocument {
     }
 
     private notifyDocumentListeners(document: Document): void {
-        for (const listener of this.documentListeners) {
+        const listeners = [...this.documentListeners];
+        for (const listener of listeners) {
             listener.onDocument(this, document);
         }
     }
@@ -162,7 +163,8 @@ export class AuthorFileSession implements vscode.CustomDocument {
         baseline: Document,
         baselineDiff: AuthorDocDiff,
     ): void {
-        for (const listener of this.diffListeners) {
+        const listeners = [...this.diffListeners];
+        for (const listener of listeners) {
             listener.onDiff(this, baseline, baselineDiff);
         }
     }

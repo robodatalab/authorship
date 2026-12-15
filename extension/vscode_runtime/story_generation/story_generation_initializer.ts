@@ -1,5 +1,3 @@
-import type * as vscode from "vscode";
-
 import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
 import * as StoryGenerationWorkflow from "./story_generation_workflow";
@@ -7,13 +5,7 @@ import * as StoryGenerationWorkflow from "./story_generation_workflow";
 export class StoryGenerationInitializer
     implements AuthorFileSession.DocumentListener
 {
-    private readonly workflows = new Map<
-        string,
-        StoryGenerationWorkflow.StoryGenerationWorkflow
-    >();
-    private readonly workflowRegistrations: vscode.Disposable[] = [];
-
-    onAttached(): void {}
+    onAttached(session: AuthorFileSession.AuthorFileSession): void {}
 
     onDocument(
         session: AuthorFileSession.AuthorFileSession,
@@ -25,21 +17,18 @@ export class StoryGenerationInitializer
             return;
         }
 
-        let workflow = this.workflows.get(progressCell.uniqueId) ?? null;
-        if (workflow === null) {
-            workflow = new StoryGenerationWorkflow.StoryGenerationWorkflow(
-                progressCell,
-            );
-            this.workflows.set(progressCell.uniqueId, workflow);
-            const workflowRegistration = session.registerManager(workflow);
-            this.workflowRegistrations.push(workflowRegistration);
-            workflow.start(session);
+        const runningWorkflow = session.getManager(
+            StoryGenerationWorkflow.StoryGenerationWorkflow,
+        );
+        if (runningWorkflow !== null) {
+            return;
         }
+
+        const workflow = new StoryGenerationWorkflow.StoryGenerationWorkflow(
+            progressCell,
+        );
+        workflow.start(session);
     }
 
-    onDetached(): void {
-        for (const workflowRegistration of this.workflowRegistrations) {
-            workflowRegistration.dispose();
-        }
-    }
+    onDetached(session: AuthorFileSession.AuthorFileSession): void {}
 }
