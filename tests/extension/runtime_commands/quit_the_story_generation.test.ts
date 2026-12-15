@@ -26,9 +26,16 @@ Vitest.describe(
     () => {
         Vitest.it.each([
             [
-                "deletes the progress cell once the author confirms",
+                "stops the generation once the author confirms",
                 "Quit the Generation",
-                '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: True
+`,
             ],
             [
                 "leaves the story alone when the author does not",

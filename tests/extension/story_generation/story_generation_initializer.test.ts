@@ -187,6 +187,40 @@ finished: False
         Vitest.expect(onDetached).not.toHaveBeenCalled();
     });
 
+    Vitest.it("for the first unfinished progress cell", () => {
+        const session = OpenStory.openStory(`${WITH_A_FINISHED_PROGRESS_CELL}
+<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
+
+<!-- cell: GeneratedDocumentCheckpoint id="g3" -->
+`);
+        session.subscribeToDocument(
+            new StoryGenerationInitializer.StoryGenerationInitializer(),
+        );
+        const workflow = session.getManager(
+            StoryGenerationWorkflow.StoryGenerationWorkflow,
+        );
+
+        workflow?.stop(session);
+
+        Vitest.expect(session.document.serialize())
+            .toBe(`<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: True
+
+<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
+
+finished: True
+
+<!-- cell: GeneratedDocumentCheckpoint id="g3" -->
+
+finished: False
+`);
+    });
+
     Vitest.it("for the progress cell after a finished one", () => {
         const start = vi.spyOn(
             StoryGenerationWorkflow.StoryGenerationWorkflow.prototype,

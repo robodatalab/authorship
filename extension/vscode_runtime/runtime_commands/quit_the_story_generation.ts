@@ -21,7 +21,7 @@ export class QuitTheStoryGenerationCommand
             "Quit the story generation altogether?",
             {
                 modal: true,
-                detail: "The story keeps what the stages accepted so far; the record of the stages done is removed, and a stage waiting for your review is dropped.",
+                detail: "The story keeps what the stages accepted so far, and a stage waiting for your review is dropped.",
             },
             QUIT_THE_GENERATION,
         );
@@ -31,6 +31,6 @@ export class QuitTheStoryGenerationCommand
         const workflow = session.getManager(
             StoryGenerationWorkflow.StoryGenerationWorkflow,
         );
-        workflow?.quit(session);
+        workflow?.stop(session);
     }
 }

@@ -1,6 +1,5 @@
 import type * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
 import type * as TextReferencesSynchronizer from "./representation_synchronizers/text_references_synchronizer";
-import type * as StoryGeneration from "./story_generation/story_generation";
 import type * as Cell from "authordoc/storydoc/cell";
 
 export interface RenderedCell {
@@ -37,7 +36,6 @@ export class WebviewRenderState {
         {};
     readonly wordsInEverySection: Record<string, number> = {};
     readonly wordsInTheDocument: number = 0;
-    readonly storyGeneration: StoryGeneration.StoryGeneration | null = null;
 
     with(changed: Partial<WebviewRenderState>): WebviewRenderState {
         const newState = Object.assign(new WebviewRenderState(), this, changed);

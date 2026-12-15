@@ -14,10 +14,10 @@ export class GenerateStoryCommand implements RuntimeCommand.RuntimeCommand {
     }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
-        const runningWorkflow = session.getManager(
-            StoryGenerationWorkflow.StoryGenerationWorkflow,
+        const progressCell = StoryGenerationWorkflow.getActiveProgressCell(
+            session.document,
         );
-        if (runningWorkflow !== null) {
+        if (progressCell !== null) {
             void vscode.window.showInformationMessage(
                 "The story generation is already running. Review its suggestions or quit it before you generate again.",
             );
