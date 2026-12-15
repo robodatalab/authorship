@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 
 import type * as AuthorFileSession from "../author_file_session";
+import * as StoryGenerationWorkflow from "../story_generation/story_generation_workflow";
 import type * as RuntimeCommand from "./runtime_command";
 
 const QUIT_THE_GENERATION = "Quit the Generation";
@@ -27,6 +28,9 @@ export class QuitTheStoryGenerationCommand
         if (answer !== QUIT_THE_GENERATION) {
             return;
         }
-        await session.storyGenerationWorkflow.quit();
+        const workflow = session.getManager(
+            StoryGenerationWorkflow.StoryGenerationWorkflow,
+        );
+        workflow?.quit(session);
     }
 }
