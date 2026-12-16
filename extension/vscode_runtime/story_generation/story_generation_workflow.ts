@@ -13,12 +13,14 @@ export class StoryGenerationWorkflow
     private workflowManager: vscode.Disposable | null = null;
     private cancellationListener: vscode.Disposable | null = null;
 
-    constructor(
-        private readonly _progressCell: StoryGenerationProgressCell.StoryGenerationProgressCell,
-    ) {}
+    constructor(readonly progressCellId: string) {}
 
-    get progressCell(): StoryGenerationProgressCell.StoryGenerationProgressCell {
-        return this._progressCell;
+    getProgressCell(
+        document: Storydoc.Document,
+    ): StoryGenerationProgressCell.StoryGenerationProgressCell {
+        return document.cellWithId(
+            this.progressCellId,
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
     }
 
     onAttached(session: AuthorFileSession.AuthorFileSession): void {
@@ -39,16 +41,12 @@ export class StoryGenerationWorkflow
     stop(session: AuthorFileSession.AuthorFileSession): void {
         this.workflowManager?.dispose();
         this.workflowManager = null;
-        const progressCell = session.document.cellWithId(
-            this.progressCell.uniqueId,
-        );
+        const progressCell = this.getProgressCell(session.document);
         if (progressCell === undefined) {
             return;
         }
         session.modifyDocument((document) => {
-            const progressCell = document.cellWithId(
-                this.progressCell.uniqueId,
-            ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+            const progressCell = this.getProgressCell(document);
             progressCell.isFinished = true;
             return document;
         });
@@ -70,7 +68,7 @@ class WorkflowCancellationListener implements AuthorFileSession.DiffListener {
         baselineDiff: Diff.AuthorDocDiff,
     ): void {
         const progressCellRemovalCheck = new CellRemovalCheck(
-            this.workflow.progressCell.uniqueId,
+            this.workflow.progressCellId,
         );
         const isProgressCellRemoved = baselineDiff.changes.some((change) =>
             change.accept(progressCellRemovalCheck),

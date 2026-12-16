@@ -25,7 +25,7 @@ export class StoryGenerationInitializer
         }
 
         const workflow = new StoryGenerationWorkflow.StoryGenerationWorkflow(
-            progressCell,
+            progressCell.uniqueId,
         );
         workflow.start(session);
     }
