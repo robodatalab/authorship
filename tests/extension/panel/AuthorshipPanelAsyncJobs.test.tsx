@@ -58,6 +58,7 @@ Vitest.describe("AuthorshipPanelAsyncJobs", () => {
                 <AuthorshipPanelAsyncJobs.AuthorshipPanelAsyncJobs
                     jobs={[
                         {
+                            id: "job1",
                             kind: "compile",
                             path: "/stories/one.author",
                             name: "one.author",
@@ -65,6 +66,7 @@ Vitest.describe("AuthorshipPanelAsyncJobs", () => {
                             secondsRunning: 65,
                         },
                         {
+                            id: "job2",
                             kind: "check",
                             path: "/stories/two.author",
                             name: "two.author",
@@ -90,6 +92,7 @@ Vitest.describe("AuthorshipPanelAsyncJobs", () => {
                 <AuthorshipPanelAsyncJobs.AuthorshipPanelAsyncJobs
                     jobs={[
                         {
+                            id: "job1",
                             kind: "compile",
                             path: "/stories/one.author",
                             name: "one.author",
@@ -109,7 +112,7 @@ Vitest.describe("AuthorshipPanelAsyncJobs", () => {
         });
 
         Vitest.expect(posted).toEqual([
-            { type: "stopJob", path: "/stories/one.author" },
+            { type: "stopJob", path: "/stories/one.author", id: "job1" },
         ]);
     });
 });

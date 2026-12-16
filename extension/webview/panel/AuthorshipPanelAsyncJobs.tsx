@@ -2,6 +2,7 @@ import * as ReactBootstrap from "react-bootstrap";
 import type * as AuthorshipPanelCanvas from "./AuthorshipPanelCanvas";
 
 export interface AsyncJobStatus {
+    id: string;
     kind: string;
     /** What the server keys the job by, and what stopping it names. */
     path: string;
@@ -63,6 +64,7 @@ export function AuthorshipPanelAsyncJobs({
                             sendMessagesToVscode({
                                 type: "stopJob",
                                 path: job.path,
+                                id: job.id,
                             })
                         }
                     >

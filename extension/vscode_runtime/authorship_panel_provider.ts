@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 
+import * as Jobs from "./async_jobs/jobs";
 import * as Fetch from "./server/fetch";
 
 const MILLISECONDS_BETWEEN_STATUS_POLLS = 1500;
@@ -28,7 +29,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
             if (message?.type === "ready") {
                 void this.pollTheServer();
             } else if (message?.type === "stopJob") {
-                void this.stopJob(message.path as string);
+                void this.stopJob(message.path as string, message.id as string);
             }
         });
 
@@ -100,6 +101,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
         try {
             const answered = await Fetch.fetchFromServer<{
                 jobs: {
+                    id: string;
                     kind: string;
                     path: string;
                     status: string;
@@ -110,6 +112,7 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
                 MILLISECONDS_BEFORE_A_STATUS_REQUEST_TIMES_OUT,
             );
             const jobs = answered.jobs.map((job) => ({
+                id: job.id,
                 kind: job.kind,
                 path: job.path,
                 name: vscode.workspace.asRelativePath(
@@ -130,13 +133,9 @@ export class AuthorshipPanelProvider implements vscode.WebviewViewProvider {
         }
     }
 
-    private async stopJob(documentPath: string): Promise<void> {
+    private async stopJob(documentPath: string, jobId: string): Promise<void> {
         try {
-            await Fetch.fetchFromServer(
-                "/jobs/cancel",
-                { path: documentPath },
-                MILLISECONDS_BEFORE_A_STATUS_REQUEST_TIMES_OUT,
-            );
+            await Jobs.cancelServerJob(documentPath, jobId);
         } catch {}
         await this.showRunningJobs();
     }

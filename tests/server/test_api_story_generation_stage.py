@@ -68,6 +68,18 @@ class StoryGenerationStage(unittest.TestCase):
             '<!-- cell: salient-concept id="k1" title="Motherhood" -->\n\nA mother\'s care.\n',
         )
 
+    def test_answers_with_the_id_of_the_job_it_started(self) -> None:
+        model = build_fake_completion_model()
+        api.app.state.writing_deployment = build_fake_deployment(model)
+
+        response = fastapi.testclient.TestClient(api.app).post(
+            "/generate/story",
+            json={"path": str(self.document), "story": "", "stage": "concepts"},
+        )
+        started_job = api.app.state.jobs.start.call_args.args[0]
+
+        self.assertEqual(response.json(), {"id": started_job.id})
+
     def test_a_stage_it_does_not_know_is_refused(self) -> None:
         model = build_fake_completion_model()
         api.app.state.writing_deployment = build_fake_deployment(model)
