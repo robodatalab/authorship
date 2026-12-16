@@ -61,14 +61,15 @@ def get_jobs() -> dict[str, typing.Any]:
 
 class JobCancelRequest(pydantic.BaseModel):
     path: str
+    id: str
 
 
 @app.post("/jobs/cancel")
 def cancel_job(request: JobCancelRequest) -> dict[str, typing.Any]:
-    job = app.state.jobs.get(request.path)
-    if job is None:
-        raise fastapi.HTTPException(status_code=404, detail=f"No job for {request.path}")
-    app.state.jobs.cancel(request.path)
+    job = app.state.jobs.get(request.id)
+    if job is None or job.target != request.path:
+        raise fastapi.HTTPException(status_code=404, detail=f"No job {request.id} for {request.path}")
+    app.state.jobs.cancel(request.id)
     return {"cancelling": job.target}
 
 

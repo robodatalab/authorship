@@ -16,6 +16,13 @@ export async function startServerJob(
     return (await Fetch.fetchFromServer<{ id: string }>(route, requestBody)).id;
 }
 
+export async function cancelServerJob(
+    path: string,
+    jobId: string,
+): Promise<void> {
+    await Fetch.fetchFromServer("/jobs/cancel", { path, id: jobId });
+}
+
 export async function awaitServerJob<Job extends ServerJob>(
     route: string,
     jobId: string,

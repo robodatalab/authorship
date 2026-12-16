@@ -8,6 +8,7 @@ import dataclasses
 import multiprocessing.connection
 import multiprocessing.process
 import typing
+import uuid
 
 import fastapi
 
@@ -26,6 +27,7 @@ class Job(abc.ABC):
     kind: str
 
     def __init__(self, target: str) -> None:
+        self.id = uuid.uuid4().hex
         self.target = target
         self.progress = progress.WorkProgress(self.kind)
 
@@ -151,25 +153,29 @@ class ParallelJobsManager:
         _log.info("%s started for %s", job.kind, job.target)
         return job
 
-    def get(self, target: str) -> Job | None:
-        running = self._by_target.get(target)
+    def get(self, job_id: str) -> Job | None:
+        by_id = self._by_id()
+        running = by_id.get(job_id)
         return None if running is None else running.job
 
-    def cancel(self, target: str) -> None:
-        running = self._by_target[target]
+    def cancel(self, job_id: str) -> None:
+        by_id = self._by_id()
+        running = by_id[job_id]
         if running.done:
-            del self._by_target[target]
+            del self._by_target[running.job.target]
             return
         self._kill(running)
 
-    def reported(self, target: str) -> dict[str, typing.Any]:
-        running = self._by_target[target]
+    def reported(self, job_id: str) -> dict[str, typing.Any]:
+        by_id = self._by_id()
+        running = by_id[job_id]
         return {"running": not running.done, "error": running.error, **running.snapshot}
 
     def in_flight(self) -> list[dict[str, typing.Any]]:
         """Every job still waiting for a worker or running on one."""
         return [
             {
+                "id": running.job.id,
                 "kind": running.job.kind,
                 "path": running.job.target,
                 "status": running.status,
@@ -177,6 +183,9 @@ class ParallelJobsManager:
             for running in self._by_target.values()
             if not running.done
         ]
+
+    def _by_id(self) -> dict[str, _JobInItsProcess]:
+        return {running.job.id: running for running in self._by_target.values()}
 
     def _kill(self, running: _JobInItsProcess) -> None:
         running.stopped = True
@@ -218,7 +227,7 @@ def job_endpoint(app: fastapi.FastAPI, post: str, get: str) -> typing.Callable[[
         def start_job(*args: typing.Any, **kwargs: typing.Any) -> dict[str, typing.Any]:
             job = create_job(*args, **kwargs)
             app.state.jobs.start(job)
-            return {"id": job.target}
+            return {"id": job.id}
 
         def job_status(id: str) -> dict[str, typing.Any]:
             job = app.state.jobs.get(id)
