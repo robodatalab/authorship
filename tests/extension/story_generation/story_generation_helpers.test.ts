@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
-import * as StoryGenerationDiffHelpers from "../../../extension/vscode_runtime/story_generation/story_generation_diff_helpers";
+import * as StoryGenerationHelpers from "../../../extension/vscode_runtime/story_generation/story_generation_helpers";
 import * as OpenStory from "../runtime_commands/open_story";
 
 const THE_DOOR = `<!-- cell: markdown id="c1" -->
@@ -44,7 +44,7 @@ She saw the red door.
         );
         const [textChanged] = jobResults.changes;
 
-        const suggestion = StoryGenerationDiffHelpers.diffAsSuggestion(
+        const suggestion = StoryGenerationHelpers.diffAsSuggestion(
             textChanged,
             documentSentToTheJob,
         );
@@ -76,7 +76,7 @@ She saw the door.
         );
         const [cellAdded] = jobResults.changes;
 
-        const suggestion = StoryGenerationDiffHelpers.diffAsSuggestion(
+        const suggestion = StoryGenerationHelpers.diffAsSuggestion(
             cellAdded,
             documentSentToTheJob,
         );
@@ -106,7 +106,7 @@ She saw the door.
         );
         const [cellRemoved] = jobResults.changes;
 
-        const suggestion = StoryGenerationDiffHelpers.diffAsSuggestion(
+        const suggestion = StoryGenerationHelpers.diffAsSuggestion(
             cellRemoved,
             documentSentToTheJob,
         );
@@ -136,7 +136,7 @@ She saw the red door.
         );
 
         const proposedCellIds =
-            StoryGenerationDiffHelpers.listProposedCellIds(jobResults);
+            StoryGenerationHelpers.listProposedCellIds(jobResults);
 
         Vitest.expect(proposedCellIds).toEqual(["k1", "c1"]);
     });
@@ -150,8 +150,9 @@ Vitest.describe("CellRemovalCheck", () => {
         const documentAfter = Storydoc.Document.deserialize(THE_DOOR);
         const diff = Diff.AuthorDocDiff.diff(documentBefore, documentAfter);
         const [cellRemoved] = diff.changes;
-        const cellRemovalCheck =
-            new StoryGenerationDiffHelpers.CellRemovalCheck("c2");
+        const cellRemovalCheck = new StoryGenerationHelpers.CellRemovalCheck(
+            "c2",
+        );
 
         const isCellRemoved = cellRemoved.accept(cellRemovalCheck);
 
@@ -165,8 +166,9 @@ Vitest.describe("CellRemovalCheck", () => {
         const documentAfter = Storydoc.Document.deserialize(THE_DOOR);
         const diff = Diff.AuthorDocDiff.diff(documentBefore, documentAfter);
         const [cellRemoved] = diff.changes;
-        const cellRemovalCheck =
-            new StoryGenerationDiffHelpers.CellRemovalCheck("c1");
+        const cellRemovalCheck = new StoryGenerationHelpers.CellRemovalCheck(
+            "c1",
+        );
 
         const isCellRemoved = cellRemoved.accept(cellRemovalCheck);
 
@@ -180,7 +182,7 @@ Vitest.describe("WorkflowCancellationListener", () => {
         const stop = vi.fn();
         const workflow = { progressCellId: "g1", stop };
         const cancellationListener =
-            new StoryGenerationDiffHelpers.WorkflowCancellationListener(
+            new StoryGenerationHelpers.WorkflowCancellationListener(
                 workflow as never,
             );
         const documentBefore = Storydoc.Document.deserialize(
@@ -201,7 +203,7 @@ Vitest.describe("WorkflowCancellationListener", () => {
             const stop = vi.fn();
             const workflow = { progressCellId: "g1", stop };
             const cancellationListener =
-                new StoryGenerationDiffHelpers.WorkflowCancellationListener(
+                new StoryGenerationHelpers.WorkflowCancellationListener(
                     workflow as never,
                 );
             const documentBefore = Storydoc.Document.deserialize(

@@ -4,7 +4,7 @@ import * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
 import * as AuthorFileSessionManager from "../author_file_session_manager";
 import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as StoryGenerationDiffHelpers from "./story_generation_diff_helpers";
+import * as StoryGenerationHelpers from "./story_generation_helpers";
 import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
 import * as StateRunJob from "./state_machine/state_run_job";
 import type * as WorkflowState from "./state_machine/workflow_state";
@@ -40,7 +40,7 @@ export class StoryGenerationWorkflow
 
     onAttached(session: AuthorFileSession.AuthorFileSession): void {
         const cancellationListener =
-            new StoryGenerationDiffHelpers.WorkflowCancellationListener(this);
+            new StoryGenerationHelpers.WorkflowCancellationListener(this);
         this.cancellationListener =
             session.subscribeToDiffs(cancellationListener);
     }
@@ -103,18 +103,4 @@ export class StoryGenerationWorkflow
             );
         void commandQueue?.send(stateStart);
     }
-}
-
-export function getActiveProgressCell(
-    document: Storydoc.Document,
-): StoryGenerationProgressCell.StoryGenerationProgressCell | null {
-    const progressCells = document.cells.filter(
-        (
-            cell,
-        ): cell is StoryGenerationProgressCell.StoryGenerationProgressCell =>
-            cell instanceof
-            StoryGenerationProgressCell.StoryGenerationProgressCell,
-    );
-    const progressCell = progressCells.find((cell) => !cell.isFinished) ?? null;
-    return progressCell;
 }

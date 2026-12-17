@@ -3,6 +3,21 @@ import * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
 import type * as StoryGenerationWorkflow from "./story_generation_workflow";
+import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
+
+export function getActiveProgressCell(
+    document: Storydoc.Document,
+): StoryGenerationProgressCell.StoryGenerationProgressCell | null {
+    const progressCells = document.cells.filter(
+        (
+            cell,
+        ): cell is StoryGenerationProgressCell.StoryGenerationProgressCell =>
+            cell instanceof
+            StoryGenerationProgressCell.StoryGenerationProgressCell,
+    );
+    const progressCell = progressCells.find((cell) => !cell.isFinished) ?? null;
+    return progressCell;
+}
 
 export class CellRemovalCheck implements Diff.AuthorDocChangeVisitor<boolean> {
     constructor(private readonly cellId: string) {}

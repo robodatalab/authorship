@@ -5,7 +5,7 @@ import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../../author_file_session";
 import * as AuthorFileSessionManager from "../../author_file_session_manager";
 import type * as VscodeCommandExecutor from "../../vscode_command_executor";
-import * as StoryGenerationDiffHelpers from "../story_generation_diff_helpers";
+import * as StoryGenerationHelpers from "../story_generation_helpers";
 import * as StoryGenerationProgressCell from "../story_generation_progress_cell";
 import * as StoryGenerationWorkflow from "../story_generation_workflow";
 import * as StateRunJob from "./state_run_job";
@@ -33,11 +33,11 @@ export class StateMonitorJobResultsReview
         this.subscription = session.subscribeToDiffs(this);
         const jobResults = this.jobResults;
         const suggestedCellIds =
-            StoryGenerationDiffHelpers.listProposedCellIds(jobResults);
+            StoryGenerationHelpers.listProposedCellIds(jobResults);
         session.modifyDocument((document) => {
             let documentWithSuggestions = document.clone();
             for (const diff of jobResults.changes) {
-                const suggestion = StoryGenerationDiffHelpers.diffAsSuggestion(
+                const suggestion = StoryGenerationHelpers.diffAsSuggestion(
                     diff,
                     documentWithSuggestions,
                 );

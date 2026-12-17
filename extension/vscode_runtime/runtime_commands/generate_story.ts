@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 
 import type * as AuthorFileSession from "../author_file_session";
 import * as StoryGenerationProgressCell from "../story_generation/story_generation_progress_cell";
-import * as StoryGenerationWorkflow from "../story_generation/story_generation_workflow";
+import * as StoryGenerationHelpers from "../story_generation/story_generation_helpers";
 import * as CommandSerialization from "../command_serialization";
 import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
@@ -11,7 +11,7 @@ export class GenerateStoryCommand
     implements VscodeCommandExecutor.RuntimeCommand
 {
     invoke(session: AuthorFileSession.AuthorFileSession): void {
-        const progressCell = StoryGenerationWorkflow.getActiveProgressCell(
+        const progressCell = StoryGenerationHelpers.getActiveProgressCell(
             session.document,
         );
         if (progressCell !== null) {

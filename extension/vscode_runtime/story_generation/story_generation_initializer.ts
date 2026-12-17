@@ -1,5 +1,6 @@
 import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
+import * as StoryGenerationHelpers from "./story_generation_helpers";
 import * as StoryGenerationWorkflow from "./story_generation_workflow";
 
 export class StoryGenerationInitializer
@@ -12,7 +13,7 @@ export class StoryGenerationInitializer
         document: Storydoc.Document,
     ): void {
         const progressCell =
-            StoryGenerationWorkflow.getActiveProgressCell(document);
+            StoryGenerationHelpers.getActiveProgressCell(document);
         if (progressCell === null) {
             return;
         }
