@@ -7,16 +7,7 @@ import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as StoryGenerationHelpers from "./story_generation_helpers";
 import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
 import * as StateRunJob from "./state_machine/state_run_job";
-import type * as WorkflowState from "./state_machine/workflow_state";
-
-export const STAGES = [
-    "concepts",
-    "plots",
-    "mesh",
-    "scenes",
-    "choices",
-    "validity",
-];
+import * as WorkflowState from "./state_machine/workflow_state";
 
 export class StoryGenerationWorkflow
     implements
@@ -54,7 +45,7 @@ export class StoryGenerationWorkflow
         this.workflowManager = session.registerManager(this);
 
         const progressCell = this.getProgressCell(session.document);
-        const currentStageId = progressCell.activeStageId(STAGES);
+        const currentStageId = progressCell.activeStageId(WorkflowState.STAGES);
         if (currentStageId === null) {
             this.stop(session);
             return;

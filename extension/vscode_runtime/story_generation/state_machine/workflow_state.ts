@@ -2,6 +2,15 @@ import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../../author_file_session";
 import type * as StoryGenerationProgressCell from "../story_generation_progress_cell";
 
+export const STAGES = [
+    "concepts",
+    "plots",
+    "mesh",
+    "scenes",
+    "choices",
+    "validity",
+];
+
 export interface WorkflowStateController {
     getProgressCell(
         document: Storydoc.Document,
