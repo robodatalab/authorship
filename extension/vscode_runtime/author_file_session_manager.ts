@@ -78,6 +78,11 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             this.context.extensionUri,
             session.uri,
         );
+        const commandExecutor = new VsCodeCommandExecutor(session, this.log);
+        AuthorFileSessionManager.commandExecutors.set(
+            session.uri.toString(),
+            commandExecutor,
+        );
         const observers = [
             new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
                 panel,
@@ -104,11 +109,6 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const jobProgressTracker =
             AsyncJobProgressTracker.AsyncJobProgressTracker.getInstance();
         jobProgressTracker.setPanel(panel);
-        const commandExecutor = new VsCodeCommandExecutor(session, this.log);
-        AuthorFileSessionManager.commandExecutors.set(
-            session.uri.toString(),
-            commandExecutor,
-        );
 
         const readTemplates = (): void => {
             void loadTemplates(session.uri).then(useTemplates);

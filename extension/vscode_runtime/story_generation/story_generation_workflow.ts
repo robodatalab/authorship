@@ -89,11 +89,30 @@ export class StoryGenerationWorkflow
     ): void {
         this.currentState?.stop(this, session);
         this.currentState = state;
-        this.currentState?.start(this, session);
+        if (state === null) {
+            return;
+        }
+        const stateStart: VscodeCommandExecutor.RuntimeCommand = {
+            invoke: (sessionToUpdate) => {
+                sessionToUpdate.modifyDocument((document) => {
+                    const progressCell = this.getProgressCell(document);
+                    progressCell.setStageState(state.stageId, state.stageState);
+                    return document;
+                });
+                state.start(this, sessionToUpdate);
+            },
+        };
+        const commandQueue =
+            AuthorFileSessionManager.AuthorFileSessionManager.getCommandQueue(
+                session,
+            );
+        void commandQueue?.send(stateStart);
     }
 }
 
 interface WorkflowState {
+    readonly stageId: string;
+    readonly stageState: StoryGenerationProgressCell.StoryGenerationStageState;
     start(
         controller: WorkflowStateController,
         session: AuthorFileSession.AuthorFileSession,
@@ -105,10 +124,12 @@ interface WorkflowState {
 }
 
 class StateRunJob implements WorkflowState {
+    readonly stageState =
+        StoryGenerationProgressCell.StoryGenerationStageState.NotDone;
     private jobId: Promise<string> | null = null;
     private isStopped = false;
 
-    constructor(private readonly stageId: string) {}
+    constructor(readonly stageId: string) {}
 
     start(
         controller: WorkflowStateController,
@@ -176,15 +197,16 @@ class StateRunJob implements WorkflowState {
         const documentReturnedByTheJob = Storydoc.Document.deserialize(
             finishedJob.story,
         );
-        const jobResults = Diff.AuthorDocDiff.diff(
-            documentSentToTheJob,
-            documentReturnedByTheJob,
+        controller.setState(
+            new StateMonitorJobResultsReview(
+                this.stageId,
+                Diff.AuthorDocDiff.diff(
+                    documentSentToTheJob,
+                    documentReturnedByTheJob,
+                ),
+            ),
+            session,
         );
-        const monitorReview = new StateMonitorJobResultsReview(
-            this.stageId,
-            jobResults,
-        );
-        controller.setState(monitorReview, session);
     }
 
     private onJobFailed(
@@ -207,11 +229,13 @@ class StateRunJob implements WorkflowState {
 class StateMonitorJobResultsReview
     implements WorkflowState, AuthorFileSession.DiffListener
 {
+    readonly stageState =
+        StoryGenerationProgressCell.StoryGenerationStageState.AwaitingReview;
     private stateController: WorkflowStateController | null = null;
     private subscription: vscode.Disposable | null = null;
 
     constructor(
-        private readonly stageId: string,
+        readonly stageId: string,
         private readonly jobResults: Diff.AuthorDocDiff,
     ) {}
 
@@ -221,7 +245,6 @@ class StateMonitorJobResultsReview
     ): void {
         this.stateController = controller;
         this.subscription = session.subscribeToDiffs(this);
-        const stageId = this.stageId;
         const jobResults = this.jobResults;
         const suggestedCellIds = listProposedCellIds(jobResults);
         session.modifyDocument((document) => {
@@ -239,11 +262,6 @@ class StateMonitorJobResultsReview
                 documentWithSuggestions,
             );
             progressCell.managedCells = suggestedCellIds;
-            progressCell.setStageState(
-                stageId,
-                StoryGenerationProgressCell.StoryGenerationStageState
-                    .AwaitingReview,
-            );
             return documentWithSuggestions;
         });
     }
@@ -267,15 +285,8 @@ class StateMonitorJobResultsReview
         if (controller === null) {
             return;
         }
-        const stageId = this.stageId;
         const updatedDocument = baselineDiff.apply(baseline);
         const progressCell = controller.getProgressCell(updatedDocument);
-        if (
-            progressCell === undefined ||
-            progressCell.activeStageId(STAGES) !== stageId
-        ) {
-            return;
-        }
         const remainingManagedCells = progressCell.managedCells.filter(
             (cellId) =>
                 updatedDocument.cellWithId(cellId)?.hasSuggestion() === true,
