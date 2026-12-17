@@ -5,7 +5,7 @@ import * as AddEventToPlot from "../../../extension/vscode_runtime/runtime_comma
 import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
 import * as RemoveEdgeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_edge_from_plot";
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
-import type * as RuntimeCommand from "../../../extension/vscode_runtime/runtime_commands/runtime_command";
+import type * as VscodeCommandExecutor from "../../../extension/vscode_runtime/vscode_command_executor";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as OpenStory from "./open_story";
 
@@ -29,43 +29,30 @@ Vitest.describe("the commands that change a plot's events and edges", () => {
     Vitest.it.each([
         [
             "adding an edge",
-            AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                fromNodeId: "e2",
-                toNodeId: "e1",
-            }),
+            new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "e2", "e1"),
         ],
         [
             "adding an event",
-            AddEventToPlot.AddEventToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "e3",
-            }),
+            new AddEventToPlot.AddEventToPlotCommand("p1", "e3"),
         ],
         [
             "telling an event with the words selected",
-            AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                cellId: "c1",
-                startCharacterOffsetInCell: 8,
-                endCharacterOffsetInCell: 17,
-            }),
+            new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
+                "p1",
+                "c1",
+                8,
+                17,
+            ),
         ],
         [
             "removing an edge",
-            RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand.deserialize({
-                annotationCellId: "p1",
-                edgeId: "x1",
-            }),
+            new RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand("p1", "x1"),
         ],
         [
             "removing an event",
-            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "e2",
-            }),
+            new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "e2"),
         ],
-    ] as [string, RuntimeCommand.RuntimeCommand][])(
+    ] as [string, VscodeCommandExecutor.RuntimeCommand][])(
         "keep the concepts and the characters the plot references when %s",
         (_, command) => {
             const session = OpenStory.openStory(THE_STORY);

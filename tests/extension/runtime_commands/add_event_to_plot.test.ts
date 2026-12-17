@@ -25,10 +25,9 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                AddEventToPlot.AddEventToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e2",
-                }).invoke(session);
+                new AddEventToPlot.AddEventToPlotCommand("p1", "e2").invoke(
+                    session,
+                );
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -52,10 +51,9 @@ Vitest.describe(
                 const session = OpenStory.openStory(THE_STORY);
                 const plotBefore = session.document.cellWithId("p1");
 
-                AddEventToPlot.AddEventToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e1",
-                }).invoke(session);
+                new AddEventToPlot.AddEventToPlotCommand("p1", "e1").invoke(
+                    session,
+                );
 
                 Vitest.expect(session.document.cellWithId("p1")).toEqual(
                     plotBefore,
@@ -78,10 +76,9 @@ A mother puts her child first.
 She finds the door.
 `);
 
-            AddEventToPlot.AddEventToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "e2",
-            }).invoke(session);
+            new AddEventToPlot.AddEventToPlotCommand("p1", "e2").invoke(
+                session,
+            );
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const concepts = plot.concepts(session.document);

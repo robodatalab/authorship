@@ -40,10 +40,10 @@ Vitest.describe(
         ])("follows the character %s", (_, characterCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            AddCharacterToPlot.AddCharacterToPlotCommand.deserialize({
-                annotationCellId: "p1",
+            new AddCharacterToPlot.AddCharacterToPlotCommand(
+                "p1",
                 characterCellId,
-            }).invoke(session);
+            ).invoke(session);
 
             Vitest.expect(charactersOfThePlot(session)).toEqual(expected);
         });

@@ -1,17 +1,14 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as DivideManuscript from "../parts/divide_manuscript";
 
-export const DIVIDE_INTO_PARTS = "divideIntoParts";
-
-export class DivideIntoPartsCommand implements RuntimeCommand.RuntimeCommand {
-    static deserialize(): DivideIntoPartsCommand {
-        const command = new DivideIntoPartsCommand();
-        return command;
-    }
-
+@CommandSerialization.registerCommand
+export class DivideIntoPartsCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const dividedManuscript = await DivideManuscript.divideManuscript(
             session.uri,

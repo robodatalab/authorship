@@ -61,11 +61,11 @@ Vitest.describe("MovePlaceCommand — moves a place within another", () => {
         ) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            MovePlace.MovePlaceCommand.deserialize({
+            new MovePlace.MovePlaceCommand(
                 placeCellId,
                 beforeCellId,
                 parentCellId,
-            }).invoke(session);
+            ).invoke(session);
 
             const cellIds = session.document.cells.map((cell) => cell.uniqueId);
             const place = session.document.cellWithId(

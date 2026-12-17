@@ -24,18 +24,16 @@ Vitest.describe(
             "takes the words away and keeps the event, and what was said of it",
             () => {
                 const session = OpenStory.openStory(THE_STORY);
-                ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e1",
-                    field: "summary",
-                    said: "She finds it.",
-                }).invoke(session);
+                new ChangePlotEvent.ChangePlotEventCommand(
+                    "p1",
+                    "e1",
+                    "She finds it.",
+                    "summary",
+                ).invoke(session);
 
-                RemoveStoryTextFromPlotEvent.RemoveStoryTextFromPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId: "e1",
-                    },
+                new RemoveStoryTextFromPlotEvent.RemoveStoryTextFromPlotEventCommand(
+                    "p1",
+                    "e1",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
@@ -57,11 +55,9 @@ Vitest.describe(
             const session = OpenStory.openStory(THE_STORY);
             const plotBefore = session.document.cellWithId("p1");
 
-            RemoveStoryTextFromPlotEvent.RemoveStoryTextFromPlotEventCommand.deserialize(
-                {
-                    annotationCellId: "p1",
-                    nodeId: "e9",
-                },
+            new RemoveStoryTextFromPlotEvent.RemoveStoryTextFromPlotEventCommand(
+                "p1",
+                "e9",
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toEqual(

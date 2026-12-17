@@ -40,10 +40,10 @@ Vitest.describe(
         ])("stops following %s", (_, characterCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            RemoveCharacterFromPlot.RemoveCharacterFromPlotCommand.deserialize({
-                annotationCellId: "p1",
+            new RemoveCharacterFromPlot.RemoveCharacterFromPlotCommand(
+                "p1",
                 characterCellId,
-            }).invoke(session);
+            ).invoke(session);
 
             Vitest.expect(charactersOfThePlot(session)).toEqual(expected);
         });

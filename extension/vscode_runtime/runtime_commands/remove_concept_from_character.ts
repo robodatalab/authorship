@@ -1,28 +1,16 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const REMOVE_CONCEPT_FROM_CHARACTER = "removeConceptFromCharacter";
-
+@CommandSerialization.registerCommand
 export class RemoveConceptFromCharacterCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly characterCellId: string,
         private readonly conceptCellId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): RemoveConceptFromCharacterCommand {
-        const characterCellId = serialized.characterCellId as string;
-        const conceptCellId = serialized.conceptCellId as string;
-        const command = new RemoveConceptFromCharacterCommand(
-            characterCellId,
-            conceptCellId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

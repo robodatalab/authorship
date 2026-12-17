@@ -46,11 +46,9 @@ Vitest.describe(
         ])("stops supporting %s", (_, conceptCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            RemoveConceptFromCharacter.RemoveConceptFromCharacterCommand.deserialize(
-                {
-                    characterCellId: "v1",
-                    conceptCellId,
-                },
+            new RemoveConceptFromCharacter.RemoveConceptFromCharacterCommand(
+                "v1",
+                conceptCellId,
             ).invoke(session);
 
             Vitest.expect(conceptsOfTheCharacter(session)).toEqual(expected);

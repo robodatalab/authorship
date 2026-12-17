@@ -20,10 +20,10 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-                RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    edgeId: "e1",
-                }).invoke(session);
+                new RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand(
+                    "p1",
+                    "e1",
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     edges: [new PlotCell.PlotEdge("e2", "n3", "n1")],
@@ -46,10 +46,9 @@ A mother puts her child first.
 She finds the door.
 `);
 
-            RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand.deserialize({
-                annotationCellId: "p1",
-                edgeId: "e1",
-            }).invoke(session);
+            new RemoveEdgeFromPlot.RemoveEdgeFromPlotCommand("p1", "e1").invoke(
+                session,
+            );
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const concepts = plot.concepts(session.document);

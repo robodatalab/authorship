@@ -1,30 +1,13 @@
 import type * as AuthorFileSession from "../author_file_session";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const FOLD_CELL = "foldCell";
-export const UNFOLD_CELL = "unfoldCell";
-
-export class FoldCellCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class FoldCellCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly folded: boolean,
     ) {}
-
-    static deserializeFoldCell(
-        serialized: Record<string, unknown>,
-    ): FoldCellCommand {
-        const cellId = serialized.cellId as string;
-        const command = new FoldCellCommand(cellId, true);
-        return command;
-    }
-
-    static deserializeUnfoldCell(
-        serialized: Record<string, unknown>,
-    ): FoldCellCommand {
-        const cellId = serialized.cellId as string;
-        const command = new FoldCellCommand(cellId, false);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

@@ -1,28 +1,16 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as MoveCell from "./move_cell";
 
-export const MOVE_PLACE = "movePlace";
-
-export class MovePlaceCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class MovePlaceCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(
         private readonly placeCellId: string,
         private readonly beforeCellId: string | null,
         private readonly parentCellId: string,
     ) {}
-
-    static deserialize(serialized: Record<string, unknown>): MovePlaceCommand {
-        const placeCellId = serialized.placeCellId as string;
-        const beforeCellId = serialized.beforeCellId as string | null;
-        const parentCellId = serialized.parentCellId as string;
-        const command = new MovePlaceCommand(
-            placeCellId,
-            beforeCellId,
-            parentCellId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

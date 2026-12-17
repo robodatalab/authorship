@@ -40,10 +40,10 @@ Vitest.describe(
         ])("supports the concept %s", (_, conceptCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            AddConceptToCharacter.AddConceptToCharacterCommand.deserialize({
-                characterCellId: "v1",
+            new AddConceptToCharacter.AddConceptToCharacterCommand(
+                "v1",
                 conceptCellId,
-            }).invoke(session);
+            ).invoke(session);
 
             Vitest.expect(conceptsOfTheCharacter(session)).toEqual(expected);
         });

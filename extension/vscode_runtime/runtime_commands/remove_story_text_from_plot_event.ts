@@ -1,29 +1,17 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import type * as RuntimeCommand from "./runtime_command";
-
-export const REMOVE_STORY_TEXT_FROM_PLOT_EVENT = "removeStoryTextFromPlotEvent";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 /** Leaves one event of a plot told by no story text, the event itself kept. */
+@CommandSerialization.registerCommand
 export class RemoveStoryTextFromPlotEventCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): RemoveStoryTextFromPlotEventCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const nodeId = serialized.nodeId as string;
-        const command = new RemoveStoryTextFromPlotEventCommand(
-            annotationCellId,
-            nodeId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

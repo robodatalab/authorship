@@ -47,9 +47,7 @@ Vitest.describe("WriteBlurbCommand — writes the blurb", () => {
             const session = OpenStory.openStory(A_STORY_WITH_A_BLURB_CELL);
             const asItStoodWhenAsked = session.document.text;
 
-            await WriteBlurb.WriteBlurbCommand.deserialize({
-                cellId: "b1",
-            }).invoke(session);
+            await new WriteBlurb.WriteBlurbCommand("b1").invoke(session);
 
             Vitest.expect(
                 Vscode.files.get(OpenStory.STORY_FILE),
@@ -102,9 +100,7 @@ Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
                 });
             });
 
-            await WriteBlurb.WriteBlurbCommand.deserialize({
-                cellId: "b1",
-            }).invoke(session);
+            await new WriteBlurb.WriteBlurbCommand("b1").invoke(session);
 
             const blurb = session.document.cells[0] as BlurbCell.BlurbCell;
             Vitest.expect(blurb.blurbText).toBe("A woman loses her name.");
@@ -121,9 +117,7 @@ Vitest.describe("WriteBlurbCommand — while the author keeps working", () => {
             });
             const session = OpenStory.openStory(A_STORY_WITH_A_BLURB_CELL);
 
-            await WriteBlurb.WriteBlurbCommand.deserialize({
-                cellId: "nowhere",
-            }).invoke(session);
+            await new WriteBlurb.WriteBlurbCommand("nowhere").invoke(session);
 
             Vitest.expect(asked).toEqual([]);
         },

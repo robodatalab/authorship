@@ -1,7 +1,8 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as BookLayoutReport from "../publish/book_layout_report";
 import * as Fetch from "../server/fetch";
 
@@ -13,14 +14,8 @@ function whatWentWrong(failure: unknown): string {
     return failure instanceof Error ? failure.message : String(failure);
 }
 
-export const EXPORT_EPUB = "exportEpub";
-
-export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
-    static deserialize(): ExportEpubCommand {
-        const command = new ExportEpubCommand();
-        return command;
-    }
-
+@CommandSerialization.registerCommand
+export class ExportEpubCommand implements VscodeCommandExecutor.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         await this.bindTheBook(session, false);
     }

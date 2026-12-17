@@ -3,16 +3,13 @@ import * as vscode from "vscode";
 import type * as AuthorFileSession from "../author_file_session";
 import * as StoryGenerationProgressCell from "../story_generation/story_generation_progress_cell";
 import * as StoryGenerationWorkflow from "../story_generation/story_generation_workflow";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const GENERATE_STORY = "generateStory";
-
-export class GenerateStoryCommand implements RuntimeCommand.RuntimeCommand {
-    static deserialize(): GenerateStoryCommand {
-        const command = new GenerateStoryCommand();
-        return command;
-    }
-
+@CommandSerialization.registerCommand
+export class GenerateStoryCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const progressCell = StoryGenerationWorkflow.getActiveProgressCell(
             session.document,

@@ -11,7 +11,8 @@ import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
 import * as HighlightManager from "../highlights/highlight_manager";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export interface AuthorFileEditorFindQuery {
     text: string;
@@ -28,16 +29,11 @@ const SEPARATORS = "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?";
 
 export const FIND_IN_THE_DOCUMENT = "findInTheDocument";
 
-export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class FindInTheDocumentCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(private readonly query: AuthorFileEditorFindQuery) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): FindInTheDocumentCommand {
-        const query = serialized.query as AuthorFileEditorFindQuery;
-        const command = new FindInTheDocumentCommand(query);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
@@ -48,31 +44,15 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
     }
 }
 
-export const REPLACE_FIND_MATCHES = "replaceFindMatches";
-
+@CommandSerialization.registerCommand
 export class ReplaceFindMatchesCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly query: AuthorFileEditorFindQuery,
         private readonly replacement: string,
         private readonly findMatches: TextReferencesSynchronizer.TextReference[],
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): ReplaceFindMatchesCommand {
-        const query = serialized.query as AuthorFileEditorFindQuery;
-        const replacement = serialized.replacement as string;
-        const findMatches =
-            serialized.findMatches as TextReferencesSynchronizer.TextReference[];
-        const command = new ReplaceFindMatchesCommand(
-            query,
-            replacement,
-            findMatches,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = this.findMatches;

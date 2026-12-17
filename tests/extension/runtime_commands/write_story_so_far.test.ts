@@ -43,9 +43,9 @@ Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
             );
             const asItStoodWhenAsked = session.document.text;
 
-            await WriteStorySoFar.WriteStorySoFarCommand.deserialize({
-                cellId: "r1",
-            }).invoke(session);
+            await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
+                session,
+            );
 
             Vitest.expect(asked[0].url).toContain("/generate/recap");
             Vitest.expect(asked[0].body).toEqual({
@@ -72,9 +72,9 @@ Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
 
             const session = OpenStory.openStory(A_STORY_SO_FAR_THAT_NAMES_NONE);
 
-            await WriteStorySoFar.WriteStorySoFarCommand.deserialize({
-                cellId: "r1",
-            }).invoke(session);
+            await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
+                session,
+            );
 
             Vitest.expect(asked).toEqual([]);
             Vitest.expect(Vscode.shownMessages[0]).toContain(
@@ -123,9 +123,9 @@ Vitest.describe(
                     });
                 });
 
-                await WriteStorySoFar.WriteStorySoFarCommand.deserialize({
-                    cellId: "r1",
-                }).invoke(session);
+                await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
+                    session,
+                );
 
                 const recap = session.document.cells[0] as RecapCell.RecapCell;
                 Vitest.expect(recap.recapText).toBe("She had lost her name.");

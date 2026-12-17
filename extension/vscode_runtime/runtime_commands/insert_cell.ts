@@ -1,22 +1,15 @@
 import type * as AuthorFileSession from "../author_file_session";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as Parser from "authordoc/storydoc/parser";
 import * as Storydoc from "authordoc/storydoc";
 
-export const INSERT_CELL = "insertCell";
-
-export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class InsertCellCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(
         private readonly beforeCellId: string | null,
         private readonly cellKind: string,
     ) {}
-
-    static deserialize(serialized: Record<string, unknown>): InsertCellCommand {
-        const beforeCellId = serialized.beforeCellId as string | null;
-        const cellKind = serialized.cellKind as string;
-        const command = new InsertCellCommand(beforeCellId, cellKind);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const blankCellId = crypto.randomUUID();

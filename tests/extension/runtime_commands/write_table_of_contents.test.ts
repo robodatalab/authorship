@@ -26,9 +26,9 @@ Vitest.describe(
                 A_STORY_WITH_A_TABLE_OF_CONTENTS_CELL,
             );
 
-            WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                cellId: "toc",
-            }).invoke(session);
+            new WriteTableOfContents.WriteTableOfContentsCommand("toc").invoke(
+                session,
+            );
 
             const tableOfContents = session.document
                 .cells[0] as TableOfContentsCell.TableOfContentsCell;
@@ -42,9 +42,9 @@ Vitest.describe(
                 '<!-- cell: contents id="toc" -->\n\n<!-- cell: chapter id="c1" -->\n',
             );
 
-            WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                cellId: "toc",
-            }).invoke(session);
+            new WriteTableOfContents.WriteTableOfContentsCommand("toc").invoke(
+                session,
+            );
 
             const tableOfContents = session.document
                 .cells[0] as TableOfContentsCell.TableOfContentsCell;
@@ -66,9 +66,9 @@ Vitest.describe(
 <!-- cell: chapter title="The Bell" id="c2" -->
 `);
 
-            WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                cellId: "toc",
-            }).invoke(session);
+            new WriteTableOfContents.WriteTableOfContentsCommand("toc").invoke(
+                session,
+            );
 
             const tableOfContents = session.document
                 .cells[0] as TableOfContentsCell.TableOfContentsCell;
@@ -90,9 +90,9 @@ Vitest.describe(
 <!-- cell: chapter title="The Bell" id="c2" -->
 `);
 
-                WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                    cellId: "toc",
-                }).invoke(session);
+                new WriteTableOfContents.WriteTableOfContentsCommand(
+                    "toc",
+                ).invoke(session);
 
                 const tableOfContents = session.document
                     .cells[0] as TableOfContentsCell.TableOfContentsCell;
@@ -107,9 +107,9 @@ Vitest.describe(
                 '<!-- cell: contents id="toc" -->\n',
             );
 
-            WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                cellId: "toc",
-            }).invoke(session);
+            new WriteTableOfContents.WriteTableOfContentsCommand("toc").invoke(
+                session,
+            );
 
             const tableOfContents = session.document
                 .cells[0] as TableOfContentsCell.TableOfContentsCell;
@@ -120,9 +120,9 @@ Vitest.describe(
             const session = OpenStory.openStory(
                 A_STORY_WITH_A_TABLE_OF_CONTENTS_CELL,
             );
-            WriteTableOfContents.WriteTableOfContentsCommand.deserialize({
-                cellId: "nowhere",
-            }).invoke(session);
+            new WriteTableOfContents.WriteTableOfContentsCommand(
+                "nowhere",
+            ).invoke(session);
             const tableOfContents = session.document
                 .cells[0] as TableOfContentsCell.TableOfContentsCell;
             Vitest.expect(tableOfContents.tableOfContentsText).toBe("");

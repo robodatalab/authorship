@@ -2,6 +2,7 @@ import type * as vscode from "vscode";
 
 import * as DeleteJobProgress from "../webview_commands/delete_job_progress";
 import * as SetJobProgress from "../webview_commands/set_job_progress";
+import * as CommandSerialization from "../command_serialization";
 
 export interface JobProgress {
     references: string | null;
@@ -28,7 +29,7 @@ export class AsyncJobProgressTracker {
                 jobId,
                 jobProgress,
             );
-        const message = command.serialize();
+        const message = CommandSerialization.serializeCommand(command);
         void this.panel?.webview.postMessage(message);
     }
 
@@ -37,7 +38,7 @@ export class AsyncJobProgressTracker {
             new DeleteJobProgress.DeleteJobProgressWebviewCommand(
                 jobId
             );
-        const message = command.serialize();
+        const message = CommandSerialization.serializeCommand(command);
         void this.panel?.webview.postMessage(message);
     }
 }

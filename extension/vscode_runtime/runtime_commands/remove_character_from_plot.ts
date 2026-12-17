@@ -1,28 +1,16 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const REMOVE_CHARACTER_FROM_PLOT = "removeCharacterFromPlot";
-
+@CommandSerialization.registerCommand
 export class RemoveCharacterFromPlotCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
         private readonly characterCellId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): RemoveCharacterFromPlotCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const characterCellId = serialized.characterCellId as string;
-        const command = new RemoveCharacterFromPlotCommand(
-            annotationCellId,
-            characterCellId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

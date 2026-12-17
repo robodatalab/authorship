@@ -21,17 +21,17 @@ She saw the door.
 Vitest.describe("RedescribePlotCommand — gives a plot a new overview", () => {
     Vitest.it("keeps its events, and what was said of them since", () => {
         const session = OpenStory.openStory(THE_STORY);
-        ChangePlotEvent.ChangePlotEventCommand.deserialize({
-            annotationCellId: "p1",
-            nodeId: "e1",
-            field: "timestamp",
-            said: "2.1",
-        }).invoke(session);
+        new ChangePlotEvent.ChangePlotEventCommand(
+            "p1",
+            "e1",
+            "2.1",
+            "timestamp",
+        ).invoke(session);
 
-        RedescribePlot.RedescribePlotCommand.deserialize({
-            annotationCellId: "p1",
-            overview: "She finds a door.",
-        }).invoke(session);
+        new RedescribePlot.RedescribePlotCommand(
+            "p1",
+            "She finds a door.",
+        ).invoke(session);
 
         Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
             overview: "She finds a door.",

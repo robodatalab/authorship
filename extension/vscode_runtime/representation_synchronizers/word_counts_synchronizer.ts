@@ -7,6 +7,7 @@ import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
 import * as SetWordCounts from "../webview_commands/set_word_counts";
+import * as CommandSerialization from "../command_serialization";
 
 export class WordCounts implements AuthorFileSession.DocumentListener {
     constructor(private readonly panel: vscode.WebviewPanel) {}
@@ -26,7 +27,7 @@ export class WordCounts implements AuthorFileSession.DocumentListener {
             wordsInEverySection,
             wordsInTheDocument,
         );
-        const message = command.serialize();
+        const message = CommandSerialization.serializeCommand(command);
         void this.panel.webview.postMessage(message);
     }
 }

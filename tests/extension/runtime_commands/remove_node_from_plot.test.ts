@@ -24,10 +24,7 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-                RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "n2",
-                }).invoke(session);
+                new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -58,10 +55,7 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-                RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "n2",
-                }).invoke(session);
+                new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -91,10 +85,7 @@ She finds the door.
             );
             const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
             session.subscribeToDiffs(undoTracker);
-            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "n2",
-            }).invoke(session);
+            new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
             edits[0].undo();
 
@@ -127,10 +118,7 @@ A mother puts her child first.
 She finds the door.
 `);
 
-            RemoveNodeFromPlot.RemoveNodeFromPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "n2",
-            }).invoke(session);
+            new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const concepts = plot.concepts(session.document);

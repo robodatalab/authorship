@@ -12,10 +12,7 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
         () => {
             const session = OpenStory.storyOfThreeCells();
 
-            InsertCell.InsertCellCommand.deserialize({
-                beforeCellId: "c2",
-                cellKind: "note",
-            }).invoke(session);
+            new InsertCell.InsertCellCommand("c2", "note").invoke(session);
 
             const kinds = session.document.cells.map((cell) => {
                 const cellAsWritten = cell.serialize();
@@ -34,10 +31,7 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
     Vitest.it("starts it as a blank of its kind", () => {
         const session = OpenStory.storyOfThreeCells();
 
-        InsertCell.InsertCellCommand.deserialize({
-            beforeCellId: "c2",
-            cellKind: "chapter",
-        }).invoke(session);
+        new InsertCell.InsertCellCommand("c2", "chapter").invoke(session);
 
         const chapter = session.document.cells[1] as ChapterCell.ChapterCell;
         const chapterAsWritten = chapter.serialize();
@@ -52,10 +46,9 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
     Vitest.it("starts a salient concept untitled", () => {
         const session = OpenStory.storyOfThreeCells();
 
-        InsertCell.InsertCellCommand.deserialize({
-            beforeCellId: "c2",
-            cellKind: "salient-concept",
-        }).invoke(session);
+        new InsertCell.InsertCellCommand("c2", "salient-concept").invoke(
+            session,
+        );
 
         const concept = session.document
             .cells[1] as SalientConceptCell.SalientConceptCell;
@@ -71,10 +64,7 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
     Vitest.it("puts it at the end when it precedes no cell at all", () => {
         const session = OpenStory.storyOfThreeCells();
 
-        InsertCell.InsertCellCommand.deserialize({
-            beforeCellId: null,
-            cellKind: "note",
-        }).invoke(session);
+        new InsertCell.InsertCellCommand(null, "note").invoke(session);
 
         const cellAsWritten = session.document.cells[3].serialize();
         const kind = Parser.deserializeKind(cellAsWritten);
@@ -84,10 +74,7 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
     Vitest.it("puts it at the top when it precedes the first cell", () => {
         const session = OpenStory.storyOfThreeCells();
 
-        InsertCell.InsertCellCommand.deserialize({
-            beforeCellId: "c1",
-            cellKind: "note",
-        }).invoke(session);
+        new InsertCell.InsertCellCommand("c1", "note").invoke(session);
 
         const cellAsWritten = session.document.cells[0].serialize();
         const kind = Parser.deserializeKind(cellAsWritten);
@@ -99,10 +86,7 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
         () => {
             const session = OpenStory.storyOfThreeCells();
 
-            InsertCell.InsertCellCommand.deserialize({
-                beforeCellId: "nowhere",
-                cellKind: "note",
-            }).invoke(session);
+            new InsertCell.InsertCellCommand("nowhere", "note").invoke(session);
 
             const cellAsWritten = session.document.cells[3].serialize();
             const kind = Parser.deserializeKind(cellAsWritten);

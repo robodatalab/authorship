@@ -37,10 +37,7 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                AddConceptToPlot.AddConceptToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    conceptCellId: "k2",
-                }).invoke(session);
+                new AddConceptToPlot.AddConceptToPlotCommand("p1", "k2").invoke(session);
 
                 Vitest.expect(conceptsOfThePlot(session)).toEqual([
                     "Motherhood",
@@ -52,10 +49,7 @@ Vitest.describe(
         Vitest.it("references a concept only once", () => {
             const session = OpenStory.openStory(THE_STORY);
 
-            AddConceptToPlot.AddConceptToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                conceptCellId: "k1",
-            }).invoke(session);
+            new AddConceptToPlot.AddConceptToPlotCommand("p1", "k1").invoke(session);
 
             Vitest.expect(conceptsOfThePlot(session)).toEqual(["Motherhood"]);
         });
@@ -63,10 +57,7 @@ Vitest.describe(
         Vitest.it("references nothing that is not a salient concept", () => {
             const session = OpenStory.openStory(THE_STORY);
 
-            AddConceptToPlot.AddConceptToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                conceptCellId: "p1",
-            }).invoke(session);
+            new AddConceptToPlot.AddConceptToPlotCommand("p1", "p1").invoke(session);
 
             Vitest.expect(conceptsOfThePlot(session)).toEqual(["Motherhood"]);
         });
@@ -86,10 +77,7 @@ Vitest.describe(
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
-                AddConceptToPlot.AddConceptToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    conceptCellId: "k2",
-                }).invoke(session);
+                new AddConceptToPlot.AddConceptToPlotCommand("p1", "k2").invoke(session);
 
                 edits[0].undo();
                 const conceptsUndone = conceptsOfThePlot(session);

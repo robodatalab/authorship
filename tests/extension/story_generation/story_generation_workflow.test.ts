@@ -26,8 +26,12 @@ const STORY_WITHOUT_A_PROGRESS_CELL = `<!-- cell: markdown id="c1" -->
 She saw the door.
 `;
 
+Vitest.beforeEach(() => {
+    vi.stubGlobal("fetch", () => new Promise(() => undefined));
+});
 Vitest.afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 Vitest.describe("StoryGenerationWorkflow.stop", () => {

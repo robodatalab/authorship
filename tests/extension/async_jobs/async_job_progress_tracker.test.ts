@@ -3,6 +3,9 @@ import { vi } from "vitest";
 
 import * as AsyncJobProgressTracker from "../../../extension/vscode_runtime/async_jobs/async_job_progress_tracker";
 import * as Jobs from "../../../extension/vscode_runtime/async_jobs/jobs";
+import * as DeleteJobProgress from "../../../extension/vscode_runtime/webview_commands/delete_job_progress";
+import * as SetJobProgress from "../../../extension/vscode_runtime/webview_commands/set_job_progress";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 
 Vitest.afterEach(() => vi.unstubAllGlobals());
 
@@ -23,8 +26,10 @@ Vitest.describe("tracking a server job", () => {
             const sentToThePage: unknown[] = [];
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        sentToThePage.push(message);
+                    postMessage: (message: string) => {
+                        const commandSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
+                        sentToThePage.push(commandSent);
                     },
                 },
             };
@@ -34,22 +39,20 @@ Vitest.describe("tracking a server job", () => {
 
             await Jobs.awaitServerJob("/generate/blurb/status", "job-1", "b1");
 
-            Vitest.expect(sentToThePage).toEqual([
-                {
-                    type: "setJobProgress",
-                    jobId: "job-1",
-                    jobProgress: { references: "b1", progress: 0, messages: [] },
-                },
-                {
-                    type: "setJobProgress",
-                    jobId: "job-1",
-                    jobProgress: {
-                        references: "b1",
-                        progress: 0.5,
-                        messages: [],
-                    },
-                },
-                { type: "deleteJobProgress", jobId: "job-1" },
+            const jobStarted = new SetJobProgress.SetJobProgressWebviewCommand(
+                "job-1",
+                { references: "b1", progress: 0, messages: [] },
+            );
+            const jobHalfDone = new SetJobProgress.SetJobProgressWebviewCommand(
+                "job-1",
+                { references: "b1", progress: 0.5, messages: [] },
+            );
+            const jobFinished =
+                new DeleteJobProgress.DeleteJobProgressWebviewCommand("job-1");
+            Vitest.expect(sentToThePage).toStrictEqual([
+                jobStarted,
+                jobHalfDone,
+                jobFinished,
             ]);
         },
     );
@@ -73,8 +76,10 @@ Vitest.describe("tracking a server job", () => {
             const sentToThePage: unknown[] = [];
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        sentToThePage.push(message);
+                    postMessage: (message: string) => {
+                        const commandSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
+                        sentToThePage.push(commandSent);
                     },
                 },
             };
@@ -91,22 +96,19 @@ Vitest.describe("tracking a server job", () => {
             await Vitest.expect(failedJob).rejects.toThrow(
                 "The model is not serving.",
             );
-            Vitest.expect(sentToThePage).toEqual([
+            const jobStarted = new SetJobProgress.SetJobProgressWebviewCommand(
+                "job-2",
+                { references: null, progress: 0, messages: [] },
+            );
+            const jobFailed = new SetJobProgress.SetJobProgressWebviewCommand(
+                "job-2",
                 {
-                    type: "setJobProgress",
-                    jobId: "job-2",
-                    jobProgress: { references: null, progress: 0, messages: [] },
+                    references: null,
+                    progress: 0.25,
+                    messages: ["The model is not serving."],
                 },
-                {
-                    type: "setJobProgress",
-                    jobId: "job-2",
-                    jobProgress: {
-                        references: null,
-                        progress: 0.25,
-                        messages: ["The model is not serving."],
-                    },
-                },
-            ]);
+            );
+            Vitest.expect(sentToThePage).toStrictEqual([jobStarted, jobFailed]);
         },
     );
 });

@@ -25,12 +25,12 @@ She finds the door.
                     "3f1c0e2a-0000-4000-8000-000000000001",
                 );
 
-                AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 5,
-                    endCharacterOffsetInCell: 13,
-                }).invoke(session);
+                new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
+                    "p1",
+                    "c1",
+                    5,
+                    13,
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -54,12 +54,12 @@ She saw the door.
 She finds the door.
 `);
 
-            AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                cellId: "c1",
-                startCharacterOffsetInCell: 5,
-                endCharacterOffsetInCell: 13,
-            }).invoke(session);
+            new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
+                "p1",
+                "c1",
+                5,
+                13,
+            ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 nodes: [
@@ -82,12 +82,12 @@ She saw the door.
 She finds the door.
 `);
 
-            AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                cellId: "c1",
-                startCharacterOffsetInCell: 3,
-                endCharacterOffsetInCell: 4,
-            }).invoke(session);
+            new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
+                "p1",
+                "c1",
+                3,
+                4,
+            ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 nodes: [],
@@ -109,12 +109,12 @@ A mother puts her child first.
 She finds the door.
 `);
 
-            AssignStoryTextToPlot.AssignStoryTextToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                cellId: "c1",
-                startCharacterOffsetInCell: 5,
-                endCharacterOffsetInCell: 13,
-            }).invoke(session);
+            new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
+                "p1",
+                "c1",
+                5,
+                13,
+            ).invoke(session);
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const concepts = plot.concepts(session.document);

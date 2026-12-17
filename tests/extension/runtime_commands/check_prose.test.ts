@@ -3,6 +3,8 @@ import { vi } from "vitest";
 
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
 import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
+import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 import * as OpenStory from "./open_story";
 
 const A_STYLE_ERROR = {
@@ -72,8 +74,10 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
             const sentToThePage: unknown[] = [];
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        sentToThePage.push(message);
+                    postMessage: (message: string) => {
+                        const commandSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
+                        sentToThePage.push(commandSent);
                     },
                 },
             };
@@ -87,17 +91,17 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
 
             Vitest.expect(asked[0]).toContain("/check/errors");
             Vitest.expect(asked[1]).toContain("/check/errors/status?id=job-1");
-            Vitest.expect(sentToThePage).toEqual([
-                {
-                    type: "setTextReferences",
-                    textReferences: { checkProse: [A_STYLE_ERROR] },
-                },
-                {
-                    type: "setTextReferences",
-                    textReferences: {
-                        checkProse: [A_STYLE_ERROR, A_GRAMMAR_ERROR],
-                    },
-                },
+            const findingsWhileReading =
+                new SetTextReferences.SetTextReferencesWebviewCommand({
+                    checkProse: [A_STYLE_ERROR],
+                });
+            const findingsOnceRead =
+                new SetTextReferences.SetTextReferencesWebviewCommand({
+                    checkProse: [A_STYLE_ERROR, A_GRAMMAR_ERROR],
+                });
+            Vitest.expect(sentToThePage).toStrictEqual([
+                findingsWhileReading,
+                findingsOnceRead,
             ]);
         },
     );

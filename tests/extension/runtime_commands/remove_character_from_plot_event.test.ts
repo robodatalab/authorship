@@ -45,13 +45,7 @@ Vitest.describe(
         ])("takes out %s", (_, characterCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand.deserialize(
-                {
-                    annotationCellId: "p1",
-                    nodeId: "e1",
-                    characterCellId,
-                },
-            ).invoke(session);
+            new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", characterCellId).invoke(session);
 
             Vitest.expect(charactersOfTheEvent(session)).toEqual(expected);
         });
@@ -71,13 +65,7 @@ Vitest.describe(
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
-                RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId: "e1",
-                        characterCellId: "v1",
-                    },
-                ).invoke(session);
+                new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", "v1").invoke(session);
 
                 edits[0].undo();
                 const charactersUndone = charactersOfTheEvent(session);

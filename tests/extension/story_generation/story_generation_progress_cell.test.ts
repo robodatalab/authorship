@@ -247,3 +247,149 @@ finished: True
 `);
     });
 });
+
+Vitest.describe("StoryGenerationProgressCell — the active stage", () => {
+    Vitest.it("is the first of the stages given that is not done", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: outline: True
+stage: draft: Review
+stage: polish: False
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        Vitest.expect(
+            progressCell.activeStageId(["outline", "draft", "polish"]),
+        ).toBe("draft");
+    });
+
+    Vitest.it("is the first of the stages given when none has run", () => {
+        const document = Storydoc.Document.deserialize(
+            '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n',
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        Vitest.expect(progressCell.activeStageId(["outline", "draft"])).toBe(
+            "outline",
+        );
+    });
+
+    Vitest.it("is never a stage that is not given", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: notes: False
+stage: outline: True
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        Vitest.expect(progressCell.activeStageId(["outline", "draft"])).toBe(
+            "draft",
+        );
+    });
+
+    Vitest.it("is none once every stage given is done", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: outline: True
+stage: draft: True
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        Vitest.expect(progressCell.activeStageId(["outline", "draft"])).toBe(
+            null,
+        );
+    });
+});
+
+Vitest.describe("StoryGenerationProgressCell — setting a stage's state", () => {
+    Vitest.it("writes over the stage's line", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: Review
+stage: plots: False
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        progressCell.setStageState(
+            "concepts",
+            StoryGenerationProgressCell.StoryGenerationStageState.Done,
+        );
+
+        Vitest.expect(document.serialize())
+            .toBe(`<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+stage: plots: False
+finished: False
+`);
+    });
+
+    Vitest.it("writes a line for a stage that has none", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        progressCell.setStageState(
+            "plots",
+            StoryGenerationProgressCell.StoryGenerationStageState
+                .AwaitingReview,
+        );
+
+        Vitest.expect(document.serialize())
+            .toBe(`<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+stage: plots: Review
+finished: False
+`);
+    });
+});
+
+Vitest.describe("StoryGenerationProgressCell — the managed cells", () => {
+    Vitest.it("are written over", () => {
+        const document = Storydoc.Document.deserialize(
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: Review
+proposed by the stage: c1, k1
+`,
+        );
+        const progressCell = document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+
+        progressCell.managedCells = ["k1"];
+
+        Vitest.expect(document.serialize())
+            .toBe(`<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: Review
+proposed by the stage: k1
+finished: False
+`);
+    });
+});

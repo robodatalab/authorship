@@ -1,28 +1,21 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import type * as RuntimeCommand from "./runtime_command";
-
-export const ADD_EVENT_TO_PLOT = "addEventToPlot";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 /**
  * Adds an event to the end of a plot's trajectory, with nothing said of it yet
  * and no story text to tell it. The id is the caller's, so that the caller can
  * select the event it asked for.
  */
-export class AddEventToPlotCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class AddEventToPlotCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AddEventToPlotCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const nodeId = serialized.nodeId as string;
-        const command = new AddEventToPlotCommand(annotationCellId, nodeId);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

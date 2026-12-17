@@ -37,10 +37,7 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                RemoveConceptFromPlot.RemoveConceptFromPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    conceptCellId: "k1",
-                }).invoke(session);
+                new RemoveConceptFromPlot.RemoveConceptFromPlotCommand("p1", "k1").invoke(session);
 
                 Vitest.expect(conceptsOfThePlot(session)).toEqual([
                     "The promise",
@@ -63,10 +60,7 @@ Vitest.describe(
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
-                RemoveConceptFromPlot.RemoveConceptFromPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    conceptCellId: "k1",
-                }).invoke(session);
+                new RemoveConceptFromPlot.RemoveConceptFromPlotCommand("p1", "k1").invoke(session);
 
                 edits[0].undo();
                 const conceptsUndone = conceptsOfThePlot(session);

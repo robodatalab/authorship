@@ -11,8 +11,10 @@ import * as TextReferencesSynchronizer from "./representation_synchronizers/text
 import { WordCounts } from "./representation_synchronizers/word_counts_synchronizer";
 import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
 import * as StoryGenerationInitializer from "./story_generation/story_generation_initializer";
-import type * as RuntimeCommand from "./runtime_commands/runtime_command";
-import { VsCodeCommandExecutor } from "./vscode_command_executor";
+import {
+    type RuntimeCommand,
+    VsCodeCommandExecutor,
+} from "./vscode_command_executor";
 import { loadTemplates, watchSettings } from "./settings/file";
 import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watcher";
 import { useTemplates } from "./settings/model";
@@ -24,11 +26,21 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
     private readonly edited = new vscode.EventEmitter<
         vscode.CustomDocumentEditEvent<AuthorFileSession>
     >();
-    private readonly commandExecutors = new Map<
+    private static readonly commandExecutors = new Map<
         string,
         VsCodeCommandExecutor
     >();
     readonly onDidChangeCustomDocument = this.edited.event;
+
+    static getCommandQueue(
+        session: AuthorFileSession,
+    ): VsCodeCommandExecutor | null {
+        const commandQueue =
+            AuthorFileSessionManager.commandExecutors.get(
+                session.uri.toString(),
+            ) ?? null;
+        return commandQueue;
+    }
 
     constructor(
         private readonly context: vscode.ExtensionContext,
@@ -93,7 +105,10 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             AsyncJobProgressTracker.AsyncJobProgressTracker.getInstance();
         jobProgressTracker.setPanel(panel);
         const commandExecutor = new VsCodeCommandExecutor(session, this.log);
-        this.commandExecutors.set(session.uri.toString(), commandExecutor);
+        AuthorFileSessionManager.commandExecutors.set(
+            session.uri.toString(),
+            commandExecutor,
+        );
 
         const readTemplates = (): void => {
             void loadTemplates(session.uri).then(useTemplates);
@@ -102,8 +117,10 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const templatesWatcher = watchSettings(session.uri, readTemplates);
 
         const onMessageFromWebView = panel.webview.onDidReceiveMessage(
-            (message: Record<string, unknown>) => {
-                commandExecutor.deserializeAndExecuteMessage(message);
+            (message: string) => {
+                const commandQueue =
+                    AuthorFileSessionManager.getCommandQueue(session);
+                commandQueue?.deserializeAndExecuteMessage(message);
             },
         );
 
@@ -132,14 +149,16 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         for (const disposable of disposables) {
             disposable.dispose();
         }
-        this.commandExecutors.delete(session.uri.toString());
+        AuthorFileSessionManager.commandExecutors.delete(
+            session.uri.toString(),
+        );
     }
 
     /** Writes the session's document over its own file. */
     async saveCustomDocument(session: AuthorFileSession): Promise<void> {
-        await this.commandExecutors
-            .get(session.uri.toString())
-            ?.processCommand(new SaveDocumentCommand());
+        const commandQueue = AuthorFileSessionManager.getCommandQueue(session);
+        const saveDocument = new SaveDocumentCommand();
+        await commandQueue?.send(saveDocument);
     }
 
     /** Writes the session's document to another file the author picked. */
@@ -147,16 +166,16 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         session: AuthorFileSession,
         destination: vscode.Uri,
     ): Promise<void> {
-        await this.commandExecutors
-            .get(session.uri.toString())
-            ?.processCommand(new SaveDocumentAsCommand(destination));
+        const commandQueue = AuthorFileSessionManager.getCommandQueue(session);
+        const saveDocumentAs = new SaveDocumentAsCommand(destination);
+        await commandQueue?.send(saveDocumentAs);
     }
 
     /** Throws away the session's unsaved changes by loading the document back from its file. */
     async revertCustomDocument(session: AuthorFileSession): Promise<void> {
-        await this.commandExecutors
-            .get(session.uri.toString())
-            ?.processCommand(new RevertDocumentCommand());
+        const commandQueue = AuthorFileSessionManager.getCommandQueue(session);
+        const revertDocument = new RevertDocumentCommand();
+        await commandQueue?.send(revertDocument);
     }
 
     /** Keeps a copy of the unsaved document where VS Code asks, so VS Code can bring it back after a crash or a reload. */
@@ -164,9 +183,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         session: AuthorFileSession,
         context: vscode.CustomDocumentBackupContext,
     ): Promise<vscode.CustomDocumentBackup> {
-        await this.commandExecutors
-            .get(session.uri.toString())
-            ?.processCommand(new SaveDocumentAsCommand(context.destination));
+        const commandQueue = AuthorFileSessionManager.getCommandQueue(session);
+        const backUpDocument = new SaveDocumentAsCommand(context.destination);
+        await commandQueue?.send(backUpDocument);
         return {
             id: context.destination.toString(),
             delete: () =>
@@ -182,13 +201,13 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
 // the document needs to go through a queue in order to preserve the ordering
 // of commands that modify the document issued from other parts of the system.
 
-class SaveDocumentCommand implements RuntimeCommand.RuntimeCommand {
+class SaveDocumentCommand implements RuntimeCommand {
     async invoke(session: AuthorFileSession): Promise<void> {
         await session.save(session.uri);
     }
 }
 
-class SaveDocumentAsCommand implements RuntimeCommand.RuntimeCommand {
+class SaveDocumentAsCommand implements RuntimeCommand {
     constructor(private readonly destination: vscode.Uri) {}
 
     async invoke(session: AuthorFileSession): Promise<void> {
@@ -196,7 +215,7 @@ class SaveDocumentAsCommand implements RuntimeCommand.RuntimeCommand {
     }
 }
 
-class RevertDocumentCommand implements RuntimeCommand.RuntimeCommand {
+class RevertDocumentCommand implements RuntimeCommand {
     async invoke(session: AuthorFileSession): Promise<void> {
         await session.modifyDocumentAsync(async () => {
             const bytes = await vscode.workspace.fs.readFile(session.uri);

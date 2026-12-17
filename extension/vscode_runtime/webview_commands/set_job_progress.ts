@@ -1,9 +1,9 @@
 import type * as AsyncJobProgressTracker from "../async_jobs/async_job_progress_tracker";
+import * as CommandSerialization from "../command_serialization";
 import type * as WebviewCommand from "./webview_command";
 import type * as WebviewRenderState from "../webview_render_state";
 
-export const SET_JOB_PROGRESS = "setJobProgress";
-
+@CommandSerialization.registerCommand
 export class SetJobProgressWebviewCommand
     implements WebviewCommand.WebviewCommand
 {
@@ -11,24 +11,6 @@ export class SetJobProgressWebviewCommand
         readonly jobId: string,
         readonly jobProgress: AsyncJobProgressTracker.JobProgress,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): SetJobProgressWebviewCommand {
-        const jobId = serialized.jobId as string;
-        const jobProgress =
-            serialized.jobProgress as AsyncJobProgressTracker.JobProgress;
-        const command = new SetJobProgressWebviewCommand(jobId, jobProgress);
-        return command;
-    }
-
-    serialize(): Record<string, unknown> {
-        return {
-            type: SET_JOB_PROGRESS,
-            jobId: this.jobId,
-            jobProgress: this.jobProgress,
-        };
-    }
 
     integrate(
         state: WebviewRenderState.WebviewRenderState,

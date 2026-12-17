@@ -6,7 +6,8 @@ import type * as Cell from "authordoc/storydoc/cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as StorySections from "authordoc/story_sections";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 async function promptDeletionOfCellComposite(
     section: StorySections.Section<Cell.Cell>,
@@ -32,16 +33,9 @@ async function promptDeletionOfCellComposite(
     return answer === undefined ? undefined : answer === DELETE_ALL;
 }
 
-export const DELETE_CELL = "deleteCell";
-
-export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class DeleteCellCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(private readonly cellId: string) {}
-
-    static deserialize(serialized: Record<string, unknown>): DeleteCellCommand {
-        const cellId = serialized.cellId as string;
-        const command = new DeleteCellCommand(cellId);
-        return command;
-    }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const cellToDelete = session.document.cellWithId(this.cellId);

@@ -1,29 +1,19 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export const REMOVE_REFERENCE_FROM_SALIENT_CONCEPT =
     "removeReferenceFromSalientConcept";
 
+@CommandSerialization.registerCommand
 export class RemoveReferenceFromSalientConceptCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
         private readonly referenceId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): RemoveReferenceFromSalientConceptCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const referenceId = serialized.referenceId as string;
-        const command = new RemoveReferenceFromSalientConceptCommand(
-            annotationCellId,
-            referenceId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

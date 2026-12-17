@@ -50,13 +50,7 @@ Vitest.describe(
             (_, nodeId, characterCellId, expected) => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                AddCharacterToPlotEvent.AddCharacterToPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId,
-                        characterCellId,
-                    },
-                ).invoke(session);
+                new AddCharacterToPlotEvent.AddCharacterToPlotEventCommand("p1", nodeId, characterCellId).invoke(session);
 
                 Vitest.expect(charactersOfTheEvent(session, nodeId)).toEqual(
                     expected,
@@ -68,11 +62,7 @@ Vitest.describe(
             const session = OpenStory.openStory(THE_STORY);
             const plotBefore = session.document.cellWithId("p1");
 
-            AddCharacterToPlotEvent.AddCharacterToPlotEventCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "e9",
-                characterCellId: "d1",
-            }).invoke(session);
+            new AddCharacterToPlotEvent.AddCharacterToPlotEventCommand("p1", "e9", "d1").invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toEqual(
                 plotBefore,
@@ -94,13 +84,7 @@ Vitest.describe(
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
-                AddCharacterToPlotEvent.AddCharacterToPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId: "e1",
-                        characterCellId: "d1",
-                    },
-                ).invoke(session);
+                new AddCharacterToPlotEvent.AddCharacterToPlotEventCommand("p1", "e1", "d1").invoke(session);
 
                 edits[0].undo();
                 const charactersUndone = charactersOfTheEvent(session, "e1");

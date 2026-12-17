@@ -26,14 +26,12 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId: "e1",
-                        cellId: "c1",
-                        startCharacterOffsetInCell: 5,
-                        endCharacterOffsetInCell: 13,
-                    },
+                new AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand(
+                    "p1",
+                    "e1",
+                    "c1",
+                    5,
+                    13,
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
@@ -64,14 +62,12 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand.deserialize(
-                    {
-                        annotationCellId: "p1",
-                        nodeId: "e2",
-                        cellId: "c1",
-                        startCharacterOffsetInCell: 8,
-                        endCharacterOffsetInCell: 17,
-                    },
+                new AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand(
+                    "p1",
+                    "e2",
+                    "c1",
+                    8,
+                    17,
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
@@ -104,14 +100,12 @@ Vitest.describe(
             const session = OpenStory.openStory(THE_STORY);
             const plotBefore = session.document.cellWithId("p1");
 
-            AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand.deserialize(
-                {
-                    annotationCellId: "p1",
-                    nodeId,
-                    cellId: "c1",
-                    startCharacterOffsetInCell: start,
-                    endCharacterOffsetInCell: end,
-                },
+            new AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand(
+                "p1",
+                nodeId,
+                "c1",
+                start,
+                end,
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toEqual(

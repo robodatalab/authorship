@@ -1,29 +1,17 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const ADD_EDGE_TO_PLOT = "addEdgeToPlot";
-
-export class AddEdgeToPlotCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class AddEdgeToPlotCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly fromNodeId: string,
         private readonly toNodeId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AddEdgeToPlotCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const fromNodeId = serialized.fromNodeId as string;
-        const toNodeId = serialized.toNodeId as string;
-        const command = new AddEdgeToPlotCommand(
-            annotationCellId,
-            fromNodeId,
-            toNodeId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

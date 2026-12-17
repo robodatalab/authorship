@@ -5,6 +5,8 @@ import * as Diff from "authordoc/diff";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
 import * as TextReferencesSynchronizer from "../../../extension/vscode_runtime/representation_synchronizers/text_references_synchronizer";
+import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 import * as Vscode from "../vscode";
 
 Vitest.describe("TextReferencesSynchronizer", () => {
@@ -25,8 +27,9 @@ He heard the bell.
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
+                    postMessage: (message: string) => {
+                        lastMessageSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
                     },
                 },
             };
@@ -64,9 +67,8 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
             subscription.dispose();
 
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setTextReferences",
-                textReferences: {
+            const expectedCommand =
+                new SetTextReferences.SetTextReferencesWebviewCommand({
                     checkProse: [
                         {
                             cellId: "c2",
@@ -81,8 +83,8 @@ He heard the bell.
                             },
                         },
                     ],
-                },
-            });
+                });
+            Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
         },
     );
 
@@ -103,8 +105,9 @@ He heard the bell.
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
+                    postMessage: (message: string) => {
+                        lastMessageSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
                     },
                 },
             };
@@ -138,9 +141,8 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
             subscription.dispose();
 
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setTextReferences",
-                textReferences: {
+            const expectedCommand =
+                new SetTextReferences.SetTextReferencesWebviewCommand({
                     checkProse: [
                         {
                             cellId: "c1",
@@ -151,8 +153,8 @@ He heard the bell.
                             payload: null,
                         },
                     ],
-                },
-            });
+                });
+            Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
         },
     );
 });

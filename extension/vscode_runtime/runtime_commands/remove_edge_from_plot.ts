@@ -1,25 +1,16 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const REMOVE_EDGE_FROM_PLOT = "removeEdgeFromPlot";
-
+@CommandSerialization.registerCommand
 export class RemoveEdgeFromPlotCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
         private readonly edgeId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): RemoveEdgeFromPlotCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const edgeId = serialized.edgeId as string;
-        const command = new RemoveEdgeFromPlotCommand(annotationCellId, edgeId);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

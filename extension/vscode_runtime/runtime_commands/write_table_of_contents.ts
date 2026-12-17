@@ -1,5 +1,6 @@
 import type * as AuthorFileSession from "../author_file_session";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
@@ -34,18 +35,9 @@ function linesOfTheContents(
     });
 }
 
-export const WRITE_TABLE_OF_CONTENTS = "writeTableOfContents";
-
-export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class WriteTableOfContentsCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(private readonly cellId: string) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): WriteTableOfContentsCommand {
-        const cellId = serialized.cellId as string;
-        const command = new WriteTableOfContentsCommand(cellId);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const tableOfContents = tableOfContentsOf(session.document);

@@ -1,19 +1,13 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as Storydoc from "authordoc/storydoc";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const REPLACE_CELL = "replaceCell";
-
-export class ReplaceCellCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class ReplaceCellCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(private readonly cell: string) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): ReplaceCellCommand {
-        const cell = serialized.cell as string;
-        const command = new ReplaceCellCommand(cell);
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const cellDocument = Storydoc.Document.deserialize(this.cell);

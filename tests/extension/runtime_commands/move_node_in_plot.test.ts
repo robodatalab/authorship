@@ -155,11 +155,11 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-                MoveNodeInPlot.MoveNodeInPlotCommand.deserialize({
-                    annotationCellId: "p1",
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
                     nodeId,
                     inPlaceOfNodeId,
-                }).invoke(session);
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: nodesAfter,
@@ -178,11 +178,9 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-            MoveNodeInPlot.MoveNodeInPlotCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "n1",
-                inPlaceOfNodeId: "n3",
-            }).invoke(session);
+            new MoveNodeInPlot.MoveNodeInPlotCommand("p1", "n1", "n3").invoke(
+                session,
+            );
 
             Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 edges: [

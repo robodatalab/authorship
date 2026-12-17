@@ -1,29 +1,17 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const ADD_CONCEPT_TO_CHARACTER = "addConceptToCharacter";
-
+@CommandSerialization.registerCommand
 export class AddConceptToCharacterCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly characterCellId: string,
         private readonly conceptCellId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AddConceptToCharacterCommand {
-        const characterCellId = serialized.characterCellId as string;
-        const conceptCellId = serialized.conceptCellId as string;
-        const command = new AddConceptToCharacterCommand(
-            characterCellId,
-            conceptCellId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

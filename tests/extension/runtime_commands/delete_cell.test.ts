@@ -28,9 +28,7 @@ Vitest.describe("DeleteCellCommand — deletes a cell", () => {
         "takes out the cell it is given and leaves the rest where they were",
         async () => {
             const session = OpenStory.storyOfThreeCells();
-            await DeleteCell.DeleteCellCommand.deserialize({
-                cellId: "c2",
-            }).invoke(session);
+            await new DeleteCell.DeleteCellCommand("c2").invoke(session);
             Vitest.expect(cellIds(session)).toEqual(["c1", "c3"]);
         },
     );
@@ -39,9 +37,7 @@ Vitest.describe("DeleteCellCommand — deletes a cell", () => {
         "leaves the document alone when there is no cell at that index",
         async () => {
             const session = OpenStory.storyOfThreeCells();
-            await DeleteCell.DeleteCellCommand.deserialize({
-                cellId: "nowhere",
-            }).invoke(session);
+            await new DeleteCell.DeleteCellCommand("nowhere").invoke(session);
             Vitest.expect(cellIds(session)).toEqual(["c1", "c2", "c3"]);
         },
     );
@@ -49,9 +45,7 @@ Vitest.describe("DeleteCellCommand — deletes a cell", () => {
     Vitest.it("asks nothing about a section holding nothing", async () => {
         const session = OpenStory.openStory(A_STORY_IN_A_PART);
 
-        await DeleteCell.DeleteCellCommand.deserialize({ cellId: "c2" }).invoke(
-            session,
-        );
+        await new DeleteCell.DeleteCellCommand("c2").invoke(session);
 
         Vitest.expect(Vscode.shownMessages).toEqual([]);
         Vitest.expect(cellIds(session)).toEqual(["p1", "c1", "m1"]);
@@ -64,9 +58,7 @@ Vitest.describe(
         Vitest.it("asks the author what is to go with it", async () => {
             const session = OpenStory.openStory(A_STORY_IN_A_PART);
 
-            await DeleteCell.DeleteCellCommand.deserialize({
-                cellId: "c1",
-            }).invoke(session);
+            await new DeleteCell.DeleteCellCommand("c1").invoke(session);
 
             Vitest.expect(Vscode.shownMessages[0]).toBe(
                 "Delete “The Door” and the 1 section under it?",
@@ -78,9 +70,7 @@ Vitest.describe(
             async () => {
                 const session = OpenStory.openStory(A_STORY_IN_A_PART);
 
-                await DeleteCell.DeleteCellCommand.deserialize({
-                    cellId: "p1",
-                }).invoke(session);
+                await new DeleteCell.DeleteCellCommand("p1").invoke(session);
 
                 Vitest.expect(Vscode.shownMessages[0]).toBe(
                     "Delete “Book One” and the 3 sections under it?",
@@ -94,9 +84,7 @@ Vitest.describe(
                 const session = OpenStory.openStory(A_STORY_IN_A_PART);
                 Vscode.dialogs.answerToTheWarning = "Delete All";
 
-                await DeleteCell.DeleteCellCommand.deserialize({
-                    cellId: "c1",
-                }).invoke(session);
+                await new DeleteCell.DeleteCellCommand("c1").invoke(session);
 
                 Vitest.expect(cellIds(session)).toEqual(["p1", "c2"]);
             },
@@ -108,9 +96,7 @@ Vitest.describe(
                 const session = OpenStory.openStory(A_STORY_IN_A_PART);
                 Vscode.dialogs.answerToTheWarning = "Only This One";
 
-                await DeleteCell.DeleteCellCommand.deserialize({
-                    cellId: "c1",
-                }).invoke(session);
+                await new DeleteCell.DeleteCellCommand("c1").invoke(session);
 
                 Vitest.expect(cellIds(session)).toEqual(["p1", "m1", "c2"]);
             },
@@ -121,9 +107,7 @@ Vitest.describe(
             async () => {
                 const session = OpenStory.openStory(A_STORY_IN_A_PART);
 
-                await DeleteCell.DeleteCellCommand.deserialize({
-                    cellId: "p1",
-                }).invoke(session);
+                await new DeleteCell.DeleteCellCommand("p1").invoke(session);
 
                 Vitest.expect(cellIds(session)).toEqual(["c1", "m1", "c2"]);
             },
@@ -142,9 +126,7 @@ She saw the door at last.
 `,
         );
 
-        await DeleteCell.DeleteCellCommand.deserialize({ cellId: "c2" }).invoke(
-            session,
-        );
+        await new DeleteCell.DeleteCellCommand("c2").invoke(session);
 
         Vitest.expect(session.document.serialize()).toBe(
             '<!-- cell: chapter id="c1" title="One" -->\n',

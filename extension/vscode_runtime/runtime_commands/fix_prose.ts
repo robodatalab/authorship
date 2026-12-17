@@ -1,33 +1,17 @@
 import type * as AuthorFileSession from "../author_file_session";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Parser from "authordoc/storydoc/parser";
 
-export const FIX_PROSE = "fixProse";
-
-export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class FixProseCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly startCharacterOffsetInCell: number,
         private readonly endCharacterOffsetInCell: number,
         private readonly correctVersion: string,
     ) {}
-
-    static deserialize(serialized: Record<string, unknown>): FixProseCommand {
-        const cellId = serialized.cellId as string;
-        const startCharacterOffsetInCell =
-            serialized.startCharacterOffsetInCell as number;
-        const endCharacterOffsetInCell =
-            serialized.endCharacterOffsetInCell as number;
-        const correctVersion = serialized.correctVersion as string;
-        const command = new FixProseCommand(
-            cellId,
-            startCharacterOffsetInCell,
-            endCharacterOffsetInCell,
-            correctVersion,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

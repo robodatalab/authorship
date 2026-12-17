@@ -67,12 +67,12 @@ Vitest.describe(
         ])("says its %s, and nothing else", (field, said, eventChanged) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                annotationCellId: "p1",
-                nodeId: "e1",
-                field,
+            new ChangePlotEvent.ChangePlotEventCommand(
+                "p1",
+                "e1",
                 said,
-            }).invoke(session);
+                field,
+            ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 nodes: [
@@ -98,12 +98,12 @@ Vitest.describe(
             (_, said) => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e1",
-                    field: "place",
+                new ChangePlotEvent.ChangePlotEventCommand(
+                    "p1",
+                    "e1",
                     said,
-                }).invoke(session);
+                    "place",
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -133,18 +133,18 @@ Vitest.describe(
             () => {
                 const session = OpenStory.openStory(THE_STORY);
 
-                ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e2",
-                    field: "summary",
-                    said: "She opens it.",
-                }).invoke(session);
-                ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                    annotationCellId: "p1",
-                    nodeId: "e2",
-                    field: "timestamp",
-                    said: "1.3",
-                }).invoke(session);
+                new ChangePlotEvent.ChangePlotEventCommand(
+                    "p1",
+                    "e2",
+                    "She opens it.",
+                    "summary",
+                ).invoke(session);
+                new ChangePlotEvent.ChangePlotEventCommand(
+                    "p1",
+                    "e2",
+                    "1.3",
+                    "timestamp",
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     nodes: [
@@ -176,12 +176,12 @@ Vitest.describe(
             const session = OpenStory.openStory(THE_STORY);
             const plotBefore = session.document.cellWithId("p1");
 
-            ChangePlotEvent.ChangePlotEventCommand.deserialize({
-                annotationCellId: "p1",
+            new ChangePlotEvent.ChangePlotEventCommand(
+                "p1",
                 nodeId,
+                "red",
                 field,
-                said: "red",
-            }).invoke(session);
+            ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toEqual(
                 plotBefore,

@@ -1,13 +1,13 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
-import type * as RuntimeCommand from "./runtime_command";
-
-export const ASSIGN_STORY_TEXT_TO_PLOT_EVENT = "assignStoryTextToPlotEvent";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 /** Makes the selected words the story text that tells one event of a plot. */
+@CommandSerialization.registerCommand
 export class AssignStoryTextToPlotEventCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
@@ -16,26 +16,6 @@ export class AssignStoryTextToPlotEventCommand
         private readonly startCharacterOffsetInCell: number,
         private readonly endCharacterOffsetInCell: number,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AssignStoryTextToPlotEventCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const nodeId = serialized.nodeId as string;
-        const cellId = serialized.cellId as string;
-        const startCharacterOffsetInCell =
-            serialized.startCharacterOffsetInCell as number;
-        const endCharacterOffsetInCell =
-            serialized.endCharacterOffsetInCell as number;
-        const command = new AssignStoryTextToPlotEventCommand(
-            annotationCellId,
-            nodeId,
-            cellId,
-            startCharacterOffsetInCell,
-            endCharacterOffsetInCell,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

@@ -1,7 +1,8 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as Jobs from "../async_jobs/jobs";
 import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 
@@ -9,16 +10,9 @@ interface WrittenSection extends Jobs.ServerJob {
     text: string;
 }
 
-export const WRITE_BLURB = "writeBlurb";
-
-export class WriteBlurbCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class WriteBlurbCommand implements VscodeCommandExecutor.RuntimeCommand {
     constructor(private readonly cellId: string) {}
-
-    static deserialize(serialized: Record<string, unknown>): WriteBlurbCommand {
-        const cellId = serialized.cellId as string;
-        const command = new WriteBlurbCommand(cellId);
-        return command;
-    }
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const cell = session.document.cellWithId(this.cellId);

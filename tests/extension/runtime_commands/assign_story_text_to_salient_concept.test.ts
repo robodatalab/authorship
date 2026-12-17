@@ -27,13 +27,11 @@ Vitest.describe(
                 "3f1c0e2a-0000-4000-8000-000000000001",
             );
 
-            AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand.deserialize(
-                {
-                    annotationCellId: "k1",
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 5,
-                    endCharacterOffsetInCell: 13,
-                },
+            new AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand(
+                "k1",
+                "c1",
+                5,
+                13,
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -52,13 +50,11 @@ Vitest.describe(
                 "3f1c0e2a-0000-4000-8000-000000000001",
             );
 
-            AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand.deserialize(
-                {
-                    annotationCellId: "k1",
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 5,
-                    endCharacterOffsetInCell: 13,
-                },
+            new AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand(
+                "k1",
+                "c1",
+                5,
+                13,
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -80,13 +76,11 @@ Vitest.describe(
             () => {
                 const session = storyWithTheDoor('words="r1:c1:4-17"');
 
-                AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand.deserialize(
-                    {
-                        annotationCellId: "k1",
-                        cellId: "c1",
-                        startCharacterOffsetInCell: 5,
-                        endCharacterOffsetInCell: 13,
-                    },
+                new AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand(
+                    "k1",
+                    "c1",
+                    5,
+                    13,
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -103,13 +97,11 @@ Vitest.describe(
         Vitest.it("assigns nothing when the selection touches no word", () => {
             const session = storyWithTheDoor("");
 
-            AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand.deserialize(
-                {
-                    annotationCellId: "k1",
-                    cellId: "c1",
-                    startCharacterOffsetInCell: 3,
-                    endCharacterOffsetInCell: 4,
-                },
+            new AssignStoryTextToSalientConcept.AssignStoryTextToSalientConceptCommand(
+                "k1",
+                "c1",
+                3,
+                4,
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("k1")).toMatchObject({

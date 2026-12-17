@@ -1,18 +1,15 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as Exporter from "../markdown/exporter";
 import * as Storydoc from "authordoc/storydoc";
 
-export const IMPORT_MARKDOWN = "importMarkdown";
-
-export class ImportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
-    static deserialize(): ImportMarkdownCommand {
-        const command = new ImportMarkdownCommand();
-        return command;
-    }
-
+@CommandSerialization.registerCommand
+export class ImportMarkdownCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const chosenFiles = await vscode.window.showOpenDialog({
             title: "Import Markdown",

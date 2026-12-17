@@ -1,13 +1,15 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 export const ASSIGN_STORY_TEXT_TO_SALIENT_CONCEPT =
     "assignStoryTextToSalientConcept";
 
+@CommandSerialization.registerCommand
 export class AssignStoryTextToSalientConceptCommand
-    implements RuntimeCommand.RuntimeCommand
+    implements VscodeCommandExecutor.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,
@@ -15,24 +17,6 @@ export class AssignStoryTextToSalientConceptCommand
         private readonly startCharacterOffsetInCell: number,
         private readonly endCharacterOffsetInCell: number,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AssignStoryTextToSalientConceptCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const cellId = serialized.cellId as string;
-        const startCharacterOffsetInCell =
-            serialized.startCharacterOffsetInCell as number;
-        const endCharacterOffsetInCell =
-            serialized.endCharacterOffsetInCell as number;
-        const command = new AssignStoryTextToSalientConceptCommand(
-            annotationCellId,
-            cellId,
-            startCharacterOffsetInCell,
-            endCharacterOffsetInCell,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

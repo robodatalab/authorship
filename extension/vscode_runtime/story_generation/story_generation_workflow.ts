@@ -1,17 +1,38 @@
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 
-import type * as Diff from "authordoc/diff";
-import type * as Storydoc from "authordoc/storydoc";
+import * as Diff from "authordoc/diff";
+import * as Storydoc from "authordoc/storydoc";
+import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
+import * as AuthorFileSessionManager from "../author_file_session_manager";
+import * as Jobs from "../async_jobs/jobs";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
 
 const STAGES = ["concepts", "plots", "mesh", "scenes", "choices", "validity"];
 
+interface StoryGenerationJob extends Jobs.ServerJob {
+    story: string | null;
+}
+
+interface WorkflowStateController {
+    getProgressCell(
+        document: Storydoc.Document,
+    ): StoryGenerationProgressCell.StoryGenerationProgressCell;
+    setState(
+        state: WorkflowState | null,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void;
+    stop(session: AuthorFileSession.AuthorFileSession): void;
+}
+
 export class StoryGenerationWorkflow
-    implements AuthorFileSession.ContentManager
+    implements AuthorFileSession.ContentManager, WorkflowStateController
 {
     private workflowManager: vscode.Disposable | null = null;
     private cancellationListener: vscode.Disposable | null = null;
+
+    private currentState: WorkflowState | null = null;
 
     constructor(readonly progressCellId: string) {}
 
@@ -36,11 +57,21 @@ export class StoryGenerationWorkflow
 
     start(session: AuthorFileSession.AuthorFileSession): void {
         this.workflowManager = session.registerManager(this);
+
+        const progressCell = this.getProgressCell(session.document);
+        const currentStageId = progressCell.activeStageId(STAGES);
+        if (currentStageId === null) {
+            this.stop(session);
+            return;
+        }
+        const runJob = new StateRunJob(currentStageId);
+        this.setState(runJob, session);
     }
 
     stop(session: AuthorFileSession.AuthorFileSession): void {
         this.workflowManager?.dispose();
         this.workflowManager = null;
+        this.setState(null, session);
         const progressCell = this.getProgressCell(session.document);
         if (progressCell === undefined) {
             return;
@@ -52,9 +83,233 @@ export class StoryGenerationWorkflow
         });
     }
 
-    private step(session: AuthorFileSession.AuthorFileSession): void {
-        // TODO:to be implemented
+    setState(
+        state: WorkflowState | null,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void {
+        this.currentState?.stop(this, session);
+        this.currentState = state;
+        this.currentState?.start(this, session);
     }
+}
+
+interface WorkflowState {
+    start(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void;
+    stop(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void;
+}
+
+class StateRunJob implements WorkflowState {
+    private jobId: Promise<string> | null = null;
+    private isStopped = false;
+
+    constructor(private readonly stageId: string) {}
+
+    start(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void {
+        const documentSentToTheJob = session.document;
+        const path = session.uri.fsPath;
+        const story = documentSentToTheJob.serialize();
+        const request = { path, story, stage: this.stageId };
+        const jobId = Jobs.startServerJob("/generate/story", request);
+        this.jobId = jobId;
+        const finishedJob = this.awaitJob(jobId);
+        finishedJob.then(
+            (job) => {
+                this.onJobFinished(
+                    controller,
+                    session,
+                    documentSentToTheJob,
+                    job,
+                );
+            },
+            (failure: unknown) => {
+                this.onJobFailed(controller, session, failure);
+            },
+        );
+    }
+
+    stop(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void {
+        this.isStopped = true;
+        const path = session.uri.fsPath;
+        const cancellation = this.jobId?.then((jobId) =>
+            Jobs.cancelServerJob(path, jobId),
+        );
+        cancellation?.catch(() => undefined);
+    }
+
+    private async awaitJob(
+        jobId: Promise<string>,
+    ): Promise<StoryGenerationJob> {
+        const startedJobId = await jobId;
+        const finishedJob = await Jobs.awaitServerJob<StoryGenerationJob>(
+            "/generate/story/status",
+            startedJobId,
+            null,
+        );
+        return finishedJob;
+    }
+
+    private onJobFinished(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+        documentSentToTheJob: Storydoc.Document,
+        finishedJob: StoryGenerationJob,
+    ): void {
+        if (this.isStopped) {
+            return;
+        }
+        if (finishedJob.story === null) {
+            controller.stop(session);
+            return;
+        }
+        const documentReturnedByTheJob = Storydoc.Document.deserialize(
+            finishedJob.story,
+        );
+        const jobResults = Diff.AuthorDocDiff.diff(
+            documentSentToTheJob,
+            documentReturnedByTheJob,
+        );
+        const monitorReview = new StateMonitorJobResultsReview(
+            this.stageId,
+            jobResults,
+        );
+        controller.setState(monitorReview, session);
+    }
+
+    private onJobFailed(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+        failure: unknown,
+    ): void {
+        if (this.isStopped) {
+            return;
+        }
+        const reason =
+            failure instanceof Error ? failure.message : String(failure);
+        void vscode.window.showErrorMessage(
+            `Cannot generate the story — is the server running? (${reason})`,
+        );
+        controller.stop(session);
+    }
+}
+
+class StateMonitorJobResultsReview
+    implements WorkflowState, AuthorFileSession.DiffListener
+{
+    private stateController: WorkflowStateController | null = null;
+    private subscription: vscode.Disposable | null = null;
+
+    constructor(
+        private readonly stageId: string,
+        private readonly jobResults: Diff.AuthorDocDiff,
+    ) {}
+
+    start(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void {
+        this.stateController = controller;
+        this.subscription = session.subscribeToDiffs(this);
+        const stageId = this.stageId;
+        const jobResults = this.jobResults;
+        const suggestedCellIds = listProposedCellIds(jobResults);
+        session.modifyDocument((document) => {
+            let documentWithSuggestions = document.clone();
+            for (const diff of jobResults.changes) {
+                const suggestion = diffAsSuggestion(
+                    diff,
+                    documentWithSuggestions,
+                );
+                documentWithSuggestions = suggestion.apply(
+                    documentWithSuggestions,
+                );
+            }
+            const progressCell = controller.getProgressCell(
+                documentWithSuggestions,
+            );
+            progressCell.managedCells = suggestedCellIds;
+            progressCell.setStageState(
+                stageId,
+                StoryGenerationProgressCell.StoryGenerationStageState
+                    .AwaitingReview,
+            );
+            return documentWithSuggestions;
+        });
+    }
+
+    stop(
+        controller: WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+    ): void {
+        this.subscription?.dispose();
+        this.subscription = null;
+    }
+
+    onAttached(session: AuthorFileSession.AuthorFileSession): void {}
+
+    onDiff(
+        session: AuthorFileSession.AuthorFileSession,
+        baseline: Storydoc.Document,
+        baselineDiff: Diff.AuthorDocDiff,
+    ): void {
+        const controller = this.stateController;
+        if (controller === null) {
+            return;
+        }
+        const stageId = this.stageId;
+        const updatedDocument = baselineDiff.apply(baseline);
+        const progressCell = controller.getProgressCell(updatedDocument);
+        if (
+            progressCell === undefined ||
+            progressCell.activeStageId(STAGES) !== stageId
+        ) {
+            return;
+        }
+        const remainingManagedCells = progressCell.managedCells.filter(
+            (cellId) =>
+                updatedDocument.cellWithId(cellId)?.hasSuggestion() === true,
+        );
+
+        const managedCellsUpdate: VscodeCommandExecutor.RuntimeCommand = {
+            invoke: (sessionToUpdate) => {
+                sessionToUpdate.modifyDocument((document) => {
+                    const progressCellToUpdate =
+                        controller.getProgressCell(document);
+                    progressCellToUpdate.managedCells = remainingManagedCells;
+                    return document;
+                });
+            },
+        };
+        const commandQueue =
+            AuthorFileSessionManager.AuthorFileSessionManager.getCommandQueue(
+                session,
+            );
+        void commandQueue?.send(managedCellsUpdate);
+
+        const reviewedProgressCell = controller.getProgressCell(
+            session.document,
+        );
+        const nextStageId = reviewedProgressCell.activeStageId(STAGES);
+        if (nextStageId === null) {
+            controller.stop(session);
+            return;
+        }
+        const runJob = new StateRunJob(nextStageId);
+        controller.setState(runJob, session);
+    }
+
+    onDetached(session: AuthorFileSession.AuthorFileSession): void {}
 }
 
 class WorkflowCancellationListener implements AuthorFileSession.DiffListener {
@@ -106,6 +361,115 @@ class CellRemovalCheck implements Diff.AuthorDocChangeVisitor<boolean> {
     visitCellTextChanged(_cellTextChanged: Diff.CellTextChanged): boolean {
         return false;
     }
+}
+
+class ProposedCellIds implements Diff.AuthorDocChangeVisitor<string[]> {
+    visitCellAdded(cellAdded: Diff.CellAdded): string[] {
+        return [cellAdded.cell.uniqueId];
+    }
+
+    visitCellRemoved(_cellRemoved: Diff.CellRemoved): string[] {
+        return [];
+    }
+
+    visitCellsMoved(_cellsMoved: Diff.CellsMoved): string[] {
+        return [];
+    }
+
+    visitCellHeaderChanged(
+        _cellHeaderChanged: Diff.CellHeaderChanged,
+    ): string[] {
+        return [];
+    }
+
+    visitCellTextChanged(cellTextChanged: Diff.CellTextChanged): string[] {
+        return [cellTextChanged.cellId];
+    }
+}
+
+class DiffRewrittenAsSuggestion implements Diff.AuthorDocChangeVisitor<Diff.AuthorDocDiff> {
+    constructor(private readonly documentToSuggestIn: Storydoc.Document) {}
+
+    visitCellAdded(cellAdded: Diff.CellAdded): Diff.AuthorDocDiff {
+        const addedCellText = cellAdded.cell.serialize();
+        const addedSource = Parser.deserializeSource(addedCellText);
+        const sourceRemoved = Diff.CellTextChanged.fromTexts(
+            cellAdded.cell.uniqueId,
+            addedSource,
+            "",
+        );
+        const addedCellDocument = Storydoc.Document.fromCells([cellAdded.cell]);
+        const emptyCellDocument = sourceRemoved.apply(addedCellDocument);
+        const emptyCell = emptyCellDocument.cells[0];
+        emptyCell.startSuggestion();
+        const emptyCellAdded = new Diff.CellAdded(
+            cellAdded.cellIndex,
+            emptyCell,
+        );
+        const sourceWritten = sourceRemoved.invert();
+        const suggestion = new Diff.AuthorDocDiff([
+            emptyCellAdded,
+            sourceWritten,
+        ]);
+        return suggestion;
+    }
+
+    visitCellRemoved(_cellRemoved: Diff.CellRemoved): Diff.AuthorDocDiff {
+        return new Diff.AuthorDocDiff([]);
+    }
+
+    visitCellsMoved(_cellsMoved: Diff.CellsMoved): Diff.AuthorDocDiff {
+        return new Diff.AuthorDocDiff([]);
+    }
+
+    visitCellHeaderChanged(
+        _cellHeaderChanged: Diff.CellHeaderChanged,
+    ): Diff.AuthorDocDiff {
+        return new Diff.AuthorDocDiff([]);
+    }
+
+    visitCellTextChanged(
+        cellTextChanged: Diff.CellTextChanged,
+    ): Diff.AuthorDocDiff {
+        const cellBefore = this.documentToSuggestIn.cellWithId(
+            cellTextChanged.cellId,
+        );
+        if (cellBefore === undefined) {
+            return new Diff.AuthorDocDiff([]);
+        }
+        const cellWithTheSuggestion = cellBefore.clone();
+        cellWithTheSuggestion.startSuggestion();
+        const suggestionStarted = new Diff.CellHeaderChanged(
+            cellBefore,
+            cellWithTheSuggestion,
+        );
+        const suggestion = new Diff.AuthorDocDiff([
+            suggestionStarted,
+            cellTextChanged,
+        ]);
+        return suggestion;
+    }
+}
+
+function diffAsSuggestion(
+    diff: Diff.AuthorDocChange,
+    documentToSuggestIn: Storydoc.Document,
+): Diff.AuthorDocDiff {
+    const diffRewrittenAsSuggestion = new DiffRewrittenAsSuggestion(
+        documentToSuggestIn,
+    );
+    const suggestion = diff.accept(diffRewrittenAsSuggestion);
+    return suggestion;
+}
+
+function listProposedCellIds(proposedChanges: Diff.AuthorDocDiff): string[] {
+    const proposedCellIds = new ProposedCellIds();
+    const cellIdOfEveryChange = proposedChanges.changes.flatMap((change) => {
+        const cellIdsOfTheChange = change.accept(proposedCellIds);
+        return cellIdsOfTheChange;
+    });
+    const uniqueCellIds = new Set(cellIdOfEveryChange);
+    return [...uniqueCellIds];
 }
 
 export function getActiveProgressCell(

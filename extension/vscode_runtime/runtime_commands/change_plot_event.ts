@@ -2,7 +2,8 @@ import type * as AuthorFileSession from "../author_file_session";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
 // What of an event the author can say, and how each is said of it.
 const SAID_OF_AN_EVENT: Record<
@@ -19,36 +20,21 @@ const SAID_OF_AN_EVENT: Record<
     },
 };
 
-export const CHANGE_PLOT_EVENT = "changePlotEvent";
-
 /**
  * Says one thing of one event of a plot — its summary, its timestamp or the id
  * of its place — in the plot as the document has it now, so that nothing else
  * said of the plot since the page last drew it is undone.
  */
-export class ChangePlotEventCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class ChangePlotEventCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,
         private readonly said: string,
         private readonly field: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): ChangePlotEventCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const nodeId = serialized.nodeId as string;
-        const said = serialized.said as string;
-        const field = serialized.field as string;
-        const command = new ChangePlotEventCommand(
-            annotationCellId,
-            nodeId,
-            said,
-            field,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const sayIt = SAID_OF_AN_EVENT[this.field];

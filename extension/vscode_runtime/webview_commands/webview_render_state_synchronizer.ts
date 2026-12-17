@@ -5,6 +5,7 @@ import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../author_file_session";
 import * as SetAllCells from "./set_all_cells";
 import * as UpdateCells from "./update_cells";
+import * as CommandSerialization from "../command_serialization";
 
 /**
  * We treat the render representation of the edited document as an
@@ -33,7 +34,7 @@ export class DocumentRenderStateInitializer
         const command = new SetAllCells.SetAllCellsWebviewCommand(
             document.cells,
         );
-        const message = command.serialize();
+        const message = CommandSerialization.serializeCommand(command);
         void this.panel.webview.postMessage(message);
     }
 }
@@ -57,7 +58,7 @@ export class DocumentRenderStateSynchronizer
             return;
         }
         const command = new UpdateCells.UpdateCellsWebviewCommand(baselineDiff);
-        const message = command.serialize();
+        const message = CommandSerialization.serializeCommand(command);
         void this.panel.webview.postMessage(message);
     }
 }

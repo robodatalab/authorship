@@ -1,14 +1,17 @@
 import * as Vitest from "vitest";
 
 import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
+import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 
 Vitest.describe("HighlightManager", () => {
     Vitest.it("sends the highlights a command sets to the panel", () => {
         let lastMessageSent: unknown;
         const panel = {
             webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                postMessage: (message: string) => {
+                    lastMessageSent =
+                        WebviewCommand.deserializeWebviewCommand(message);
                 },
             },
         };
@@ -27,9 +30,8 @@ Vitest.describe("HighlightManager", () => {
             },
         ]);
 
-        Vitest.expect(lastMessageSent).toEqual({
-            type: "setTextReferences",
-            textReferences: {
+        const expectedCommand =
+            new SetTextReferences.SetTextReferencesWebviewCommand({
                 checkProse: [
                     {
                         cellId: "c1",
@@ -40,8 +42,8 @@ Vitest.describe("HighlightManager", () => {
                         payload: null,
                     },
                 ],
-            },
-        });
+            });
+        Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
     });
 
     Vitest.it(
@@ -50,8 +52,9 @@ Vitest.describe("HighlightManager", () => {
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
+                    postMessage: (message: string) => {
+                        lastMessageSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
                     },
                 },
             };
@@ -80,9 +83,8 @@ Vitest.describe("HighlightManager", () => {
                 },
             ]);
 
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setTextReferences",
-                textReferences: {
+            const expectedCommand =
+                new SetTextReferences.SetTextReferencesWebviewCommand({
                     checkProse: [
                         {
                             cellId: "c1",
@@ -103,8 +105,8 @@ Vitest.describe("HighlightManager", () => {
                             payload: null,
                         },
                     ],
-                },
-            });
+                });
+            Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
         },
     );
 });

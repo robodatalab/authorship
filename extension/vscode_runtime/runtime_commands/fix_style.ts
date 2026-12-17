@@ -1,7 +1,8 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as Jobs from "../async_jobs/jobs";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 
@@ -54,14 +55,8 @@ function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
     );
 }
 
-export const FIX_STYLE = "fixStyle";
-
-export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
-    static deserialize(): FixStyleCommand {
-        const command = new FixStyleCommand();
-        return command;
-    }
-
+@CommandSerialization.registerCommand
+export class FixStyleCommand implements VscodeCommandExecutor.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         try {
             const jobId = await Jobs.startServerJob("/fix/style", {

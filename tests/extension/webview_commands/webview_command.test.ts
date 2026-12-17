@@ -4,7 +4,9 @@ import * as WebviewCommand from "../../../extension/vscode_runtime/webview_comma
 Vitest.describe("deserializing a webview command", () => {
     Vitest.it("throws for a type no webview command has", () => {
         Vitest.expect(() =>
-            WebviewCommand.deserializeWebviewCommand({ type: "something" }),
-        ).toThrow('No webview command has the type "something"');
+            WebviewCommand.deserializeWebviewCommand(
+                '{"type":"SomethingWebviewCommand","fields":{}}',
+            ),
+        ).toThrow('No command is registered as "SomethingWebviewCommand"');
     });
 });

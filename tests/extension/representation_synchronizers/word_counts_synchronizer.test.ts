@@ -5,6 +5,8 @@ import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as WordCounts from "../../../extension/vscode_runtime/representation_synchronizers/word_counts_synchronizer";
+import * as SetWordCounts from "../../../extension/vscode_runtime/webview_commands/set_word_counts";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 import * as Vscode from "../vscode";
 
 Vitest.describe("WordCounts", () => {
@@ -43,8 +45,9 @@ They drank.
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
+                    postMessage: (message: string) => {
+                        lastMessageSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
                     },
                 },
             };
@@ -52,11 +55,12 @@ They drank.
 
             session.subscribeToDocument(wordCounts);
 
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setWordCounts",
-                wordsInEverySection: { p1: 10, c1: 9, c2: 1, p2: 2, c3: 2 },
-                wordsInTheDocument: 12,
-            });
+            const expectedCommand =
+                new SetWordCounts.SetWordCountsWebviewCommand(
+                    { p1: 10, c1: 9, c2: 1, p2: 2, c3: 2 },
+                    12,
+                );
+            Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
         },
     );
 
@@ -81,8 +85,9 @@ A woman loses her name.
         let lastMessageSent: unknown;
         const panel = {
             webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                postMessage: (message: string) => {
+                    lastMessageSent =
+                        WebviewCommand.deserializeWebviewCommand(message);
                 },
             },
         };
@@ -90,11 +95,11 @@ A woman loses her name.
 
         session.subscribeToDocument(wordCounts);
 
-        Vitest.expect(lastMessageSent).toEqual({
-            type: "setWordCounts",
-            wordsInEverySection: { c1: 4 },
-            wordsInTheDocument: 4,
-        });
+        const expectedCommand = new SetWordCounts.SetWordCountsWebviewCommand(
+            { c1: 4 },
+            4,
+        );
+        Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
     });
 
     Vitest.it(
@@ -110,8 +115,9 @@ She saw the door.
             let lastMessageSent: unknown;
             const panel = {
                 webview: {
-                    postMessage: (message: unknown) => {
-                        lastMessageSent = message;
+                    postMessage: (message: string) => {
+                        lastMessageSent =
+                            WebviewCommand.deserializeWebviewCommand(message);
                     },
                 },
             };
@@ -119,11 +125,9 @@ She saw the door.
 
             session.subscribeToDocument(wordCounts);
 
-            Vitest.expect(lastMessageSent).toEqual({
-                type: "setWordCounts",
-                wordsInEverySection: {},
-                wordsInTheDocument: 4,
-            });
+            const expectedCommand =
+                new SetWordCounts.SetWordCountsWebviewCommand({}, 4);
+            Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
         },
     );
 
@@ -140,8 +144,9 @@ She saw the door.
         let lastMessageSent: unknown;
         const panel = {
             webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                postMessage: (message: string) => {
+                    lastMessageSent =
+                        WebviewCommand.deserializeWebviewCommand(message);
                 },
             },
         };
@@ -157,11 +162,11 @@ She saw the door.
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect(lastMessageSent).toEqual({
-            type: "setWordCounts",
-            wordsInEverySection: { c1: 5 },
-            wordsInTheDocument: 5,
-        });
+        const expectedCommand = new SetWordCounts.SetWordCountsWebviewCommand(
+            { c1: 5 },
+            5,
+        );
+        Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
     });
 
     Vitest.it("forgets a section the author has deleted", () => {
@@ -177,8 +182,9 @@ She saw the door.
         let lastMessageSent: unknown;
         const panel = {
             webview: {
-                postMessage: (message: unknown) => {
-                    lastMessageSent = message;
+                postMessage: (message: string) => {
+                    lastMessageSent =
+                        WebviewCommand.deserializeWebviewCommand(message);
                 },
             },
         };
@@ -195,10 +201,10 @@ She saw the door.
             return documentWithoutTheChapter;
         });
 
-        Vitest.expect(lastMessageSent).toEqual({
-            type: "setWordCounts",
-            wordsInEverySection: {},
-            wordsInTheDocument: 4,
-        });
+        const expectedCommand = new SetWordCounts.SetWordCountsWebviewCommand(
+            {},
+            4,
+        );
+        Vitest.expect(lastMessageSent).toStrictEqual(expectedCommand);
     });
 });

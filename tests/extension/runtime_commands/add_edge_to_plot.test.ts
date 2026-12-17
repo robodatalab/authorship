@@ -24,11 +24,9 @@ She finds the door.
                     "3f1c0e2a-0000-4000-8000-000000000001",
                 );
 
-                AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    fromNodeId: "n2",
-                    toNodeId: "n1",
-                }).invoke(session);
+                new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n2", "n1").invoke(
+                    session,
+                );
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     edges: [
@@ -53,11 +51,9 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-            AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                fromNodeId: "n1",
-                toNodeId: "n2",
-            }).invoke(session);
+            new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n1", "n2").invoke(
+                session,
+            );
 
             Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                 edges: [new PlotCell.PlotEdge("e1", "n1", "n2")],
@@ -80,11 +76,11 @@ She saw the door. He heard the bell.
 She finds the door.
 `);
 
-                AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
-                    annotationCellId: "p1",
-                    fromNodeId: "n1",
+                new AddEdgeToPlot.AddEdgeToPlotCommand(
+                    "p1",
+                    "n1",
                     toNodeId,
-                }).invoke(session);
+                ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     edges: [],
@@ -107,11 +103,9 @@ A mother puts her child first.
 She finds the door.
 `);
 
-            AddEdgeToPlot.AddEdgeToPlotCommand.deserialize({
-                annotationCellId: "p1",
-                fromNodeId: "n2",
-                toNodeId: "n1",
-            }).invoke(session);
+            new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n2", "n1").invoke(
+                session,
+            );
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const concepts = plot.concepts(session.document);

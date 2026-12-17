@@ -1,27 +1,17 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
-import type * as RuntimeCommand from "./runtime_command";
+import * as CommandSerialization from "../command_serialization";
+import type * as VscodeCommandExecutor from "../vscode_command_executor";
 
-export const ADD_CONCEPT_TO_PLOT = "addConceptToPlot";
-
-export class AddConceptToPlotCommand implements RuntimeCommand.RuntimeCommand {
+@CommandSerialization.registerCommand
+export class AddConceptToPlotCommand
+    implements VscodeCommandExecutor.RuntimeCommand
+{
     constructor(
         private readonly annotationCellId: string,
         private readonly conceptCellId: string,
     ) {}
-
-    static deserialize(
-        serialized: Record<string, unknown>,
-    ): AddConceptToPlotCommand {
-        const annotationCellId = serialized.annotationCellId as string;
-        const conceptCellId = serialized.conceptCellId as string;
-        const command = new AddConceptToPlotCommand(
-            annotationCellId,
-            conceptCellId,
-        );
-        return command;
-    }
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         session.modifyDocument((story) => {

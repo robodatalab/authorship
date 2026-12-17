@@ -25,11 +25,9 @@ Vitest.describe(
             () => {
                 const session = storyWithTheDoor("r1:c1:4-7, r2:c1:8-17");
 
-                RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
-                    {
-                        annotationCellId: "k1",
-                        referenceId: "r2",
-                    },
+                new RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand(
+                    "k1",
+                    "r2",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -50,11 +48,9 @@ Vitest.describe(
                     "r1:c1:12-17, r2:c1:4-7, r3:c1:0-3",
                 );
 
-                RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
-                    {
-                        annotationCellId: "k1",
-                        referenceId: "r2",
-                    },
+                new RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand(
+                    "k1",
+                    "r2",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -77,11 +73,9 @@ Vitest.describe(
             () => {
                 const session = storyWithTheDoor("r1:c1:8-17, r2:c1:8-17");
 
-                RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
-                    {
-                        annotationCellId: "k1",
-                        referenceId: "r2",
-                    },
+                new RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand(
+                    "k1",
+                    "r2",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("k1")).toMatchObject({
@@ -100,11 +94,9 @@ Vitest.describe(
             () => {
                 const session = storyWithTheDoor("r1:c1:8-17");
 
-                RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand.deserialize(
-                    {
-                        annotationCellId: "k1",
-                        referenceId: "r1",
-                    },
+                new RemoveReferenceFromSalientConcept.RemoveReferenceFromSalientConceptCommand(
+                    "k1",
+                    "r1",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("k1")).toMatchObject({

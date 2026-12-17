@@ -49,10 +49,7 @@ Vitest.describe(
         ])("%s", (_, cellId, beforeCellId, expected) => {
             const session = OpenStory.openStory(THE_STORY);
 
-            MoveCell.MoveCellCommand.deserialize({
-                cellId,
-                beforeCellId,
-            }).invoke(session);
+            new MoveCell.MoveCellCommand(cellId, beforeCellId).invoke(session);
 
             const cellIds = session.document.cells.map((cell) => cell.uniqueId);
             Vitest.expect(cellIds).toEqual(expected);

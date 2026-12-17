@@ -1,42 +1,72 @@
 import * as vscode from "vscode";
 
 import type * as AuthorFileSession from "./author_file_session";
-import * as RuntimeCommand from "./runtime_commands/runtime_command";
+import * as CommandSerialization from "./command_serialization";
+
+class WaitingCommand {
+    constructor(
+        readonly command: RuntimeCommand,
+        readonly onProcessed: () => void,
+        readonly onFailed: (failure: unknown) => void,
+    ) {}
+}
+
+export interface RuntimeCommand {
+    invoke(session: AuthorFileSession.AuthorFileSession): void | Promise<void>;
+}
 
 export class VsCodeCommandExecutor {
-    private theCommandBeforeThisOne: Promise<void> = Promise.resolve();
-    private commandsStillWaiting = 0;
+    private readonly commandsWaiting: WaitingCommand[] = [];
+    private isNextCommandScheduled = false;
 
     constructor(
         private readonly session: AuthorFileSession.AuthorFileSession,
         private readonly log: vscode.LogOutputChannel,
     ) {}
 
-    deserializeAndExecuteMessage(serialized: Record<string, unknown>): void {
-        const command = RuntimeCommand.deserializeRuntimeCommand(serialized);
-        void this.processCommand(command);
+    deserializeAndExecuteMessage(text: string): void {
+        const command =
+            CommandSerialization.deserializeCommand<RuntimeCommand>(text);
+        void this.send(command);
     }
 
-    processCommand(command: RuntimeCommand.RuntimeCommand): Promise<void> {
-        this.commandsStillWaiting += 1;
+    send(command: RuntimeCommand): Promise<void> {
+        const commandProcessed = new Promise<void>((resolve, reject) => {
+            const waitingCommand = new WaitingCommand(command, resolve, reject);
+            this.commandsWaiting.push(waitingCommand);
+        });
         this.log.debug(
-            `${command.constructor.name} joins the queue, ${this.commandsStillWaiting} waiting`,
+            `${command.constructor.name} joins the queue, ${this.commandsWaiting.length} waiting`,
         );
-        const executed = this.theCommandBeforeThisOne
-            .then(() => this.execute(command))
-            .finally(() => {
-                this.commandsStillWaiting -= 1;
-            });
-        this.theCommandBeforeThisOne = executed.then(
-            () => undefined,
-            () => undefined,
-        );
-        return executed;
+        this.scheduleNextCommand();
+        return commandProcessed;
     }
 
-    private async execute(
-        command: RuntimeCommand.RuntimeCommand,
-    ): Promise<void> {
+    private scheduleNextCommand(): void {
+        if (this.isNextCommandScheduled || this.commandsWaiting.length === 0) {
+            return;
+        }
+        this.isNextCommandScheduled = true;
+        setTimeout(() => {
+            void this.processNextCommand();
+        }, 0);
+    }
+
+    private async processNextCommand(): Promise<void> {
+        const waitingCommand = this.commandsWaiting.shift();
+        if (waitingCommand !== undefined) {
+            try {
+                await this.processCommand(waitingCommand.command);
+                waitingCommand.onProcessed();
+            } catch (failure) {
+                waitingCommand.onFailed(failure);
+            }
+        }
+        this.isNextCommandScheduled = false;
+        this.scheduleNextCommand();
+    }
+
+    private async processCommand(command: RuntimeCommand): Promise<void> {
         const name = command.constructor.name;
         const began = Date.now();
         this.log.debug(`${name} begins`);

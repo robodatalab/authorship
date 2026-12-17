@@ -1,9 +1,12 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 
+import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as ReviewTheSuggestion from "../../../extension/vscode_runtime/runtime_commands/review_the_suggestion";
+import * as SetAllCells from "../../../extension/vscode_runtime/webview_commands/set_all_cells";
+import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runtime/webview_commands/webview_render_state_synchronizer";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
@@ -52,10 +55,7 @@ He heard the bell twice.
         ])("%s", async (_, verdict, expected) => {
             const session = OpenStory.openStory(THE_STORY_WITH_TWO_SUGGESTIONS);
 
-            await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
-                cellId: "c1",
-                verdict,
-            }).invoke(session);
+            await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", verdict).invoke(session);
 
             Vitest.expect(Vscode.files.get(OpenStory.STORY_FILE)).toBe(
                 expected,
@@ -82,12 +82,7 @@ He heard the bell twice.
                     );
                 session.subscribeToDiffs(documentRenderStateSynchronizer);
 
-                await ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize(
-                    {
-                        cellId: "c1",
-                        verdict: "reject",
-                    },
-                ).invoke(session);
+                await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "reject").invoke(session);
 
                 Vitest.expect(messagesSent).toContainEqual({
                     type: "updateCells",
@@ -108,8 +103,10 @@ He heard the bell twice.
                 const messagesSent: unknown[] = [];
                 const panel = {
                     webview: {
-                        postMessage: (message: unknown) => {
-                            messagesSent.push(message);
+                        postMessage: (message: string) => {
+                            const commandSent =
+                                WebviewCommand.deserializeWebviewCommand(message);
+                            messagesSent.push(commandSent);
                         },
                     },
                 };
@@ -120,17 +117,12 @@ He heard the bell twice.
 
                 session.subscribeToDocument(documentRenderStateInitializer);
 
-                Vitest.expect(messagesSent[0]).toEqual({
-                    type: "setAllCells",
-                    cells: [
-                        String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the door at last.`,
-                        String.raw`<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
-
-He heard the bell twice.`,
-                    ],
-                });
+                const theStory = Storydoc.Document.deserialize(
+                    THE_STORY_WITH_TWO_SUGGESTIONS,
+                );
+                const expectedCommand =
+                    new SetAllCells.SetAllCellsWebviewCommand(theStory.cells);
+                Vitest.expect(messagesSent[0]).toStrictEqual(expectedCommand);
             },
         );
 
@@ -158,10 +150,7 @@ He heard the bell.
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 const command =
-                    ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
-                        cellId: "c1",
-                        verdict: "accept",
-                    });
+                    new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "accept");
                 await command.invoke(session);
 
                 editsRecorded[0].undo();
@@ -216,10 +205,7 @@ He heard the bell.
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 const command =
-                    ReviewTheSuggestion.ReviewTheSuggestionCommand.deserialize({
-                        cellId: "c1",
-                        verdict: "reject",
-                    });
+                    new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "reject");
                 await command.invoke(session);
 
                 editsRecorded[0].undo();
