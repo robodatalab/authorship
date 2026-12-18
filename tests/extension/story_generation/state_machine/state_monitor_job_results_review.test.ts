@@ -2,6 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as Diff from "authordoc/diff";
+import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSessionManager from "../../../../extension/vscode_runtime/author_file_session_manager";
 import * as Vscode from "../../vscode";
 import * as OpenStory from "../../runtime_commands/open_story";
@@ -330,5 +331,63 @@ finished: False
 A door.
 `);
         });
+
+        Vitest.it(
+            "lets the author delete the progress cell while its cells are under review",
+            async () => {
+                const fetch = vi
+                    .fn(NEVER_ANSWERED)
+                    .mockResolvedValueOnce(Response.json({ id: "job1" }))
+                    .mockResolvedValueOnce(
+                        Response.json({
+                            running: false,
+                            error: null,
+                            progress: 1,
+                            story: GENERATED_BY_THE_SERVER,
+                        }),
+                    );
+                vi.stubGlobal("fetch", fetch);
+                Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+                const sessionManager =
+                    new AuthorFileSessionManager.AuthorFileSessionManager(
+                        {
+                            extensionUri: Vscode.Uri.file("/extension"),
+                        } as never,
+                        Vscode.window.createOutputChannel(
+                            "Authorship",
+                        ) as never,
+                    );
+                const session = await sessionManager.openCustomDocument(
+                    Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                    {} as never,
+                );
+                sessionManager.resolveCustomEditor(session, PANEL as never);
+                await vi.runAllTimersAsync();
+                const documentWithoutTheProgressCell =
+                    Storydoc.Document.deserialize(
+                        String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the red door.
+
+<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
+
+A door.
+`,
+                    );
+
+                session.modifyDocument(() => documentWithoutTheProgressCell);
+                await vi.runAllTimersAsync();
+
+                Vitest.expect(session.document.serialize())
+                    .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the red door.
+
+<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
+
+A door.
+`);
+            },
+        );
     },
 );

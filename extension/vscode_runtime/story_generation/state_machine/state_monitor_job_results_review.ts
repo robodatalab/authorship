@@ -81,6 +81,11 @@ export class StateMonitorJobResultsReview
         }
         const updatedDocument = baselineDiff.apply(baseline);
         const progressCell = controller.getProgressCell(updatedDocument);
+        // The session runs this listener and WorkflowCancellationListener in
+        // no guaranteed order, so the progress cell may already be deleted.
+        if (progressCell === undefined) {
+            return;
+        }
         const managedCells = progressCell.managedCells;
         const reviewedCellIds = managedCells.filter(
             (cellId) =>
