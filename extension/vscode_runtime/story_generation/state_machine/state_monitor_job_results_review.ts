@@ -5,11 +5,13 @@ import type * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../../author_file_session";
 import * as AuthorFileSessionManager from "../../author_file_session_manager";
 import type * as VscodeCommandExecutor from "../../vscode_command_executor";
-import * as StoryGenerationHelpers from "../story_generation_helpers";
 import * as StoryGenerationProgressCell from "../story_generation_progress_cell";
 import * as StateStageDone from "./state_stage_done";
-import type * as WorkflowState from "./workflow_state";
+import * as WorkflowState from "./workflow_state";
 
+@WorkflowState.register(
+    StoryGenerationProgressCell.StoryGenerationStageState.AwaitingReview,
+)
 export class StateMonitorJobResultsReview
     implements WorkflowState.WorkflowState, AuthorFileSession.DiffListener
 {
@@ -19,10 +21,7 @@ export class StateMonitorJobResultsReview
         null;
     private subscription: vscode.Disposable | null = null;
 
-    constructor(
-        readonly stageId: string,
-        private readonly jobResults: Diff.AuthorDocDiff,
-    ) {}
+    constructor(readonly stageId: string) {}
 
     start(
         controller: WorkflowState.WorkflowStateController,
@@ -30,34 +29,11 @@ export class StateMonitorJobResultsReview
     ): void {
         this.stateController = controller;
         this.subscription = session.subscribeToDiffs(this);
-        const jobResults = this.jobResults;
-        const suggestedCellIds =
-            StoryGenerationHelpers.listProposedCellIds(jobResults);
-        const addedCellIds = suggestedCellIds.filter(
-            (cellId) => session.document.cellWithId(cellId) === undefined,
-        );
-        const changedCellIds = suggestedCellIds.filter(
-            (cellId) => !addedCellIds.includes(cellId),
-        );
-        session.modifyDocument((document) => {
-            let documentWithSuggestions = document.clone();
-            for (const diff of jobResults.changes) {
-                const suggestion = StoryGenerationHelpers.diffAsSuggestion(
-                    diff,
-                    documentWithSuggestions,
-                );
-                documentWithSuggestions = suggestion.apply(
-                    documentWithSuggestions,
-                );
-            }
-            const progressCell = controller.getProgressCell(
-                documentWithSuggestions,
-            );
-            progressCell.addedCells = addedCellIds;
-            progressCell.changedCells = changedCellIds;
-            return documentWithSuggestions;
-        });
-        if (suggestedCellIds.length === 0) {
+        const progressCell = controller.getProgressCell(session.document);
+        const isNothingToReview =
+            progressCell.addedCells.length === 0 &&
+            progressCell.changedCells.length === 0;
+        if (isNothingToReview) {
             const stageDone = new StateStageDone.StateStageDone(this.stageId);
             controller.setState(stageDone, session);
         }

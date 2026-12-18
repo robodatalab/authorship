@@ -72,6 +72,12 @@ export class StoryGenerationProgressCell extends Cell.Cell {
         return activeStageId;
     }
 
+    getStageState(stageId: string): StoryGenerationStageState {
+        const stage = this.stages.find((written) => written.name === stageId);
+        const stageState = stage?.state ?? StoryGenerationStageState.NotDone;
+        return stageState;
+    }
+
     setStageState(stageId: string, state: StoryGenerationStageState): void {
         const stage = new StoryGenerationStage(stageId, state);
         const isWritten = this.stages.some(

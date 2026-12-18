@@ -6,7 +6,7 @@ import * as AuthorFileSessionManager from "../author_file_session_manager";
 import type * as VscodeCommandExecutor from "../vscode_command_executor";
 import * as StoryGenerationHelpers from "./story_generation_helpers";
 import * as StoryGenerationProgressCell from "./story_generation_progress_cell";
-import * as StateRunJob from "./state_machine/state_run_job";
+import "./state_machine/state_run_job";
 import * as WorkflowState from "./state_machine/workflow_state";
 
 export class StoryGenerationWorkflow
@@ -50,8 +50,12 @@ export class StoryGenerationWorkflow
             this.stop(session);
             return;
         }
-        const runJob = new StateRunJob.StateRunJob(currentStageId);
-        this.setState(runJob, session);
+        const stageState = progressCell.getStageState(currentStageId);
+        const recordedState = WorkflowState.createWorkflowState(
+            stageState,
+            currentStageId,
+        );
+        this.setState(recordedState, session);
     }
 
     stop(session: AuthorFileSession.AuthorFileSession): void {

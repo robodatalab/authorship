@@ -4,14 +4,18 @@ import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
 import type * as AuthorFileSession from "../../author_file_session";
 import * as Jobs from "../../async_jobs/jobs";
+import * as StoryGenerationHelpers from "../story_generation_helpers";
 import * as StoryGenerationProgressCell from "../story_generation_progress_cell";
 import * as StateMonitorJobResultsReview from "./state_monitor_job_results_review";
-import type * as WorkflowState from "./workflow_state";
+import * as WorkflowState from "./workflow_state";
 
 interface StoryGenerationJob extends Jobs.ServerJob {
     story: string | null;
 }
 
+@WorkflowState.register(
+    StoryGenerationProgressCell.StoryGenerationStageState.NotDone,
+)
 export class StateRunJob implements WorkflowState.WorkflowState {
     readonly stageState =
         StoryGenerationProgressCell.StoryGenerationStageState.NotDone;
@@ -86,16 +90,49 @@ export class StateRunJob implements WorkflowState.WorkflowState {
         const documentReturnedByTheJob = Storydoc.Document.deserialize(
             finishedJob.story,
         );
-        controller.setState(
+        const jobResults = Diff.AuthorDocDiff.diff(
+            documentSentToTheJob,
+            documentReturnedByTheJob,
+        );
+        this.suggestJobResults(controller, session, jobResults);
+        const review =
             new StateMonitorJobResultsReview.StateMonitorJobResultsReview(
                 this.stageId,
-                Diff.AuthorDocDiff.diff(
-                    documentSentToTheJob,
-                    documentReturnedByTheJob,
-                ),
-            ),
-            session,
+            );
+        controller.setState(review, session);
+    }
+
+    private suggestJobResults(
+        controller: WorkflowState.WorkflowStateController,
+        session: AuthorFileSession.AuthorFileSession,
+        jobResults: Diff.AuthorDocDiff,
+    ): void {
+        const suggestedCellIds =
+            StoryGenerationHelpers.listProposedCellIds(jobResults);
+        const addedCellIds = suggestedCellIds.filter(
+            (cellId) => session.document.cellWithId(cellId) === undefined,
         );
+        const changedCellIds = suggestedCellIds.filter(
+            (cellId) => !addedCellIds.includes(cellId),
+        );
+        session.modifyDocument((document) => {
+            let documentWithSuggestions = document.clone();
+            for (const diff of jobResults.changes) {
+                const suggestion = StoryGenerationHelpers.diffAsSuggestion(
+                    diff,
+                    documentWithSuggestions,
+                );
+                documentWithSuggestions = suggestion.apply(
+                    documentWithSuggestions,
+                );
+            }
+            const progressCell = controller.getProgressCell(
+                documentWithSuggestions,
+            );
+            progressCell.addedCells = addedCellIds;
+            progressCell.changedCells = changedCellIds;
+            return documentWithSuggestions;
+        });
     }
 
     private onJobFailed(

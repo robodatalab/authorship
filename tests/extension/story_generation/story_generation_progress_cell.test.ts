@@ -238,3 +238,30 @@ Vitest.describe("StoryGenerationProgressCell — setting a stage's state", () =>
         ]);
     });
 });
+
+Vitest.describe("StoryGenerationProgressCell — reading a stage's state", () => {
+    Vitest.it("gives the state recorded for the stage", () => {
+        const progressCell =
+            new StoryGenerationProgressCell.StoryGenerationProgressCell([
+                new StoryGenerationProgressCell.StoryGenerationStage(
+                    "outline",
+                    StoryGenerationProgressCell.StoryGenerationStageState
+                        .AwaitingReview,
+                ),
+            ]);
+
+        Vitest.expect(progressCell.getStageState("outline")).toBe(
+            StoryGenerationProgressCell.StoryGenerationStageState
+                .AwaitingReview,
+        );
+    });
+
+    Vitest.it("is not done for a stage that has never run", () => {
+        const progressCell =
+            new StoryGenerationProgressCell.StoryGenerationProgressCell();
+
+        Vitest.expect(progressCell.getStageState("outline")).toBe(
+            StoryGenerationProgressCell.StoryGenerationStageState.NotDone,
+        );
+    });
+});
