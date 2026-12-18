@@ -9,14 +9,7 @@ import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 Vitest.describe(
     "RemoveCharacterFromPlotEventCommand — takes a character out of one event of a plot",
     () => {
-        Vitest.it.each([
-            ["the one it was asked to, keeping the others", "v1", ["d1"]],
-            [
-                "none when the event does not have the character",
-                "x9",
-                ["v1", "d1"],
-            ],
-        ])("takes out %s", (_, characterCellId, expected) => {
+        Vitest.it("takes out the one it was asked to, keeping the others", () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 vscode.Uri.file("/stories/story.author"),
                 `<!-- cell: character id="v1" title="Varn" -->
@@ -35,11 +28,37 @@ Her daughter.
 `,
             );
 
-            new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", characterCellId).invoke(session);
+            new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", "v1").invoke(session);
 
             const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
             const event = plot.getNodeById("e1");
-            Vitest.expect(event.characterIds).toEqual(expected);
+            Vitest.expect(event.characterIds).toEqual(["d1"]);
+        });
+
+        Vitest.it("takes out none when the event does not have the character", () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: character id="v1" title="Varn" -->
+
+A captain.
+
+<!-- cell: character id="d1" title="Lia" -->
+
+Her daughter.
+
+<!-- cell: plot title="The door" id="p1" -->
+
+<ol title="She finds the door.">
+<li id="e1" characters="v1, d1">She finds the door.</li>
+</ol>
+`,
+            );
+
+            new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", "x9").invoke(session);
+
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            const event = plot.getNodeById("e1");
+            Vitest.expect(event.characterIds).toEqual(["v1", "d1"]);
         });
 
         Vitest.it(

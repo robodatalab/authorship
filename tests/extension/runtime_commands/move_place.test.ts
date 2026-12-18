@@ -6,49 +6,84 @@ import * as MovePlace from "../../../extension/vscode_runtime/runtime_commands/m
 import type * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 
 Vitest.describe("MovePlaceCommand — moves a place within another", () => {
-    Vitest.it.each([
-        [
-            "puts it within the place given, before the cell given",
-            "hg",
-            "hv",
-            "en",
+    Vitest.it("puts it within the place given, before the cell given", () => {
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: place id="en" title="England" -->
+
+<!-- cell: place id="hv" title="Hollowmere" parent="en" -->
+
+<!-- cell: place id="ln" title="The lane" parent="hv" -->
+
+<!-- cell: place id="hg" title="Harrowgate" -->
+
+<!-- cell: character id="v1" title="Varn" -->
+`,
+        );
+
+        new MovePlace.MovePlaceCommand("hg", "hv", "en").invoke(session);
+
+        const cellIds = session.document.cells.map((cell) => cell.uniqueId);
+        const place = session.document.cellWithId("hg") as PlaceCell.PlaceCell;
+        Vitest.expect([cellIds, place.parentId]).toEqual([
             ["en", "hg", "hv", "ln", "v1"],
             "en",
-        ],
-        [
-            "moves it to the place given",
-            "ln",
-            "hg",
-            "hg",
+        ]);
+    });
+
+    Vitest.it("moves it to the place given", () => {
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: place id="en" title="England" -->
+
+<!-- cell: place id="hv" title="Hollowmere" parent="en" -->
+
+<!-- cell: place id="ln" title="The lane" parent="hv" -->
+
+<!-- cell: place id="hg" title="Harrowgate" -->
+
+<!-- cell: character id="v1" title="Varn" -->
+`,
+        );
+
+        new MovePlace.MovePlaceCommand("ln", "hg", "hg").invoke(session);
+
+        const cellIds = session.document.cells.map((cell) => cell.uniqueId);
+        const place = session.document.cellWithId("ln") as PlaceCell.PlaceCell;
+        Vitest.expect([cellIds, place.parentId]).toEqual([
             ["en", "hv", "ln", "hg", "v1"],
             "hg",
-        ],
-        [
-            "takes it out of its parent, given none",
-            "hv",
-            "v1",
-            "",
+        ]);
+    });
+
+    Vitest.it("takes it out of its parent, given none", () => {
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: place id="en" title="England" -->
+
+<!-- cell: place id="hv" title="Hollowmere" parent="en" -->
+
+<!-- cell: place id="ln" title="The lane" parent="hv" -->
+
+<!-- cell: place id="hg" title="Harrowgate" -->
+
+<!-- cell: character id="v1" title="Varn" -->
+`,
+        );
+
+        new MovePlace.MovePlaceCommand("hv", "v1", "").invoke(session);
+
+        const cellIds = session.document.cells.map((cell) => cell.uniqueId);
+        const place = session.document.cellWithId("hv") as PlaceCell.PlaceCell;
+        Vitest.expect([cellIds, place.parentId]).toEqual([
             ["en", "ln", "hg", "hv", "v1"],
             "",
-        ],
-        [
-            "takes it out of its parent, given a cell that is not a place",
-            "hv",
-            "v1",
-            "v1",
-            ["en", "ln", "hg", "hv", "v1"],
-            "",
-        ],
-    ])(
-        "%s",
-        (
-            _,
-            placeCellId,
-            beforeCellId,
-            parentCellId,
-            expectedCellIds,
-            expectedParent,
-        ) => {
+        ]);
+    });
+
+    Vitest.it(
+        "takes it out of its parent, given a cell that is not a place",
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 vscode.Uri.file("/stories/story.author"),
                 `<!-- cell: place id="en" title="England" -->
@@ -63,19 +98,15 @@ Vitest.describe("MovePlaceCommand — moves a place within another", () => {
 `,
             );
 
-            new MovePlace.MovePlaceCommand(
-                placeCellId,
-                beforeCellId,
-                parentCellId,
-            ).invoke(session);
+            new MovePlace.MovePlaceCommand("hv", "v1", "v1").invoke(session);
 
             const cellIds = session.document.cells.map((cell) => cell.uniqueId);
             const place = session.document.cellWithId(
-                placeCellId,
+                "hv",
             ) as PlaceCell.PlaceCell;
             Vitest.expect([cellIds, place.parentId]).toEqual([
-                expectedCellIds,
-                expectedParent,
+                ["en", "ln", "hg", "hv", "v1"],
+                "",
             ]);
         },
     );

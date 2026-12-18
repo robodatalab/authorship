@@ -189,10 +189,24 @@ Vitest.describe("BLANK_SETTINGS — what a workspace is started with", () => {
         Vitest.expect(Model.BLANK_SETTINGS).toContain('"file": "about.md"');
     });
 
-    Vitest.it.each(['"disclaimer"', '"about"', '"title-page"'])(
-        "names the template %s, so the file shows what there is to change",
-        (named) => {
-            Vitest.expect(Model.BLANK_SETTINGS).toContain(named);
+    Vitest.it(
+        'names the template "disclaimer", so the file shows what there is to change',
+        () => {
+            Vitest.expect(Model.BLANK_SETTINGS).toContain('"disclaimer"');
+        },
+    );
+
+    Vitest.it(
+        'names the template "about", so the file shows what there is to change',
+        () => {
+            Vitest.expect(Model.BLANK_SETTINGS).toContain('"about"');
+        },
+    );
+
+    Vitest.it(
+        'names the template "title-page", so the file shows what there is to change',
+        () => {
+            Vitest.expect(Model.BLANK_SETTINGS).toContain('"title-page"');
         },
     );
 });

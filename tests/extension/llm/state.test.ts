@@ -3,14 +3,17 @@ import * as Vitest from "vitest";
 import * as State from "../../../extension/vscode_runtime/llm/state";
 
 Vitest.describe("renderStatus", () => {
-    Vitest.it.each(["offline", "ready"] as const)(
-        "names the extension, not the model, when %s",
-        (phase) => {
-            Vitest.expect(State.renderStatus(phase).text).toMatch(
-                /^\$\(book\) Authorship: /,
-            );
-        },
-    );
+    Vitest.it("names the extension, not the model, when offline", () => {
+        Vitest.expect(State.renderStatus("offline").text).toMatch(
+            /^\$\(book\) Authorship: /,
+        );
+    });
+
+    Vitest.it("names the extension, not the model, when ready", () => {
+        Vitest.expect(State.renderStatus("ready").text).toMatch(
+            /^\$\(book\) Authorship: /,
+        );
+    });
 
     Vitest.it(
         "reads as ok when working, rather than talking about the model",
@@ -21,10 +24,19 @@ Vitest.describe("renderStatus", () => {
         },
     );
 
-    Vitest.it.each(["offline", "ready"] as const)(
-        "never offers to start a server the extension does not start, when %s",
-        (phase) => {
-            Vitest.expect(State.renderStatus(phase).tooltip).not.toMatch(
+    Vitest.it(
+        "never offers to start a server the extension does not start, when offline",
+        () => {
+            Vitest.expect(State.renderStatus("offline").tooltip).not.toMatch(
+                /click/i,
+            );
+        },
+    );
+
+    Vitest.it(
+        "never offers to start a server the extension does not start, when ready",
+        () => {
+            Vitest.expect(State.renderStatus("ready").tooltip).not.toMatch(
                 /click/i,
             );
         },

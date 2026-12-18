@@ -9,143 +9,9 @@ import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
 Vitest.describe(
     "MoveNodeInPlotCommand — moves a node to another place on a plot's trajectory list",
     () => {
-        Vitest.it.each([
-            {
-                moving: "a node onto the one below it",
-                nodeId: "n1",
-                inPlaceOfNodeId: "n2",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                ],
-            },
-            {
-                moving: "a node onto the one above it",
-                nodeId: "n2",
-                inPlaceOfNodeId: "n1",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                ],
-            },
-            {
-                moving: "the first node onto the last",
-                nodeId: "n1",
-                inPlaceOfNodeId: "n3",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                ],
-            },
-            {
-                moving: "the last node onto the first",
-                nodeId: "n3",
-                inPlaceOfNodeId: "n1",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                ],
-            },
-            {
-                moving: "a node onto itself",
-                nodeId: "n2",
-                inPlaceOfNodeId: "n2",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                ],
-            },
-            {
-                moving: "a node the plot no longer holds",
-                nodeId: "n4",
-                inPlaceOfNodeId: "n1",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                ],
-            },
-            {
-                moving: "a node onto one the plot no longer holds",
-                nodeId: "n1",
-                inPlaceOfNodeId: "n4",
-                nodesAfter: [
-                    new PlotCell.PlotNode(
-                        "n1",
-                        new StoryWordRange.StoryWordRange("c1", 8, 17),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n2",
-                        new StoryWordRange.StoryWordRange("c1", 27, 36),
-                    ),
-                    new PlotCell.PlotNode(
-                        "n3",
-                        new StoryWordRange.StoryWordRange("c1", 0, 3),
-                    ),
-                ],
-            },
-        ])(
-            "orders the nodes when moving $moving",
-            ({ nodeId, inPlaceOfNodeId, nodesAfter }) => {
+        Vitest.it(
+            "orders the nodes when moving a node onto the one below it",
+            () => {
                 const session = AuthorFileSession.AuthorFileSession.fromText(
                     vscode.Uri.file("/stories/story.author"),
                     `<!-- cell: markdown id="c1" -->
@@ -160,12 +26,260 @@ She finds the door.
 
                 new MoveNodeInPlot.MoveNodeInPlotCommand(
                     "p1",
-                    nodeId,
-                    inPlaceOfNodeId,
+                    "n1",
+                    "n2",
                 ).invoke(session);
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
-                    nodes: nodesAfter,
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it(
+            "orders the nodes when moving a node onto the one above it",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
+                    "n2",
+                    "n1",
+                ).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it(
+            "orders the nodes when moving the first node onto the last",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
+                    "n1",
+                    "n3",
+                ).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it(
+            "orders the nodes when moving the last node onto the first",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
+                    "n3",
+                    "n1",
+                ).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it("orders the nodes when moving a node onto itself", () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+            );
+
+            new MoveNodeInPlot.MoveNodeInPlotCommand("p1", "n2", "n2").invoke(
+                session,
+            );
+
+            Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                nodes: [
+                    new PlotCell.PlotNode(
+                        "n1",
+                        new StoryWordRange.StoryWordRange("c1", 8, 17),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n2",
+                        new StoryWordRange.StoryWordRange("c1", 27, 36),
+                    ),
+                    new PlotCell.PlotNode(
+                        "n3",
+                        new StoryWordRange.StoryWordRange("c1", 0, 3),
+                    ),
+                ],
+            });
+        });
+
+        Vitest.it(
+            "orders the nodes when moving a node the plot no longer holds",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
+                    "n4",
+                    "n1",
+                ).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                    ],
+                });
+            },
+        );
+
+        Vitest.it(
+            "orders the nodes when moving a node onto one the plot no longer holds",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new MoveNodeInPlot.MoveNodeInPlotCommand(
+                    "p1",
+                    "n1",
+                    "n4",
+                ).invoke(session);
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    nodes: [
+                        new PlotCell.PlotNode(
+                            "n1",
+                            new StoryWordRange.StoryWordRange("c1", 8, 17),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n2",
+                            new StoryWordRange.StoryWordRange("c1", 27, 36),
+                        ),
+                        new PlotCell.PlotNode(
+                            "n3",
+                            new StoryWordRange.StoryWordRange("c1", 0, 3),
+                        ),
+                    ],
                 });
             },
         );

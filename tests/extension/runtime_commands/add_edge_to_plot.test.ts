@@ -65,12 +65,9 @@ She finds the door.
             });
         });
 
-        Vitest.it.each([
-            { reaching: "a node the plot no longer holds", toNodeId: "n3" },
-            { reaching: "the node it starts at", toNodeId: "n1" },
-        ])(
-            "adds nothing when the line would reach $reaching",
-            ({ toNodeId }) => {
+        Vitest.it(
+            "adds nothing when the line would reach a node the plot no longer holds",
+            () => {
                 const session = AuthorFileSession.AuthorFileSession.fromText(
                     vscode.Uri.file("/stories/story.author"),
                     `<!-- cell: markdown id="c1" -->
@@ -83,11 +80,34 @@ She finds the door.
 `,
                 );
 
-                new AddEdgeToPlot.AddEdgeToPlotCommand(
-                    "p1",
-                    "n1",
-                    toNodeId,
-                ).invoke(session);
+                new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n1", "n3").invoke(
+                    session,
+                );
+
+                Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
+                    edges: [],
+                });
+            },
+        );
+
+        Vitest.it(
+            "adds nothing when the line would reach the node it starts at",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door. He heard the bell.
+
+<!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
+
+She finds the door.
+`,
+                );
+
+                new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n1", "n1").invoke(
+                    session,
+                );
 
                 Vitest.expect(session.document.cellWithId("p1")).toMatchObject({
                     edges: [],

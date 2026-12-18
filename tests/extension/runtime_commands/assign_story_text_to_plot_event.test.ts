@@ -107,10 +107,7 @@ She saw the door.
             },
         );
 
-        Vitest.it.each([
-            ["the selection touches no word", "e1", 3, 4],
-            ["the plot has no such event", "e9", 5, 13],
-        ])("changes nothing when %s", (_, nodeId, start, end) => {
+        Vitest.it("changes nothing when the selection touches no word", () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 vscode.Uri.file("/stories/story.author"),
                 `<!-- cell: markdown id="c1" -->
@@ -129,10 +126,40 @@ She saw the door.
 
             new AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand(
                 "p1",
-                nodeId,
+                "e1",
                 "c1",
-                start,
-                end,
+                3,
+                4,
+            ).invoke(session);
+
+            Vitest.expect(session.document.cellWithId("p1")).toEqual(
+                plotBefore,
+            );
+        });
+
+        Vitest.it("changes nothing when the plot has no such event", () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: plot title="The door" id="p1" -->
+
+<ol title="She finds the door.">
+<li id="e1" timestamp="1.1" place="h1">She finds the door.</li>
+<li id="e2" timestamp="1.2" place="h1" words="c1:0-3">She opens the door.</li>
+</ol>
+`,
+            );
+            const plotBefore = session.document.cellWithId("p1");
+
+            new AssignStoryTextToPlotEvent.AssignStoryTextToPlotEventCommand(
+                "p1",
+                "e9",
+                "c1",
+                5,
+                13,
             ).invoke(session);
 
             Vitest.expect(session.document.cellWithId("p1")).toEqual(

@@ -536,11 +536,11 @@ Vitest.describe("partCells — a part as a document of its own", () => {
         },
     );
 
-    Vitest.it.each(["https://art.example/c.jpg", "/shared/art/c.jpg"])(
-        "leaves a cover that already says where its art is from: %s",
-        (src) => {
+    Vitest.it(
+        "leaves a cover that already says where its art is from: https://art.example/c.jpg",
+        () => {
             const cells = [
-                new ImageCell.ImageCell(src),
+                new ImageCell.ImageCell("https://art.example/c.jpg"),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("One"),
                 new MarkdownCell.MarkdownCell("a"),
@@ -552,7 +552,29 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 parts[0],
             );
 
-            Vitest.expect(only[0]).toMatchObject({ src });
+            Vitest.expect(only[0]).toMatchObject({
+                src: "https://art.example/c.jpg",
+            });
+        },
+    );
+
+    Vitest.it(
+        "leaves a cover that already says where its art is from: /shared/art/c.jpg",
+        () => {
+            const cells = [
+                new ImageCell.ImageCell("/shared/art/c.jpg"),
+                new DividerCell.DividerCell(),
+                new ChapterCell.ChapterCell("One"),
+                new MarkdownCell.MarkdownCell("a"),
+            ];
+            const parts = ManuscriptParts.intoParts(cells);
+            const only = ManuscriptParts.partCells(
+                ManuscriptParts.partBoilerplateOf(cells),
+                1,
+                parts[0],
+            );
+
+            Vitest.expect(only[0]).toMatchObject({ src: "/shared/art/c.jpg" });
         },
     );
 

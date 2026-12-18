@@ -13,32 +13,7 @@ Vitest.describe(
         Vitest.beforeEach(() => {
             Vscode.files.clear();
         });
-        Vitest.it.each([
-            [
-                "accepting patches the cell with the suggestion's diff, and drops the suggestion",
-                "accept",
-                String.raw`<!-- cell: markdown id="c1" -->
-
-She saw the door at last.
-
-<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
-
-He heard the bell twice.
-`,
-            ],
-            [
-                "rejecting drops the suggestion, leaving the cell as it is",
-                "reject",
-                String.raw`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
-
-He heard the bell twice.
-`,
-            ],
-        ])("%s", async (_, verdict, expected) => {
+        Vitest.it("accepting patches the cell with the suggestion's diff, and drops the suggestion", async () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 vscode.Uri.file("/stories/story.author"),
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -51,12 +26,48 @@ He heard the bell twice.
 `,
             );
 
-            await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", verdict).invoke(session);
+            await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "accept").invoke(session);
 
             const saved = Storydoc.Document.deserialize(
                 Vscode.files.get("/stories/story.author") ?? "",
             );
-            const savedExpected = Storydoc.Document.deserialize(expected);
+            const savedExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
+
+He heard the bell twice.
+`);
+            Vitest.expect(saved.cells).toEqual(savedExpected.cells);
+        });
+
+        Vitest.it("rejecting drops the suggestion, leaving the cell as it is", async () => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
+
+He heard the bell twice.
+`,
+            );
+
+            await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "reject").invoke(session);
+
+            const saved = Storydoc.Document.deserialize(
+                Vscode.files.get("/stories/story.author") ?? "",
+            );
+            const savedExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
+
+He heard the bell twice.
+`);
             Vitest.expect(saved.cells).toEqual(savedExpected.cells);
         });
 
