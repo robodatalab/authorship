@@ -1,123 +1,201 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as FixStyle from "../../../extension/vscode_runtime/runtime_commands/fix_style";
-import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
 
-const A_STORY_OF_TWO_CHAPTERS = `
-<!-- cell: chapter title="One" id="ch1" -->
+Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => {
+    Vitest.beforeEach(() => {
+        Vscode.shownMessages.length = 0;
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
+    Vitest.it("sends the document to the server", async () => {
+        const fetch = vi
+            .fn()
+            .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+            .mockResolvedValueOnce(
+                Response.json({
+                    running: false,
+                    error: null,
+                    leftAlone: [],
+                    sections: [],
+                }),
+            );
+        vi.stubGlobal("fetch", fetch);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: chapter id="ch1" title="One" -->
 
 <!-- cell: markdown id="c1" -->
 
 She saw the door.
 
-<!-- cell: chapter title="Two" id="ch2" -->
+<!-- cell: chapter id="ch2" title="Two" -->
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`;
+`,
+        );
 
-function serverAnswers(pass: Record<string, unknown>): {
-    url: string;
-    body: unknown;
-}[] {
-    const asked: { url: string; body: unknown }[] = [];
-    vi.stubGlobal("fetch", (url: string, sent?: { body: string }) => {
-        asked.push({ url, body: sent?.body && JSON.parse(sent.body) });
-        return Promise.resolve({
-            ok: true,
-            json: () =>
-                Promise.resolve(
-                    url.includes("status")
-                        ? {
-                              running: false,
-                              error: null,
-                              leftAlone: [],
-                              sections: [],
-                              ...pass,
-                          }
-                        : { id: OpenStory.STORY_FILE },
-                ),
-        });
+        await new FixStyle.FixStyleCommand().invoke(session);
+
+        Vitest.expect(fetch).toHaveBeenNthCalledWith(
+            1,
+            "http://127.0.0.1:8765/fix/style",
+            Vitest.expect.objectContaining({
+                body: JSON.stringify({
+                    path: "/stories/story.author",
+                    text: `<!-- cell: chapter id="ch1" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: chapter id="ch2" title="Two" -->
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+                }),
+            }),
+        );
     });
-    return asked;
-}
 
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-Vitest.afterEach(() => vi.unstubAllGlobals());
-
-Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => {
     Vitest.it(
-        "sends the document and puts each corrected section in the cell it came from",
+        "puts each corrected section in the cell it came from",
         async () => {
-            const asked = serverAnswers({
-                sections: [
-                    { cellId: "c1", source: "She opened the door." },
-                    { cellId: "c2", source: "The bell rang." },
-                ],
-            });
+            const fetch = vi
+                .fn()
+                .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+                .mockResolvedValueOnce(
+                    Response.json({
+                        running: false,
+                        error: null,
+                        leftAlone: [],
+                        sections: [
+                            { cellId: "c1", source: "She opened the door." },
+                            { cellId: "c2", source: "The bell rang." },
+                        ],
+                    }),
+                );
+            vi.stubGlobal("fetch", fetch);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter id="ch1" title="One" -->
 
-            const session = OpenStory.openStory(A_STORY_OF_TWO_CHAPTERS);
-            const asItStoodWhenAsked = session.document.text;
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: chapter id="ch2" title="Two" -->
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+
             await new FixStyle.FixStyleCommand().invoke(session);
 
-            Vitest.expect(asked[0].url).toContain("/fix/style");
-            Vitest.expect(asked[0].body).toEqual({
-                path: OpenStory.STORY_FILE,
-                text: asItStoodWhenAsked,
-            });
-            Vitest.expect(asked[1].url).toContain(
-                `/fix/style/status?id=${encodeURIComponent(OpenStory.STORY_FILE)}`,
+            Vitest.expect(session.document.cellWithId("c1")).toEqual(
+                new MarkdownCell.MarkdownCell(
+                    "She opened the door.",
+                    false,
+                    "c1",
+                ),
             );
-            const firstCell = session.document.cellWithId(
-                "c1",
-            ) as MarkdownCell.MarkdownCell;
-            const secondCell = session.document.cellWithId(
-                "c2",
-            ) as MarkdownCell.MarkdownCell;
-            Vitest.expect(firstCell.markdownText).toBe("She opened the door.");
-            Vitest.expect(secondCell.markdownText).toBe("The bell rang.");
+            Vitest.expect(session.document.cellWithId("c2")).toEqual(
+                new MarkdownCell.MarkdownCell("The bell rang.", false, "c2"),
+            );
         },
     );
 
     Vitest.it(
         "names the sections it left as the author wrote them",
         async () => {
-            serverAnswers({
-                sections: [{ cellId: "c2", source: "The bell rang." }],
-                leftAlone: [
-                    {
-                        opening: "She saw the door.",
-                        why: "it came back mid-sentence",
-                    },
-                ],
-            });
+            const fetch = vi
+                .fn()
+                .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+                .mockResolvedValueOnce(
+                    Response.json({
+                        running: false,
+                        error: null,
+                        leftAlone: [
+                            {
+                                opening: "She saw the door.",
+                                why: "it came back mid-sentence",
+                            },
+                        ],
+                        sections: [{ cellId: "c2", source: "The bell rang." }],
+                    }),
+                );
+            vi.stubGlobal("fetch", fetch);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter id="ch1" title="One" -->
 
-            const session = OpenStory.openStory(A_STORY_OF_TWO_CHAPTERS);
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: chapter id="ch2" title="Two" -->
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+
             await new FixStyle.FixStyleCommand().invoke(session);
 
-            const firstCell = session.document.cellWithId(
-                "c1",
-            ) as MarkdownCell.MarkdownCell;
-            Vitest.expect(firstCell.markdownText).toBe("She saw the door.");
-            Vitest.expect(Vscode.shownMessages.at(-1)).toBe(
-                "One section was left as you wrote it: “She saw the door.…” — it came back mid-sentence",
+            Vitest.expect(session.document.cellWithId("c1")).toEqual(
+                new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             );
+            Vitest.expect(Vscode.shownMessages).toEqual([
+                "One section was left as you wrote it: “She saw the door.…” — it came back mid-sentence",
+            ]);
         },
     );
 
     Vitest.it("says why the pass stopped", async () => {
-        serverAnswers({ error: "the model is not serving" });
+        const fetch = vi
+            .fn()
+            .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+            .mockResolvedValueOnce(
+                Response.json({
+                    running: false,
+                    error: "the model is not serving",
+                    leftAlone: [],
+                    sections: [],
+                }),
+            );
+        vi.stubGlobal("fetch", fetch);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: chapter id="ch1" title="One" -->
 
-        await new FixStyle.FixStyleCommand().invoke(
-            OpenStory.openStory(A_STORY_OF_TWO_CHAPTERS),
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: chapter id="ch2" title="Two" -->
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
         );
 
-        Vitest.expect(Vscode.shownMessages.at(-1)).toContain(
-            "Cannot fix the style",
-        );
+        await new FixStyle.FixStyleCommand().invoke(session);
+
+        Vitest.expect(Vscode.shownMessages).toEqual([
+            "Cannot fix the style — the model is not serving",
+        ]);
     });
 });

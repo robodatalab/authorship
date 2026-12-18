@@ -7,18 +7,27 @@ import * as StoryGenerationProgressCell from "../../../../extension/vscode_runti
 import * as StoryGenerationWorkflow from "../../../../extension/vscode_runtime/story_generation/story_generation_workflow";
 import * as WorkflowState from "../../../../extension/vscode_runtime/story_generation/state_machine/workflow_state";
 import * as Vscode from "../../vscode";
-import * as OpenStory from "../../runtime_commands/open_story";
 
-const NOTHING_RUN = `<!-- cell: markdown id="c1" -->
+Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
+    Vitest.beforeEach(() => {
+        Vscode.files.clear();
+        vi.useFakeTimers();
+    });
+    Vitest.afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
 
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-finished: False
-`;
-
-const GENERATED_BY_THE_SERVER = `<!-- cell: markdown id="c1" -->
+    Vitest.it("marks the stage done once every cell is reviewed", async () => {
+        const fetch = vi
+            .fn((): Promise<Response> => new Promise<Response>(() => undefined))
+            .mockResolvedValueOnce(Response.json({ id: "job1" }))
+            .mockResolvedValueOnce(
+                Response.json({
+                    running: false,
+                    error: null,
+                    progress: 1,
+                    story: `<!-- cell: markdown id="c1" -->
 
 She saw the red door.
 
@@ -30,92 +39,21 @@ finished: False
 <!-- cell: markdown id="k1" -->
 
 A door.
-`;
-
-const LAST_STAGE_NOT_RUN = `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: True
-stage: mesh: True
-stage: scenes: True
-stage: choices: True
-stage: validity: False
-finished: False
-`;
-
-const GENERATED_FOR_THE_LAST_STAGE = `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: True
-stage: mesh: True
-stage: scenes: True
-stage: choices: True
-stage: validity: False
-finished: False
-
-<!-- cell: markdown id="k1" -->
-
-A door.
-`;
-
-const NOTHING_GENERATED_BY_THE_SERVER = `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: False
-finished: False
-`;
-
-const PANEL = {
-    webview: {
-        options: {},
-        html: "",
-        cspSource: "vscode-resource:",
-        asWebviewUri: (uri: unknown) => uri,
-        postMessage: () => Promise.resolve(true),
-        onDidReceiveMessage: () => ({ dispose: () => undefined }),
-    },
-    onDidDispose: () => ({ dispose: () => undefined }),
-    onDidChangeViewState: () => ({ dispose: () => undefined }),
-};
-
-const NEVER_ANSWERED = (): Promise<Response> =>
-    new Promise<Response>(() => undefined);
-
-Vitest.beforeEach(() => {
-    OpenStory.forgetWhatTheEditorDid();
-    vi.useFakeTimers();
-});
-Vitest.afterEach(() => {
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-});
-
-Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
-    Vitest.it("marks the stage done once every cell is reviewed", async () => {
-        const fetch = vi
-            .fn(NEVER_ANSWERED)
-            .mockResolvedValueOnce(Response.json({ id: "job1" }))
-            .mockResolvedValueOnce(
-                Response.json({
-                    running: false,
-                    error: null,
-                    progress: 1,
-                    story: GENERATED_BY_THE_SERVER,
+`,
                 }),
             );
         vi.stubGlobal("fetch", fetch);
-        Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+        Vscode.files.set(
+            "/stories/story.author",
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+        );
         const sessionManager =
             new AuthorFileSessionManager.AuthorFileSessionManager(
                 {
@@ -124,10 +62,21 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
                 Vscode.window.createOutputChannel("Authorship") as never,
             );
         const session = await sessionManager.openCustomDocument(
-            Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+            Vscode.Uri.file("/stories/story.author") as never,
             {} as never,
         );
-        sessionManager.resolveCustomEditor(session, PANEL as never);
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage: () => Promise.resolve(true),
+                onDidReceiveMessage: () => ({ dispose: () => undefined }),
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
         await vi.runAllTimersAsync();
 
         session.modifyDocument((document) => {
@@ -147,28 +96,61 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
 
     Vitest.it("marks the stage done once every cell is rejected", async () => {
         const fetch = vi
-            .fn(NEVER_ANSWERED)
+            .fn((): Promise<Response> => new Promise<Response>(() => undefined))
             .mockResolvedValueOnce(Response.json({ id: "job1" }))
             .mockResolvedValueOnce(
                 Response.json({
                     running: false,
                     error: null,
                     progress: 1,
-                    story: GENERATED_BY_THE_SERVER,
+                    story: `<!-- cell: markdown id="c1" -->
+
+She saw the red door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: False
+finished: False
+
+<!-- cell: markdown id="k1" -->
+
+A door.
+`,
                 }),
             );
         vi.stubGlobal("fetch", fetch);
-        Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+        Vscode.files.set(
+            "/stories/story.author",
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+        );
         const sessionManager =
             new AuthorFileSessionManager.AuthorFileSessionManager(
                 { extensionUri: Vscode.Uri.file("/extension") } as never,
                 Vscode.window.createOutputChannel("Authorship") as never,
             );
         const session = await sessionManager.openCustomDocument(
-            Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+            Vscode.Uri.file("/stories/story.author") as never,
             {} as never,
         );
-        sessionManager.resolveCustomEditor(session, PANEL as never);
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage: () => Promise.resolve(true),
+                onDidReceiveMessage: () => ({ dispose: () => undefined }),
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
         await vi.runAllTimersAsync();
 
         session.modifyDocument((document) => {
@@ -190,28 +172,64 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
         "marks the stage done once every edited cell is accepted",
         async () => {
             const fetch = vi
-                .fn(NEVER_ANSWERED)
+                .fn(
+                    (): Promise<Response> =>
+                        new Promise<Response>(() => undefined),
+                )
                 .mockResolvedValueOnce(Response.json({ id: "job1" }))
                 .mockResolvedValueOnce(
                     Response.json({
                         running: false,
                         error: null,
                         progress: 1,
-                        story: GENERATED_BY_THE_SERVER,
+                        story: `<!-- cell: markdown id="c1" -->
+
+She saw the red door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: False
+finished: False
+
+<!-- cell: markdown id="k1" -->
+
+A door.
+`,
                     }),
                 );
             vi.stubGlobal("fetch", fetch);
-            Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+            Vscode.files.set(
+                "/stories/story.author",
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+            );
             const sessionManager =
                 new AuthorFileSessionManager.AuthorFileSessionManager(
                     { extensionUri: Vscode.Uri.file("/extension") } as never,
                     Vscode.window.createOutputChannel("Authorship") as never,
                 );
             const session = await sessionManager.openCustomDocument(
-                Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                Vscode.Uri.file("/stories/story.author") as never,
                 {} as never,
             );
-            sessionManager.resolveCustomEditor(session, PANEL as never);
+            sessionManager.resolveCustomEditor(session, {
+                webview: {
+                    options: {},
+                    html: "",
+                    cspSource: "vscode-resource:",
+                    asWebviewUri: (uri: unknown) => uri,
+                    postMessage: () => Promise.resolve(true),
+                    onDidReceiveMessage: () => ({ dispose: () => undefined }),
+                },
+                onDidDispose: () => ({ dispose: () => undefined }),
+                onDidChangeViewState: () => ({ dispose: () => undefined }),
+            } as never);
             await vi.runAllTimersAsync();
             const textEdited = Diff.CellTextChanged.fromTexts(
                 "c1",
@@ -241,18 +259,40 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
 
     Vitest.it("runs the next stage once every cell is reviewed", async () => {
         const fetch = vi
-            .fn(NEVER_ANSWERED)
+            .fn((): Promise<Response> => new Promise<Response>(() => undefined))
             .mockResolvedValueOnce(Response.json({ id: "job1" }))
             .mockResolvedValueOnce(
                 Response.json({
                     running: false,
                     error: null,
                     progress: 1,
-                    story: GENERATED_BY_THE_SERVER,
+                    story: `<!-- cell: markdown id="c1" -->
+
+She saw the red door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: False
+finished: False
+
+<!-- cell: markdown id="k1" -->
+
+A door.
+`,
                 }),
             );
         vi.stubGlobal("fetch", fetch);
-        Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+        Vscode.files.set(
+            "/stories/story.author",
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+        );
         const sessionManager =
             new AuthorFileSessionManager.AuthorFileSessionManager(
                 {
@@ -261,10 +301,21 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
                 Vscode.window.createOutputChannel("Authorship") as never,
             );
         const session = await sessionManager.openCustomDocument(
-            Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+            Vscode.Uri.file("/stories/story.author") as never,
             {} as never,
         );
-        sessionManager.resolveCustomEditor(session, PANEL as never);
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage: () => Promise.resolve(true),
+                onDidReceiveMessage: () => ({ dispose: () => undefined }),
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
         await vi.runAllTimersAsync();
 
         session.modifyDocument((document) => {
@@ -286,18 +337,39 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
         "runs the next stage when the job generated nothing",
         async () => {
             const fetch = vi
-                .fn(NEVER_ANSWERED)
+                .fn(
+                    (): Promise<Response> =>
+                        new Promise<Response>(() => undefined),
+                )
                 .mockResolvedValueOnce(Response.json({ id: "job1" }))
                 .mockResolvedValueOnce(
                     Response.json({
                         running: false,
                         error: null,
                         progress: 1,
-                        story: NOTHING_GENERATED_BY_THE_SERVER,
+                        story: `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: False
+finished: False
+`,
                     }),
                 );
             vi.stubGlobal("fetch", fetch);
-            Vscode.files.set(OpenStory.STORY_FILE, NOTHING_RUN);
+            Vscode.files.set(
+                "/stories/story.author",
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+            );
             const sessionManager =
                 new AuthorFileSessionManager.AuthorFileSessionManager(
                     {
@@ -306,10 +378,21 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
                     Vscode.window.createOutputChannel("Authorship") as never,
                 );
             const session = await sessionManager.openCustomDocument(
-                Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                Vscode.Uri.file("/stories/story.author") as never,
                 {} as never,
             );
-            sessionManager.resolveCustomEditor(session, PANEL as never);
+            sessionManager.resolveCustomEditor(session, {
+                webview: {
+                    options: {},
+                    html: "",
+                    cspSource: "vscode-resource:",
+                    asWebviewUri: (uri: unknown) => uri,
+                    postMessage: () => Promise.resolve(true),
+                    onDidReceiveMessage: () => ({ dispose: () => undefined }),
+                },
+                onDidDispose: () => ({ dispose: () => undefined }),
+                onDidChangeViewState: () => ({ dispose: () => undefined }),
+            } as never);
 
             await vi.runAllTimersAsync();
 
@@ -326,18 +409,54 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
         "stops the workflow once the last stage is reviewed",
         async () => {
             const fetch = vi
-                .fn(NEVER_ANSWERED)
+                .fn(
+                    (): Promise<Response> =>
+                        new Promise<Response>(() => undefined),
+                )
                 .mockResolvedValueOnce(Response.json({ id: "job1" }))
                 .mockResolvedValueOnce(
                     Response.json({
                         running: false,
                         error: null,
                         progress: 1,
-                        story: GENERATED_FOR_THE_LAST_STAGE,
+                        story: `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+stage: plots: True
+stage: mesh: True
+stage: scenes: True
+stage: choices: True
+stage: validity: False
+finished: False
+
+<!-- cell: markdown id="k1" -->
+
+A door.
+`,
                     }),
                 );
             vi.stubGlobal("fetch", fetch);
-            Vscode.files.set(OpenStory.STORY_FILE, LAST_STAGE_NOT_RUN);
+            Vscode.files.set(
+                "/stories/story.author",
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: True
+stage: plots: True
+stage: mesh: True
+stage: scenes: True
+stage: choices: True
+stage: validity: False
+finished: False
+`,
+            );
             const sessionManager =
                 new AuthorFileSessionManager.AuthorFileSessionManager(
                     {
@@ -346,10 +465,21 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
                     Vscode.window.createOutputChannel("Authorship") as never,
                 );
             const session = await sessionManager.openCustomDocument(
-                Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                Vscode.Uri.file("/stories/story.author") as never,
                 {} as never,
             );
-            sessionManager.resolveCustomEditor(session, PANEL as never);
+            sessionManager.resolveCustomEditor(session, {
+                webview: {
+                    options: {},
+                    html: "",
+                    cspSource: "vscode-resource:",
+                    asWebviewUri: (uri: unknown) => uri,
+                    postMessage: () => Promise.resolve(true),
+                    onDidReceiveMessage: () => ({ dispose: () => undefined }),
+                },
+                onDidDispose: () => ({ dispose: () => undefined }),
+                onDidChangeViewState: () => ({ dispose: () => undefined }),
+            } as never);
             await vi.runAllTimersAsync();
 
             session.modifyDocument((document) => {

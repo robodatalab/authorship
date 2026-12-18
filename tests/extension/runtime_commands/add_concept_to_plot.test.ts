@@ -5,9 +5,16 @@ import * as AuthorFileSession from "../../../extension/vscode_runtime/author_fil
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as AddConceptToPlot from "../../../extension/vscode_runtime/runtime_commands/add_concept_to_plot";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as OpenStory from "./open_story";
 
-const THE_STORY = `<!-- cell: salient-concept id="k1" title="Motherhood" -->
+Vitest.describe(
+    "AddConceptToPlotCommand — makes a plot reference a salient concept",
+    () => {
+        Vitest.it(
+            "references the concept it was asked to, after the ones the plot references",
+            () => {
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: salient-concept id="k1" title="Motherhood" -->
 
 A mother puts her child first.
 
@@ -18,48 +25,60 @@ A promise is kept whatever it costs.
 <!-- cell: plot title="The door" concepts="k1" id="p1" -->
 
 She finds the door.
-`;
-
-function conceptsOfThePlot(
-    session: AuthorFileSession.AuthorFileSession,
-): string[] {
-    const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
-    const concepts = plot.concepts(session.document);
-    const titles = concepts.map((concept) => concept.title);
-    return titles;
-}
-
-Vitest.describe(
-    "AddConceptToPlotCommand — makes a plot reference a salient concept",
-    () => {
-        Vitest.it(
-            "references the concept it was asked to, after the ones the plot references",
-            () => {
-                const session = OpenStory.openStory(THE_STORY);
+`,
+                );
 
                 new AddConceptToPlot.AddConceptToPlotCommand("p1", "k2").invoke(session);
 
-                Vitest.expect(conceptsOfThePlot(session)).toEqual([
-                    "Motherhood",
-                    "The promise",
-                ]);
+                const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+                Vitest.expect(plot.conceptIds).toEqual(["k1", "k2"]);
             },
         );
 
         Vitest.it("references a concept only once", () => {
-            const session = OpenStory.openStory(THE_STORY);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: salient-concept id="k1" title="Motherhood" -->
+
+A mother puts her child first.
+
+<!-- cell: salient-concept id="k2" title="The promise" -->
+
+A promise is kept whatever it costs.
+
+<!-- cell: plot title="The door" concepts="k1" id="p1" -->
+
+She finds the door.
+`,
+            );
 
             new AddConceptToPlot.AddConceptToPlotCommand("p1", "k1").invoke(session);
 
-            Vitest.expect(conceptsOfThePlot(session)).toEqual(["Motherhood"]);
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            Vitest.expect(plot.conceptIds).toEqual(["k1"]);
         });
 
         Vitest.it("references nothing that is not a salient concept", () => {
-            const session = OpenStory.openStory(THE_STORY);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: salient-concept id="k1" title="Motherhood" -->
+
+A mother puts her child first.
+
+<!-- cell: salient-concept id="k2" title="The promise" -->
+
+A promise is kept whatever it costs.
+
+<!-- cell: plot title="The door" concepts="k1" id="p1" -->
+
+She finds the door.
+`,
+            );
 
             new AddConceptToPlot.AddConceptToPlotCommand("p1", "p1").invoke(session);
 
-            Vitest.expect(conceptsOfThePlot(session)).toEqual(["Motherhood"]);
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            Vitest.expect(plot.conceptIds).toEqual(["k1"]);
         });
 
         Vitest.it(
@@ -72,23 +91,31 @@ Vitest.describe(
                 }>();
                 edited.event((edit) => edits.push(edit));
                 const session = AuthorFileSession.AuthorFileSession.fromText(
-                    vscode.Uri.file(OpenStory.STORY_FILE),
-                    THE_STORY,
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: salient-concept id="k1" title="Motherhood" -->
+
+A mother puts her child first.
+
+<!-- cell: salient-concept id="k2" title="The promise" -->
+
+A promise is kept whatever it costs.
+
+<!-- cell: plot title="The door" concepts="k1" id="p1" -->
+
+She finds the door.
+`,
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 new AddConceptToPlot.AddConceptToPlotCommand("p1", "k2").invoke(session);
 
                 edits[0].undo();
-                const conceptsUndone = conceptsOfThePlot(session);
+                const plotUndone = session.document.cellWithId("p1") as PlotCell.PlotCell;
                 edits[0].redo();
-                const conceptsRedone = conceptsOfThePlot(session);
+                const plotRedone = session.document.cellWithId("p1") as PlotCell.PlotCell;
 
-                Vitest.expect(conceptsUndone).toEqual(["Motherhood"]);
-                Vitest.expect(conceptsRedone).toEqual([
-                    "Motherhood",
-                    "The promise",
-                ]);
+                Vitest.expect(plotUndone.conceptIds).toEqual(["k1"]);
+                Vitest.expect(plotRedone.conceptIds).toEqual(["k1", "k2"]);
             },
         );
     },

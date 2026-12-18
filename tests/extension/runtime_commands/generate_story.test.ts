@@ -1,18 +1,23 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as GenerateStory from "../../../extension/vscode_runtime/runtime_commands/generate_story";
 import * as StoryGenerationProgressCell from "../../../extension/vscode_runtime/story_generation/story_generation_progress_cell";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-Vitest.beforeEach(() => {
-    OpenStory.forgetWhatTheEditorDid();
-});
 
 Vitest.describe("GenerateStoryCommand — when no generation is running", () => {
+    Vitest.beforeEach(() => {
+        Vscode.shownMessages.length = 0;
+    });
+
     Vitest.it("adds a progress cell after a finished one", () => {
-        const session = OpenStory.openStory(
-            '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n\nfinished: True\n',
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: True
+`,
         );
 
         new GenerateStory.GenerateStoryCommand().invoke(session);
@@ -24,8 +29,12 @@ Vitest.describe("GenerateStoryCommand — when no generation is running", () => 
     });
 
     Vitest.it("adds a progress cell", () => {
-        const session = OpenStory.openStory(
-            '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+`,
         );
 
         new GenerateStory.GenerateStoryCommand().invoke(session);
@@ -38,9 +47,17 @@ Vitest.describe("GenerateStoryCommand — when no generation is running", () => 
 });
 
 Vitest.describe("GenerateStoryCommand — while a generation is running", () => {
+    Vitest.beforeEach(() => {
+        Vscode.shownMessages.length = 0;
+    });
+
     Vitest.it("is refused once it added a progress cell", () => {
-        const session = OpenStory.openStory(
-            '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n',
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+`,
         );
 
         new GenerateStory.GenerateStoryCommand().invoke(session);
@@ -55,8 +72,12 @@ Vitest.describe("GenerateStoryCommand — while a generation is running", () => 
     Vitest.it(
         "is refused while the story has an unfinished progress cell",
         () => {
-            const session = OpenStory.openStory(
-                '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n\nfinished: False\n',
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
             );
 
             new GenerateStory.GenerateStoryCommand().invoke(session);

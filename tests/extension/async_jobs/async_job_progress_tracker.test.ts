@@ -7,9 +7,9 @@ import * as DeleteJobProgress from "../../../extension/vscode_runtime/webview_co
 import * as SetJobProgress from "../../../extension/vscode_runtime/webview_commands/set_job_progress";
 import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 
-Vitest.afterEach(() => vi.unstubAllGlobals());
-
 Vitest.describe("tracking a server job", () => {
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
     Vitest.it(
         "sends the page the progress of the job and the entity it references while it runs, and deletes it once the job finishes",
         async () => {

@@ -1,19 +1,9 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as MovePlace from "../../../extension/vscode_runtime/runtime_commands/move_place";
 import type * as PlaceCell from "authordoc/storydoc/cells/place_cell";
-import * as OpenStory from "./open_story";
-
-const THE_STORY = `<!-- cell: place id="en" title="England" -->
-
-<!-- cell: place id="hv" title="Hollowmere" parent="en" -->
-
-<!-- cell: place id="ln" title="The lane" parent="hv" -->
-
-<!-- cell: place id="hg" title="Harrowgate" -->
-
-<!-- cell: character id="v1" title="Varn" -->
-`;
 
 Vitest.describe("MovePlaceCommand — moves a place within another", () => {
     Vitest.it.each([
@@ -59,7 +49,19 @@ Vitest.describe("MovePlaceCommand — moves a place within another", () => {
             expectedCellIds,
             expectedParent,
         ) => {
-            const session = OpenStory.openStory(THE_STORY);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: place id="en" title="England" -->
+
+<!-- cell: place id="hv" title="Hollowmere" parent="en" -->
+
+<!-- cell: place id="ln" title="The lane" parent="hv" -->
+
+<!-- cell: place id="hg" title="Harrowgate" -->
+
+<!-- cell: character id="v1" title="Varn" -->
+`,
+            );
 
             new MovePlace.MovePlaceCommand(
                 placeCellId,

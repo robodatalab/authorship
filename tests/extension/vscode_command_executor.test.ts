@@ -1,17 +1,21 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
 import * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
-import * as OpenStory from "./runtime_commands/open_story";
 import * as Vscode from "./vscode";
 
 Vitest.describe("VsCodeCommandExecutor", () => {
     Vitest.it(
         "runs a sent command in the next tick, once everything the sender started has finished",
         async () => {
-            const session = OpenStory.openStory(`<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
-`);
+`,
+            );
             const log = Vscode.window.createOutputChannel("Authorship");
             const commandQueue =
                 new VscodeCommandExecutor.VsCodeCommandExecutor(

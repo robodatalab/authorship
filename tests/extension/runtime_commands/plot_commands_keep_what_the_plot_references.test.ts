@@ -1,5 +1,7 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as AddEdgeToPlot from "../../../extension/vscode_runtime/runtime_commands/add_edge_to_plot";
 import * as AddEventToPlot from "../../../extension/vscode_runtime/runtime_commands/add_event_to_plot";
 import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
@@ -7,23 +9,6 @@ import * as RemoveEdgeFromPlot from "../../../extension/vscode_runtime/runtime_c
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
 import type * as VscodeCommandExecutor from "../../../extension/vscode_runtime/vscode_command_executor";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as OpenStory from "./open_story";
-
-const THE_STORY = `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: salient-concept id="k1" title="Motherhood" -->
-
-<!-- cell: character id="v1" title="Varn" -->
-
-<!-- cell: plot title="The door" concepts="k1" characters="v1" edges="x1:e1>e2" id="p1" -->
-
-<ol title="She finds the door.">
-<li id="e1">She finds the door.</li>
-<li id="e2">She opens the door.</li>
-</ol>
-`;
 
 Vitest.describe("the commands that change a plot's events and edges", () => {
     Vitest.it.each([
@@ -55,7 +40,24 @@ Vitest.describe("the commands that change a plot's events and edges", () => {
     ] as [string, VscodeCommandExecutor.RuntimeCommand][])(
         "keep the concepts and the characters the plot references when %s",
         (_, command) => {
-            const session = OpenStory.openStory(THE_STORY);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: salient-concept id="k1" title="Motherhood" -->
+
+<!-- cell: character id="v1" title="Varn" -->
+
+<!-- cell: plot title="The door" concepts="k1" characters="v1" edges="x1:e1>e2" id="p1" -->
+
+<ol title="She finds the door.">
+<li id="e1">She finds the door.</li>
+<li id="e2">She opens the door.</li>
+</ol>
+`,
+            );
 
             void command.invoke(session);
 

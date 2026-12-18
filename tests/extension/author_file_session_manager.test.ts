@@ -7,32 +7,16 @@ import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author
 import type * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
 import * as Vscode from "./vscode";
 
-const STORY_FILE = "/stories/the_door.author";
-
-const PANEL = {
-    webview: {
-        options: {},
-        html: "",
-        cspSource: "vscode-resource:",
-        asWebviewUri: (uri: unknown) => uri,
-        postMessage: () => Promise.resolve(true),
-        onDidReceiveMessage: () => ({ dispose: () => undefined }),
-    },
-    onDidDispose: () => ({ dispose: () => undefined }),
-    onDidChangeViewState: () => ({ dispose: () => undefined }),
-};
-
-Vitest.beforeEach(() => {
-    vi.stubGlobal("fetch", () => new Promise(() => undefined));
-});
-
-Vitest.afterEach(() => vi.unstubAllGlobals());
-
 Vitest.describe("reverting a document", () => {
+    Vitest.beforeEach(() => {
+        vi.stubGlobal("fetch", () => new Promise(() => undefined));
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
     Vitest.it("brings back the document as its file holds it", async () => {
         Vscode.files.clear();
         Vscode.files.set(
-            STORY_FILE,
+            "/stories/the_door.author",
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -44,10 +28,21 @@ She saw the door.
                 Vscode.window.createOutputChannel("Authorship") as never,
             );
         const session = await sessionManager.openCustomDocument(
-            Vscode.Uri.file(STORY_FILE) as never,
+            Vscode.Uri.file("/stories/the_door.author") as never,
             {} as never,
         );
-        sessionManager.resolveCustomEditor(session, PANEL as never);
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage: () => Promise.resolve(true),
+                onDidReceiveMessage: () => ({ dispose: () => undefined }),
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
         session.modifyDocument(() => {
             const unsavedDocument = Storydoc.Document.deserialize(
                 `<!-- cell: markdown id="c1" -->
@@ -68,10 +63,15 @@ She opened the door.
 });
 
 Vitest.describe("the command queue of a session", () => {
+    Vitest.beforeEach(() => {
+        vi.stubGlobal("fetch", () => new Promise(() => undefined));
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
     Vitest.it("runs the commands sent to it on the session", async () => {
         Vscode.files.clear();
         Vscode.files.set(
-            STORY_FILE,
+            "/stories/the_door.author",
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -83,10 +83,21 @@ She saw the door.
                 Vscode.window.createOutputChannel("Authorship") as never,
             );
         const session = await sessionManager.openCustomDocument(
-            Vscode.Uri.file(STORY_FILE) as never,
+            Vscode.Uri.file("/stories/the_door.author") as never,
             {} as never,
         );
-        sessionManager.resolveCustomEditor(session, PANEL as never);
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage: () => Promise.resolve(true),
+                onDidReceiveMessage: () => ({ dispose: () => undefined }),
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
         const openTheDoor: VscodeCommandExecutor.RuntimeCommand = {
             invoke: (sessionToChange) => {
                 sessionToChange.modifyDocument(() => {

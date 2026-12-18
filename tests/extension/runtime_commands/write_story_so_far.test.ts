@@ -1,82 +1,97 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as WriteStorySoFar from "../../../extension/vscode_runtime/runtime_commands/write_story_so_far";
-import type * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 import * as Storydoc from "authordoc/storydoc";
+import type * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-const A_STORY_SO_FAR_THAT_NAMES_ITS_DOCUMENTS =
-    '<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->\n';
-
-const A_STORY_SO_FAR_THAT_NAMES_NONE = '<!-- cell: recap id="r1" -->\n';
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
-    Vitest.it(
-        "names the documents to summarise and writes what came back",
-        async () => {
-            const asked: { url: string; body: unknown }[] = [];
-            vi.stubGlobal("fetch", (url: string, sent?: { body: string }) => {
-                asked.push({ url, body: sent?.body && JSON.parse(sent.body) });
-                return Promise.resolve({
-                    ok: true,
-                    json: () =>
-                        Promise.resolve(
-                            url.includes("status")
-                                ? {
-                                      running: false,
-                                      error: null,
-                                      text: "She had lost her name.",
-                                      progress: 1,
-                                  }
-                                : { id: "job-1" },
-                        ),
-                });
-            });
+    Vitest.beforeEach(() => {
+        Vscode.shownMessages.length = 0;
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
 
-            const session = OpenStory.openStory(
-                A_STORY_SO_FAR_THAT_NAMES_ITS_DOCUMENTS,
-            );
-            const asItStoodWhenAsked = session.document.text;
+    Vitest.it("sends the server the documents to summarise", async () => {
+        const fetch = vi
+            .fn()
+            .mockResolvedValueOnce(Response.json({ id: "job-1" }))
 
-            await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
-                session,
+            .mockResolvedValueOnce(
+                Response.json({
+                    running: false,
+                    error: null,
+                    text: "She had lost her name.",
+                    progress: 1,
+                }),
             );
+        vi.stubGlobal("fetch", fetch);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->
+`,
+        );
 
-            Vitest.expect(asked[0].url).toContain("/generate/recap");
-            Vitest.expect(asked[0].body).toEqual({
-                path: OpenStory.STORY_FILE,
-                text: asItStoodWhenAsked,
-                documents: ["parts/part_1.author", "parts/part_2.author"],
-            });
-            Vitest.expect(asked[1].url).toContain(
-                "/generate/recap/status?id=job-1",
+        await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(session);
+
+        Vitest.expect(fetch).toHaveBeenNthCalledWith(
+            1,
+            "http://127.0.0.1:8765/generate/recap",
+            Vitest.expect.objectContaining({
+                body: JSON.stringify({
+                    path: "/stories/story.author",
+                    text: `<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->
+`,
+                    documents: ["parts/part_1.author", "parts/part_2.author"],
+                }),
+            }),
+        );
+    });
+
+    Vitest.it("writes what came back into the cell", async () => {
+        const fetch = vi
+            .fn()
+            .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+
+            .mockResolvedValueOnce(
+                Response.json({
+                    running: false,
+                    error: null,
+                    text: "She had lost her name.",
+                    progress: 1,
+                }),
             );
-            const recap = session.document.cells[0] as RecapCell.RecapCell;
-            Vitest.expect(recap.recapText).toBe("She had lost her name.");
-        },
-    );
+        vi.stubGlobal("fetch", fetch);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->
+`,
+        );
+
+        await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(session);
+
+        const recap = session.document.cellWithId("r1") as RecapCell.RecapCell;
+        Vitest.expect(recap.recapText).toBe("She had lost her name.");
+    });
 
     Vitest.it(
         "asks for the documents rather than the server when the cell names none",
         async () => {
-            const asked: string[] = [];
-            vi.stubGlobal("fetch", (url: string) => {
-                asked.push(url);
-                return Promise.resolve({ ok: true, json: () => ({}) });
-            });
-
-            const session = OpenStory.openStory(A_STORY_SO_FAR_THAT_NAMES_NONE);
+            const fetch = vi.fn();
+            vi.stubGlobal("fetch", fetch);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: recap id="r1" -->
+`,
+            );
 
             await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
                 session,
             );
 
-            Vitest.expect(asked).toEqual([]);
+            Vitest.expect(fetch).not.toHaveBeenCalled();
             Vitest.expect(Vscode.shownMessages[0]).toContain(
                 "Name the documents",
             );
@@ -87,47 +102,55 @@ Vitest.describe("WriteStorySoFarCommand — writes the story so far", () => {
 Vitest.describe(
     "WriteStorySoFarCommand — while the author keeps working",
     () => {
+        Vitest.afterEach(() => vi.unstubAllGlobals());
+
         Vitest.it(
             "writes it into the cell even when the document was read again while the job ran",
             async () => {
-                const session = OpenStory.openStory(
-                    A_STORY_SO_FAR_THAT_NAMES_ITS_DOCUMENTS,
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->
+`,
                 );
-                let statusAskedFor = 0;
-                vi.stubGlobal("fetch", (url: string) => {
-                    const stillRunning =
-                        url.includes("status") && statusAskedFor++ < 1;
-                    if (stillRunning) {
+                const fetch = vi
+                    .fn()
+                    .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+                    .mockImplementationOnce(() => {
                         session.modifyDocument((story) => {
                             const storyReadAgain =
                                 Storydoc.Document.deserialize(
-                                    session.document.text,
+                                    `<!-- cell: recap id="r1" documents="parts/part_1.author, parts/part_2.author" -->
+`,
                                     story.path,
                                 );
                             return storyReadAgain;
                         });
-                    }
-                    return Promise.resolve({
-                        ok: true,
-                        json: () =>
-                            Promise.resolve(
-                                url.includes("status")
-                                    ? {
-                                          running: stillRunning,
-                                          error: null,
-                                          text: "She had lost her name.",
-                                          progress: 0.5,
-                                      }
-                                    : { id: "job-1" },
-                            ),
-                    });
-                });
+                        return Promise.resolve(
+                            Response.json({
+                                running: true,
+                                error: null,
+                                text: "",
+                                progress: 0.5,
+                            }),
+                        );
+                    })
+                    .mockResolvedValueOnce(
+                        Response.json({
+                            running: false,
+                            error: null,
+                            text: "She had lost her name.",
+                            progress: 1,
+                        }),
+                    );
+                vi.stubGlobal("fetch", fetch);
 
                 await new WriteStorySoFar.WriteStorySoFarCommand("r1").invoke(
                     session,
                 );
 
-                const recap = session.document.cells[0] as RecapCell.RecapCell;
+                const recap = session.document.cellWithId(
+                    "r1",
+                ) as RecapCell.RecapCell;
                 Vitest.expect(recap.recapText).toBe("She had lost her name.");
             },
         );

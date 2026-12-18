@@ -5,9 +5,21 @@ import * as AuthorFileSession from "../../../extension/vscode_runtime/author_fil
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as RemoveCharacterFromPlotEvent from "../../../extension/vscode_runtime/runtime_commands/remove_character_from_plot_event";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as OpenStory from "./open_story";
 
-const THE_STORY = `<!-- cell: character id="v1" title="Varn" -->
+Vitest.describe(
+    "RemoveCharacterFromPlotEventCommand — takes a character out of one event of a plot",
+    () => {
+        Vitest.it.each([
+            ["the one it was asked to, keeping the others", "v1", ["d1"]],
+            [
+                "none when the event does not have the character",
+                "x9",
+                ["v1", "d1"],
+            ],
+        ])("takes out %s", (_, characterCellId, expected) => {
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: character id="v1" title="Varn" -->
 
 A captain.
 
@@ -20,34 +32,14 @@ Her daughter.
 <ol title="She finds the door.">
 <li id="e1" characters="v1, d1">She finds the door.</li>
 </ol>
-`;
-
-function charactersOfTheEvent(
-    session: AuthorFileSession.AuthorFileSession,
-): string[] {
-    const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
-    const event = plot.getNodeById("e1");
-    const characters = event.characters(session.document);
-    const names = characters.map((character) => character.title);
-    return names;
-}
-
-Vitest.describe(
-    "RemoveCharacterFromPlotEventCommand — takes a character out of one event of a plot",
-    () => {
-        Vitest.it.each([
-            ["the one it was asked to, keeping the others", "v1", ["Lia"]],
-            [
-                "none when the event does not have the character",
-                "x9",
-                ["Varn", "Lia"],
-            ],
-        ])("takes out %s", (_, characterCellId, expected) => {
-            const session = OpenStory.openStory(THE_STORY);
+`,
+            );
 
             new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", characterCellId).invoke(session);
 
-            Vitest.expect(charactersOfTheEvent(session)).toEqual(expected);
+            const plot = session.document.cellWithId("p1") as PlotCell.PlotCell;
+            const event = plot.getNodeById("e1");
+            Vitest.expect(event.characterIds).toEqual(expected);
         });
 
         Vitest.it(
@@ -60,20 +52,35 @@ Vitest.describe(
                 }>();
                 edited.event((edit) => edits.push(edit));
                 const session = AuthorFileSession.AuthorFileSession.fromText(
-                    vscode.Uri.file(OpenStory.STORY_FILE),
-                    THE_STORY,
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: character id="v1" title="Varn" -->
+
+A captain.
+
+<!-- cell: character id="d1" title="Lia" -->
+
+Her daughter.
+
+<!-- cell: plot title="The door" id="p1" -->
+
+<ol title="She finds the door.">
+<li id="e1" characters="v1, d1">She finds the door.</li>
+</ol>
+`,
                 );
                 const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
                 session.subscribeToDiffs(undoTracker);
                 new RemoveCharacterFromPlotEvent.RemoveCharacterFromPlotEventCommand("p1", "e1", "v1").invoke(session);
 
                 edits[0].undo();
-                const charactersUndone = charactersOfTheEvent(session);
+                const plotUndone = session.document.cellWithId("p1") as PlotCell.PlotCell;
                 edits[0].redo();
-                const charactersRedone = charactersOfTheEvent(session);
+                const plotRedone = session.document.cellWithId("p1") as PlotCell.PlotCell;
 
-                Vitest.expect(charactersUndone).toEqual(["Varn", "Lia"]);
-                Vitest.expect(charactersRedone).toEqual(["Lia"]);
+                const eventUndone = plotUndone.getNodeById("e1");
+                const eventRedone = plotRedone.getNodeById("e1");
+                Vitest.expect(eventUndone.characterIds).toEqual(["v1", "d1"]);
+                Vitest.expect(eventRedone.characterIds).toEqual(["d1"]);
             },
         );
     },

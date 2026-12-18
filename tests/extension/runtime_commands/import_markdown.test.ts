@@ -7,19 +7,18 @@ import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 
 import * as ImportMarkdown from "../../../extension/vscode_runtime/runtime_commands/import_markdown";
-import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-
-function theStoryOpenInTheEditor(): AuthorFileSession.AuthorFileSession {
-    return OpenStory.storyOfThreeCells();
-}
 
 Vitest.describe(
     "ImportMarkdownCommand — imports markdown into the document",
     () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+            Vscode.dialogs.filesTheAuthorChose = [];
+            Vscode.dialogs.answerToTheWarning = undefined;
+        });
+
         Vitest.it(
             "writes the chosen manuscript over the document, as cells",
             async () => {
@@ -32,10 +31,22 @@ Vitest.describe(
                 Vscode.dialogs.answerToTheWarning = "Replace";
 
                 await new ImportMarkdown.ImportMarkdownCommand().invoke(
-                    theStoryOpenInTheEditor(),
+                    AuthorFileSession.AuthorFileSession.fromText(
+                        vscode.Uri.file("/stories/story.author"),
+                        `<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+                    ),
                 );
 
-                const written = Vscode.files.get(OpenStory.STORY_FILE) ?? "";
+                const written = Vscode.files.get("/stories/story.author") ?? "";
                 const writtenStory = Storydoc.Document.deserialize(written);
                 const [titlePage, chapter, prose] = writtenStory.cells as [
                     TitlePageCell.TitlePageCell,
@@ -70,10 +81,22 @@ Vitest.describe(
                 Vscode.dialogs.filesTheAuthorChose = [manuscript];
 
                 await new ImportMarkdown.ImportMarkdownCommand().invoke(
-                    theStoryOpenInTheEditor(),
+                    AuthorFileSession.AuthorFileSession.fromText(
+                        vscode.Uri.file("/stories/story.author"),
+                        `<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+                    ),
                 );
 
-                Vitest.expect(Vscode.files.has(OpenStory.STORY_FILE)).toBe(
+                Vitest.expect(Vscode.files.has("/stories/story.author")).toBe(
                     false,
                 );
             },

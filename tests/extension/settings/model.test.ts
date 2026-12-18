@@ -2,13 +2,9 @@ import * as Vitest from "vitest";
 
 import * as Model from "../../../extension/vscode_runtime/settings/model";
 
-Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
-
-function folder(written: Record<string, string> = {}) {
-    return (fileName: string) => Promise.resolve(written[fileName] ?? "");
-}
-
 Vitest.describe("where a workspace keeps its templates", () => {
+    Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
+
     Vitest.it("keeps them beside the stories, in the workspace itself", () => {
         Vitest.expect(`${Model.SETTINGS_FOLDER}/${Model.SETTINGS_FILE}`).toBe(
             ".author/settings.json",
@@ -17,6 +13,8 @@ Vitest.describe("where a workspace keeps its templates", () => {
 });
 
 Vitest.describe("what Authorship starts a workspace with", () => {
+    Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
+
     Vitest.it("has no words of its own for any of these pages", () => {
         Vitest.expect(Model.EMPTY_TEMPLATES).toEqual({
             disclaimer: { title: "", text: "" },
@@ -44,6 +42,8 @@ Vitest.describe("what Authorship starts a workspace with", () => {
 });
 
 Vitest.describe("readSettings — reading what the author wrote", () => {
+    Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
+
     Vitest.it("takes what the file says", async () => {
         const written = await Model.readSettings(
             JSON.stringify({
@@ -62,10 +62,13 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
                     "title-page": { author: "A. Writer", publisher: "Nobody" },
                 },
             }),
-            folder({
-                "disclaimer.md": "All of it invented.",
-                "about.md": "Writes at night.",
-            }),
+            (fileName) => {
+                const files = new Map([
+                    ["disclaimer.md", "All of it invented."],
+                    ["about.md", "Writes at night."],
+                ]);
+                return Promise.resolve(files.get(fileName) ?? "");
+            },
         );
         Vitest.expect(written.disclaimer).toEqual({
             title: "A Word Before",
@@ -81,7 +84,12 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
         async () => {
             const written = await Model.readSettings(
                 '{"templates": {"about": {"file": "pages/who I am.md"}}}',
-                folder({ "pages/who I am.md": "Writes at night." }),
+                (fileName) => {
+                    const files = new Map([
+                        ["pages/who I am.md", "Writes at night."],
+                    ]);
+                    return Promise.resolve(files.get(fileName) ?? "");
+                },
             );
             Vitest.expect(written.about.text).toBe("Writes at night.");
         },
@@ -92,7 +100,7 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
         async () => {
             const written = await Model.readSettings(
                 '{"templates": {"disclaimer": {"title": "Warning"}}}',
-                folder(),
+                () => Promise.resolve(""),
             );
             Vitest.expect(written.disclaimer.title).toBe("Warning");
             Vitest.expect(written.disclaimer.text).toBe("");
@@ -105,7 +113,7 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
         async () => {
             const written = await Model.readSettings(
                 '{"templates": {"about": {"file": "about.md"}}}',
-                folder(),
+                () => Promise.resolve(""),
             );
             Vitest.expect(written.about.text).toBe("");
         },
@@ -114,14 +122,18 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
     Vitest.it(
         "reads an empty file, and one with nothing of ours in it, as nothing said",
         async () => {
-            Vitest.expect(await Model.readSettings("{}", folder())).toEqual(
-                Model.EMPTY_TEMPLATES,
-            );
             Vitest.expect(
-                await Model.readSettings('{"templates": {}}', folder()),
+                await Model.readSettings("{}", () => Promise.resolve("")),
             ).toEqual(Model.EMPTY_TEMPLATES);
             Vitest.expect(
-                await Model.readSettings('{"something": "else"}', folder()),
+                await Model.readSettings('{"templates": {}}', () =>
+                    Promise.resolve(""),
+                ),
+            ).toEqual(Model.EMPTY_TEMPLATES);
+            Vitest.expect(
+                await Model.readSettings('{"something": "else"}', () =>
+                    Promise.resolve(""),
+                ),
             ).toEqual(Model.EMPTY_TEMPLATES);
         },
     );
@@ -131,7 +143,7 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
         async () => {
             const written = await Model.readSettings(
                 '{"templates": {"disclaimer": {"file": 12}, "about": ["not an object"]}}',
-                folder({ "12": "never asked for" }),
+                () => Promise.resolve("never asked for"),
             );
             Vitest.expect(written.disclaimer.text).toBe("");
             Vitest.expect(written.about).toEqual(Model.EMPTY_TEMPLATES.about);
@@ -142,13 +154,15 @@ Vitest.describe("readSettings — reading what the author wrote", () => {
         "refuses a file that is not JSON at all, rather than quietly ignoring it",
         async () => {
             await Vitest.expect(
-                Model.readSettings("{ templates: ", folder()),
+                Model.readSettings("{ templates: ", () => Promise.resolve("")),
             ).rejects.toThrow();
         },
     );
 });
 
 Vitest.describe("BLANK_SETTINGS — what a workspace is started with", () => {
+    Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
+
     Vitest.it(
         "is JSON a person can edit, and reads back as nothing said",
         async () => {
@@ -157,7 +171,9 @@ Vitest.describe("BLANK_SETTINGS — what a workspace is started with", () => {
             ).toBe(true);
             Vitest.expect(Model.BLANK_SETTINGS.endsWith("\n")).toBe(true);
             Vitest.expect(
-                await Model.readSettings(Model.BLANK_SETTINGS, folder()),
+                await Model.readSettings(Model.BLANK_SETTINGS, () =>
+                    Promise.resolve(""),
+                ),
             ).toEqual(Model.EMPTY_TEMPLATES);
         },
     );
@@ -173,19 +189,17 @@ Vitest.describe("BLANK_SETTINGS — what a workspace is started with", () => {
         Vitest.expect(Model.BLANK_SETTINGS).toContain('"file": "about.md"');
     });
 
-    Vitest.it(
-        "names every template, so the file shows what there is to change",
-        () => {
-            for (const named of ["disclaimer", "about", "title-page"]) {
-                Vitest.expect(Model.BLANK_SETTINGS, named).toContain(
-                    `"${named}"`,
-                );
-            }
+    Vitest.it.each(['"disclaimer"', '"about"', '"title-page"'])(
+        "names the template %s, so the file shows what there is to change",
+        (named) => {
+            Vitest.expect(Model.BLANK_SETTINGS).toContain(named);
         },
     );
 });
 
 Vitest.describe("the templates in use", () => {
+    Vitest.afterEach(() => Model.useTemplates(Model.EMPTY_TEMPLATES));
+
     Vitest.it("is nothing at all until a workspace says otherwise", () => {
         Vitest.expect(Model.templates()).toEqual(Model.EMPTY_TEMPLATES);
     });
@@ -194,7 +208,7 @@ Vitest.describe("the templates in use", () => {
         Model.useTemplates(
             await Model.readSettings(
                 '{"templates": {"about": {"file": "about.md"}}}',
-                folder({ "about.md": "Writes at night." }),
+                () => Promise.resolve("Writes at night."),
             ),
         );
         Vitest.expect(Model.templates().about.text).toBe("Writes at night.");

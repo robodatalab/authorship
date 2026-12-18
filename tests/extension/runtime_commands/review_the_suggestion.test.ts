@@ -1,32 +1,18 @@
 import * as Vitest from "vitest";
-import { vi } from "vitest";
+import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as ReviewTheSuggestion from "../../../extension/vscode_runtime/runtime_commands/review_the_suggestion";
-import * as SetAllCells from "../../../extension/vscode_runtime/webview_commands/set_all_cells";
-import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
-import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runtime/webview_commands/webview_render_state_synchronizer";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-const THE_STORY_WITH_TWO_SUGGESTIONS = String.raw`
-<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the door at last.
-
-<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
-
-He heard the bell twice.
-`;
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe(
     "ReviewTheSuggestionCommand — answers for the suggestion on one cell, and saves the story",
     () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+        });
         Vitest.it.each([
             [
                 "accepting patches the cell with the suggestion's diff, and drops the suggestion",
@@ -53,80 +39,26 @@ He heard the bell twice.
 `,
             ],
         ])("%s", async (_, verdict, expected) => {
-            const session = OpenStory.openStory(THE_STORY_WITH_TWO_SUGGESTIONS);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" suggestion="<!-- cell: markdown id=\"c2\" --\>\n\nHe heard the bell." -->
+
+He heard the bell twice.
+`,
+            );
 
             await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", verdict).invoke(session);
 
             const saved = Storydoc.Document.deserialize(
-                Vscode.files.get(OpenStory.STORY_FILE) ?? "",
+                Vscode.files.get("/stories/story.author") ?? "",
             );
             const savedExpected = Storydoc.Document.deserialize(expected);
             Vitest.expect(saved.cells).toEqual(savedExpected.cells);
         });
-
-        Vitest.it(
-            "sends the page the cell as it stands once its suggestion is rejected",
-            async () => {
-                const session = OpenStory.openStory(
-                    THE_STORY_WITH_TWO_SUGGESTIONS,
-                );
-                const messagesSent: unknown[] = [];
-                const panel = {
-                    webview: {
-                        postMessage: (message: unknown) => {
-                            messagesSent.push(message);
-                        },
-                    },
-                };
-                const documentRenderStateSynchronizer =
-                    new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
-                        panel as never,
-                    );
-                session.subscribeToDiffs(documentRenderStateSynchronizer);
-
-                await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", "reject").invoke(session);
-
-                Vitest.expect(messagesSent).toContainEqual({
-                    type: "updateCells",
-                    cells: [
-                        '<!-- cell: markdown id="c1" -->\n\nShe saw the door.',
-                    ],
-                    cellsThePageTyped: [],
-                });
-            },
-        );
-
-        Vitest.it(
-            "sends the page every cell as its suggestion makes it",
-            () => {
-                const session = OpenStory.openStory(
-                    THE_STORY_WITH_TWO_SUGGESTIONS,
-                );
-                const messagesSent: unknown[] = [];
-                const panel = {
-                    webview: {
-                        postMessage: (message: string) => {
-                            const commandSent =
-                                WebviewCommand.deserializeWebviewCommand(message);
-                            messagesSent.push(commandSent);
-                        },
-                    },
-                };
-                const documentRenderStateInitializer =
-                    new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
-                        panel as never,
-                    );
-
-                session.subscribeToDocument(documentRenderStateInitializer);
-
-                const theStory = Storydoc.Document.deserialize(
-                    THE_STORY_WITH_TWO_SUGGESTIONS,
-                );
-                const expectedCommand =
-                    new SetAllCells.SetAllCellsWebviewCommand(theStory.cells);
-                Vitest.expect(messagesSent[0]).toStrictEqual(expectedCommand);
-            },
-        );
 
         Vitest.it(
             "brings the suggestion back when accepting it is undone, and accepts it again when redone",

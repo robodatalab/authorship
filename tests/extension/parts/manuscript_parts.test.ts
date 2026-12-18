@@ -1,7 +1,6 @@
 import * as Vitest from "vitest";
 
 import * as ManuscriptParts from "../../../extension/vscode_runtime/parts/manuscript_parts";
-import type * as Cell from "authordoc/storydoc/cell";
 import * as AboutCell from "authordoc/storydoc/cells/about_cell";
 import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
@@ -12,13 +11,6 @@ import * as NoteCell from "authordoc/storydoc/cells/note_cell";
 import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
-
-/** Prose of a given length, for a story that has to look like one. */
-function prose(words: number): MarkdownCell.MarkdownCell {
-    return new MarkdownCell.MarkdownCell(
-        Array.from({ length: words }, () => "word").join(" "),
-    );
-}
 
 Vitest.describe(
     "partBoilerplateOf — what stands before the story and after it",
@@ -92,10 +84,10 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         const cells = [
             new PartCell.PartCell("Day One"),
             new ChapterCell.ChapterCell("One"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
             new DividerCell.DividerCell(),
             new ChapterCell.ChapterCell("Two"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
         ];
         const parts = ManuscriptParts.intoParts(cells);
         Vitest.expect(parts).toHaveLength(2);
@@ -170,12 +162,12 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
             // author said it is one.
             const cells = [
                 new ChapterCell.ChapterCell("One"),
-                prose(9000),
+                new MarkdownCell.MarkdownCell("word ".repeat(9000)),
                 new ChapterCell.ChapterCell("Two"),
-                prose(9000),
+                new MarkdownCell.MarkdownCell("word ".repeat(9000)),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Three"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             Vitest.expect(
                 ManuscriptParts.intoParts(cells).map(
@@ -193,9 +185,9 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         // story is not a division of it.
         const cells = [
             new ChapterCell.ChapterCell("One"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
             new ChapterCell.ChapterCell("Two"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
         ];
         Vitest.expect(ManuscriptParts.intoParts(cells)).toEqual([]);
     });
@@ -222,11 +214,11 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
     Vitest.it("a file cut before the first part stands under none", () => {
         const cells = [
             new ChapterCell.ChapterCell("Prologue"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
             new DividerCell.DividerCell(),
             new PartCell.PartCell("Day One"),
             new ChapterCell.ChapterCell("One"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
         ];
         Vitest.expect(
             ManuscriptParts.intoParts(cells).map((held) => held.under),
@@ -267,7 +259,7 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
     Vitest.it("keeps a note with the chapter it was written under", () => {
         const cells = [
             new ChapterCell.ChapterCell("One"),
-            prose(10),
+            new MarkdownCell.MarkdownCell("alpha"),
             new NoteCell.NoteCell("She has to find the letter here."),
             new DividerCell.DividerCell(),
             new ChapterCell.ChapterCell("Two"),
@@ -284,14 +276,14 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
         () => {
             const cells = [
                 new ChapterCell.ChapterCell("Prologue"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new PartCell.PartCell("Day One"),
                 new ChapterCell.ChapterCell("One"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             const titles = ManuscriptParts.intoParts(cells).flatMap((held) =>
                 held.cells
@@ -310,14 +302,14 @@ Vitest.describe("intoParts — one file per Divider the author placed", () => {
             const cells = [
                 new PartCell.PartCell("Day One"),
                 new ChapterCell.ChapterCell("One"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new PartCell.PartCell("Day Two"),
                 new ChapterCell.ChapterCell("Three"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             const named = ManuscriptParts.intoParts(cells).map((held, at) =>
                 ManuscriptParts.partTitle("Veriona", at + 1, held.under),
@@ -378,11 +370,11 @@ Vitest.describe("partCells — a part as a document of its own", () => {
             );
             const cells = [
                 new ChapterCell.ChapterCell("One"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
                 note,
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
-                prose(10),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             const parts = ManuscriptParts.intoParts(cells);
 
@@ -450,10 +442,10 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 new TitlePageCell.TitlePageCell("Veriona"),
                 new PartCell.PartCell("Day One"),
                 new ChapterCell.ChapterCell("One"),
-                prose(100),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
-                prose(100),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             const parts = ManuscriptParts.intoParts(cells);
             const second = ManuscriptParts.partCells(
@@ -475,10 +467,10 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 new TitlePageCell.TitlePageCell("Veriona"),
                 new PartCell.PartCell("Day One"),
                 new ChapterCell.ChapterCell("One"),
-                prose(100),
+                new MarkdownCell.MarkdownCell("alpha"),
                 new DividerCell.DividerCell(),
                 new ChapterCell.ChapterCell("Two"),
-                prose(100),
+                new MarkdownCell.MarkdownCell("alpha"),
             ];
             const parts = ManuscriptParts.intoParts(cells);
             const partBoilerplate = ManuscriptParts.partBoilerplateOf(cells);
@@ -544,8 +536,9 @@ Vitest.describe("partCells — a part as a document of its own", () => {
         },
     );
 
-    Vitest.it("leaves a cover that already says where its art is from", () => {
-        for (const src of ["https://art.example/c.jpg", "/shared/art/c.jpg"]) {
+    Vitest.it.each(["https://art.example/c.jpg", "/shared/art/c.jpg"])(
+        "leaves a cover that already says where its art is from: %s",
+        (src) => {
             const cells = [
                 new ImageCell.ImageCell(src),
                 new DividerCell.DividerCell(),
@@ -559,9 +552,9 @@ Vitest.describe("partCells — a part as a document of its own", () => {
                 parts[0],
             );
 
-            Vitest.expect(only[0], src).toMatchObject({ src });
-        }
-    });
+            Vitest.expect(only[0]).toMatchObject({ src });
+        },
+    );
 
     Vitest.it("climbs one further out of a path that already climbs", () => {
         // Written from where the story stands, so a part stands one folder deeper.

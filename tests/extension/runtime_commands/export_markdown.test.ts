@@ -1,19 +1,34 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as ExportMarkdown from "../../../extension/vscode_runtime/runtime_commands/export_markdown";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 
 Vitest.describe(
     "ExportMarkdownCommand — exports the document as markdown",
     () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+        });
+
         Vitest.it(
             "writes one markdown manuscript beside the document",
             async () => {
                 await new ExportMarkdown.ExportMarkdownCommand().invoke(
-                    OpenStory.storyOfThreeCells(),
+                    AuthorFileSession.AuthorFileSession.fromText(
+                        vscode.Uri.file("/stories/story.author"),
+                        `<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+                    ),
                 );
 
                 const manuscript = Vscode.files.get("/stories/story.md") ?? "";

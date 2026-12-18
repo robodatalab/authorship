@@ -6,7 +6,6 @@ import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tra
 import * as RemoveNodeFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_node_from_plot";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
-import * as OpenStory from "./open_story";
 
 Vitest.describe(
     "RemoveNodeFromPlotCommand — takes a node out of a plot's trajectory",
@@ -14,15 +13,17 @@ Vitest.describe(
         Vitest.it(
             "removes the node it was asked to, and the lines that reach it",
             () => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
 
                 new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
@@ -45,15 +46,17 @@ She finds the door.
         Vitest.it(
             "keeps a node holding the same words as the one it removes",
             () => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:8-17" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
 
                 new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 
@@ -73,7 +76,7 @@ She finds the door.
             const edited = new vscode.EventEmitter<{ undo(): void }>();
             edited.event((edit) => edits.push(edit));
             const session = AuthorFileSession.AuthorFileSession.fromText(
-                vscode.Uri.file(OpenStory.STORY_FILE),
+                vscode.Uri.file("/stories/story.author"),
                 `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
@@ -104,8 +107,9 @@ She finds the door.
         });
 
         Vitest.it("keeps the concepts the plot references", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
@@ -116,7 +120,8 @@ A mother puts her child first.
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" concepts="k1" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new RemoveNodeFromPlot.RemoveNodeFromPlotCommand("p1", "n2").invoke(session);
 

@@ -1,13 +1,17 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as RedescribePlot from "../../../extension/vscode_runtime/runtime_commands/redescribe_plot";
 import * as ChangePlotEvent from "../../../extension/vscode_runtime/runtime_commands/change_plot_event";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
-import * as OpenStory from "./open_story";
 
-const THE_STORY = `
-<!-- cell: markdown id="c1" -->
+Vitest.describe("RedescribePlotCommand — gives a plot a new overview", () => {
+    Vitest.it("keeps its events, and what was said of them since", () => {
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            vscode.Uri.file("/stories/story.author"),
+            `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -16,11 +20,8 @@ She saw the door.
 <ol title="She finds the door.">
 <li id="e1" timestamp="1.1" place="h1" words="c1:8-17">She finds the door.</li>
 </ol>
-`;
-
-Vitest.describe("RedescribePlotCommand — gives a plot a new overview", () => {
-    Vitest.it("keeps its events, and what was said of them since", () => {
-        const session = OpenStory.openStory(THE_STORY);
+`,
+        );
         new ChangePlotEvent.ChangePlotEventCommand(
             "p1",
             "e1",

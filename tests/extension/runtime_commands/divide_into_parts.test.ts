@@ -1,22 +1,23 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as DivideIntoParts from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-const FIRST_PART = "/stories/story.author/../parts/part_1.author";
-const SECOND_PART = "/stories/story.author/../parts/part_2.author";
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
 
 Vitest.describe(
     "DivideIntoPartsCommand — divides the document into parts",
     () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+        });
+
         Vitest.it("writes one file per divider the author placed", async () => {
-            const session = OpenStory.openStory(`
-<!-- cell: chapter title="One" id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter title="One" id="c1" -->
 
 <!-- cell: markdown id="c2" -->
 
@@ -29,19 +30,24 @@ She saw the door.
 <!-- cell: markdown id="c4" -->
 
 He heard the bell.
-`);
+`,
+            );
 
             await new DivideIntoParts.DivideIntoPartsCommand().invoke(session);
 
             Vitest.expect([...Vscode.files.keys()].sort()).toEqual([
-                FIRST_PART,
-                SECOND_PART,
+                "/stories/story.author/../parts/part_1.author",
+                "/stories/story.author/../parts/part_2.author",
             ]);
             const firstPart = Storydoc.Document.deserialize(
-                Vscode.files.get(FIRST_PART) ?? "",
+                Vscode.files.get(
+                    "/stories/story.author/../parts/part_1.author",
+                ) ?? "",
             );
             const secondPart = Storydoc.Document.deserialize(
-                Vscode.files.get(SECOND_PART) ?? "",
+                Vscode.files.get(
+                    "/stories/story.author/../parts/part_2.author",
+                ) ?? "",
             );
             const firstPartExpected = Storydoc.Document.deserialize(`
 <!-- cell: chapter title="One" id="c1" -->
@@ -66,8 +72,14 @@ He heard the bell.
         Vitest.it(
             "writes no files when the author placed no dividers",
             async () => {
-                const session = OpenStory.openStory(
-                    '<!-- cell: chapter title="One" id="c1" -->\n\n<!-- cell: markdown id="c2" -->\n\nShe saw the door.\n',
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+`,
                 );
 
                 await new DivideIntoParts.DivideIntoPartsCommand().invoke(

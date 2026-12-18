@@ -1,41 +1,66 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as ExportEpub from "../../../extension/vscode_runtime/runtime_commands/export_epub";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe("ExportEpubCommand — exports the document as an EPUB", () => {
+    Vitest.beforeEach(() => {
+        Vscode.files.clear();
+        Vscode.shownMessages.length = 0;
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
     Vitest.it(
         "asks the server to bind the document, writing nothing itself",
         async () => {
-            const asked: { url: string; body: unknown }[] = [];
-            vi.stubGlobal("fetch", (url: string, sent: { body: string }) => {
-                asked.push({ url, body: JSON.parse(sent.body) });
-                return Promise.resolve({
-                    ok: true,
-                    json: () =>
-                        Promise.resolve({ path: "/stories/story.epub" }),
-                });
-            });
+            const fetch = vi
+                .fn()
+                .mockResolvedValueOnce(
+                    Response.json({ path: "/stories/story.epub" }),
+                );
+            vi.stubGlobal("fetch", fetch);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter id="c1" title="One" -->
 
-            const session = OpenStory.storyOfThreeCells();
-            const asItStoodWhenAsked = session.document.text;
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+            );
 
             await new ExportEpub.ExportEpubCommand().invoke(session);
 
-            Vitest.expect(
-                Vscode.files.get(OpenStory.STORY_FILE),
-            ).toBeUndefined();
-            Vitest.expect(asked[0].url).toContain("/export/epub");
-            Vitest.expect(asked[0].body).toEqual({
-                path: OpenStory.STORY_FILE,
-                text: asItStoodWhenAsked,
-                force: false,
-            });
+            Vitest.expect(fetch).toHaveBeenNthCalledWith(
+                1,
+                "http://127.0.0.1:8765/export/epub",
+                Vitest.expect.objectContaining({
+                    body: JSON.stringify({
+                        path: "/stories/story.author",
+                        text: `<!-- cell: chapter id="c1" title="One" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+                        force: false,
+                    }),
+                }),
+            );
+            Vitest.expect(Vscode.files.has("/stories/story.author")).toBe(
+                false,
+            );
             Vitest.expect(Vscode.shownMessages).toContain(
                 "Exported story.epub",
             );
@@ -45,18 +70,30 @@ Vitest.describe("ExportEpubCommand — exports the document as an EPUB", () => {
     Vitest.it(
         "tells the author when the server refuses the export",
         async () => {
-            vi.stubGlobal("fetch", () =>
-                Promise.resolve({
-                    ok: false,
-                    status: 500,
-                    json: () =>
-                        Promise.resolve({ detail: "no model is serving" }),
-                }),
+            const fetch = vi
+                .fn()
+                .mockResolvedValueOnce(
+                    Response.json(
+                        { detail: "no model is serving" },
+                        { status: 500 },
+                    ),
+                );
+            vi.stubGlobal("fetch", fetch);
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter id="c1" title="One" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
             );
 
-            await new ExportEpub.ExportEpubCommand().invoke(
-                OpenStory.storyOfThreeCells(),
-            );
+            await new ExportEpub.ExportEpubCommand().invoke(session);
 
             Vitest.expect(Vscode.shownMessages[0]).toContain(
                 "no model is serving",

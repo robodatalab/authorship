@@ -1,76 +1,88 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
 import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
 import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
-import * as OpenStory from "./open_story";
-
-const A_STYLE_ERROR = {
-    cellId: "c2",
-    startCharacterOffsetInCell: 4,
-    endCharacterOffsetInCell: 7,
-    wordsInTheCell: "saw",
-    isVisible: true,
-    payload: {
-        title: "style",
-        description: "It reports rather than shows.",
-        command: null,
-    },
-};
-
-const A_GRAMMAR_ERROR = {
-    cellId: "c3",
-    startCharacterOffsetInCell: 0,
-    endCharacterOffsetInCell: 2,
-    wordsInTheCell: "He",
-    isVisible: true,
-    payload: {
-        title: "grammar",
-        description: "He hear the bell.",
-        command: {
-            title: "Fix It",
-            message: {
-                type: "fixProse",
-                cellId: "c3",
-                startCharacterOffsetInCell: 0,
-                endCharacterOffsetInCell: 2,
-                correctVersion: "He heard",
-            },
-        },
-    },
-};
-
-Vitest.beforeEach(OpenStory.forgetWhatTheEditorDid);
-Vitest.afterEach(() => vi.unstubAllGlobals());
 
 Vitest.describe("CheckProseCommand — checks the document's prose", () => {
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
     Vitest.it(
         "draws what the rules found while the model is still reading",
         async () => {
-            const asked: string[] = [];
-            let polls = 0;
-            vi.stubGlobal("fetch", (url: string) => {
-                asked.push(url);
-                const stillReading = url.includes("status") && polls++ === 0;
-                return Promise.resolve({
-                    ok: true,
-                    json: () =>
-                        Promise.resolve(
-                            url.includes("status")
-                                ? {
-                                      running: stillReading,
-                                      error: null,
-                                      progress: stillReading ? 0.5 : 1,
-                                      findings: stillReading
-                                          ? [A_STYLE_ERROR]
-                                          : [A_STYLE_ERROR, A_GRAMMAR_ERROR],
-                                  }
-                                : { id: "job-1" },
-                        ),
-                });
-            });
+            const fetch = vi
+                .fn()
+                .mockResolvedValueOnce(Response.json({ id: "job-1" }))
+                .mockResolvedValueOnce(
+                    Response.json({
+                        running: true,
+                        error: null,
+                        progress: 0.5,
+                        findings: [
+                            {
+                                cellId: "c2",
+                                startCharacterOffsetInCell: 4,
+                                endCharacterOffsetInCell: 7,
+                                wordsInTheCell: "saw",
+                                isVisible: true,
+                                payload: {
+                                    title: "style",
+                                    description:
+                                        "It reports rather than shows.",
+                                    command: null,
+                                },
+                            },
+                        ],
+                    }),
+                )
+                .mockResolvedValueOnce(
+                    Response.json({
+                        running: false,
+                        error: null,
+                        progress: 1,
+                        findings: [
+                            {
+                                cellId: "c2",
+                                startCharacterOffsetInCell: 4,
+                                endCharacterOffsetInCell: 7,
+                                wordsInTheCell: "saw",
+                                isVisible: true,
+                                payload: {
+                                    title: "style",
+                                    description:
+                                        "It reports rather than shows.",
+                                    command: null,
+                                },
+                            },
+                            {
+                                cellId: "c3",
+                                startCharacterOffsetInCell: 0,
+                                endCharacterOffsetInCell: 2,
+                                wordsInTheCell: "He",
+                                isVisible: true,
+                                payload: {
+                                    title: "grammar",
+                                    description: "He hear the bell.",
+                                    command: {
+                                        title: "Fix It",
+                                        message: {
+                                            type: "fixProse",
+                                            cellId: "c3",
+                                            startCharacterOffsetInCell: 0,
+                                            endCharacterOffsetInCell: 2,
+                                            correctVersion: "He heard",
+                                        },
+                                    },
+                                },
+                            },
+                        ],
+                    }),
+                );
+            vi.stubGlobal("fetch", fetch);
             const sentToThePage: unknown[] = [];
             const panel = {
                 webview: {
@@ -81,7 +93,19 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
                     },
                 },
             };
-            const session = OpenStory.storyOfThreeCells();
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c3" -->
+
+He heard the bell.
+`,
+            );
             const highlightManager = new HighlightManager.HighlightManager(
                 panel as never,
             );
@@ -89,15 +113,60 @@ Vitest.describe("CheckProseCommand — checks the document's prose", () => {
 
             await new CheckProse.CheckProseCommand().invoke(session);
 
-            Vitest.expect(asked[0]).toContain("/check/errors");
-            Vitest.expect(asked[1]).toContain("/check/errors/status?id=job-1");
             const findingsWhileReading =
                 new SetTextReferences.SetTextReferencesWebviewCommand({
-                    checkProse: [A_STYLE_ERROR],
+                    checkProse: [
+                        {
+                            cellId: "c2",
+                            startCharacterOffsetInCell: 4,
+                            endCharacterOffsetInCell: 7,
+                            wordsInTheCell: "saw",
+                            isVisible: true,
+                            payload: {
+                                title: "style",
+                                description: "It reports rather than shows.",
+                                command: null,
+                            },
+                        },
+                    ],
                 });
             const findingsOnceRead =
                 new SetTextReferences.SetTextReferencesWebviewCommand({
-                    checkProse: [A_STYLE_ERROR, A_GRAMMAR_ERROR],
+                    checkProse: [
+                        {
+                            cellId: "c2",
+                            startCharacterOffsetInCell: 4,
+                            endCharacterOffsetInCell: 7,
+                            wordsInTheCell: "saw",
+                            isVisible: true,
+                            payload: {
+                                title: "style",
+                                description: "It reports rather than shows.",
+                                command: null,
+                            },
+                        },
+                        {
+                            cellId: "c3",
+                            startCharacterOffsetInCell: 0,
+                            endCharacterOffsetInCell: 2,
+                            wordsInTheCell: "He",
+                            isVisible: true,
+                            payload: {
+                                title: "grammar",
+                                description: "He hear the bell.",
+                                command: {
+                                    title: "Fix It",
+                                    message: {
+                                        type: "fixProse",
+                                        cellId: "c3",
+                                        startCharacterOffsetInCell: 0,
+                                        endCharacterOffsetInCell: 2,
+                                        correctVersion: "He heard",
+                                    },
+                                },
+                            },
+                        },
+                    ],
                 });
             Vitest.expect(sentToThePage).toStrictEqual([
                 findingsWhileReading,

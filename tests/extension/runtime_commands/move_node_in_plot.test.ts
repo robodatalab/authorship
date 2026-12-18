@@ -1,9 +1,10 @@
 import * as Vitest from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as MoveNodeInPlot from "../../../extension/vscode_runtime/runtime_commands/move_node_in_plot";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
-import * as OpenStory from "./open_story";
 
 Vitest.describe(
     "MoveNodeInPlotCommand — moves a node to another place on a plot's trajectory list",
@@ -145,15 +146,17 @@ Vitest.describe(
         ])(
             "orders the nodes when moving $moving",
             ({ nodeId, inPlaceOfNodeId, nodesAfter }) => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
 
                 new MoveNodeInPlot.MoveNodeInPlotCommand(
                     "p1",
@@ -168,15 +171,17 @@ She finds the door.
         );
 
         Vitest.it("keeps the lines between the nodes it moves", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36, n3:c1:0-3" edges="e1:n1>n2, e2:n3>n1" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new MoveNodeInPlot.MoveNodeInPlotCommand("p1", "n1", "n3").invoke(
                 session,

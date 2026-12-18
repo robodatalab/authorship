@@ -9,42 +9,26 @@ import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as NoteCell from "authordoc/storydoc/cells/note_cell";
 import * as Vscode from "./vscode";
 
-const DOCUMENT_PATH = "/stories/expat_pet.author";
-
-const THE_CHAPTER = '<!-- cell: chapter id="c0" title="One" -->\n';
-const SHE_SAW = '<!-- cell: markdown id="c1" -->\n\nShe saw the door.\n';
-const HE_HEARD = '<!-- cell: markdown id="c2" -->\n\nHe heard the bell.\n';
-const THE_STORY = THE_CHAPTER + "\n" + SHE_SAW + "\n" + HE_HEARD;
-
-interface RecordedEdit {
-    undo(): void;
-    redo(): void;
-}
-
-interface OpenSession {
-    session: AuthorFileSession.AuthorFileSession;
-    editsRecorded: RecordedEdit[];
-}
-
-function openSession(text: string): OpenSession {
-    const edited = new Vscode.EventEmitter<RecordedEdit>();
-    const editsRecorded: RecordedEdit[] = [];
-    edited.event((edit) => editsRecorded.push(edit));
-    const session = AuthorFileSession.AuthorFileSession.fromText(
-        Vscode.Uri.file(DOCUMENT_PATH) as never,
-        text,
-    );
-    const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
-    session.subscribeToDiffs(undoTracker);
-    return {
-        session,
-        editsRecorded,
-    };
-}
-
 Vitest.describe("undoing and redoing what the author did", () => {
     Vitest.it("takes back a cell the author put in, and puts it back where it stood", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
+        const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            `<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+        session.subscribeToDiffs(undoTracker);
         const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
@@ -66,7 +50,24 @@ Vitest.describe("undoing and redoing what the author did", () => {
     });
 
     Vitest.it("writes back a cell the author deleted, where it stood", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
+        const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            `<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+        session.subscribeToDiffs(undoTracker);
         const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
@@ -75,7 +76,12 @@ Vitest.describe("undoing and redoing what the author did", () => {
             return story;
         });
 
-        const withoutSheSaw = Storydoc.Document.deserialize(THE_CHAPTER + "\n" + HE_HEARD);
+        const withoutSheSaw = Storydoc.Document.deserialize(`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`);
         Vitest.expect(session.document.cells).toEqual(withoutSheSaw.cells);
 
         editsRecorded[0].undo();
@@ -86,7 +92,24 @@ Vitest.describe("undoing and redoing what the author did", () => {
     });
 
     Vitest.it("puts a cell the author moved back in the order it stood in", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
+        const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            `<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+        session.subscribeToDiffs(undoTracker);
         const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
@@ -113,7 +136,24 @@ Vitest.describe("undoing and redoing what the author did", () => {
     });
 
     Vitest.it("unfolds a cell the author folded, and folds it again", () => {
-        const { session, editsRecorded } = openSession(THE_STORY);
+        const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+        const editsRecorded: { undo(): void; redo(): void }[] = [];
+        edited.event((edit) => editsRecorded.push(edit));
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            `<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
+        const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+        session.subscribeToDiffs(undoTracker);
         const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
@@ -222,15 +262,21 @@ Vitest.describe("undoing and redoing what the author did", () => {
 });
 
 Vitest.describe("the suggestions the document holds", () => {
-    const SHE_SAW_SUGGESTED_AT_LAST = String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the door at last.
-`;
-    const THE_STORY_WITH_A_SUGGESTION =
-        THE_CHAPTER + "\n" + SHE_SAW_SUGGESTED_AT_LAST + "\n" + HE_HEARD;
 
     Vitest.it("are kept from the file opened", () => {
-        const { session } = openSession(THE_STORY_WITH_A_SUGGESTION);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
 
         const cellsWithASuggestion = session.document.cells.filter((cell) => cell.hasSuggestion());
         const kept = cellsWithASuggestion.map((cell) => cell.uniqueId);
@@ -239,7 +285,19 @@ She saw the door at last.
     });
 
     Vitest.it("take a change that touches no cell but a suggestion", () => {
-        const { session } = openSession(THE_STORY);
+        const session = AuthorFileSession.AuthorFileSession.fromText(
+            Vscode.Uri.file("/stories/expat_pet.author") as never,
+            `<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+        );
 
         session.modifyDocument((document) => {
             const heHeard = document.cellWithId("c2")!;
@@ -253,13 +311,26 @@ She saw the door at last.
     });
 
     Vitest.describe("undone and redone", () => {
-        const SHE_SAW_SUGGESTED_AT_LAST_ONCE = String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the door at last, once.
-`;
 
         Vitest.it("undo and redo on cell suggestions", () => {
-            const { session, editsRecorded } = openSession(THE_STORY_WITH_A_SUGGESTION);
+            const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+            const editsRecorded: { undo(): void; redo(): void }[] = [];
+            edited.event((edit) => editsRecorded.push(edit));
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/expat_pet.author") as never,
+                String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+            session.subscribeToDiffs(undoTracker);
 
             session.modifyDocument((document) => {
                 const cellShown = document.cellWithId("c1") as MarkdownCell.MarkdownCell;
@@ -268,19 +339,54 @@ She saw the door at last, once.
             });
             editsRecorded[0].undo();
 
-            const storyWithASuggestion = Storydoc.Document.deserialize(THE_STORY_WITH_A_SUGGESTION);
+            const storyWithASuggestion = Storydoc.Document.deserialize(String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`);
             Vitest.expect(session.document.cells).toEqual(storyWithASuggestion.cells);
 
             editsRecorded[0].redo();
 
             const storyWithTheSuggestionChanged = Storydoc.Document.deserialize(
-                THE_CHAPTER + "\n" + SHE_SAW_SUGGESTED_AT_LAST_ONCE + "\n" + HE_HEARD,
+                String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last, once.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
             );
             Vitest.expect(session.document.cells).toEqual(storyWithTheSuggestionChanged.cells);
         });
 
         Vitest.it("take back, as one edit, a change to a cell with a suggestion and to a cell without one", () => {
-            const { session, editsRecorded } = openSession(THE_STORY_WITH_A_SUGGESTION);
+            const edited = new Vscode.EventEmitter<{ undo(): void; redo(): void }>();
+            const editsRecorded: { undo(): void; redo(): void }[] = [];
+            edited.event((edit) => editsRecorded.push(edit));
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                Vscode.Uri.file("/stories/expat_pet.author") as never,
+                String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`,
+            );
+            const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
+            session.subscribeToDiffs(undoTracker);
 
             session.modifyDocument((document) => {
                 const sheSaw = document.cellWithId("c1") as MarkdownCell.MarkdownCell;
@@ -294,14 +400,31 @@ She saw the door at last, once.
 
             editsRecorded[0].undo();
 
-            const storyWithASuggestion = Storydoc.Document.deserialize(THE_STORY_WITH_A_SUGGESTION);
+            const storyWithASuggestion = Storydoc.Document.deserialize(String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`);
             Vitest.expect(session.document.cells).toEqual(storyWithASuggestion.cells);
 
             editsRecorded[0].redo();
 
             const storyWithBothCellsChanged = Storydoc.Document.deserialize(
-                THE_CHAPTER + "\n" + SHE_SAW_SUGGESTED_AT_LAST_ONCE + "\n" +
-                    '<!-- cell: markdown id="c2" -->\n\nHe heard the bell twice.\n',
+                String.raw`<!-- cell: chapter id="c0" title="One" -->
+
+<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last, once.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell twice.
+`,
             );
             Vitest.expect(session.document.cells).toEqual(storyWithBothCellsChanged.cells);
         });

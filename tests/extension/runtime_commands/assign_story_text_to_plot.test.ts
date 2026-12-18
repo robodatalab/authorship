@@ -1,10 +1,11 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as AssignStoryTextToPlot from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";
-import * as OpenStory from "./open_story";
 
 Vitest.describe(
     "AssignStoryTextToPlotCommand — adds the selected words to a plot's trajectory",
@@ -12,15 +13,17 @@ Vitest.describe(
         Vitest.it(
             "adds a node holding every word the selection touches",
             () => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: plot title="The door" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
                 vi.spyOn(crypto, "randomUUID").mockReturnValueOnce(
                     "3f1c0e2a-0000-4000-8000-000000000001",
                 );
@@ -44,15 +47,17 @@ She finds the door.
         );
 
         Vitest.it("adds nothing when the words are a node already", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: plot title="The door" nodes="n1:c1:4-17" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
                 "p1",
@@ -72,15 +77,17 @@ She finds the door.
         });
 
         Vitest.it("adds nothing when the selection touches no word", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: plot title="The door" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
                 "p1",
@@ -95,8 +102,9 @@ She finds the door.
         });
 
         Vitest.it("keeps the concepts the plot references", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
@@ -107,7 +115,8 @@ A mother puts her child first.
 <!-- cell: plot title="The door" concepts="k1" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new AssignStoryTextToPlot.AssignStoryTextToPlotCommand(
                 "p1",

@@ -1,9 +1,10 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
+import * as vscode from "vscode";
 
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as AddEdgeToPlot from "../../../extension/vscode_runtime/runtime_commands/add_edge_to_plot";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as OpenStory from "./open_story";
 
 Vitest.describe(
     "AddEdgeToPlotCommand — connects two nodes of a plot's trajectory",
@@ -11,15 +12,17 @@ Vitest.describe(
         Vitest.it(
             "adds a line from the node it starts at to the node it reaches",
             () => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
                 vi.spyOn(crypto, "randomUUID").mockReturnValueOnce(
                     "3f1c0e2a-0000-4000-8000-000000000001",
                 );
@@ -41,15 +44,17 @@ She finds the door.
         );
 
         Vitest.it("adds nothing when the nodes are connected already", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" edges="e1:n1>n2" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n1", "n2").invoke(
                 session,
@@ -66,15 +71,17 @@ She finds the door.
         ])(
             "adds nothing when the line would reach $reaching",
             ({ toNodeId }) => {
-                const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" id="p1" -->
 
 She finds the door.
-`);
+`,
+                );
 
                 new AddEdgeToPlot.AddEdgeToPlotCommand(
                     "p1",
@@ -89,8 +96,9 @@ She finds the door.
         );
 
         Vitest.it("keeps the concepts the plot references", () => {
-            const session = OpenStory.openStory(`
-<!-- cell: markdown id="c1" -->
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door. He heard the bell.
 
@@ -101,7 +109,8 @@ A mother puts her child first.
 <!-- cell: plot title="The door" nodes="n1:c1:8-17, n2:c1:27-36" concepts="k1" id="p1" -->
 
 She finds the door.
-`);
+`,
+            );
 
             new AddEdgeToPlot.AddEdgeToPlotCommand("p1", "n2", "n1").invoke(
                 session,

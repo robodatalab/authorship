@@ -3,57 +3,36 @@ import { vi } from "vitest";
 import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
 import * as QuitTheStoryGeneration from "../../../extension/vscode_runtime/runtime_commands/quit_the_story_generation";
 import * as StoryGenerationInitializer from "../../../extension/vscode_runtime/story_generation/story_generation_initializer";
 import * as StoryGenerationWorkflow from "../../../extension/vscode_runtime/story_generation/story_generation_workflow";
 import * as Vscode from "../vscode";
-import * as OpenStory from "./open_story";
 
-const GENERATED_STORY = `<!-- cell: markdown id="c1" -->
+Vitest.describe(
+    "QuitTheStoryGenerationCommand — quits the story generation once the author confirms",
+    () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+            Vscode.dialogs.answerToTheWarning = undefined;
+            vi.stubGlobal("fetch", () => new Promise(() => undefined));
+        });
+        Vitest.afterEach(() => vi.unstubAllGlobals());
+
+        Vitest.it("stops the generation once the author confirms", async () => {
+            Vscode.dialogs.answerToTheWarning = "Quit the Generation";
+            const session = AuthorFileSession.AuthorFileSession.fromText(
+                vscode.Uri.file("/stories/story.author"),
+                `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: GeneratedDocumentCheckpoint id="g1" -->
 
 finished: False
-`;
-
-const GENERATED_BY_THE_SERVER = `<!-- cell: markdown id="c1" -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: False
-finished: False
-`;
-
-const PANEL = {
-    webview: {
-        options: {},
-        html: "",
-        cspSource: "vscode-resource:",
-        asWebviewUri: (uri: unknown) => uri,
-        postMessage: () => Promise.resolve(true),
-        onDidReceiveMessage: () => ({ dispose: () => undefined }),
-    },
-    onDidDispose: () => ({ dispose: () => undefined }),
-    onDidChangeViewState: () => ({ dispose: () => undefined }),
-};
-
-Vitest.beforeEach(() => {
-    OpenStory.forgetWhatTheEditorDid();
-    vi.stubGlobal("fetch", () => new Promise(() => undefined));
-});
-Vitest.afterEach(() => vi.unstubAllGlobals());
-
-Vitest.describe(
-    "QuitTheStoryGenerationCommand — quits the story generation once the author confirms",
-    () => {
-        Vitest.it("stops the generation once the author confirms", async () => {
-            Vscode.dialogs.answerToTheWarning = "Quit the Generation";
-            const session = OpenStory.openStory(GENERATED_STORY);
+`,
+            );
             session.subscribeToDocument(
                 new StoryGenerationInitializer.StoryGenerationInitializer(),
             );
@@ -73,7 +52,17 @@ Vitest.describe(
             "leaves the story alone when the author does not",
             async () => {
                 Vscode.dialogs.answerToTheWarning = undefined;
-                const session = OpenStory.openStory(GENERATED_STORY);
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+                );
                 session.subscribeToDocument(
                     new StoryGenerationInitializer.StoryGenerationInitializer(),
                 );
@@ -82,8 +71,15 @@ Vitest.describe(
                     session,
                 );
 
-                const storyAsItWas =
-                    Storydoc.Document.deserialize(GENERATED_STORY);
+                const storyAsItWas = Storydoc.Document
+                    .deserialize(`<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`);
                 Vitest.expect(session.document.cells).toEqual(
                     storyAsItWas.cells,
                 );
@@ -95,6 +91,13 @@ Vitest.describe(
 Vitest.describe(
     "QuitTheStoryGenerationCommand — when the job finishes before the author confirms",
     () => {
+        Vitest.beforeEach(() => {
+            Vscode.files.clear();
+            Vscode.dialogs.answerToTheWarning = undefined;
+            vi.stubGlobal("fetch", () => new Promise(() => undefined));
+        });
+        Vitest.afterEach(() => vi.unstubAllGlobals());
+
         Vitest.beforeEach(() => {
             vi.useFakeTimers();
         });
@@ -114,7 +117,15 @@ Vitest.describe(
                             running: false,
                             error: null,
                             progress: 1,
-                            story: GENERATED_BY_THE_SERVER,
+                            story: `<!-- cell: markdown id="c1" -->
+
+She saw the red door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: False
+finished: False
+`,
                         }),
                     );
                 vi.stubGlobal("fetch", fetch);
@@ -125,7 +136,17 @@ Vitest.describe(
                     vscode.window,
                     "showWarningMessage",
                 ).mockReturnValueOnce(authorConfirmsAfterTheJob as never);
-                Vscode.files.set(OpenStory.STORY_FILE, GENERATED_STORY);
+                Vscode.files.set(
+                    "/stories/story.author",
+                    `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+finished: False
+`,
+                );
                 const sessionManager =
                     new AuthorFileSessionManager.AuthorFileSessionManager(
                         {
@@ -136,10 +157,23 @@ Vitest.describe(
                         ) as never,
                     );
                 const session = await sessionManager.openCustomDocument(
-                    Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                    Vscode.Uri.file("/stories/story.author") as never,
                     {} as never,
                 );
-                sessionManager.resolveCustomEditor(session, PANEL as never);
+                sessionManager.resolveCustomEditor(session, {
+                    webview: {
+                        options: {},
+                        html: "",
+                        cspSource: "vscode-resource:",
+                        asWebviewUri: (uri: unknown) => uri,
+                        postMessage: () => Promise.resolve(true),
+                        onDidReceiveMessage: () => ({
+                            dispose: () => undefined,
+                        }),
+                    },
+                    onDidDispose: () => ({ dispose: () => undefined }),
+                    onDidChangeViewState: () => ({ dispose: () => undefined }),
+                } as never);
                 await vi.advanceTimersByTimeAsync(0);
                 const commandQueue =
                     AuthorFileSessionManager.AuthorFileSessionManager.getCommandQueue(
