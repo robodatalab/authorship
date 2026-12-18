@@ -1,4 +1,5 @@
 import * as Vitest from "vitest";
+import * as monaco from "monaco-editor/editor/editor.api";
 import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 
@@ -47,9 +48,11 @@ Vitest.describe("MarkdownEditor", () => {
             );
         });
 
-        Vitest.expect(
-            document.getElementById("tested-component")!.textContent,
-        ).toBe("# Header 1\nThis is regular text");
+        const openEditors = monaco.editor.getEditors();
+        const textsBeingEdited = openEditors.map((editor) => editor.getValue());
+        Vitest.expect(textsBeingEdited).toEqual([
+            "# Header 1\nThis is regular text",
+        ]);
     });
 
     Vitest.it("read-only renderer after quitting edit mode", async () => {
@@ -74,14 +77,28 @@ Vitest.describe("MarkdownEditor", () => {
         ).toBe("<h1>Header 1</h1>\n<p>This is regular text</p>\n");
     });
 
-    Vitest.it.each([
-        { name: "read-only", disabled: true },
-        { name: "editable", disabled: false },
-    ])("children of the $name renderer", async ({ disabled }) => {
+    Vitest.it("children of the read-only renderer", async () => {
         await React.act(async () => {
             root.render(
                 <MarkdownEditor.MarkdownEditor
-                    disabled={disabled}
+                    disabled={true}
+                    markdown="# Header 1"
+                >
+                    <div id="tested-component">child component</div>
+                </MarkdownEditor.MarkdownEditor>,
+            );
+        });
+
+        Vitest.expect(
+            document.getElementById("tested-component")!.textContent,
+        ).toBe("child component");
+    });
+
+    Vitest.it("children of the editable renderer", async () => {
+        await React.act(async () => {
+            root.render(
+                <MarkdownEditor.MarkdownEditor
+                    disabled={false}
                     markdown="# Header 1"
                 >
                     <div id="tested-component">child component</div>
@@ -124,9 +141,11 @@ Vitest.describe("MarkdownEditor", () => {
             Vitest.expect(
                 document.getElementById("first-editor")!.innerHTML,
             ).toBe("<h1>Header 1</h1>\n");
-            Vitest.expect(
-                document.getElementById("second-editor")!.textContent,
-            ).toBe("# Header 2");
+            const openEditors = monaco.editor.getEditors();
+            const textsBeingEdited = openEditors.map((editor) =>
+                editor.getValue(),
+            );
+            Vitest.expect(textsBeingEdited).toEqual(["# Header 2"]);
         });
 
         Vitest.it(
@@ -172,9 +191,11 @@ Vitest.describe("MarkdownEditor", () => {
                 Vitest.expect(
                     document.getElementById("first-editor")!.innerHTML,
                 ).toBe("<h1>Header 1</h1>\n");
-                Vitest.expect(
-                    document.getElementById("second-editor")!.textContent,
-                ).toBe("# Header 2");
+                const openEditors = monaco.editor.getEditors();
+                const textsBeingEdited = openEditors.map((editor) =>
+                    editor.getValue(),
+                );
+                Vitest.expect(textsBeingEdited).toEqual(["# Header 2"]);
             },
         );
     });
