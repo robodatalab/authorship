@@ -84,6 +84,10 @@ export class StoryGenerationWorkflow
         }
         const stateStart: VscodeCommandExecutor.RuntimeCommand = {
             invoke: (sessionToUpdate) => {
+                const isStillCurrent = this.currentState === state;
+                if (!isStillCurrent) {
+                    return;
+                }
                 sessionToUpdate.modifyDocument((document) => {
                     const progressCell = this.getProgressCell(document);
                     progressCell.setStageState(state.stageId, state.stageState);
