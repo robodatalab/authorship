@@ -239,7 +239,7 @@ finished: False
             const nextWorkflow = session.getManager(
                 StoryGenerationWorkflow.StoryGenerationWorkflow,
             );
-            Vitest.expect(nextWorkflow?.progressCell.uniqueId).toBe("g2");
+            Vitest.expect(nextWorkflow?.progressCellId).toBe("g2");
         },
     );
 
