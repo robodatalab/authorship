@@ -57,9 +57,11 @@ He heard the bell twice.
 
             await new ReviewTheSuggestion.ReviewTheSuggestionCommand("c1", verdict).invoke(session);
 
-            Vitest.expect(Vscode.files.get(OpenStory.STORY_FILE)).toBe(
-                expected,
+            const saved = Storydoc.Document.deserialize(
+                Vscode.files.get(OpenStory.STORY_FILE) ?? "",
             );
+            const savedExpected = Storydoc.Document.deserialize(expected);
+            Vitest.expect(saved.cells).toEqual(savedExpected.cells);
         });
 
         Vitest.it(
@@ -154,29 +156,29 @@ He heard the bell.
                 await command.invoke(session);
 
                 editsRecorded[0].undo();
-                await session.save(storyFile as never);
-                const undone = Vscode.files.get("/stories/the_door.author");
+                const undone = session.document.cells;
                 editsRecorded[0].redo();
-                await session.save(storyFile as never);
-                const redone = Vscode.files.get("/stories/the_door.author");
+                const redone = session.document.cells;
 
+                const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`);
+                const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
+
+She saw the door at last.
+
+<!-- cell: markdown id="c2" -->
+
+He heard the bell.
+`);
                 Vitest.expect([undone, redone]).toEqual([
-                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the door at last.
-
-<!-- cell: markdown id="c2" -->
-
-He heard the bell.
-`,
-                    `<!-- cell: markdown id="c1" -->
-
-She saw the door at last.
-
-<!-- cell: markdown id="c2" -->
-
-He heard the bell.
-`,
+                    undoneExpected.cells,
+                    redoneExpected.cells,
                 ]);
             },
         );
@@ -209,29 +211,29 @@ He heard the bell.
                 await command.invoke(session);
 
                 editsRecorded[0].undo();
-                await session.save(storyFile as never);
-                const undone = Vscode.files.get("/stories/the_door.author");
+                const undone = session.document.cells;
                 editsRecorded[0].redo();
-                await session.save(storyFile as never);
-                const redone = Vscode.files.get("/stories/the_door.author");
+                const redone = session.document.cells;
 
-                Vitest.expect([undone, redone]).toEqual([
-                    String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+                const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                    `<!-- cell: markdown id="c1" -->
+`);
+                const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+                Vitest.expect([undone, redone]).toEqual([
+                    undoneExpected.cells,
+                    redoneExpected.cells,
                 ]);
             },
         );

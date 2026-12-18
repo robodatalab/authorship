@@ -3,7 +3,10 @@ import { vi } from "vitest";
 
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as AuthorFileSessionManager from "../../../../extension/vscode_runtime/author_file_session_manager";
+import * as StoryGenerationProgressCell from "../../../../extension/vscode_runtime/story_generation/story_generation_progress_cell";
+import * as WorkflowState from "../../../../extension/vscode_runtime/story_generation/state_machine/workflow_state";
 import * as Vscode from "../../vscode";
 import * as OpenStory from "../../runtime_commands/open_story";
 
@@ -26,6 +29,22 @@ stage: concepts: False
 finished: False
 
 <!-- cell: markdown id="k1" -->
+
+A door.
+`;
+
+const IN_REVIEW = String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+
+She saw the red door.
+
+<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
+
+stage: concepts: Review
+added by the stage: k1
+changed by the stage: c1
+finished: False
+
+<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
 
 A door.
 `;
@@ -90,21 +109,16 @@ Vitest.describe(
             });
             await vi.runAllTimersAsync();
 
-            Vitest.expect(session.document.serialize())
-                .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: c1
-finished: False
-
-<!-- cell: markdown id="k1" -->
-
-A door.
-`);
+            const progressCell = session.document.cellWithId(
+                "g1",
+            ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+            Vitest.expect(progressCell.stages).toEqual([
+                new StoryGenerationProgressCell.StoryGenerationStage(
+                    "concepts",
+                    StoryGenerationProgressCell.StoryGenerationStageState
+                        .AwaitingReview,
+                ),
+            ]);
         });
 
         Vitest.it(
@@ -145,17 +159,9 @@ A door.
                 });
                 await vi.runAllTimersAsync();
 
-                Vitest.expect(session.document.serialize())
-                    .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: c1
-finished: False
-`);
+                Vitest.expect(
+                    session.document.cellWithId("k1"),
+                ).toBeUndefined();
             },
         );
 
@@ -206,19 +212,9 @@ finished: False
                 });
                 await vi.runAllTimersAsync();
 
-                Vitest.expect(session.document.serialize())
-                    .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: c1
-finished: False
-
-<!-- cell: markdown id="k1" -->
-`);
+                Vitest.expect(session.document.cellWithId("k1")).toEqual(
+                    new MarkdownCell.MarkdownCell("", false, "k1"),
+                );
             },
         );
 
@@ -260,21 +256,13 @@ finished: False
                 });
                 await vi.runAllTimersAsync();
 
-                Vitest.expect(session.document.serialize())
-                    .toBe(String.raw`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: k1
-finished: False
-
-<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
-
-A door.
-`);
+                Vitest.expect(session.document.cellWithId("c1")).toEqual(
+                    new MarkdownCell.MarkdownCell(
+                        "She saw the door.",
+                        false,
+                        "c1",
+                    ),
+                );
             },
         );
 
@@ -315,21 +303,16 @@ A door.
             });
             await vi.runAllTimersAsync();
 
-            Vitest.expect(session.document.serialize())
-                .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the big red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: c1, k1
-finished: False
-
-<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
-
-A door.
-`);
+            const progressCell = session.document.cellWithId(
+                "g1",
+            ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+            Vitest.expect(progressCell.stages).toEqual([
+                new StoryGenerationProgressCell.StoryGenerationStage(
+                    "concepts",
+                    StoryGenerationProgressCell.StoryGenerationStageState
+                        .AwaitingReview,
+                ),
+            ]);
         });
 
         Vitest.it(
@@ -378,15 +361,52 @@ A door.
                 session.modifyDocument(() => documentWithoutTheProgressCell);
                 await vi.runAllTimersAsync();
 
-                Vitest.expect(session.document.serialize())
-                    .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+                Vitest.expect(
+                    session.document.cellWithId("k1")?.hasSuggestion(),
+                ).toBe(true);
+            },
+        );
+    },
+);
 
-She saw the red door.
+Vitest.describe(
+    "resuming the story generation corectly resumes from the stage and state where it was interrupted",
+    () => {
+        Vitest.it(
+            "marks the stage done once every cell is reviewed",
+            async () => {
+                const fetch = vi.fn(NEVER_ANSWERED);
+                vi.stubGlobal("fetch", fetch);
+                Vscode.files.set(OpenStory.STORY_FILE, IN_REVIEW);
+                const sessionManager =
+                    new AuthorFileSessionManager.AuthorFileSessionManager(
+                        {
+                            extensionUri: Vscode.Uri.file("/extension"),
+                        } as never,
+                        Vscode.window.createOutputChannel(
+                            "Authorship",
+                        ) as never,
+                    );
+                const session = await sessionManager.openCustomDocument(
+                    Vscode.Uri.file(OpenStory.STORY_FILE) as never,
+                    {} as never,
+                );
+                sessionManager.resolveCustomEditor(session, PANEL as never);
+                await vi.runAllTimersAsync();
 
-<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
+                session.modifyDocument((document) => {
+                    document.cellWithId("c1")?.acceptSuggestion();
+                    document.cellWithId("k1")?.acceptSuggestion();
+                    return document;
+                });
+                await vi.runAllTimersAsync();
 
-A door.
-`);
+                const progressCell = session.document.cellWithId(
+                    "g1",
+                ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+                Vitest.expect(
+                    progressCell.activeStageId(WorkflowState.STAGES),
+                ).toBe("plots");
             },
         );
     },

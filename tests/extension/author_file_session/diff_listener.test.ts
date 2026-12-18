@@ -23,7 +23,7 @@ He heard the bell.
         );
         const diffsReceived: {
             session: AuthorFileSession.AuthorFileSession;
-            documentBefore: string;
+            cellsBefore: readonly Storydoc.Cell[];
             diff: Diff.AuthorDocDiff;
         }[] = [];
         session.subscribeToDiffs({
@@ -34,10 +34,10 @@ He heard the bell.
                 documentBefore: Storydoc.Document,
                 diff: Diff.AuthorDocDiff,
             ) => {
-                const textBefore = documentBefore.serialize();
+                const cellsBefore = documentBefore.cells;
                 diffsReceived.push({
                     session: changedSession,
-                    documentBefore: textBefore,
+                    cellsBefore,
                     diff,
                 });
             },
@@ -52,10 +52,8 @@ He heard the bell.
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect(diffsReceived).toEqual([
-            {
-                session,
-                documentBefore: `<!-- cell: markdown id="c1" -->
+        const storyBefore = Storydoc.Document.deserialize(
+            `<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -63,6 +61,11 @@ She saw the door.
 
 He heard the bell.
 `,
+        );
+        Vitest.expect(diffsReceived).toEqual([
+            {
+                session,
+                cellsBefore: storyBefore.cells,
                 diff: new Diff.AuthorDocDiff([
                     CellTextChanged.CellTextChanged.fromTexts(
                         "c2",
@@ -87,7 +90,7 @@ He heard the bell.
 `,
         );
         const diffsReceived: {
-            documentBefore: string;
+            cellsBefore: readonly Storydoc.Cell[];
             diff: Diff.AuthorDocDiff;
         }[] = [];
         session.subscribeToDiffs({
@@ -98,8 +101,8 @@ He heard the bell.
                 documentBefore: Storydoc.Document,
                 diff: Diff.AuthorDocDiff,
             ) => {
-                const textBefore = documentBefore.serialize();
-                diffsReceived.push({ documentBefore: textBefore, diff });
+                const cellsBefore = documentBefore.cells;
+                diffsReceived.push({ cellsBefore, diff });
             },
         });
         const diff = new Diff.AuthorDocDiff([
@@ -112,9 +115,8 @@ He heard the bell.
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect(diffsReceived).toEqual([
-            {
-                documentBefore: String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+        const storyBefore = Storydoc.Document.deserialize(
+            String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
@@ -122,6 +124,10 @@ She saw the door at last.
 
 He heard the bell.
 `,
+        );
+        Vitest.expect(diffsReceived).toEqual([
+            {
+                cellsBefore: storyBefore.cells,
                 diff: new Diff.AuthorDocDiff([
                     CellTextChanged.CellTextChanged.fromTexts(
                         "c1",
@@ -151,7 +157,7 @@ He heard the bell.
                 new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             ),
         ]);
-        let documentBeforeReceived = "";
+        let cellsBeforeReceived: readonly Storydoc.Cell[] = [];
         let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
             onAttached: () => undefined,
@@ -161,14 +167,14 @@ He heard the bell.
                 documentBefore: Storydoc.Document,
                 diffFromTheSession: Diff.AuthorDocDiff,
             ) => {
-                documentBeforeReceived = documentBefore.serialize();
+                cellsBeforeReceived = documentBefore.cells;
                 diffReceived = diffFromTheSession;
             },
         });
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect([documentBeforeReceived, diffReceived]).toEqual([
+        const storyBefore = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -177,6 +183,9 @@ She saw the door.
 
 He heard the bell.
 `,
+        );
+        Vitest.expect([cellsBeforeReceived, diffReceived]).toEqual([
+            storyBefore.cells,
             new Diff.AuthorDocDiff([
                 new CellRemoved.CellRemoved(
                     0,
@@ -212,7 +221,7 @@ He heard the bell.
                 ),
             ),
         ]);
-        let documentBeforeReceived = "";
+        let cellsBeforeReceived: readonly Storydoc.Cell[] = [];
         let diffReceived = new Diff.AuthorDocDiff([]);
         session.subscribeToDiffs({
             onAttached: () => undefined,
@@ -222,14 +231,14 @@ He heard the bell.
                 documentBefore: Storydoc.Document,
                 diffFromTheSession: Diff.AuthorDocDiff,
             ) => {
-                documentBeforeReceived = documentBefore.serialize();
+                cellsBeforeReceived = documentBefore.cells;
                 diffReceived = diffFromTheSession;
             },
         });
 
         session.applyDiffFromWebview(diffWithSuggestionsApplied);
 
-        Vitest.expect([documentBeforeReceived, diffReceived]).toEqual([
+        const storyBefore = Storydoc.Document.deserialize(
             String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
@@ -238,6 +247,9 @@ She saw the door at last.
 
 He heard the bell.
 `,
+        );
+        Vitest.expect([cellsBeforeReceived, diffReceived]).toEqual([
+            storyBefore.cells,
             new Diff.AuthorDocDiff([
                 new CellRemoved.CellRemoved(
                     0,

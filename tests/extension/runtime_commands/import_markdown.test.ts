@@ -1,6 +1,11 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
+import * as Storydoc from "authordoc/storydoc";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
+
 import * as ImportMarkdown from "../../../extension/vscode_runtime/runtime_commands/import_markdown";
 import type * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
@@ -31,13 +36,29 @@ Vitest.describe(
                 );
 
                 const written = Vscode.files.get(OpenStory.STORY_FILE) ?? "";
-                Vitest.expect(written).toMatch(
-                    /<!-- cell: title-page id="[^"]+" title="Veriona" -->/,
-                );
-                Vitest.expect(written).toMatch(
-                    /<!-- cell: chapter id="[^"]+" title="One" -->/,
-                );
-                Vitest.expect(written).toContain("She saw the door.");
+                const writtenStory = Storydoc.Document.deserialize(written);
+                const [titlePage, chapter, prose] = writtenStory.cells as [
+                    TitlePageCell.TitlePageCell,
+                    ChapterCell.ChapterCell,
+                    MarkdownCell.MarkdownCell,
+                ];
+                Vitest.expect([
+                    writtenStory.cells.length,
+                    titlePage,
+                    titlePage.title,
+                    chapter,
+                    chapter.title,
+                    prose,
+                    prose.markdownText,
+                ]).toEqual([
+                    3,
+                    Vitest.expect.any(TitlePageCell.TitlePageCell),
+                    "Veriona",
+                    Vitest.expect.any(ChapterCell.ChapterCell),
+                    "One",
+                    Vitest.expect.any(MarkdownCell.MarkdownCell),
+                    "She saw the door.",
+                ]);
             },
         );
 

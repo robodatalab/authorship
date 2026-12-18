@@ -4,11 +4,12 @@ import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as CellRemoved from "authordoc/diff/changes/cell_removed";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
+import * as Storydoc from "authordoc/storydoc";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
 
 Vitest.describe("applying a diff", () => {
-    Vitest.it("changes a cell of a document without suggestions", async () => {
+    Vitest.it("changes a cell of a document without suggestions", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
             `<!-- cell: markdown id="c1" -->
@@ -29,12 +30,8 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(
-            Vscode.Uri.file("/stories/the_door.author") as never,
-        );
-        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        Vitest.expect(savedText).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -44,9 +41,12 @@ She saw the door.
 He heard the bell twice.
 `,
         );
+        Vitest.expect(session.document.cells).toEqual(
+            storyAfterTheChange.cells,
+        );
     });
 
-    Vitest.it("changes a cell of a document with suggestions", async () => {
+    Vitest.it("changes a cell of a document with suggestions", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
             String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -67,12 +67,8 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(
-            Vscode.Uri.file("/stories/the_door.author") as never,
-        );
-        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        Vitest.expect(savedText).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last, slowly.
@@ -82,9 +78,12 @@ She saw the door at last, slowly.
 He heard the bell.
 `,
         );
+        Vitest.expect(session.document.cells).toEqual(
+            storyAfterTheChange.cells,
+        );
     });
 
-    Vitest.it("deleting a cell without a suggestion", async () => {
+    Vitest.it("deleting a cell without a suggestion", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
             `<!-- cell: markdown id="c1" -->
@@ -104,20 +103,19 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(
-            Vscode.Uri.file("/stories/the_door.author") as never,
-        );
-        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        Vitest.expect(savedText).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
         );
+        Vitest.expect(session.document.cells).toEqual(
+            storyAfterTheChange.cells,
+        );
     });
 
-    Vitest.it("deleting a cell with a suggestion", async () => {
+    Vitest.it("deleting a cell with a suggestion", () => {
         const session = AuthorFileSession.AuthorFileSession.fromText(
             Vscode.Uri.file("/stories/the_door.author") as never,
             String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -141,16 +139,15 @@ He heard the bell.
         ]);
 
         session.applyDiffFromWebview(diff);
-        await session.save(
-            Vscode.Uri.file("/stories/the_door.author") as never,
-        );
-        const savedText = Vscode.files.get("/stories/the_door.author");
 
-        Vitest.expect(savedText).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
+        );
+        Vitest.expect(session.document.cells).toEqual(
+            storyAfterTheChange.cells,
         );
     });
 });

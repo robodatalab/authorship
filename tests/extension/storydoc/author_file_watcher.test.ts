@@ -3,7 +3,7 @@ import { vi } from "vitest";
 
 import * as AuthorFileSessionManager from "../../../extension/vscode_runtime/author_file_session_manager";
 import type * as Cell from "authordoc/storydoc/cell";
-import * as Parser from "authordoc/storydoc/parser";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Storydoc from "authordoc/storydoc";
 import * as Vscode from "../vscode";
 
@@ -13,7 +13,7 @@ interface OpenEditor {
     typeIntoTheCell(cellId: string, markdown: string): Promise<void>;
     save(): Promise<void>;
     theFileWasWrittenElsewhere(text: string): Promise<void>;
-    theCellsOnThePage(): string[];
+    theCellsOnThePage(): Cell.Cell[];
     documentsSentToThePage(): number;
 }
 
@@ -97,12 +97,7 @@ async function openEditor(text: string): Promise<OpenEditor> {
             await Vscode.watchersOnTheFiles[0].theFileChanged();
             await new Promise((settled) => setTimeout(settled, 0));
         },
-        theCellsOnThePage: () =>
-            cellsOnThePage.map((cell) => {
-                const cellAsWritten = cell.serialize();
-                const cellText = Parser.deserializeSource(cellAsWritten);
-                return cellText;
-            }),
+        theCellsOnThePage: () => cellsOnThePage,
         save: () => provider.saveCustomDocument(session),
         documentsSentToThePage: () => documentsSentToThePage.length,
     };
@@ -162,6 +157,9 @@ Vitest.describe("the watcher on the author file, when somebody else writes it", 
             theFileNowReads("A lantern", "A door"),
         );
 
-        Vitest.expect(editor.theCellsOnThePage()).toEqual(["A lantern", "A door"]);
+        Vitest.expect(editor.theCellsOnThePage()).toEqual([
+            new MarkdownCell.MarkdownCell("A lantern", false, "one"),
+            new MarkdownCell.MarkdownCell("A door", false, "two"),
+        ]);
     });
 });

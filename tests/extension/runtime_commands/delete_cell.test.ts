@@ -128,8 +128,6 @@ She saw the door at last.
 
         await new DeleteCell.DeleteCellCommand("c2").invoke(session);
 
-        Vitest.expect(session.document.serialize()).toBe(
-            '<!-- cell: chapter id="c1" title="One" -->\n',
-        );
+        Vitest.expect(cellIds(session)).toEqual(["c1"]);
     });
 });

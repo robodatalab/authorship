@@ -2,6 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 
 import * as Storydoc from "authordoc/storydoc";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
 import type * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
 import * as Vscode from "./vscode";
@@ -60,12 +61,9 @@ She opened the door.
         await sessionManager.revertCustomDocument(session);
         const document = session.document;
 
-        Vitest.expect(document.serialize()).toBe(
-            `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-`,
-        );
+        Vitest.expect(document.cells).toEqual([
+            new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
+        ]);
     });
 });
 
@@ -110,11 +108,8 @@ She opened the door.
         await commandQueue?.send(openTheDoor);
         const document = session.document;
 
-        Vitest.expect(document.serialize()).toBe(
-            `<!-- cell: markdown id="c1" -->
-
-She opened the door.
-`,
-        );
+        Vitest.expect(document.cells).toEqual([
+            new MarkdownCell.MarkdownCell("She opened the door.", false, "c1"),
+        ]);
     });
 });

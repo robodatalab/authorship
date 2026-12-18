@@ -23,7 +23,7 @@ She saw the door.
 He heard the bell.
 `,
             );
-            let documentReceived = "";
+            let cellsReceived: readonly Storydoc.Cell[] = [];
             session.subscribeToDocument({
                 onAttached: () => undefined,
                 onDetached: () => undefined,
@@ -31,7 +31,7 @@ He heard the bell.
                     session: AuthorFileSession.AuthorFileSession,
                     document: Storydoc.Document,
                 ) => {
-                    documentReceived = document.serialize();
+                    cellsReceived = document.cells;
                 },
             });
             const diff = new Diff.AuthorDocDiff([
@@ -44,7 +44,7 @@ He heard the bell.
 
             session.applyDiffFromWebview(diff);
 
-            Vitest.expect(documentReceived).toBe(
+            const storyAfterTheChange = Storydoc.Document.deserialize(
                 `<!-- cell: markdown id="c1" -->
 
 She saw the door.
@@ -54,6 +54,7 @@ She saw the door.
 He heard the bell twice.
 `,
             );
+            Vitest.expect(cellsReceived).toEqual(storyAfterTheChange.cells);
         },
     );
 
@@ -71,7 +72,7 @@ She saw the door at last.
 He heard the bell.
 `,
             );
-            let documentReceived = "";
+            let cellsReceived: readonly Storydoc.Cell[] = [];
             session.subscribeToDocument({
                 onAttached: () => undefined,
                 onDetached: () => undefined,
@@ -79,7 +80,7 @@ He heard the bell.
                     session: AuthorFileSession.AuthorFileSession,
                     document: Storydoc.Document,
                 ) => {
-                    documentReceived = document.serialize();
+                    cellsReceived = document.cells;
                 },
             });
             const diff = new Diff.AuthorDocDiff([
@@ -92,7 +93,7 @@ He heard the bell.
 
             session.applyDiffFromWebview(diff);
 
-            Vitest.expect(documentReceived).toBe(
+            const storyAfterTheChange = Storydoc.Document.deserialize(
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last, slowly.
@@ -102,6 +103,7 @@ She saw the door at last, slowly.
 He heard the bell.
 `,
             );
+            Vitest.expect(cellsReceived).toEqual(storyAfterTheChange.cells);
         },
     );
 
@@ -123,7 +125,7 @@ He heard the bell.
                 new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
             ),
         ]);
-        let documentReceived = "";
+        let cellsReceived: readonly Storydoc.Cell[] = [];
         session.subscribeToDocument({
             onAttached: () => undefined,
             onDetached: () => undefined,
@@ -131,18 +133,19 @@ He heard the bell.
                 session: AuthorFileSession.AuthorFileSession,
                 document: Storydoc.Document,
             ) => {
-                documentReceived = document.serialize();
+                cellsReceived = document.cells;
             },
         });
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect(documentReceived).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
         );
+        Vitest.expect(cellsReceived).toEqual(storyAfterTheChange.cells);
     });
 
     Vitest.it("deleting a cell with a suggestion", () => {
@@ -167,7 +170,7 @@ He heard the bell.
                 ),
             ),
         ]);
-        let documentReceived = "";
+        let cellsReceived: readonly Storydoc.Cell[] = [];
         session.subscribeToDocument({
             onAttached: () => undefined,
             onDetached: () => undefined,
@@ -175,17 +178,18 @@ He heard the bell.
                 session: AuthorFileSession.AuthorFileSession,
                 document: Storydoc.Document,
             ) => {
-                documentReceived = document.serialize();
+                cellsReceived = document.cells;
             },
         });
 
         session.applyDiffFromWebview(diff);
 
-        Vitest.expect(documentReceived).toBe(
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 `,
         );
+        Vitest.expect(cellsReceived).toEqual(storyAfterTheChange.cells);
     });
 });

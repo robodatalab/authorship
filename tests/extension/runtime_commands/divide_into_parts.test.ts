@@ -1,5 +1,7 @@
 import * as Vitest from "vitest";
 
+import * as Storydoc from "authordoc/storydoc";
+
 import * as DivideIntoParts from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
@@ -35,12 +37,30 @@ He heard the bell.
                 FIRST_PART,
                 SECOND_PART,
             ]);
-            Vitest.expect(Vscode.files.get(FIRST_PART)).toContain(
-                "She saw the door.",
+            const firstPart = Storydoc.Document.deserialize(
+                Vscode.files.get(FIRST_PART) ?? "",
             );
-            Vitest.expect(Vscode.files.get(SECOND_PART)).toContain(
-                "He heard the bell.",
+            const secondPart = Storydoc.Document.deserialize(
+                Vscode.files.get(SECOND_PART) ?? "",
             );
+            const firstPartExpected = Storydoc.Document.deserialize(`
+<!-- cell: chapter title="One" id="c1" -->
+
+<!-- cell: markdown id="c2" -->
+
+She saw the door.
+`);
+            const secondPartExpected = Storydoc.Document.deserialize(`
+<!-- cell: chapter title="Two" id="c3" -->
+
+<!-- cell: markdown id="c4" -->
+
+He heard the bell.
+`);
+            Vitest.expect([firstPart.cells, secondPart.cells]).toEqual([
+                firstPartExpected.cells,
+                secondPartExpected.cells,
+            ]);
         });
 
         Vitest.it(

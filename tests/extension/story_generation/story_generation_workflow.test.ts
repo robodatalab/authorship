@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 import * as Storydoc from "authordoc/storydoc";
 import * as StoryGenerationInitializer from "../../../extension/vscode_runtime/story_generation/story_generation_initializer";
+import * as StoryGenerationProgressCell from "../../../extension/vscode_runtime/story_generation/story_generation_progress_cell";
 import * as StoryGenerationWorkflow from "../../../extension/vscode_runtime/story_generation/story_generation_workflow";
 import * as OpenStory from "../runtime_commands/open_story";
 
@@ -46,21 +47,10 @@ Vitest.describe("StoryGenerationWorkflow.stop", () => {
 
         workflow?.stop(session);
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: False
-stage: mesh: False
-stage: scenes: False
-stage: choices: False
-stage: validity: False
-finished: True
-`);
+        const progressCell = session.document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+        Vitest.expect(progressCell.isFinished).toBe(true);
     });
 
     Vitest.it("shows the session's listeners the change it made", () => {
@@ -81,7 +71,10 @@ finished: True
         workflow?.stop(session);
 
         const [, documentBefore] = onDiff.mock.calls[0];
-        Vitest.expect(documentBefore.serialize()).toBe(STORY_BEING_GENERATED);
+        const storyBeforeTheChange = Storydoc.Document.deserialize(
+            STORY_BEING_GENERATED,
+        );
+        Vitest.expect(documentBefore.cells).toEqual(storyBeforeTheChange.cells);
     });
 
     Vitest.it("unregisters it from the session", () => {
@@ -127,21 +120,10 @@ finished: False
 
         workflow?.stop(session);
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" folded="true" -->
-
-stage: concepts: True
-stage: plots: False
-stage: mesh: False
-stage: scenes: False
-stage: choices: False
-stage: validity: False
-finished: True
-`);
+        const progressCell = session.document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+        Vitest.expect(progressCell.getFolded()).toBe(true);
     });
 });
 

@@ -18,7 +18,6 @@ export class StateMonitorJobResultsReview
     private stateController: WorkflowState.WorkflowStateController | null =
         null;
     private subscription: vscode.Disposable | null = null;
-    private addedCellIds: string[] = [];
 
     constructor(
         readonly stageId: string,
@@ -34,8 +33,11 @@ export class StateMonitorJobResultsReview
         const jobResults = this.jobResults;
         const suggestedCellIds =
             StoryGenerationHelpers.listProposedCellIds(jobResults);
-        this.addedCellIds = suggestedCellIds.filter(
+        const addedCellIds = suggestedCellIds.filter(
             (cellId) => session.document.cellWithId(cellId) === undefined,
+        );
+        const changedCellIds = suggestedCellIds.filter(
+            (cellId) => !addedCellIds.includes(cellId),
         );
         session.modifyDocument((document) => {
             let documentWithSuggestions = document.clone();
@@ -51,7 +53,8 @@ export class StateMonitorJobResultsReview
             const progressCell = controller.getProgressCell(
                 documentWithSuggestions,
             );
-            progressCell.managedCells = suggestedCellIds;
+            progressCell.addedCells = addedCellIds;
+            progressCell.changedCells = changedCellIds;
             return documentWithSuggestions;
         });
         if (suggestedCellIds.length === 0) {
@@ -86,36 +89,39 @@ export class StateMonitorJobResultsReview
         if (progressCell === undefined) {
             return;
         }
-        const managedCells = progressCell.managedCells;
-        const reviewedCellIds = managedCells.filter(
-            (cellId) =>
-                updatedDocument.cellWithId(cellId)?.hasSuggestion() !== true,
+        const pendingAddedCells = progressCell.addedCells.filter((cellId) =>
+            hasSuggestion(updatedDocument, cellId),
         );
-        if (reviewedCellIds.length === 0) {
+        const pendingChangedCells = progressCell.changedCells.filter((cellId) =>
+            hasSuggestion(updatedDocument, cellId),
+        );
+        const isAnyCellReviewed =
+            pendingAddedCells.length < progressCell.addedCells.length ||
+            pendingChangedCells.length < progressCell.changedCells.length;
+        if (!isAnyCellReviewed) {
             return;
         }
-        const remainingManagedCells = managedCells.filter(
-            (cellId) => !reviewedCellIds.includes(cellId),
-        );
-        const revertedCellIds = reviewedCellIds.filter(
-            (cellId) =>
-                this.addedCellIds.includes(cellId) &&
-                isSuggestionRejected(baseline, updatedDocument, cellId),
+        const rejectedAddedCells = progressCell.addedCells.filter((cellId) =>
+            isSuggestionRejected(baseline, updatedDocument, cellId),
         );
 
-        const managedCellsUpdate: VscodeCommandExecutor.RuntimeCommand = {
+        const stageCellsUpdate: VscodeCommandExecutor.RuntimeCommand = {
             invoke: (sessionToUpdate) => {
                 sessionToUpdate.modifyDocument((document) => {
                     const keptCells = document.cells.filter(
-                        (cell) => !revertedCellIds.includes(cell.uniqueId),
+                        (cell) => !rejectedAddedCells.includes(cell.uniqueId),
                     );
                     document.setCells(keptCells);
                     const progressCellToUpdate =
                         controller.getProgressCell(document);
-                    progressCellToUpdate.managedCells = remainingManagedCells;
+                    progressCellToUpdate.addedCells = pendingAddedCells;
+                    progressCellToUpdate.changedCells = pendingChangedCells;
                     return document;
                 });
-                if (remainingManagedCells.length === 0) {
+                const isEveryCellReviewed =
+                    pendingAddedCells.length === 0 &&
+                    pendingChangedCells.length === 0;
+                if (isEveryCellReviewed) {
                     const stageDone = new StateStageDone.StateStageDone(
                         this.stageId,
                     );
@@ -127,10 +133,16 @@ export class StateMonitorJobResultsReview
             AuthorFileSessionManager.AuthorFileSessionManager.getCommandQueue(
                 session,
             );
-        void commandQueue?.send(managedCellsUpdate);
+        void commandQueue?.send(stageCellsUpdate);
     }
 
     onDetached(session: AuthorFileSession.AuthorFileSession): void {}
+}
+
+function hasSuggestion(document: Storydoc.Document, cellId: string): boolean {
+    const cell = document.cellWithId(cellId);
+    const isSuggested = cell?.hasSuggestion() === true;
+    return isSuggested;
 }
 
 function isSuggestionRejected(

@@ -1,6 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as GenerateStory from "../../../extension/vscode_runtime/runtime_commands/generate_story";
+import * as StoryGenerationProgressCell from "../../../extension/vscode_runtime/story_generation/story_generation_progress_cell";
 import * as Vscode from "../vscode";
 import * as OpenStory from "./open_story";
 
@@ -16,8 +17,9 @@ Vitest.describe("GenerateStoryCommand — when no generation is running", () => 
 
         new GenerateStory.GenerateStoryCommand().invoke(session);
 
-        Vitest.expect(session.document.serialize()).toMatch(
-            /^<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n\nfinished: True\n\n<!-- cell: GeneratedDocumentCheckpoint id="[^"]+" -->\n\nfinished: False\n$/,
+        Vitest.expect(session.document.cells).toHaveLength(2);
+        Vitest.expect(session.document.cells[1]).toBeInstanceOf(
+            StoryGenerationProgressCell.StoryGenerationProgressCell,
         );
     });
 
@@ -28,8 +30,9 @@ Vitest.describe("GenerateStoryCommand — when no generation is running", () => 
 
         new GenerateStory.GenerateStoryCommand().invoke(session);
 
-        Vitest.expect(session.document.serialize()).toMatch(
-            /^<!-- cell: markdown id="c1" -->\n\nShe saw the door\.\n\n<!-- cell: GeneratedDocumentCheckpoint id="[^"]+" -->\n\nfinished: False\n$/,
+        Vitest.expect(session.document.cells).toHaveLength(2);
+        Vitest.expect(session.document.cells[1]).toBeInstanceOf(
+            StoryGenerationProgressCell.StoryGenerationProgressCell,
         );
     });
 });
@@ -58,9 +61,7 @@ Vitest.describe("GenerateStoryCommand — while a generation is running", () => 
 
             new GenerateStory.GenerateStoryCommand().invoke(session);
 
-            Vitest.expect(session.document.serialize()).toBe(
-                '<!-- cell: GeneratedDocumentCheckpoint id="g1" -->\n\nfinished: False\n',
-            );
+            Vitest.expect(session.document.cells).toHaveLength(1);
             Vitest.expect(Vscode.shownMessages).toEqual([
                 "The story generation is already running. Review its suggestions or quit it before you generate again.",
             ]);

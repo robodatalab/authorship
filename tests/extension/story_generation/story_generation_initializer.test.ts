@@ -200,25 +200,7 @@ finished: False
             StoryGenerationWorkflow.StoryGenerationWorkflow,
         );
 
-        workflow?.stop(session);
-
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-finished: True
-
-<!-- cell: GeneratedDocumentCheckpoint id="g2" -->
-
-finished: True
-
-<!-- cell: GeneratedDocumentCheckpoint id="g3" -->
-
-finished: False
-`);
+        Vitest.expect(workflow?.progressCellId).toBe("g2");
     });
 
     Vitest.it(

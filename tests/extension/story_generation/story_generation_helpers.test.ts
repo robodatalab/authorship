@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as StoryGenerationHelpers from "../../../extension/vscode_runtime/story_generation/story_generation_helpers";
 import * as OpenStory from "../runtime_commands/open_story";
 
@@ -51,11 +52,14 @@ She saw the red door.
 
         const documentWithTheSuggestion =
             suggestion.apply(documentSentToTheJob);
-        Vitest.expect(documentWithTheSuggestion.serialize())
-            .toBe(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the red door.
-`);
+        const suggestedDoor = new MarkdownCell.MarkdownCell(
+            "She saw the door.",
+            false,
+            "c1",
+        );
+        suggestedDoor.startSuggestion();
+        suggestedDoor.setMarkdownText("She saw the red door.");
+        Vitest.expect(documentWithTheSuggestion.cells).toEqual([suggestedDoor]);
     });
 
     Vitest.it("suggests a cell the job added, where the job put it", () => {
@@ -83,15 +87,18 @@ She saw the door.
 
         const documentWithTheSuggestion =
             suggestion.apply(documentSentToTheJob);
-        Vitest.expect(documentWithTheSuggestion.serialize())
-            .toBe(String.raw`<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
-
-A door.
-
-<!-- cell: markdown id="c1" -->
-
-She saw the door.
-`);
+        const suggestedCell = new MarkdownCell.MarkdownCell("", false, "k1");
+        suggestedCell.startSuggestion();
+        suggestedCell.setMarkdownText("A door.");
+        const door = new MarkdownCell.MarkdownCell(
+            "She saw the door.",
+            false,
+            "c1",
+        );
+        Vitest.expect(documentWithTheSuggestion.cells).toEqual([
+            suggestedCell,
+            door,
+        ]);
     });
 
     Vitest.it("suggests nothing for a cell the job removed", () => {

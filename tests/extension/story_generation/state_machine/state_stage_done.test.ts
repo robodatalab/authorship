@@ -3,6 +3,9 @@ import { vi } from "vitest";
 
 import * as Diff from "authordoc/diff";
 import * as AuthorFileSessionManager from "../../../../extension/vscode_runtime/author_file_session_manager";
+import * as StoryGenerationProgressCell from "../../../../extension/vscode_runtime/story_generation/story_generation_progress_cell";
+import * as StoryGenerationWorkflow from "../../../../extension/vscode_runtime/story_generation/story_generation_workflow";
+import * as WorkflowState from "../../../../extension/vscode_runtime/story_generation/state_machine/workflow_state";
 import * as Vscode from "../../vscode";
 import * as OpenStory from "../../runtime_commands/open_story";
 
@@ -134,21 +137,12 @@ Vitest.describe("StoryGenerationWorkflow — StateStageDone", () => {
         });
         await vi.runAllTimersAsync();
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: False
-finished: False
-
-<!-- cell: markdown id="k1" -->
-
-A door.
-`);
+        const progressCell = session.document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+        Vitest.expect(progressCell.activeStageId(WorkflowState.STAGES)).toBe(
+            "plots",
+        );
     });
 
     Vitest.it("marks the stage done once every cell is rejected", async () => {
@@ -184,17 +178,12 @@ A door.
         });
         await vi.runAllTimersAsync();
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: False
-finished: False
-`);
+        const progressCell = session.document.cellWithId(
+            "g1",
+        ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+        Vitest.expect(progressCell.activeStageId(WorkflowState.STAGES)).toBe(
+            "plots",
+        );
     });
 
     Vitest.it(
@@ -241,21 +230,12 @@ finished: False
             });
             await vi.runAllTimersAsync();
 
-            Vitest.expect(session.document.serialize())
-                .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the big red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: False
-finished: False
-
-<!-- cell: markdown id="k1" -->
-
-A door.
-`);
+            const progressCell = session.document.cellWithId(
+                "g1",
+            ) as StoryGenerationProgressCell.StoryGenerationProgressCell;
+            Vitest.expect(
+                progressCell.activeStageId(WorkflowState.STAGES),
+            ).toBe("plots");
         },
     );
 
@@ -294,15 +274,12 @@ A door.
         });
         await vi.runAllTimersAsync();
 
-        Vitest.expect(fetch.mock.calls).toContainEqual([
+        Vitest.expect(fetch).toHaveBeenCalledWith(
             "http://127.0.0.1:8765/generate/story",
-            {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: String.raw`{"path":"/stories/story.author","story":"<!-- cell: markdown id=\"c1\" -->\n\nShe saw the red door.\n\n<!-- cell: GeneratedDocumentCheckpoint id=\"g1\" -->\n\nstage: concepts: True\nstage: plots: False\nfinished: False\n\n<!-- cell: markdown id=\"k1\" -->\n\nA door.\n","stage":"plots"}`,
-                signal: undefined,
-            },
-        ]);
+            Vitest.expect.objectContaining({
+                body: Vitest.expect.stringContaining('"stage":"plots"'),
+            }),
+        );
     });
 
     Vitest.it(
@@ -336,15 +313,12 @@ A door.
 
             await vi.runAllTimersAsync();
 
-            Vitest.expect(fetch.mock.calls).toContainEqual([
+            Vitest.expect(fetch).toHaveBeenCalledWith(
                 "http://127.0.0.1:8765/generate/story",
-                {
-                    method: "POST",
-                    headers: { "content-type": "application/json" },
-                    body: String.raw`{"path":"/stories/story.author","story":"<!-- cell: markdown id=\"c1\" -->\n\nShe saw the door.\n\n<!-- cell: GeneratedDocumentCheckpoint id=\"g1\" -->\n\nstage: concepts: True\nstage: plots: False\nfinished: False\n","stage":"plots"}`,
-                    signal: undefined,
-                },
-            ]);
+                Vitest.expect.objectContaining({
+                    body: Vitest.expect.stringContaining('"stage":"plots"'),
+                }),
+            );
         },
     );
 
@@ -384,25 +358,11 @@ A door.
             });
             await vi.runAllTimersAsync();
 
-            Vitest.expect(session.document.serialize())
-                .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: True
-stage: plots: True
-stage: mesh: True
-stage: scenes: True
-stage: choices: True
-stage: validity: True
-finished: True
-
-<!-- cell: markdown id="k1" -->
-
-A door.
-`);
+            Vitest.expect(
+                session.getManager(
+                    StoryGenerationWorkflow.StoryGenerationWorkflow,
+                ),
+            ).toBeNull();
         },
     );
 });

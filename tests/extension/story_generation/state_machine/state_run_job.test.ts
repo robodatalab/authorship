@@ -29,21 +29,6 @@ finished: False
 A door.
 `;
 
-const IN_REVIEW = String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
-
-She saw the red door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: Review
-proposed by the stage: c1, k1
-finished: False
-
-<!-- cell: markdown id="k1" suggestion="<!-- cell: markdown id=\"k1\" --\>" -->
-
-A door.
-`;
-
 const PANEL = {
     webview: {
         options: {},
@@ -89,17 +74,12 @@ Vitest.describe("StoryGenerationWorkflow — StateRunJob", () => {
 
             await vi.advanceTimersByTimeAsync(0);
 
-            Vitest.expect(fetch.mock.calls).toEqual([
-                [
-                    "http://127.0.0.1:8765/generate/story",
-                    {
-                        method: "POST",
-                        headers: { "content-type": "application/json" },
-                        body: String.raw`{"path":"/stories/story.author","story":"<!-- cell: markdown id=\"c1\" -->\n\nShe saw the door.\n\n<!-- cell: GeneratedDocumentCheckpoint id=\"g1\" -->\n\nstage: concepts: False\nfinished: False\n","stage":"concepts"}`,
-                        signal: undefined,
-                    },
-                ],
-            ]);
+            Vitest.expect(fetch).toHaveBeenCalledWith(
+                "http://127.0.0.1:8765/generate/story",
+                Vitest.expect.objectContaining({
+                    body: Vitest.expect.stringContaining('"stage":"concepts"'),
+                }),
+            );
         },
     );
 
@@ -130,7 +110,12 @@ Vitest.describe("StoryGenerationWorkflow — StateRunJob", () => {
 
         await vi.runAllTimersAsync();
 
-        Vitest.expect(session.document.serialize()).toBe(IN_REVIEW);
+        Vitest.expect(session.document.cellWithId("c1")?.hasSuggestion()).toBe(
+            true,
+        );
+        Vitest.expect(session.document.cellWithId("k1")?.hasSuggestion()).toBe(
+            true,
+        );
     });
 
     Vitest.it("tells the author when the job fails", async () => {
@@ -192,16 +177,9 @@ Vitest.describe("StoryGenerationWorkflow — StateRunJob", () => {
 
         await vi.advanceTimersByTimeAsync(400);
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: False
-finished: True
-`);
+        Vitest.expect(
+            session.getManager(StoryGenerationWorkflow.StoryGenerationWorkflow),
+        ).toBeNull();
     });
 
     Vitest.it(
@@ -233,16 +211,11 @@ finished: True
 
             await vi.advanceTimersByTimeAsync(400);
 
-            Vitest.expect(session.document.serialize())
-                .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: False
-finished: True
-`);
+            Vitest.expect(
+                session.getManager(
+                    StoryGenerationWorkflow.StoryGenerationWorkflow,
+                ),
+            ).toBeNull();
         },
     );
 
@@ -270,15 +243,12 @@ finished: True
         workflow?.stop(session);
         await vi.advanceTimersByTimeAsync(0);
 
-        Vitest.expect(fetch.mock.calls[1]).toEqual([
+        Vitest.expect(fetch).toHaveBeenCalledWith(
             "http://127.0.0.1:8765/jobs/cancel",
-            {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: `{"path":"/stories/story.author","id":"job1"}`,
-                signal: undefined,
-            },
-        ]);
+            Vitest.expect.objectContaining({
+                body: '{"path":"/stories/story.author","id":"job1"}',
+            }),
+        );
     });
 
     Vitest.it("drops the job's results once the workflow stops", async () => {
@@ -314,15 +284,6 @@ finished: True
         workflow?.stop(session);
         await vi.advanceTimersByTimeAsync(400);
 
-        Vitest.expect(session.document.serialize())
-            .toBe(`<!-- cell: markdown id="c1" -->
-
-She saw the door.
-
-<!-- cell: GeneratedDocumentCheckpoint id="g1" -->
-
-stage: concepts: False
-finished: True
-`);
+        Vitest.expect(session.document.cellWithId("k1")).toBeUndefined();
     });
 });

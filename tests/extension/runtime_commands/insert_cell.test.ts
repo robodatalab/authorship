@@ -1,9 +1,10 @@
 import * as Vitest from "vitest";
 
 import * as InsertCell from "../../../extension/vscode_runtime/runtime_commands/insert_cell";
-import type * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
-import type * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
-import * as Parser from "authordoc/storydoc/parser";
+import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as NoteCell from "authordoc/storydoc/cells/note_cell";
+import * as SalientConceptCell from "authordoc/storydoc/cells/salient_concept_cell";
 import * as OpenStory from "./open_story";
 
 Vitest.describe("InsertCellCommand — inserts a cell", () => {
@@ -14,16 +15,11 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
 
             new InsertCell.InsertCellCommand("c2", "note").invoke(session);
 
-            const kinds = session.document.cells.map((cell) => {
-                const cellAsWritten = cell.serialize();
-                const kind = Parser.deserializeKind(cellAsWritten);
-                return kind;
-            });
-            Vitest.expect(kinds).toEqual([
-                "chapter",
-                "note",
-                "markdown",
-                "markdown",
+            Vitest.expect(session.document.cells).toEqual([
+                Vitest.expect.any(ChapterCell.ChapterCell),
+                Vitest.expect.any(NoteCell.NoteCell),
+                Vitest.expect.any(MarkdownCell.MarkdownCell),
+                Vitest.expect.any(MarkdownCell.MarkdownCell),
             ]);
         },
     );
@@ -34,10 +30,8 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
         new InsertCell.InsertCellCommand("c2", "chapter").invoke(session);
 
         const chapter = session.document.cells[1] as ChapterCell.ChapterCell;
-        const chapterAsWritten = chapter.serialize();
-        const kind = Parser.deserializeKind(chapterAsWritten);
-        Vitest.expect([kind, chapter.title, chapter.chapterText]).toEqual([
-            "chapter",
+        Vitest.expect([chapter, chapter.title, chapter.chapterText]).toEqual([
+            Vitest.expect.any(ChapterCell.ChapterCell),
             "",
             "",
         ]);
@@ -52,10 +46,8 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
 
         const concept = session.document
             .cells[1] as SalientConceptCell.SalientConceptCell;
-        const conceptAsWritten = concept.serialize();
-        const kind = Parser.deserializeKind(conceptAsWritten);
-        Vitest.expect([kind, concept.title, concept.references]).toEqual([
-            "salient-concept",
+        Vitest.expect([concept, concept.title, concept.references]).toEqual([
+            Vitest.expect.any(SalientConceptCell.SalientConceptCell),
             "",
             [],
         ]);
@@ -66,9 +58,9 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
 
         new InsertCell.InsertCellCommand(null, "note").invoke(session);
 
-        const cellAsWritten = session.document.cells[3].serialize();
-        const kind = Parser.deserializeKind(cellAsWritten);
-        Vitest.expect(kind).toBe("note");
+        Vitest.expect(session.document.cells[3]).toBeInstanceOf(
+            NoteCell.NoteCell,
+        );
     });
 
     Vitest.it("puts it at the top when it precedes the first cell", () => {
@@ -76,9 +68,9 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
 
         new InsertCell.InsertCellCommand("c1", "note").invoke(session);
 
-        const cellAsWritten = session.document.cells[0].serialize();
-        const kind = Parser.deserializeKind(cellAsWritten);
-        Vitest.expect(kind).toBe("note");
+        Vitest.expect(session.document.cells[0]).toBeInstanceOf(
+            NoteCell.NoteCell,
+        );
     });
 
     Vitest.it(
@@ -88,9 +80,9 @@ Vitest.describe("InsertCellCommand — inserts a cell", () => {
 
             new InsertCell.InsertCellCommand("nowhere", "note").invoke(session);
 
-            const cellAsWritten = session.document.cells[3].serialize();
-            const kind = Parser.deserializeKind(cellAsWritten);
-            Vitest.expect(kind).toBe("note");
+            Vitest.expect(session.document.cells[3]).toBeInstanceOf(
+                NoteCell.NoteCell,
+            );
         },
     );
 });

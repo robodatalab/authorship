@@ -4,9 +4,9 @@ import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_s
 import * as AuthorFileWatcher from "../../extension/vscode_runtime/change_tracking/author_file_watcher";
 import * as VscodeUndoTracker from "../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
 import * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
+import * as Storydoc from "authordoc/storydoc";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as NoteCell from "authordoc/storydoc/cells/note_cell";
-import * as Parser from "authordoc/storydoc/parser";
 import * as Vscode from "./vscode";
 
 const DOCUMENT_PATH = "/stories/expat_pet.author";
@@ -42,19 +42,10 @@ function openSession(text: string): OpenSession {
     };
 }
 
-function cellsOf(session: AuthorFileSession.AuthorFileSession): string[] {
-    return session.document.cells.map((cell) => {
-        const cellAsWritten = cell.serialize();
-        const kind = Parser.deserializeKind(cellAsWritten);
-        const source = Parser.deserializeSource(cellAsWritten);
-        return `${cell.uniqueId}:${kind}:${source}`;
-    });
-}
-
 Vitest.describe("undoing and redoing what the author did", () => {
     Vitest.it("takes back a cell the author put in, and puts it back where it stood", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
-        const asItStood = session.document.serialize();
+        const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
             const [chapter, sheSaw, heHeard] = story.cells;
@@ -62,23 +53,21 @@ Vitest.describe("undoing and redoing what the author did", () => {
             story.setCells([chapter, note, sheSaw, heHeard]);
             return story;
         });
-        const withTheNote = cellsOf(session);
+        const withTheNote = session.document.cells;
 
         Vitest.expect(withTheNote).toHaveLength(4);
-        const secondCellAsWritten = session.document.cells[1].serialize();
-        const kindOfTheSecondCell = Parser.deserializeKind(secondCellAsWritten);
-        Vitest.expect(kindOfTheSecondCell).toEqual("note");
+        Vitest.expect(withTheNote[1]).toBeInstanceOf(NoteCell.NoteCell);
 
         editsRecorded[0].undo();
-        Vitest.expect(session.document.serialize()).toEqual(asItStood);
+        Vitest.expect(session.document.cells).toEqual(asItStood);
 
         editsRecorded[0].redo();
-        Vitest.expect(cellsOf(session)).toEqual(withTheNote);
+        Vitest.expect(session.document.cells).toEqual(withTheNote);
     });
 
     Vitest.it("writes back a cell the author deleted, where it stood", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
-        const asItStood = session.document.serialize();
+        const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
             const [chapter, , heHeard] = story.cells;
@@ -86,24 +75,19 @@ Vitest.describe("undoing and redoing what the author did", () => {
             return story;
         });
 
-        Vitest.expect(cellsOf(session)).toEqual([
-            "c0:chapter:",
-            "c2:markdown:He heard the bell.",
-        ]);
+        const withoutSheSaw = Storydoc.Document.deserialize(THE_CHAPTER + "\n" + HE_HEARD);
+        Vitest.expect(session.document.cells).toEqual(withoutSheSaw.cells);
 
         editsRecorded[0].undo();
-        Vitest.expect(session.document.serialize()).toEqual(asItStood);
+        Vitest.expect(session.document.cells).toEqual(asItStood);
 
         editsRecorded[0].redo();
-        Vitest.expect(cellsOf(session)).toEqual([
-            "c0:chapter:",
-            "c2:markdown:He heard the bell.",
-        ]);
+        Vitest.expect(session.document.cells).toEqual(withoutSheSaw.cells);
     });
 
     Vitest.it("puts a cell the author moved back in the order it stood in", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
-        const asItStood = session.document.serialize();
+        const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
             const [chapter, sheSaw, heHeard] = story.cells;
@@ -118,7 +102,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         ]);
 
         editsRecorded[0].undo();
-        Vitest.expect(session.document.serialize()).toEqual(asItStood);
+        Vitest.expect(session.document.cells).toEqual(asItStood);
 
         editsRecorded[0].redo();
         Vitest.expect(session.document.cells.map((cell) => cell.uniqueId)).toEqual([
@@ -130,7 +114,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
 
     Vitest.it("unfolds a cell the author folded, and folds it again", () => {
         const { session, editsRecorded } = openSession(THE_STORY);
-        const asItStood = session.document.serialize();
+        const asItStood = session.document.cells;
 
         session.modifyDocument((story) => {
             const [chapter] = story.cells;
@@ -141,7 +125,7 @@ Vitest.describe("undoing and redoing what the author did", () => {
         Vitest.expect(session.document.cellWithId("c0")?.getFolded()).toBe(true);
 
         editsRecorded[0].undo();
-        Vitest.expect(session.document.serialize()).toEqual(asItStood);
+        Vitest.expect(session.document.cells).toEqual(asItStood);
 
         editsRecorded[0].redo();
         Vitest.expect(session.document.cellWithId("c0")?.getFolded()).toBe(true);
@@ -179,21 +163,22 @@ Vitest.describe("undoing and redoing what the author did", () => {
         await Vscode.watchersOnTheFiles[0].theFileChanged();
 
         editsRecorded[0].undo();
-        await session.save(storyFile as never);
-        const undone = Vscode.files.get("/stories/the_door.author");
+        const undone = session.document.cells;
         editsRecorded[0].redo();
-        await session.save(storyFile as never);
-        const redone = Vscode.files.get("/stories/the_door.author");
-        Vitest.expect([undone, redone]).toEqual([
+        const redone = session.document.cells;
+        const storyBeforeTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c1" -->
 
 1 2 3 4 5
 `,
+        );
+        const storyAfterTheChange = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c1" -->
 
 6 7 8 9 10
 `,
-        ]);
+        );
+        Vitest.expect([undone, redone]).toEqual([storyBeforeTheChange.cells, storyAfterTheChange.cells]);
     });
 
     Vitest.it("external file changes are ignored once the file watcher is detached", async () => {
@@ -226,15 +211,13 @@ Vitest.describe("undoing and redoing what the author did", () => {
 
         await Vscode.watchersOnTheFiles[0].theFileChanged();
 
-        const savedFile = Vscode.Uri.file("/stories/saved.author");
-        await session.save(savedFile as never);
-        const saved = Vscode.files.get("/stories/saved.author");
-        Vitest.expect(saved).toBe(
+        const storyAsItWas = Storydoc.Document.deserialize(
             `<!-- cell: markdown id="c1" -->
 
 1 2 3 4 5
 `,
         );
+        Vitest.expect(session.document.cells).toEqual(storyAsItWas.cells);
     });
 });
 
@@ -285,13 +268,15 @@ She saw the door at last, once.
             });
             editsRecorded[0].undo();
 
-            Vitest.expect(session.document.serialize()).toBe(THE_STORY_WITH_A_SUGGESTION);
+            const storyWithASuggestion = Storydoc.Document.deserialize(THE_STORY_WITH_A_SUGGESTION);
+            Vitest.expect(session.document.cells).toEqual(storyWithASuggestion.cells);
 
             editsRecorded[0].redo();
 
-            Vitest.expect(session.document.serialize()).toBe(
+            const storyWithTheSuggestionChanged = Storydoc.Document.deserialize(
                 THE_CHAPTER + "\n" + SHE_SAW_SUGGESTED_AT_LAST_ONCE + "\n" + HE_HEARD,
             );
+            Vitest.expect(session.document.cells).toEqual(storyWithTheSuggestionChanged.cells);
         });
 
         Vitest.it("take back, as one edit, a change to a cell with a suggestion and to a cell without one", () => {
@@ -309,14 +294,16 @@ She saw the door at last, once.
 
             editsRecorded[0].undo();
 
-            Vitest.expect(session.document.serialize()).toBe(THE_STORY_WITH_A_SUGGESTION);
+            const storyWithASuggestion = Storydoc.Document.deserialize(THE_STORY_WITH_A_SUGGESTION);
+            Vitest.expect(session.document.cells).toEqual(storyWithASuggestion.cells);
 
             editsRecorded[0].redo();
 
-            Vitest.expect(session.document.serialize()).toBe(
+            const storyWithBothCellsChanged = Storydoc.Document.deserialize(
                 THE_CHAPTER + "\n" + SHE_SAW_SUGGESTED_AT_LAST_ONCE + "\n" +
                     '<!-- cell: markdown id="c2" -->\n\nHe heard the bell twice.\n',
             );
+            Vitest.expect(session.document.cells).toEqual(storyWithBothCellsChanged.cells);
         });
     });
 });

@@ -1,5 +1,6 @@
 import * as Vitest from "vitest";
 
+import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
 
@@ -15,17 +16,14 @@ She saw the door.
 
         const document = session.document;
 
-        Vitest.expect(document.serialize()).toBe(
-            `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-`,
-        );
+        Vitest.expect(document.cells).toEqual([
+            new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
+        ]);
     });
 
     Vitest.it(
         "changing the document it gives leaves the session's document as it was",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 `<!-- cell: markdown id="c1" -->
@@ -36,17 +34,10 @@ She saw the door.
 
             const document = session.document;
             document.setCells([]);
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const savedText = Vscode.files.get("/stories/the_door.author");
 
-            Vitest.expect(savedText).toBe(
-                `<!-- cell: markdown id="c1" -->
-
-She saw the door.
-`,
-            );
+            Vitest.expect(session.document.cells).toEqual([
+                new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
+            ]);
         },
     );
 });

@@ -1,12 +1,11 @@
 import * as Vitest from "vitest";
 
 import * as BookLayoutReport from "../../../extension/vscode_runtime/publish/book_layout_report";
-import type * as AboutCell from "authordoc/storydoc/cells/about_cell";
+import * as AboutCell from "authordoc/storydoc/cells/about_cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 import * as ImageCell from "authordoc/storydoc/cells/image_cell";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
-import type * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
-import * as Parser from "authordoc/storydoc/parser";
+import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
 import * as UnknownCell from "authordoc/storydoc/cells/unknown_cell";
 
 function report(over: Partial<BookLayoutReport.BookLayoutReport> = {}): BookLayoutReport.BookLayoutReport {
@@ -36,15 +35,10 @@ Vitest.describe("cellsWithMissingCellsAppended — the document with a blank for
             ["contents", "about"],
         );
         Vitest.expect(withMissingCells[0]).toBe(chapter);
-        const kinds = withMissingCells.map((cell) => {
-            const cellAsWritten = cell.serialize();
-            const kind = Parser.deserializeKind(cellAsWritten);
-            return kind;
-        });
-        Vitest.expect(kinds).toEqual([
-            ChapterCell.CHAPTER,
-            "contents",
-            "about",
+        Vitest.expect(withMissingCells).toEqual([
+            chapter,
+            Vitest.expect.any(TableOfContentsCell.TableOfContentsCell),
+            Vitest.expect.any(AboutCell.AboutCell),
         ]);
         const blankTableOfContents = withMissingCells[1] as TableOfContentsCell.TableOfContentsCell;
         const blankAbout = withMissingCells[2] as AboutCell.AboutCell;

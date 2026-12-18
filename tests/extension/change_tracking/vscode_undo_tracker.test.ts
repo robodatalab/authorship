@@ -1,5 +1,6 @@
 import * as Vitest from "vitest";
 
+import * as Storydoc from "authordoc/storydoc";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as CellAdded from "authordoc/diff/changes/cell_added";
 import * as CellHeaderChanged from "authordoc/diff/changes/cell_header_changed";
@@ -14,7 +15,7 @@ import * as Vscode from "../vscode";
 Vitest.describe("undoing and redoing a change", () => {
     Vitest.it(
         "takes back a change to a cell without a suggestion, and makes it again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -44,40 +45,36 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell twice.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "takes back a change that landed in a suggestion, and makes it again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -107,33 +104,29 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -172,7 +165,7 @@ He heard the bell.
 Vitest.describe("undoing and redoing several changes", () => {
     Vitest.it(
         "restores a document without suggestions after several changes are undone newest first, and redoes them in order",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 `<!-- cell: markdown id="c1" -->
@@ -211,41 +204,37 @@ He heard the bell.
 
             editsRecorded[1].undo();
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
             editsRecorded[1].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+            const undoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c1" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door, slowly.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell twice.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "restores a document with suggestions after several changes are undone newest first, and redoes them in order",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -284,34 +273,30 @@ He heard the bell.
 
             editsRecorded[1].undo();
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
             editsRecorded[1].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last, slowly.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell twice.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -320,7 +305,7 @@ He heard the bell twice.
 Vitest.describe("undoing a change back to the cell as it stands", () => {
     Vitest.it(
         "brings back the suggestion of a cell typed back to how it stands, and takes it away again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -350,33 +335,29 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -385,7 +366,7 @@ He heard the bell.
 Vitest.describe("undoing a deleted cell", () => {
     Vitest.it(
         "restores a document without suggestions after deleting its first cell is undone, and deletes it again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 `<!-- cell: markdown id="c1" -->
@@ -418,36 +399,32 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+            const undoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c2" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "restores a document with suggestions after deleting its first cell is undone, and deletes it again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -480,29 +457,25 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c2" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -511,7 +484,7 @@ He heard the bell.
 Vitest.describe("undoing moved cells", () => {
     Vitest.it(
         "restores a document without suggestions after swapping its cells is undone, and swaps them again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 `<!-- cell: markdown id="c1" -->
@@ -537,40 +510,36 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+            const undoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c2" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 
 <!-- cell: markdown id="c1" -->
 
 She saw the door.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "restores a document with suggestions after swapping its cells is undone, and swaps them again",
-        async () => {
+        () => {
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 Vscode.Uri.file("/stories/the_door.author") as never,
                 String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
@@ -596,33 +565,29 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(
-                Vscode.Uri.file("/stories/the_door.author") as never,
-            );
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c2" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c2" -->
 
 He heard the bell.
 
 <!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -631,7 +596,7 @@ She saw the door at last.
 Vitest.describe("undoing an added cell", () => {
     Vitest.it(
         "restores a document without suggestions after adding a cell is undone, and adds it again",
-        async () => {
+        () => {
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
@@ -662,22 +627,19 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(storyFile as never);
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(storyFile as never);
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+            const undoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c1" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
@@ -688,14 +650,17 @@ It opened.
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "restores a document with suggestions after adding a cell is undone, and adds it again",
-        async () => {
+        () => {
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
@@ -726,22 +691,19 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(storyFile as never);
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(storyFile as never);
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
@@ -752,7 +714,10 @@ It opened.
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
@@ -761,7 +726,7 @@ He heard the bell.
 Vitest.describe("undoing a folded cell", () => {
     Vitest.it(
         "unfolds a cell of a document without suggestions when folding it is undone, and folds it again",
-        async () => {
+        () => {
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
@@ -800,36 +765,36 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(storyFile as never);
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(storyFile as never);
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                `<!-- cell: markdown id="c1" -->
+            const undoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                `<!-- cell: markdown id="c1" -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(`<!-- cell: markdown id="c1" -->
 
 She saw the door.
 
 <!-- cell: markdown id="c2" folded="true" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );
 
     Vitest.it(
         "unfolds a cell of a document with suggestions when folding it is undone, and folds it again",
-        async () => {
+        () => {
             const storyFile = Vscode.Uri.file("/stories/the_door.author");
             const session = AuthorFileSession.AuthorFileSession.fromText(
                 storyFile as never,
@@ -868,29 +833,29 @@ He heard the bell.
             session.applyDiffFromWebview(diff);
 
             editsRecorded[0].undo();
-            await session.save(storyFile as never);
-            const undone = Vscode.files.get("/stories/the_door.author");
+            const undone = session.document.cells;
             editsRecorded[0].redo();
-            await session.save(storyFile as never);
-            const redone = Vscode.files.get("/stories/the_door.author");
+            const redone = session.document.cells;
 
-            Vitest.expect([undone, redone]).toEqual([
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+            const undoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" -->
 
 He heard the bell.
-`,
-                String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
+`);
+            const redoneExpected = Storydoc.Document.deserialize(String.raw`<!-- cell: markdown id="c1" suggestion="<!-- cell: markdown id=\"c1\" --\>\n\nShe saw the door." -->
 
 She saw the door at last.
 
 <!-- cell: markdown id="c2" folded="true" -->
 
 He heard the bell.
-`,
+`);
+            Vitest.expect([undone, redone]).toEqual([
+                undoneExpected.cells,
+                redoneExpected.cells,
             ]);
         },
     );

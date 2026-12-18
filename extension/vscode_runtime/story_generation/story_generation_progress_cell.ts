@@ -6,7 +6,9 @@ export const STORY_GENERATION_PROGRESS = "GeneratedDocumentCheckpoint";
 
 const STAGE_LINE = "stage: ";
 
-const MANAGED_CELLS_LINE = "proposed by the stage: ";
+const ADDED_CELLS_LINE = "added by the stage: ";
+
+const CHANGED_CELLS_LINE = "changed by the stage: ";
 
 const STATE_SEPARATOR = ": ";
 
@@ -33,7 +35,8 @@ export class StoryGenerationStage {
 export class StoryGenerationProgressCell extends Cell.Cell {
     constructor(
         public stages: readonly StoryGenerationStage[] = [],
-        public managedCells: readonly string[] = [],
+        public addedCells: readonly string[] = [],
+        public changedCells: readonly string[] = [],
         private folded: boolean = false,
         private isFinishedFlag: boolean = false,
         uniqueId: string = crypto.randomUUID(),
@@ -85,15 +88,23 @@ export class StoryGenerationProgressCell extends Cell.Cell {
             (stage) =>
                 `${STAGE_LINE}${stage.name}${STATE_SEPARATOR}${stage.state}`,
         );
-        const cellIds = this.managedCells.join(CELL_ID_SEPARATOR);
-        const managedCellsLines =
-            this.managedCells.length === 0
-                ? []
-                : [`${MANAGED_CELLS_LINE}${cellIds}`];
+        const addedCellsLines = serializeCellIds(
+            ADDED_CELLS_LINE,
+            this.addedCells,
+        );
+        const changedCellsLines = serializeCellIds(
+            CHANGED_CELLS_LINE,
+            this.changedCells,
+        );
         const finishedLines = this.isFinishedFlag
             ? [FINISHED_LINE]
             : [UNFINISHED_LINE];
-        const lines = [...stageLines, ...managedCellsLines, ...finishedLines];
+        const lines = [
+            ...stageLines,
+            ...addedCellsLines,
+            ...changedCellsLines,
+            ...finishedLines,
+        ];
         const source = lines.join("\n");
         const text = Parser.serializeCell(
             STORY_GENERATION_PROGRESS,
@@ -117,13 +128,15 @@ export class StoryGenerationProgressCell extends Cell.Cell {
         const source = Parser.deserializeSource(text);
         const lines = source.split("\n");
         const stages = deserializeStages(lines);
-        const managedCells = deserializeManagedCells(lines);
+        const addedCells = deserializeCellIds(lines, ADDED_CELLS_LINE);
+        const changedCells = deserializeCellIds(lines, CHANGED_CELLS_LINE);
         const isFinished = lines.includes(FINISHED_LINE);
         const folded = Parser.deserializeFolded(text);
         const uniqueId = Parser.deserializeUniqueId(text);
         const progressCell = new StoryGenerationProgressCell(
             stages,
-            managedCells,
+            addedCells,
+            changedCells,
             folded,
             isFinished,
             uniqueId,
@@ -154,14 +167,24 @@ function deserializeStages(lines: string[]): StoryGenerationStage[] {
     return stages;
 }
 
-function deserializeManagedCells(lines: string[]): string[] {
-    const line = lines.find((written) =>
-        written.startsWith(MANAGED_CELLS_LINE),
-    );
+function serializeCellIds(
+    linePrefix: string,
+    cellIds: readonly string[],
+): string[] {
+    if (cellIds.length === 0) {
+        return [];
+    }
+    const writtenCellIds = cellIds.join(CELL_ID_SEPARATOR);
+    const line = `${linePrefix}${writtenCellIds}`;
+    return [line];
+}
+
+function deserializeCellIds(lines: string[], linePrefix: string): string[] {
+    const line = lines.find((written) => written.startsWith(linePrefix));
     if (line === undefined) {
         return [];
     }
-    const cellIds = line.slice(MANAGED_CELLS_LINE.length);
-    const managedCells = cellIds.split(CELL_ID_SEPARATOR);
-    return managedCells;
+    const writtenCellIds = line.slice(linePrefix.length);
+    const cellIds = writtenCellIds.split(CELL_ID_SEPARATOR);
+    return cellIds;
 }
