@@ -1,6 +1,8 @@
 import type * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
 import type * as TextReferencesSynchronizer from "./representation_synchronizers/text_references_synchronizer";
+import * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
+import * as Parser from "authordoc/storydoc/parser";
 
 export interface RenderedCell {
     uniqueId: string;
@@ -11,18 +13,19 @@ export interface RenderedCell {
 }
 
 export class RenderedDocument {
-    cells: RenderedCell[] = [];
-    cellRevisionCounter: Record<string, number> = {};
+    readonly cells: RenderedCell[];
 
-    incrementCellRevisions(
-        cells: readonly Cell.Cell[],
-    ): Record<string, number> {
-        const cellRevisionCounter = { ...this.cellRevisionCounter };
-        for (const cell of cells) {
-            const timesBefore = cellRevisionCounter[cell.uniqueId] ?? 0;
-            cellRevisionCounter[cell.uniqueId] = timesBefore + 1;
-        }
-        return cellRevisionCounter;
+    constructor(private readonly storyDocument = new Storydoc.Document([])) {
+        this.cells = storyDocument.cells.map((cell) => renderCell(cell));
+    }
+
+    modifyDocument(
+        modification: (document: Storydoc.Document) => Storydoc.Document,
+    ): RenderedDocument {
+        const documentToModify = this.storyDocument.clone();
+        const modifiedDocument = modification(documentToModify);
+        const renderedDocument = new RenderedDocument(modifiedDocument);
+        return renderedDocument;
     }
 }
 
@@ -41,4 +44,15 @@ export class WebviewRenderState {
         const newState = Object.assign(new WebviewRenderState(), this, changed);
         return newState;
     }
+}
+
+function renderCell(cell: Cell.Cell): RenderedCell {
+    const cellAsSuggested = cell.clone();
+    cellAsSuggested.acceptSuggestion();
+    const cellText = cellAsSuggested.serialize();
+    const kind = Parser.deserializeKind(cellText);
+    const markdown = Parser.deserializeSource(cellText);
+    const properties = Parser.deserializeAttributes(cellText);
+    const title = properties.title ?? "";
+    return { uniqueId: cell.uniqueId, kind, markdown, title, properties };
 }

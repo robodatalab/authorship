@@ -21,11 +21,11 @@ export class SetAllCellsWebviewCommand
             const cellDocument = Storydoc.Document.deserialize(cellText);
             return cellDocument.cells;
         });
-        const timesTheHostWroteEachCell = state.incrementCellRevisions(cells);
-        const newState = state.with({
-            cells,
-            timesTheHostWroteEachCell,
+        const document = state.document.modifyDocument((story) => {
+            story.setCells(cells);
+            return story;
         });
+        const newState = state.with({ document });
         return newState;
     }
 }
