@@ -1,6 +1,6 @@
 import * as React from "react";
 import * as Marked from "marked";
-import * as TextWordsIterator from "authordoc/iterators/text_words_iterator";
+import * as TextWordsIterator from "./text_words_iterator";
 import type * as MarkdownEditor from "./MarkdownEditor";
 
 const MAX_SKIPPED_MARKDOWN_WORDS = 8;

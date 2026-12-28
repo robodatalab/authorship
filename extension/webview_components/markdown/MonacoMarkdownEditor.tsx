@@ -3,7 +3,7 @@ import * as monaco from "monaco-editor/editor/editor.api";
 import * as MonacoMarkdown from "monaco-editor/languages/definitions/markdown/markdown.js";
 import "monaco-editor/editor/contrib/multicursor/browser/multicursor.js";
 
-import * as TextWordsIterator from "authordoc/iterators/text_words_iterator";
+import * as TextWordsIterator from "./text_words_iterator";
 import type * as MarkdownEditor from "./MarkdownEditor";
 
 monaco.languages.register({ id: "markdown" });
