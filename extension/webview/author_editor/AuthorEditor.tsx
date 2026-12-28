@@ -4,7 +4,7 @@ import * as Cells from "authordoc/storydoc/cells/index";
 import { MarkdownEditor } from "../../webview_components/markdown/MarkdownEditor";
 import * as Highlight from "../components/Highlight";
 import type * as state from "../../vscode_runtime/webview_commands/webview_render_state";
-import type * as TextReference from "../../highlights/text_reference";
+import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
 
 interface AuthorEditorProps {
     document: state.RenderedDocument;

@@ -9,8 +9,8 @@ import type * as AuthorFileSession from "../../document_session/author_file_sess
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import type * as TextReference from "../../highlights/text_reference";
-import * as HighlightManager from "../../highlights/highlight_manager";
+import type * as TextReference from "../webview_commands/text_reference";
+import * as TextReferencesManager from "../webview_commands/text_references_manager";
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 
@@ -35,10 +35,13 @@ export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const findMatches = findMatchesIn(session.document, this.query);
-        const highlightManager = session.getManager(
-            HighlightManager.HighlightManager,
+        const textReferencesManager = session.getManager(
+            TextReferencesManager.TextReferencesManager,
         );
-        highlightManager?.setHighlights(FIND_IN_THE_DOCUMENT, findMatches);
+        textReferencesManager?.setTextReferences(
+            FIND_IN_THE_DOCUMENT,
+            findMatches,
+        );
     }
 }
 

@@ -1,4 +1,4 @@
-import type * as TextReference from "../../highlights/text_reference";
+import type * as TextReference from "./text_reference";
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as WebviewCommand from "../../messaging/webview_command";
 import type * as WebviewRenderState from "./webview_render_state";

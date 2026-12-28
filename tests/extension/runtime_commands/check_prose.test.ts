@@ -4,7 +4,7 @@ import * as vscode from "vscode";
 
 import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import * as HighlightManager from "../../../extension/vscode_runtime/webview_commands/highlight_manager";
+import * as TextReferencesManager from "../../../extension/vscode_runtime/webview_commands/text_references_manager";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
 import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 
@@ -106,10 +106,9 @@ She saw the door.
 He heard the bell.
 `,
             );
-            const highlightManager = new HighlightManager.HighlightManager(
-                panel as never,
-            );
-            session.registerManager(highlightManager);
+            const textReferencesManager =
+                new TextReferencesManager.TextReferencesManager(panel as never);
+            session.registerManager(textReferencesManager);
 
             await new CheckProse.CheckProseCommand().invoke(session);
 

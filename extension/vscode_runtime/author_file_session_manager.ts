@@ -7,7 +7,7 @@ import {
 import { AuthorFileSession } from "../document_session/author_file_session";
 import * as AsyncJobProgressTracker from "./webview_commands/async_job_progress_tracker";
 import { VsCodeUndoTracker } from "../document_session/change_tracking/vscode_undo_tracker";
-import * as TextReferencesSynchronizer from "../highlights/text_references_synchronizer";
+import * as TextReferencesSynchronizer from "./webview_commands/text_references_synchronizer";
 import { WordCounts } from "./webview_commands/word_counts_synchronizer";
 import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
 import {
@@ -17,7 +17,7 @@ import {
 import { loadTemplates, watchSettings } from "./settings/file";
 import { watchTheAuthorFileForChanges } from "../document_session/change_tracking/author_file_watcher";
 import { useTemplates } from "./settings/model";
-import { HighlightManager } from "./webview_commands/highlight_manager";
+import { TextReferencesManager } from "./webview_commands/text_references_manager";
 
 export class AuthorFileSessionManager implements vscode.CustomEditorProvider<AuthorFileSession> {
     public static readonly viewType = "authorship.authorEditor";
@@ -91,8 +91,8 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const observerSubscriptions = observers.map((observer) =>
             session.subscribeToDocument(observer),
         );
-        const highlightManagerDestructor = session.registerManager(
-            new HighlightManager(panel),
+        const textReferencesManagerDestructor = session.registerManager(
+            new TextReferencesManager(panel),
         );
         const synchronizers = [
             new WebviewRenderStateSynchronizer.DocumentRenderStateSynchronizer(
@@ -133,7 +133,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             templatesWatcher,
             watchingTheFile,
             onMessageFromWebView,
-            highlightManagerDestructor,
+            textReferencesManagerDestructor,
         ];
         panel.onDidDispose(() => {
             this.deleteAuthorEditorProvider(session, disposables);

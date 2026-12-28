@@ -7,32 +7,29 @@ import type * as CellsMoved from "authordoc/diff/changes/cells_moved";
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import * as HighlightManager from "./highlight_manager";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import type * as TextReference from "./text_reference";
+import * as TextReferencesManager from "./text_references_manager";
 
-export interface SessionWithHighlights {
-    getManager(
-        managerType: typeof HighlightManager.HighlightManager,
-    ): HighlightManager.HighlightManager | null;
-}
+export class TextReferencesSynchronizer
+    implements AuthorFileSession.DiffListener
+{
+    onAttached(session: AuthorFileSession.AuthorFileSession): void {}
 
-export class TextReferencesSynchronizer {
-    onAttached(): void {}
-
-    onDetached(): void {}
+    onDetached(session: AuthorFileSession.AuthorFileSession): void {}
 
     onDiff(
-        session: SessionWithHighlights,
+        session: AuthorFileSession.AuthorFileSession,
         baseline: Storydoc.Document,
         baselineDiff: Diff.AuthorDocDiff,
     ): void {
-        const highlightManager = session.getManager(
-            HighlightManager.HighlightManager,
+        const textReferencesManager = session.getManager(
+            TextReferencesManager.TextReferencesManager,
         );
-        highlightManager?.updateHighlights((highlights) => {
+        textReferencesManager?.updateTextReferences((textReferences) => {
             const textReferenceOffsetUpdater = new TextReferenceOffsetUpdater(
                 baseline,
-                highlights,
+                textReferences,
             );
             for (const change of baselineDiff.changes) {
                 change.accept(textReferenceOffsetUpdater);

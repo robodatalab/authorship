@@ -1,5 +1,5 @@
 import type * as JobProgressTracker from "../../async_jobs/job_progress_tracker";
-import type * as TextReference from "../../highlights/text_reference";
+import type * as TextReference from "./text_reference";
 import * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Parser from "authordoc/storydoc/parser";

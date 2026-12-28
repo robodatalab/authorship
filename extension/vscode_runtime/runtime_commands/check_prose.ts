@@ -5,8 +5,8 @@ import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as AsyncJobs from "../../async_jobs/async_jobs";
 import * as ModelServer from "../settings/model_server";
-import type * as TextReference from "../../highlights/text_reference";
-import * as HighlightManager from "../../highlights/highlight_manager";
+import type * as TextReference from "../webview_commands/text_reference";
+import * as TextReferencesManager from "../webview_commands/text_references_manager";
 
 interface CheckErrorsJob extends AsyncJobs.ServerJob {
     findings: TextReference.TextReference[];
@@ -17,8 +17,8 @@ export const CHECK_PROSE = "checkProse";
 @CommandSerialization.registerCommand
 export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        const highlightManager = session.getManager(
-            HighlightManager.HighlightManager,
+        const textReferencesManager = session.getManager(
+            TextReferencesManager.TextReferencesManager,
         );
         try {
             const jobId = await ModelServer.JOBS.startJob("/check/errors", {
@@ -30,9 +30,15 @@ export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
                 jobId,
                 null,
                 (job) =>
-                    highlightManager?.setHighlights(CHECK_PROSE, job.findings),
+                    textReferencesManager?.setTextReferences(
+                        CHECK_PROSE,
+                        job.findings,
+                    ),
             );
-            highlightManager?.setHighlights(CHECK_PROSE, checked.findings);
+            textReferencesManager?.setTextReferences(
+                CHECK_PROSE,
+                checked.findings,
+            );
         } catch (failure) {
             void vscode.window.showErrorMessage(
                 `Cannot check the prose — is the model server running? (${failure instanceof Error ? failure.message : String(failure)})`,

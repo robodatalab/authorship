@@ -1,11 +1,11 @@
 import * as Vitest from "vitest";
 
-import * as HighlightManager from "../../../extension/vscode_runtime/webview_commands/highlight_manager";
+import * as TextReferencesManager from "../../../extension/vscode_runtime/webview_commands/text_references_manager";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
 import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 
-Vitest.describe("HighlightManager", () => {
-    Vitest.it("sends the highlights a command sets to the panel", () => {
+Vitest.describe("TextReferencesManager", () => {
+    Vitest.it("sends the text references a command sets to the panel", () => {
         let lastMessageSent: unknown;
         const panel = {
             webview: {
@@ -15,11 +15,10 @@ Vitest.describe("HighlightManager", () => {
                 },
             },
         };
-        const highlightManager = new HighlightManager.HighlightManager(
-            panel as never,
-        );
+        const textReferencesManager =
+            new TextReferencesManager.TextReferencesManager(panel as never);
 
-        highlightManager.setHighlights("checkProse", [
+        textReferencesManager.setTextReferences("checkProse", [
             {
                 cellId: "c1",
                 startCharacterOffsetInCell: 4,
@@ -47,7 +46,7 @@ Vitest.describe("HighlightManager", () => {
     });
 
     Vitest.it(
-        "keeps the highlights one command set when another command sets its own",
+        "keeps the text references one command set when another command sets its own",
         () => {
             let lastMessageSent: unknown;
             const panel = {
@@ -58,11 +57,10 @@ Vitest.describe("HighlightManager", () => {
                     },
                 },
             };
-            const highlightManager = new HighlightManager.HighlightManager(
-                panel as never,
-            );
+            const textReferencesManager =
+                new TextReferencesManager.TextReferencesManager(panel as never);
 
-            highlightManager.setHighlights("checkProse", [
+            textReferencesManager.setTextReferences("checkProse", [
                 {
                     cellId: "c1",
                     startCharacterOffsetInCell: 4,
@@ -72,7 +70,7 @@ Vitest.describe("HighlightManager", () => {
                     payload: null,
                 },
             ]);
-            highlightManager.setHighlights("findInTheDocument", [
+            textReferencesManager.setTextReferences("findInTheDocument", [
                 {
                     cellId: "c1",
                     startCharacterOffsetInCell: 12,

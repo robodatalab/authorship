@@ -1,6 +1,6 @@
 import * as React from "react";
 import "./Highlight.css";
-import type * as TextReference from "../../highlights/text_reference";
+import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
 
 interface TextRectangle {
     left: number;
