@@ -1,9 +1,9 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as Exporter from "../markdown/exporter";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
+import * as Exporter from "../../markdown/exporter";
 
 function markdownFileBeside(authorFile: vscode.Uri): vscode.Uri {
     return authorFile.with({
@@ -12,9 +12,7 @@ function markdownFileBeside(authorFile: vscode.Uri): vscode.Uri {
 }
 
 @CommandSerialization.registerCommand
-export class ExportMarkdownCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class ExportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const manuscript = markdownFileBeside(session.uri);
         await vscode.workspace.fs.writeFile(

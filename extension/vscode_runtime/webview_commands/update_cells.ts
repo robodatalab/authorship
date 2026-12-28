@@ -1,12 +1,10 @@
-import * as CommandSerialization from "../command_serialization";
-import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "../webview_render_state";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as WebviewCommand from "../../messaging/webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 import * as Diff from "authordoc/diff";
 
 @CommandSerialization.registerCommand
-export class UpdateCellsWebviewCommand
-    implements WebviewCommand.WebviewCommand
-{
+export class UpdateCellsWebviewCommand implements WebviewCommand.WebviewCommand<WebviewRenderState.WebviewRenderState> {
     private readonly diffText: string;
 
     constructor(diff: Diff.AuthorDocDiff) {

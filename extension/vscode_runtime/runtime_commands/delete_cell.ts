@@ -1,4 +1,4 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
 import type * as Storydoc from "authordoc/storydoc";
@@ -6,8 +6,8 @@ import type * as Cell from "authordoc/storydoc/cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
 import * as PartCell from "authordoc/storydoc/cells/part_cell";
 import * as StorySections from "authordoc/story_sections";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 async function promptDeletionOfCellComposite(
     section: StorySections.Section<Cell.Cell>,
@@ -34,7 +34,7 @@ async function promptDeletionOfCellComposite(
 }
 
 @CommandSerialization.registerCommand
-export class DeleteCellCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class DeleteCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {

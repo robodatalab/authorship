@@ -137,7 +137,15 @@ export const commands = {
 
 export const linesWrittenToTheLog: string[] = [];
 
+export const StatusBarAlignment = { Left: 1, Right: 2 };
+
 export const window = {
+    createStatusBarItem: () => ({
+        text: "",
+        tooltip: "",
+        show: () => undefined,
+        dispose: () => undefined,
+    }),
     createOutputChannel: (name: string) => ({
         name,
         append: (line: string) => linesWrittenToTheLog.push(line),

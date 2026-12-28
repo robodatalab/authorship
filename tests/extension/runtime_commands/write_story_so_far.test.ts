@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as WriteStorySoFar from "../../../extension/vscode_runtime/runtime_commands/write_story_so_far";
 import * as Storydoc from "authordoc/storydoc";
 import type * as RecapCell from "authordoc/storydoc/cells/recap_cell";

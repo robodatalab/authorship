@@ -1,6 +1,6 @@
-import type * as AuthorFileSession from "../author_file_session";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";
@@ -36,7 +36,7 @@ function linesOfTheContents(
 }
 
 @CommandSerialization.registerCommand
-export class WriteTableOfContentsCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {

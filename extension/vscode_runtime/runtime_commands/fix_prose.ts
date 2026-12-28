@@ -1,11 +1,11 @@
-import type * as AuthorFileSession from "../author_file_session";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Parser from "authordoc/storydoc/parser";
 
 @CommandSerialization.registerCommand
-export class FixProseCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class FixProseCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly cellId: string,
         private readonly startCharacterOffsetInCell: number,

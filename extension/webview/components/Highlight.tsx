@@ -1,6 +1,6 @@
 import * as React from "react";
 import "./Highlight.css";
-import type * as TextReferencesSynchronizer from "../../vscode_runtime/representation_synchronizers/text_references_synchronizer";
+import type * as TextReference from "../../highlights/text_reference";
 
 interface TextRectangle {
     left: number;
@@ -16,7 +16,7 @@ type TextLocator = (
 
 interface HighlightProps {
     id?: string;
-    highlight: TextReferencesSynchronizer.TextReference;
+    highlight: TextReference.TextReference;
 }
 
 export function Highlight({ id, highlight }: HighlightProps) {
@@ -82,7 +82,7 @@ export function Highlight({ id, highlight }: HighlightProps) {
 }
 
 function rectanglesOfHighlightedText(
-    highlight: TextReferencesSynchronizer.TextReference,
+    highlight: TextReference.TextReference,
 ): TextRectangle[] {
     const cellElements = document.querySelectorAll(
         `[data-owner="cellid-${highlight.cellId}"]`,

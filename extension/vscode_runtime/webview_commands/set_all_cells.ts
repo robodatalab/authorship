@@ -1,13 +1,11 @@
-import * as CommandSerialization from "../command_serialization";
-import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "../webview_render_state";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as WebviewCommand from "../../messaging/webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Storydoc from "authordoc/storydoc";
 
 @CommandSerialization.registerCommand
-export class SetAllCellsWebviewCommand
-    implements WebviewCommand.WebviewCommand
-{
+export class SetAllCellsWebviewCommand implements WebviewCommand.WebviewCommand<WebviewRenderState.WebviewRenderState> {
     private readonly cellTexts: string[];
 
     constructor(cells: readonly Cell.Cell[]) {

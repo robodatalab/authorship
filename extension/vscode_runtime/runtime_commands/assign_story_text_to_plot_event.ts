@@ -1,13 +1,13 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordsIterator from "authordoc/iterators/story_words_iterator";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 /** Makes the selected words the story text that tells one event of a plot. */
 @CommandSerialization.registerCommand
 export class AssignStoryTextToPlotEventCommand
-    implements VscodeCommandExecutor.RuntimeCommand
+    implements RuntimeCommand.RuntimeCommand
 {
     constructor(
         private readonly annotationCellId: string,

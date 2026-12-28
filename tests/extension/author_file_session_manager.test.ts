@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import * as Storydoc from "authordoc/storydoc";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
-import type * as VscodeCommandExecutor from "../../extension/vscode_runtime/vscode_command_executor";
+import type * as RuntimeCommand from "../../extension/vscode_runtime/runtime_commands/runtime_command";
 import * as Vscode from "./vscode";
 
 Vitest.describe("reverting a document", () => {
@@ -98,7 +98,7 @@ She saw the door.
             onDidDispose: () => ({ dispose: () => undefined }),
             onDidChangeViewState: () => ({ dispose: () => undefined }),
         } as never);
-        const openTheDoor: VscodeCommandExecutor.RuntimeCommand = {
+        const openTheDoor: RuntimeCommand.RuntimeCommand = {
             invoke: (sessionToChange) => {
                 sessionToChange.modifyDocument(() => {
                     const changedDocument = Storydoc.Document.deserialize(

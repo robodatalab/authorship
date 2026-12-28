@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as AddConceptToCharacter from "../../../extension/vscode_runtime/runtime_commands/add_concept_to_character";
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import type * as CharacterCell from "authordoc/storydoc/cells/character_cell";
 
 Vitest.describe(

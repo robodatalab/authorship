@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as DivideIntoParts from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
 import * as Vscode from "../vscode";
 

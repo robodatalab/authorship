@@ -1,0 +1,132 @@
+import type * as AuthorDocChangeVisitor from "authordoc/diff/author_doc_change_visitor";
+import type * as CellAdded from "authordoc/diff/changes/cell_added";
+import type * as CellHeaderChanged from "authordoc/diff/changes/cell_header_changed";
+import type * as CellRemoved from "authordoc/diff/changes/cell_removed";
+import type * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
+import type * as CellsMoved from "authordoc/diff/changes/cells_moved";
+import type * as Diff from "authordoc/diff";
+import type * as Storydoc from "authordoc/storydoc";
+import * as Parser from "authordoc/storydoc/parser";
+import * as HighlightManager from "./highlight_manager";
+import type * as TextReference from "./text_reference";
+
+export interface SessionWithHighlights {
+    getManager(
+        managerType: typeof HighlightManager.HighlightManager,
+    ): HighlightManager.HighlightManager | null;
+}
+
+export class TextReferencesSynchronizer {
+    onAttached(): void {}
+
+    onDetached(): void {}
+
+    onDiff(
+        session: SessionWithHighlights,
+        baseline: Storydoc.Document,
+        baselineDiff: Diff.AuthorDocDiff,
+    ): void {
+        const highlightManager = session.getManager(
+            HighlightManager.HighlightManager,
+        );
+        highlightManager?.updateHighlights((highlights) => {
+            const textReferenceOffsetUpdater = new TextReferenceOffsetUpdater(
+                baseline,
+                highlights,
+            );
+            for (const change of baselineDiff.changes) {
+                change.accept(textReferenceOffsetUpdater);
+            }
+        });
+    }
+}
+
+class TextReferenceOffsetUpdater implements AuthorDocChangeVisitor.AuthorDocChangeVisitor<void> {
+    constructor(
+        private readonly baseline: Storydoc.Document,
+        private readonly textReferences: TextReference.TextReference[],
+    ) {}
+
+    visitCellAdded(cellAdded: CellAdded.CellAdded): void {
+        const cellTextAfter = cellAdded.cell.serialize();
+        const markdownAfter = Parser.deserializeSource(cellTextAfter);
+        for (const textReference of this.textReferences) {
+            if (textReference.cellId !== cellAdded.cell.uniqueId) {
+                continue;
+            }
+            const wordsAtTheTextReference = markdownAfter.slice(
+                textReference.startCharacterOffsetInCell,
+                textReference.endCharacterOffsetInCell,
+            );
+            textReference.isVisible =
+                wordsAtTheTextReference === textReference.wordsInTheCell;
+        }
+    }
+
+    visitCellRemoved(cellRemoved: CellRemoved.CellRemoved): void {
+        for (const textReference of this.textReferences) {
+            if (textReference.cellId === cellRemoved.cell.uniqueId) {
+                textReference.isVisible = false;
+            }
+        }
+    }
+
+    visitCellsMoved(_cellsMoved: CellsMoved.CellsMoved): void {}
+
+    visitCellHeaderChanged(
+        _cellHeaderChanged: CellHeaderChanged.CellHeaderChanged,
+    ): void {}
+
+    visitCellTextChanged(
+        cellTextChanged: CellTextChanged.CellTextChanged,
+    ): void {
+        const cellBefore = this.baseline.cellWithId(cellTextChanged.cellId);
+        const cellTextBefore = cellBefore?.serialize() ?? "";
+        const markdownBefore = Parser.deserializeSource(cellTextBefore);
+        const markdownAfter = cellTextChanged.textAfter(markdownBefore);
+        const endOfTheChange =
+            cellTextChanged.fromCharacter + cellTextChanged.textRemoved.length;
+        const charactersAdded =
+            cellTextChanged.textWritten.length -
+            cellTextChanged.textRemoved.length;
+        const endOfTheCell = Math.max(
+            markdownBefore.length,
+            markdownAfter.length,
+        );
+        for (const textReference of this.textReferences) {
+            if (textReference.cellId !== cellTextChanged.cellId) {
+                continue;
+            }
+            const changeOverlapsTheTextReference = rangeOverlaps(
+                cellTextChanged.fromCharacter,
+                endOfTheCell,
+                textReference.startCharacterOffsetInCell,
+                textReference.endCharacterOffsetInCell,
+            );
+            if (!changeOverlapsTheTextReference) {
+                continue;
+            }
+            const changeEndsBeforeTheTextReference =
+                endOfTheChange <= textReference.startCharacterOffsetInCell;
+            if (changeEndsBeforeTheTextReference && textReference.isVisible) {
+                textReference.startCharacterOffsetInCell += charactersAdded;
+                textReference.endCharacterOffsetInCell += charactersAdded;
+            }
+            const wordsAtTheTextReference = markdownAfter.slice(
+                textReference.startCharacterOffsetInCell,
+                textReference.endCharacterOffsetInCell,
+            );
+            textReference.isVisible =
+                wordsAtTheTextReference === textReference.wordsInTheCell;
+        }
+    }
+}
+
+function rangeOverlaps(
+    startOfTheFirst: number,
+    endOfTheFirst: number,
+    startOfTheSecond: number,
+    endOfTheSecond: number,
+): boolean {
+    return endOfTheFirst > startOfTheSecond && startOfTheFirst < endOfTheSecond;
+}

@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as ExportEpub from "../../../extension/vscode_runtime/runtime_commands/export_epub";
 import * as Vscode from "../vscode";
 

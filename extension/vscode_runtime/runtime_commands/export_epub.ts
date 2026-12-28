@@ -1,10 +1,10 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as BookLayoutReport from "../publish/book_layout_report";
-import * as Fetch from "../server/fetch";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
+import * as BookLayoutReport from "./book_layout_report";
+import * as ModelServer from "../settings/model_server";
 
 function fileNameOf(file: vscode.Uri): string {
     return file.path.split("/").pop() ?? file.path;
@@ -15,7 +15,7 @@ function whatWentWrong(failure: unknown): string {
 }
 
 @CommandSerialization.registerCommand
-export class ExportEpubCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         await this.bindTheBook(session, false);
     }
@@ -25,7 +25,7 @@ export class ExportEpubCommand implements VscodeCommandExecutor.RuntimeCommand {
         bindWhateverIsThere: boolean,
     ): Promise<void> {
         try {
-            const report = await Fetch.fetchFromServer<BookLayoutReport.BookLayoutReport>(
+            const report = await ModelServer.CONNECTION.fetch<BookLayoutReport.BookLayoutReport>(
                 "/export/epub",
                 {
                     path: session.document.path,

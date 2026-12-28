@@ -1,9 +1,10 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as Jobs from "../async_jobs/jobs";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
+import type * as AsyncJobs from "../../async_jobs/async_jobs";
+import * as ModelServer from "../settings/model_server";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 
 const STYLE_FIX_STATUS = "/fix/style/status";
@@ -18,7 +19,7 @@ interface SectionLeftAlone {
     why: string;
 }
 
-interface StyleFixJob extends Jobs.ServerJob {
+interface StyleFixJob extends AsyncJobs.ServerJob {
     leftAlone: SectionLeftAlone[];
     sections: CorrectedSection[];
 }
@@ -56,14 +57,14 @@ function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
 }
 
 @CommandSerialization.registerCommand
-export class FixStyleCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         try {
-            const jobId = await Jobs.startServerJob("/fix/style", {
+            const jobId = await ModelServer.JOBS.startJob("/fix/style", {
                 path: session.document.path,
                 text: session.document.text,
             });
-            const pass = await Jobs.awaitServerJob<StyleFixJob>(
+            const pass = await ModelServer.JOBS.awaitJob<StyleFixJob>(
                 STYLE_FIX_STATUS,
                 jobId,
                 null,

@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as DeleteCell from "../../../extension/vscode_runtime/runtime_commands/delete_cell";
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as Vscode from "../vscode";
 
 Vitest.describe("DeleteCellCommand — deletes a cell", () => {

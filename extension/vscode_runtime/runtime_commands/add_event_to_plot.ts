@@ -1,7 +1,7 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 /**
  * Adds an event to the end of a plot's trajectory, with nothing said of it yet
@@ -9,9 +9,7 @@ import type * as VscodeCommandExecutor from "../vscode_command_executor";
  * select the event it asked for.
  */
 @CommandSerialization.registerCommand
-export class AddEventToPlotCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class AddEventToPlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,

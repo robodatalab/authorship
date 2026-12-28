@@ -7,7 +7,7 @@ import * as Diff from "authordoc/diff";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as CommandSerialization from "../../extension/vscode_runtime/command_serialization";
+import * as CommandSerialization from "../../extension/messaging/command_serialization";
 import * as SetAllCells from "../../extension/vscode_runtime/webview_commands/set_all_cells";
 import * as UpdateCells from "../../extension/vscode_runtime/webview_commands/update_cells";
 import * as WebviewCommandExecutor from "../../extension/webview/webview_command_executor";

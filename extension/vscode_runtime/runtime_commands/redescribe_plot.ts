@@ -1,7 +1,7 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 /**
  * Gives a plot a new overview, in the plot as the document has it now, so that
@@ -9,9 +9,7 @@ import type * as VscodeCommandExecutor from "../vscode_command_executor";
  * are kept.
  */
 @CommandSerialization.registerCommand
-export class RedescribePlotCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class RedescribePlotCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly overview: string,

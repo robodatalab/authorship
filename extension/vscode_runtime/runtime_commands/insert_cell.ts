@@ -1,11 +1,11 @@
-import type * as AuthorFileSession from "../author_file_session";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 import * as Parser from "authordoc/storydoc/parser";
 import * as Storydoc from "authordoc/storydoc";
 
 @CommandSerialization.registerCommand
-export class InsertCellCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class InsertCellCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly beforeCellId: string | null,
         private readonly cellKind: string,

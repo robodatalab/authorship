@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as AssignStoryTextToPlotEvent from "../../../extension/vscode_runtime/runtime_commands/assign_story_text_to_plot_event";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import * as StoryWordRange from "authordoc/storydoc/cells/story_word_range";

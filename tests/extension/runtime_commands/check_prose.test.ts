@@ -2,9 +2,9 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
-import * as HighlightManager from "../../../extension/vscode_runtime/highlights/highlight_manager";
+import * as HighlightManager from "../../../extension/vscode_runtime/webview_commands/highlight_manager";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";
 import * as WebviewCommand from "../../../extension/vscode_runtime/webview_commands/webview_command";
 

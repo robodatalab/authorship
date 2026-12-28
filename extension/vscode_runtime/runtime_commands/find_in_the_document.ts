@@ -5,14 +5,14 @@
 // where the matches are, and what a cell says once one is replaced. Free of the
 // DOM, so it can be unit tested without a page.
 
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import type * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
-import * as HighlightManager from "../highlights/highlight_manager";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import type * as TextReference from "../../highlights/text_reference";
+import * as HighlightManager from "../../highlights/highlight_manager";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 export interface AuthorFileEditorFindQuery {
     text: string;
@@ -30,9 +30,7 @@ const SEPARATORS = "`~!@#$%^&*()-=+[{]}\\|;:'\",.<>/?";
 export const FIND_IN_THE_DOCUMENT = "findInTheDocument";
 
 @CommandSerialization.registerCommand
-export class FindInTheDocumentCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class FindInTheDocumentCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly query: AuthorFileEditorFindQuery) {}
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
@@ -46,12 +44,12 @@ export class FindInTheDocumentCommand
 
 @CommandSerialization.registerCommand
 export class ReplaceFindMatchesCommand
-    implements VscodeCommandExecutor.RuntimeCommand
+    implements RuntimeCommand.RuntimeCommand
 {
     constructor(
         private readonly query: AuthorFileEditorFindQuery,
         private readonly replacement: string,
-        private readonly findMatches: TextReferencesSynchronizer.TextReference[],
+        private readonly findMatches: TextReference.TextReference[],
     ) {}
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
@@ -101,12 +99,12 @@ export function isUnderstood(query: AuthorFileEditorFindQuery): boolean {
 function findMatchesIn(
     document: Storydoc.Document,
     query: AuthorFileEditorFindQuery,
-): TextReferencesSynchronizer.TextReference[] {
+): TextReference.TextReference[] {
     const pattern = patternOf(query);
     if (!pattern) {
         return [];
     }
-    const found: TextReferencesSynchronizer.TextReference[] = [];
+    const found: TextReference.TextReference[] = [];
     for (const cell of document.cells) {
         const cellText = cell.serialize();
         const prose = Parser.deserializeSource(cellText);

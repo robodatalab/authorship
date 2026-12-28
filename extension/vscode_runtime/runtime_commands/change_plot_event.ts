@@ -1,9 +1,9 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as PlaceCell from "authordoc/storydoc/cells/place_cell";
 import * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 import type * as Storydoc from "authordoc/storydoc";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 // What of an event the author can say, and how each is said of it.
 const SAID_OF_AN_EVENT: Record<
@@ -26,9 +26,7 @@ const SAID_OF_AN_EVENT: Record<
  * said of the plot since the page last drew it is undone.
  */
 @CommandSerialization.registerCommand
-export class ChangePlotEventCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class ChangePlotEventCommand implements RuntimeCommand.RuntimeCommand {
     constructor(
         private readonly annotationCellId: string,
         private readonly nodeId: string,

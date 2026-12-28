@@ -1,19 +1,18 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as Jobs from "../async_jobs/jobs";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
+import type * as AsyncJobs from "../../async_jobs/async_jobs";
+import * as ModelServer from "../settings/model_server";
 import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 
-interface WrittenSection extends Jobs.ServerJob {
+interface WrittenSection extends AsyncJobs.ServerJob {
     text: string;
 }
 
 @CommandSerialization.registerCommand
-export class WriteStorySoFarCommand
-    implements VscodeCommandExecutor.RuntimeCommand
-{
+export class WriteStorySoFarCommand implements RuntimeCommand.RuntimeCommand {
     constructor(private readonly cellId: string) {}
 
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
@@ -33,12 +32,12 @@ export class WriteStorySoFarCommand
         }
 
         try {
-            const jobId = await Jobs.startServerJob("/generate/recap", {
+            const jobId = await ModelServer.JOBS.startJob("/generate/recap", {
                 path: session.document.path,
                 text: session.document.text,
                 documents,
             });
-            const storySoFar = await Jobs.awaitServerJob<WrittenSection>(
+            const storySoFar = await ModelServer.JOBS.awaitJob<WrittenSection>(
                 "/generate/recap/status",
                 jobId,
                 this.cellId,

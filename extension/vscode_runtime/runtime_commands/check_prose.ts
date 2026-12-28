@@ -1,30 +1,31 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
-import * as Jobs from "../async_jobs/jobs";
-import type * as TextReferencesSynchronizer from "../representation_synchronizers/text_references_synchronizer";
-import * as HighlightManager from "../highlights/highlight_manager";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
+import type * as AsyncJobs from "../../async_jobs/async_jobs";
+import * as ModelServer from "../settings/model_server";
+import type * as TextReference from "../../highlights/text_reference";
+import * as HighlightManager from "../../highlights/highlight_manager";
 
-interface CheckErrorsJob extends Jobs.ServerJob {
-    findings: TextReferencesSynchronizer.TextReference[];
+interface CheckErrorsJob extends AsyncJobs.ServerJob {
+    findings: TextReference.TextReference[];
 }
 
 export const CHECK_PROSE = "checkProse";
 
 @CommandSerialization.registerCommand
-export class CheckProseCommand implements VscodeCommandExecutor.RuntimeCommand {
+export class CheckProseCommand implements RuntimeCommand.RuntimeCommand {
     async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
         const highlightManager = session.getManager(
             HighlightManager.HighlightManager,
         );
         try {
-            const jobId = await Jobs.startServerJob("/check/errors", {
+            const jobId = await ModelServer.JOBS.startJob("/check/errors", {
                 path: session.document.path,
                 text: session.document.text,
             });
-            const checked = await Jobs.awaitServerJob<CheckErrorsJob>(
+            const checked = await ModelServer.JOBS.awaitJob<CheckErrorsJob>(
                 "/check/errors/status",
                 jobId,
                 null,

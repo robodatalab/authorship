@@ -1,11 +1,9 @@
-import * as CommandSerialization from "../command_serialization";
-import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "../webview_render_state";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as WebviewCommand from "../../messaging/webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 
 @CommandSerialization.registerCommand
-export class DeleteJobProgressWebviewCommand
-    implements WebviewCommand.WebviewCommand
-{
+export class DeleteJobProgressWebviewCommand implements WebviewCommand.WebviewCommand<WebviewRenderState.WebviewRenderState> {
     constructor(readonly jobId: string) {}
 
     integrate(

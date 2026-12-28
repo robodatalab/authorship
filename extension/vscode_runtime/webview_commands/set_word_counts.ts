@@ -1,11 +1,9 @@
-import * as CommandSerialization from "../command_serialization";
-import type * as WebviewCommand from "./webview_command";
-import type * as WebviewRenderState from "../webview_render_state";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as WebviewCommand from "../../messaging/webview_command";
+import type * as WebviewRenderState from "./webview_render_state";
 
 @CommandSerialization.registerCommand
-export class SetWordCountsWebviewCommand
-    implements WebviewCommand.WebviewCommand
-{
+export class SetWordCountsWebviewCommand implements WebviewCommand.WebviewCommand<WebviewRenderState.WebviewRenderState> {
     constructor(
         readonly wordsInEverySection: Record<string, number>,
         readonly wordsInTheDocument: number,

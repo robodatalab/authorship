@@ -1,14 +1,14 @@
 import * as React from "react";
 import * as ui from "react-bootstrap";
 import * as Cells from "authordoc/storydoc/cells/index";
-import { MarkdownEditor } from "../markdown/MarkdownEditor";
+import { MarkdownEditor } from "../../webview_components/markdown/MarkdownEditor";
 import * as Highlight from "../components/Highlight";
-import type * as state from "../../vscode_runtime/webview_render_state";
-import type * as TextReferencesSynchronizer from "../../vscode_runtime/representation_synchronizers/text_references_synchronizer";
+import type * as state from "../../vscode_runtime/webview_commands/webview_render_state";
+import type * as TextReference from "../../highlights/text_reference";
 
 interface AuthorEditorProps {
     document: state.RenderedDocument;
-    highlights: TextReferencesSynchronizer.TextReference[];
+    highlights: TextReference.TextReference[];
 }
 
 const METADATA_KINDS = [

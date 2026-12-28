@@ -1,20 +1,41 @@
 import * as vscode from "vscode";
 import * as AuthorFileSessionManager from "./author_file_session_manager";
-import * as AuthorshipPanelProvider from "./authorship_panel_provider";
-import * as StatusBar from "./llm/status_bar";
-import * as Process from "./server/process";
-import * as Fetch from "./server/fetch";
+import * as ServerPanelProvider from "../async_jobs/server_panel_provider";
+import * as ServerStatusBarItem from "../async_jobs/server_status_bar_item";
+import * as ServerProcess from "../async_jobs/server_process";
+import * as AuthorshipPanelPage from "../webview/authorship_panel_page";
+import * as ModelServer from "./settings/model_server";
+import * as ServerStatus from "./settings/server_status";
 
 export function activate(context: vscode.ExtensionContext) {
     const log = vscode.window.createOutputChannel("Authorship", { log: true });
     context.subscriptions.push(log);
 
-    context.subscriptions.push(
-        new Process.ModelServer(context, Fetch.serverPort(), log),
-    );
+    if (ModelServer.theLaunchConfigurationOwnsTheServer()) {
+        log.appendLine(
+            `the launch configuration owns the server on ${ModelServer.CONNECTION.port}`,
+        );
+    } else {
+        const serverProcess = new ServerProcess.ServerProcess(
+            context,
+            ModelServer.CONNECTION,
+            ModelServer.MODEL_SERVER,
+            log,
+        );
+        context.subscriptions.push(serverProcess);
+    }
 
-    const authorshipPanel = new AuthorshipPanelProvider.AuthorshipPanelProvider(
-        context,
+    const mediaFolder = vscode.Uri.joinPath(context.extensionUri, "media");
+    const distFolder = vscode.Uri.joinPath(context.extensionUri, "dist");
+    const authorshipPanel = new ServerPanelProvider.ServerPanelProvider(
+        ModelServer.CONNECTION,
+        ModelServer.JOBS,
+        [mediaFolder, distFolder],
+        (webview) =>
+            AuthorshipPanelPage.authorshipPanelPage(
+                webview,
+                context.extensionUri,
+            ),
     );
     const authorFileEditor =
         new AuthorFileSessionManager.AuthorFileSessionManager(context, log);
@@ -37,7 +58,11 @@ export function activate(context: vscode.ExtensionContext) {
         ),
     );
 
-    context.subscriptions.push(new StatusBar.ServerStatusBarItem());
+    const serverStatusBarItem = new ServerStatusBarItem.ServerStatusBarItem(
+        ModelServer.CONNECTION,
+        ServerStatus.renderStatus,
+    );
+    context.subscriptions.push(serverStatusBarItem);
 }
 
 export function deactivate() {}

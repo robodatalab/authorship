@@ -1,11 +1,11 @@
-import type * as AuthorFileSession from "../author_file_session";
+import type * as AuthorFileSession from "../../document_session/author_file_session";
 import * as CharacterCell from "authordoc/storydoc/cells/character_cell";
-import * as CommandSerialization from "../command_serialization";
-import type * as VscodeCommandExecutor from "../vscode_command_executor";
+import * as CommandSerialization from "../../messaging/command_serialization";
+import type * as RuntimeCommand from "./runtime_command";
 
 @CommandSerialization.registerCommand
 export class RemoveConceptFromCharacterCommand
-    implements VscodeCommandExecutor.RuntimeCommand
+    implements RuntimeCommand.RuntimeCommand
 {
     constructor(
         private readonly characterCellId: string,

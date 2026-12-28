@@ -12,7 +12,7 @@ import cortexgrid
 import cortexgrid_infer
 from authordoc import storydoc
 from authordoc.storydoc import cells
-from server import jobs, log, models, publishing, story_generator, writing_tools
+from server import jobs, log, models, publishing, writing_tools
 
 _log = log.logger(__name__)
 
@@ -180,26 +180,6 @@ def generate_recap(request: RecapRequest) -> RecapJob:
         if not volume.is_file():
             raise fastapi.HTTPException(status_code=400, detail=f"No such document: {volume}")
     job = RecapJob(_deployed("causal_deployment"), pathlib.Path(request.path), earlier)
-    return job
-
-
-class StoryGenerationRequest(pydantic.BaseModel):
-    # Path of the .author file to generate the story into.
-    path: str
-    story: str
-    stage: str
-
-
-@jobs.job_endpoint(app, post="/generate/story", get="/generate/story/status")
-def generate_story(request: StoryGenerationRequest) -> story_generator.StoryGenerationJob:
-    """Run a stage of generating the story with its author; poll
-    /generate/story/status for the story it generates."""
-    make_the_stage = story_generator.STAGES_BY_NAME.get(request.stage)
-    if make_the_stage is None:
-        raise fastapi.HTTPException(status_code=400, detail=f"No stage {request.stage}")
-    deployment = _deployed("writing_deployment")
-    stage = make_the_stage(deployment)
-    job = story_generator.StoryGenerationJob(request.stage, stage, pathlib.Path(request.path), request.story)
     return job
 
 

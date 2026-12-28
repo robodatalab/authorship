@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import * as VscodeUndoTracker from "../../../extension/vscode_runtime/change_tracking/vscode_undo_tracker";
+import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as VscodeUndoTracker from "../../../extension/document_session/change_tracking/vscode_undo_tracker";
 import * as AddCharacterToPlotEvent from "../../../extension/vscode_runtime/runtime_commands/add_character_to_plot_event";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 

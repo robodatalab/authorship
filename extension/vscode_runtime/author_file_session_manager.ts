@@ -3,22 +3,21 @@ import * as Storydoc from "authordoc/storydoc";
 import {
     authorFileEditorPage,
     whereTheWebviewMayReadFrom,
-} from "./author_file_editor_page";
-import { AuthorFileSession } from "./author_file_session";
-import * as AsyncJobProgressTracker from "./async_jobs/async_job_progress_tracker";
-import { VsCodeUndoTracker } from "./change_tracking/vscode_undo_tracker";
-import * as TextReferencesSynchronizer from "./representation_synchronizers/text_references_synchronizer";
-import { WordCounts } from "./representation_synchronizers/word_counts_synchronizer";
+} from "../webview/author_file_editor_page";
+import { AuthorFileSession } from "../document_session/author_file_session";
+import * as AsyncJobProgressTracker from "./webview_commands/async_job_progress_tracker";
+import { VsCodeUndoTracker } from "../document_session/change_tracking/vscode_undo_tracker";
+import * as TextReferencesSynchronizer from "../highlights/text_references_synchronizer";
+import { WordCounts } from "./webview_commands/word_counts_synchronizer";
 import * as WebviewRenderStateSynchronizer from "./webview_commands/webview_render_state_synchronizer";
-import * as StoryGenerationInitializer from "./story_generation/story_generation_initializer";
 import {
     type RuntimeCommand,
     VsCodeCommandExecutor,
-} from "./vscode_command_executor";
+} from "./runtime_commands/runtime_command";
 import { loadTemplates, watchSettings } from "./settings/file";
-import { watchTheAuthorFileForChanges } from "./change_tracking/author_file_watcher";
+import { watchTheAuthorFileForChanges } from "../document_session/change_tracking/author_file_watcher";
 import { useTemplates } from "./settings/model";
-import { HighlightManager } from "./highlights/highlight_manager";
+import { HighlightManager } from "./webview_commands/highlight_manager";
 
 export class AuthorFileSessionManager implements vscode.CustomEditorProvider<AuthorFileSession> {
     public static readonly viewType = "authorship.authorEditor";
@@ -88,7 +87,6 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
                 panel,
             ),
             new WordCounts(panel),
-            new StoryGenerationInitializer.StoryGenerationInitializer(),
         ];
         const observerSubscriptions = observers.map((observer) =>
             session.subscribeToDocument(observer),
