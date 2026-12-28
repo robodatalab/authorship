@@ -4,7 +4,7 @@ import {
     authorFileEditorPage,
     whereTheWebviewMayReadFrom,
 } from "../webview/author_file_editor_page";
-import { AuthorFileSession } from "../document_session/author_file_session";
+import { AuthorFileSession } from "./author_file_session";
 import * as AsyncJobProgressTracker from "./webview_commands/async_job_progress_tracker";
 import { VsCodeUndoTracker } from "../document_session/change_tracking/vscode_undo_tracker";
 import * as TextReferencesSynchronizer from "./webview_commands/text_references_synchronizer";
@@ -15,7 +15,7 @@ import {
     VsCodeCommandExecutor,
 } from "./runtime_commands/runtime_command";
 import { loadTemplates, watchSettings } from "./settings/file";
-import { watchTheAuthorFileForChanges } from "../document_session/change_tracking/author_file_watcher";
+import { watchTheFileForChanges } from "../document_session/change_tracking/file_watcher";
 import { useTemplates } from "./settings/model";
 import { TextReferencesManager } from "./webview_commands/text_references_manager";
 
@@ -122,9 +122,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             },
         );
 
-        const watchingTheFile = watchTheAuthorFileForChanges(
+        const watchingTheFile = watchTheFileForChanges(
             session,
-            commandExecutor,
+            (text, filePath) => Storydoc.Document.deserialize(text, filePath),
         );
 
         const disposables = [

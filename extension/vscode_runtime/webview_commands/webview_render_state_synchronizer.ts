@@ -2,7 +2,7 @@ import type * as vscode from "vscode";
 
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as SetAllCells from "./set_all_cells";
 import * as UpdateCells from "./update_cells";
 import * as CommandSerialization from "../../messaging/command_serialization";

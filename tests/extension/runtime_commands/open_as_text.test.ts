@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as OpenAsText from "../../../extension/vscode_runtime/runtime_commands/open_as_text";
 import * as Vscode from "../vscode";
 

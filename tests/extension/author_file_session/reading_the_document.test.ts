@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
-import * as AuthorFileSession from "../../../../extension/document_session/author_file_session";
-import * as Vscode from "../../vscode";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as Vscode from "../vscode";
 
 Vitest.describe("reading the document", () => {
     Vitest.it("gives the document as it stands", () => {

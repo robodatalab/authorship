@@ -1,9 +1,9 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
-import * as Exporter from "../../markdown/exporter";
+import * as AuthordocMarkdownConverter from "../authordoc_extensions/authordoc_markdown_converter";
 
 function markdownFileBeside(authorFile: vscode.Uri): vscode.Uri {
     return authorFile.with({
@@ -18,7 +18,7 @@ export class ExportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
         await vscode.workspace.fs.writeFile(
             manuscript,
             new TextEncoder().encode(
-                Exporter.toMarkdown(session.document.cells),
+                AuthordocMarkdownConverter.toMarkdown(session.document.cells),
             ),
         );
         void vscode.window.showInformationMessage(

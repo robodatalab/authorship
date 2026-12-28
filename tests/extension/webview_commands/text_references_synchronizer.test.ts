@@ -3,7 +3,7 @@ import * as Vitest from "vitest";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as TextReferencesManager from "../../../extension/vscode_runtime/webview_commands/text_references_manager";
 import * as TextReferencesSynchronizer from "../../../extension/vscode_runtime/webview_commands/text_references_synchronizer";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";

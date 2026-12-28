@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as ManuscriptParts from "../../../extension/parts/manuscript_parts";
+import * as ManuscriptParts from "../../../extension/vscode_runtime/authordoc_extensions/manuscript_parts";
 import * as AboutCell from "authordoc/storydoc/cells/about_cell";
 import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 import * as ChapterCell from "authordoc/storydoc/cells/chapter_cell";

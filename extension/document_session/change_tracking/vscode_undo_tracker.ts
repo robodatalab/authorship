@@ -1,15 +1,18 @@
 import type * as vscode from "vscode";
 
-import type * as Diff from "authordoc/diff";
-import type * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileSession from "../author_file_session";
+import type * as DocumentSession from "../document_session";
 
-export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
+export class VsCodeUndoTracker<
+    Document extends DocumentSession.SerializableDocument<Document>,
+    Diff extends DocumentSession.ReversibleDiff<Document>,
+> implements DocumentSession.DiffListener<Document, Diff> {
     private isReplayingUndoStep = false;
 
     constructor(
         private readonly edited: vscode.EventEmitter<
-            vscode.CustomDocumentEditEvent<AuthorFileSession.AuthorFileSession>
+            vscode.CustomDocumentEditEvent<
+                DocumentSession.DocumentSession<Document, Diff>
+            >
         >,
     ) {}
 
@@ -18,9 +21,9 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
     onDetached(): void {}
 
     onDiff(
-        session: AuthorFileSession.AuthorFileSession,
-        _documentBaseline: Storydoc.Document,
-        diff: Diff.AuthorDocDiff,
+        session: DocumentSession.DocumentSession<Document, Diff>,
+        _documentBaseline: Document,
+        diff: Diff,
     ): void {
         if (this.isReplayingUndoStep) {
             return;
@@ -40,12 +43,12 @@ export class VsCodeUndoTracker implements AuthorFileSession.DiffListener {
 
     // CHANGE 8: the undo tracker replays undo steps on the session it listens to
     private replay(
-        session: AuthorFileSession.AuthorFileSession,
-        diff: Diff.AuthorDocDiff,
+        session: DocumentSession.DocumentSession<Document, Diff>,
+        diff: DocumentSession.ReversibleDiff<Document>,
     ): void {
         this.isReplayingUndoStep = true;
         try {
-            session.modifyDocument((document: Storydoc.Document) => {
+            session.modifyDocument((document: Document) => {
                 const replayedDocument = diff.apply(document);
                 return replayedDocument;
             });

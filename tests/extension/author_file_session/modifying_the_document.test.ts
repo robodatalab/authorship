@@ -1,8 +1,8 @@
 import * as Vitest from "vitest";
 
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileSession from "../../../../extension/document_session/author_file_session";
-import * as Vscode from "../../vscode";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as Vscode from "../vscode";
 
 Vitest.describe("modifying the document", () => {
     Vitest.it("replaces the document without suggestions", () => {

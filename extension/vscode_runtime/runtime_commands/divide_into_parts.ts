@@ -1,9 +1,9 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
-import * as DivideManuscript from "../../parts/divide_manuscript";
+import * as DivideManuscript from "../authordoc_extensions/divide_manuscript";
 
 @CommandSerialization.registerCommand
 export class DivideIntoPartsCommand implements RuntimeCommand.RuntimeCommand {

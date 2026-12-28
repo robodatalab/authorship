@@ -5,8 +5,8 @@ import * as CellRemoved from "authordoc/diff/changes/cell_removed";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as Diff from "authordoc/diff";
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileSession from "../../../../extension/document_session/author_file_session";
-import * as Vscode from "../../vscode";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
+import * as Vscode from "../vscode";
 
 Vitest.describe("applying a diff", () => {
     Vitest.it("changes a cell of a document without suggestions", () => {

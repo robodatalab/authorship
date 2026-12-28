@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as WriteBlurb from "../../../extension/vscode_runtime/runtime_commands/write_blurb";
 import * as Storydoc from "authordoc/storydoc";
 import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";

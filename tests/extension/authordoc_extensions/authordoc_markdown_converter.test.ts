@@ -1,7 +1,7 @@
 import * as Vitest from "vitest";
 
 import * as Storydoc from "authordoc/storydoc";
-import * as Exporter from "../../../extension/markdown/exporter";
+import * as AuthordocMarkdownConverter from "../../../extension/vscode_runtime/authordoc_extensions/authordoc_markdown_converter";
 
 Vitest.describe("toMarkdown", () => {
     Vitest.it("writes the headings and the prose of a document", () => {
@@ -16,7 +16,7 @@ She saw the door.
 `,
         );
 
-        const markdown = Exporter.toMarkdown(document.cells);
+        const markdown = AuthordocMarkdownConverter.toMarkdown(document.cells);
 
         Vitest.expect(markdown).toBe(
             "# The Door\n\n### One\n\nShe saw the door.\n",
@@ -26,12 +26,12 @@ She saw the door.
 
 Vitest.describe("fromMarkdown", () => {
     Vitest.it("reads headings and prose into a document", () => {
-        const text = Exporter.fromMarkdown(
+        const text = AuthordocMarkdownConverter.fromMarkdown(
             "# The Door\n\n### One\n\nShe saw the door.\n",
         );
 
         const document = Storydoc.Document.deserialize(text);
-        const markdown = Exporter.toMarkdown(document.cells);
+        const markdown = AuthordocMarkdownConverter.toMarkdown(document.cells);
         Vitest.expect(document.cells).toHaveLength(3);
         Vitest.expect(markdown).toBe(
             "# The Door\n\n### One\n\nShe saw the door.\n",

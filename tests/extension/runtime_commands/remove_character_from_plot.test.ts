@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as RemoveCharacterFromPlot from "../../../extension/vscode_runtime/runtime_commands/remove_character_from_plot";
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import type * as PlotCell from "authordoc/storydoc/cells/plot_cell";
 
 Vitest.describe(

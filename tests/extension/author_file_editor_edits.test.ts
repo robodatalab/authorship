@@ -1,9 +1,8 @@
 import * as Vitest from "vitest";
 
-import * as AuthorFileSession from "../../extension/document_session/author_file_session";
-import * as AuthorFileWatcher from "../../extension/document_session/change_tracking/author_file_watcher";
+import * as AuthorFileSession from "../../extension/vscode_runtime/author_file_session";
+import * as FileWatcher from "../../extension/document_session/change_tracking/file_watcher";
 import * as VscodeUndoTracker from "../../extension/document_session/change_tracking/vscode_undo_tracker";
-import * as VscodeCommandExecutor from "../../extension/messaging/vscode_command_executor";
 import * as Storydoc from "authordoc/storydoc";
 import type * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as NoteCell from "authordoc/storydoc/cells/note_cell";
@@ -186,12 +185,7 @@ He heard the bell.
         edited.event((edit) => editsRecorded.push(edit));
         const undoTracker = new VscodeUndoTracker.VsCodeUndoTracker(edited as never);
         session.subscribeToDiffs(undoTracker);
-        const log = Vscode.window.createOutputChannel("Authorship");
-        const commandExecutor = new VscodeCommandExecutor.VsCodeCommandExecutor(
-            session,
-            log as never,
-        );
-        AuthorFileWatcher.watchTheAuthorFileForChanges(session, commandExecutor);
+        FileWatcher.watchTheFileForChanges(session, (text) => Storydoc.Document.deserialize(text));
         Vscode.files.set(
             "/stories/the_door.author",
             `<!-- cell: markdown id="c1" -->
@@ -231,14 +225,9 @@ He heard the bell.
 1 2 3 4 5
 `,
         );
-        const log = Vscode.window.createOutputChannel("Authorship");
-        const commandExecutor = new VscodeCommandExecutor.VsCodeCommandExecutor(
+        const subscription = FileWatcher.watchTheFileForChanges(
             session,
-            log as never,
-        );
-        const subscription = AuthorFileWatcher.watchTheAuthorFileForChanges(
-            session,
-            commandExecutor,
+            (text) => Storydoc.Document.deserialize(text),
         );
         subscription.dispose();
         Vscode.files.set(

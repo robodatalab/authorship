@@ -1,4 +1,4 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as VscodeCommandExecutor from "../../messaging/vscode_command_executor";
 
 export type RuntimeCommand =

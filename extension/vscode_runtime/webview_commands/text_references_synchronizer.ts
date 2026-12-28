@@ -7,7 +7,7 @@ import type * as CellsMoved from "authordoc/diff/changes/cells_moved";
 import type * as Diff from "authordoc/diff";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import type * as TextReference from "./text_reference";
 import * as TextReferencesManager from "./text_references_manager";
 

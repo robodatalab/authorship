@@ -5,7 +5,7 @@ import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as StorySections from "authordoc/story_sections";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as SetWordCounts from "./set_word_counts";
 import * as CommandSerialization from "../../messaging/command_serialization";
 

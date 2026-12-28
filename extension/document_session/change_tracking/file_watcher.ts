@@ -1,22 +1,36 @@
 import * as vscode from "vscode";
 
-import * as Storydoc from "authordoc/storydoc";
-import type * as AuthorFileSession from "../author_file_session";
+import type * as DocumentSession from "../document_session";
 
-export function watchTheAuthorFileForChanges(
-    session: AuthorFileSession.AuthorFileSession,
-    _commandExecutor: unknown,
+export function watchTheFileForChanges<
+    Document extends DocumentSession.SerializableDocument<Document>,
+    Diff extends DocumentSession.ReversibleDiff<Document>,
+>(
+    session: DocumentSession.DocumentSession<Document, Diff>,
+    deserialize: (text: string, filePath: string) => Document,
 ): vscode.Disposable {
-    const documentTextListener = new DocumentTextListener();
+    const documentTextListener = new DocumentTextListener<Document, Diff>(
+        deserialize,
+    );
     const subscription = session.subscribeToDocument(documentTextListener);
     return subscription;
 }
 
-class DocumentTextListener implements AuthorFileSession.DocumentListener {
+class DocumentTextListener<
+    Document extends DocumentSession.SerializableDocument<Document>,
+    Diff extends DocumentSession.ReversibleDiff<Document>,
+> implements DocumentSession.DocumentListener<Document, Diff> {
     private text = "";
     private fileWatcherDisposable: vscode.Disposable | null = null;
 
-    onAttached(session: AuthorFileSession.AuthorFileSession): void {
+    constructor(
+        private readonly deserialize: (
+            text: string,
+            filePath: string,
+        ) => Document,
+    ) {}
+
+    onAttached(session: DocumentSession.DocumentSession<Document, Diff>): void {
         const folder = vscode.Uri.joinPath(session.uri, "..");
         const pathSegments = session.uri.path.split("/");
         const fileName = pathSegments.pop() ?? "";
@@ -33,8 +47,8 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
     }
 
     onDocument(
-        _session: AuthorFileSession.AuthorFileSession,
-        document: Storydoc.Document,
+        _session: DocumentSession.DocumentSession<Document, Diff>,
+        document: Document,
     ): void {
         this.text = document.serialize();
     }
@@ -45,14 +59,14 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
     }
 
     private async onFileChanged(
-        session: AuthorFileSession.AuthorFileSession,
+        session: DocumentSession.DocumentSession<Document, Diff>,
     ): Promise<void> {
         const bytes = await vscode.workspace.fs.readFile(session.uri);
         const savedText = new TextDecoder().decode(bytes);
         if (savedText === this.text) {
             return;
         }
-        const reloadedDocument = Storydoc.Document.deserialize(
+        const reloadedDocument = this.deserialize(
             savedText,
             session.uri.fsPath,
         );

@@ -29,7 +29,7 @@ monaco.editor.addKeybindingRules([
     { keybinding: monaco.KeyMod.Shift | monaco.KeyCode.F3, command: null },
 ]);
 
-const MONACO_THEME_FROM_VSCODE = "author-file-editor";
+const MONACO_THEME_FROM_VSCODE = "markdown-editor";
 
 interface MonacoMarkdownEditorProps {
     id?: string;

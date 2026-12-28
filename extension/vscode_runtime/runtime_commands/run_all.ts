@@ -1,4 +1,4 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 import * as Parser from "authordoc/storydoc/parser";
 import * as RecapCell from "authordoc/storydoc/cells/recap_cell";

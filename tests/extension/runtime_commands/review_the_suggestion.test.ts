@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as VscodeUndoTracker from "../../../extension/document_session/change_tracking/vscode_undo_tracker";
 import * as ReviewTheSuggestion from "../../../extension/vscode_runtime/runtime_commands/review_the_suggestion";
 import * as Vscode from "../vscode";

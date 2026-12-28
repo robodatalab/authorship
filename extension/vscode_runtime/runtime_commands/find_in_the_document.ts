@@ -5,7 +5,7 @@
 // where the matches are, and what a cell says once one is replaced. Free of the
 // DOM, so it can be unit tested without a page.
 
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";

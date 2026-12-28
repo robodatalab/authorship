@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as CheckProse from "../../../extension/vscode_runtime/runtime_commands/check_prose";
 import * as TextReferencesManager from "../../../extension/vscode_runtime/webview_commands/text_references_manager";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";

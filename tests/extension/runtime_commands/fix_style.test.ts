@@ -2,7 +2,7 @@ import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as FixStyle from "../../../extension/vscode_runtime/runtime_commands/fix_style";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Vscode from "../vscode";

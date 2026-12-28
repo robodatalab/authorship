@@ -1,34 +1,58 @@
 import * as vscode from "vscode";
 
-import { AuthorDocDiff } from "authordoc/diff";
-import * as PassagesSynchronizer from "authordoc/passages_synchronizer";
-import { Document } from "authordoc/storydoc";
-
-export interface DocumentListener {
-    onAttached(session: AuthorFileSession): void;
-    onDocument(session: AuthorFileSession, document: Document): void;
-    onDetached(session: AuthorFileSession): void;
+export interface SerializableDocument<Document> {
+    clone(): Document;
+    serialize(): string;
 }
 
-export interface DiffListener {
-    onAttached(session: AuthorFileSession): void;
-    onDiff(
-        session: AuthorFileSession,
-        baseline: Document,
-        baselineDiff: AuthorDocDiff,
+export interface ReversibleDiff<Document> {
+    isEmpty(): boolean;
+    apply(document: Document): Document;
+    invert(): ReversibleDiff<Document>;
+}
+
+export interface DocumentListener<
+    Document extends SerializableDocument<Document>,
+    Diff extends ReversibleDiff<Document>,
+> {
+    onAttached(session: DocumentSession<Document, Diff>): void;
+    onDocument(
+        session: DocumentSession<Document, Diff>,
+        document: Document,
     ): void;
-    onDetached(session: AuthorFileSession): void;
+    onDetached(session: DocumentSession<Document, Diff>): void;
 }
 
-export interface ContentManager {
-    onAttached(session: AuthorFileSession): void;
-    onDetached(session: AuthorFileSession): void;
+export interface DiffListener<
+    Document extends SerializableDocument<Document>,
+    Diff extends ReversibleDiff<Document>,
+> {
+    onAttached(session: DocumentSession<Document, Diff>): void;
+    onDiff(
+        session: DocumentSession<Document, Diff>,
+        baseline: Document,
+        baselineDiff: Diff,
+    ): void;
+    onDetached(session: DocumentSession<Document, Diff>): void;
 }
 
-export class AuthorFileSession implements vscode.CustomDocument {
-    private readonly documentListeners: DocumentListener[] = [];
-    private readonly diffListeners: DiffListener[] = [];
-    private readonly managers: ContentManager[] = [];
+export interface ContentManager<
+    Document extends SerializableDocument<Document>,
+    Diff extends ReversibleDiff<Document>,
+> {
+    onAttached(session: DocumentSession<Document, Diff>): void;
+    onDetached(session: DocumentSession<Document, Diff>): void;
+}
+
+export abstract class DocumentSession<
+    Document extends SerializableDocument<Document>,
+    Diff extends ReversibleDiff<Document>,
+>
+    implements vscode.CustomDocument
+{
+    private readonly documentListeners: DocumentListener<Document, Diff>[] = [];
+    private readonly diffListeners: DiffListener<Document, Diff>[] = [];
+    private readonly managers: ContentManager<Document, Diff>[] = [];
     private editedDocument: Document;
 
     constructor(
@@ -38,11 +62,15 @@ export class AuthorFileSession implements vscode.CustomDocument {
         this.editedDocument = document;
     }
 
-    static fromText(uri: vscode.Uri, text: string): AuthorFileSession {
-        const document = Document.deserialize(text, uri.fsPath);
-        const session = new AuthorFileSession(uri, document);
-        return session;
-    }
+    protected abstract makeConsistent(
+        documentBefore: Document,
+        modifiedDocument: Document,
+    ): Document;
+
+    protected abstract createDiff(
+        documentBefore: Document,
+        documentAfter: Document,
+    ): Diff;
 
     get document(): Document {
         const copy = this.editedDocument.clone();
@@ -56,7 +84,9 @@ export class AuthorFileSession implements vscode.CustomDocument {
         }
     }
 
-    subscribeToDocument(listener: DocumentListener): vscode.Disposable {
+    subscribeToDocument(
+        listener: DocumentListener<Document, Diff>,
+    ): vscode.Disposable {
         this.documentListeners.push(listener);
         listener.onAttached(this);
         listener.onDocument(this, this.editedDocument);
@@ -68,7 +98,9 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return subscription;
     }
 
-    subscribeToDiffs(listener: DiffListener): vscode.Disposable {
+    subscribeToDiffs(
+        listener: DiffListener<Document, Diff>,
+    ): vscode.Disposable {
         this.diffListeners.push(listener);
         listener.onAttached(this);
         const subscription = new vscode.Disposable(() => {
@@ -79,7 +111,9 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return subscription;
     }
 
-    registerManager(manager: ContentManager): vscode.Disposable {
+    registerManager(
+        manager: ContentManager<Document, Diff>,
+    ): vscode.Disposable {
         this.managers.push(manager);
         manager.onAttached(this);
         const registration = new vscode.Disposable(() => {
@@ -93,7 +127,7 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return registration;
     }
 
-    getManager<Manager extends ContentManager>(
+    getManager<Manager extends ContentManager<Document, Diff>>(
         managerType: abstract new (...args: never[]) => Manager,
     ): Manager | null {
         const foundManager =
@@ -103,14 +137,14 @@ export class AuthorFileSession implements vscode.CustomDocument {
         return foundManager;
     }
 
-    applyDiffFromWebview(documentDiff: AuthorDocDiff): void {
+    applyDiffFromWebview(documentDiff: Diff): void {
         if (documentDiff.isEmpty()) {
             return;
         }
         const baseline = this.editedDocument;
-        // Every change comes as a diff between two consistent documents (an edit
-        // made with `withCell` or `withCells`, its undo or redo, the file read
-        // back), so applying it keeps the document consistent.
+        // Every change comes as a diff between two consistent documents (an edit,
+        // its undo or redo, the file read back), so applying it keeps the
+        // document consistent.
         const changedDocument = documentDiff.apply(baseline);
         this.editedDocument = changedDocument;
         this.notifyDocumentListeners(changedDocument);
@@ -121,14 +155,13 @@ export class AuthorFileSession implements vscode.CustomDocument {
         const documentBefore = this.editedDocument;
         const documentToModify = documentBefore.clone();
         const modifiedDocument = modification(documentToModify);
-        const synchronizedDocument =
-            PassagesSynchronizer.withSynchronizedPassages(
-                documentBefore,
-                modifiedDocument,
-            );
-        this.editedDocument = synchronizedDocument;
-        const diff = AuthorDocDiff.diff(documentBefore, synchronizedDocument);
-        this.notifyDocumentListeners(synchronizedDocument);
+        const consistentDocument = this.makeConsistent(
+            documentBefore,
+            modifiedDocument,
+        );
+        this.editedDocument = consistentDocument;
+        const diff = this.createDiff(documentBefore, consistentDocument);
+        this.notifyDocumentListeners(consistentDocument);
         this.notifyDiffListeners(documentBefore, diff);
     }
 
@@ -153,10 +186,7 @@ export class AuthorFileSession implements vscode.CustomDocument {
         }
     }
 
-    private notifyDiffListeners(
-        baseline: Document,
-        baselineDiff: AuthorDocDiff,
-    ): void {
+    private notifyDiffListeners(baseline: Document, baselineDiff: Diff): void {
         const listeners = [...this.diffListeners];
         for (const listener of listeners) {
             listener.onDiff(this, baseline, baselineDiff);

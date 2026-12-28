@@ -1,9 +1,9 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
-import * as Exporter from "../../markdown/exporter";
+import * as AuthordocMarkdownConverter from "../authordoc_extensions/authordoc_markdown_converter";
 import * as Storydoc from "authordoc/storydoc";
 
 @CommandSerialization.registerCommand
@@ -37,7 +37,8 @@ export class ImportMarkdownCommand implements RuntimeCommand.RuntimeCommand {
             const manuscriptBytes =
                 await vscode.workspace.fs.readFile(manuscript);
             const markdown = new TextDecoder().decode(manuscriptBytes);
-            const importedText = Exporter.fromMarkdown(markdown);
+            const importedText =
+                AuthordocMarkdownConverter.fromMarkdown(markdown);
             const importedDocument = Storydoc.Document.deserialize(
                 importedText,
                 session.uri.fsPath,

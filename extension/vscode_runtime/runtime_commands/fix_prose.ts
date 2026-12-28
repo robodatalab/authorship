@@ -1,4 +1,4 @@
-import type * as AuthorFileSession from "../../document_session/author_file_session";
+import type * as AuthorFileSession from "../author_file_session";
 import * as CommandSerialization from "../../messaging/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";

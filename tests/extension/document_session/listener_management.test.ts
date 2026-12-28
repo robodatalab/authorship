@@ -1,27 +1,24 @@
 import * as Vitest from "vitest";
 
-import * as AuthorFileSession from "../../../../extension/document_session/author_file_session";
-import * as Vscode from "../../vscode";
+import * as Vscode from "../vscode";
+import * as TextDocumentSession from "./text_document_session";
 
 Vitest.describe("attaching and detaching a listener", () => {
     Vitest.it(
         "tells a document listener, with its session, when it is attached and when it is detached",
         () => {
-            const storyFile = Vscode.Uri.file("/stories/the_door.author");
-            const session = AuthorFileSession.AuthorFileSession.fromText(
-                storyFile as never,
-                `<!-- cell: markdown id="c1" -->
-
-1 2 3 4 5
-`,
+            const file = Vscode.Uri.file("/notes/list.txt");
+            const session = new TextDocumentSession.TextDocumentSession(
+                file as never,
+                new TextDocumentSession.TextDocument("milk"),
             );
             const notifications: {
                 notification: string;
-                session: AuthorFileSession.AuthorFileSession;
+                session: TextDocumentSession.TextDocumentSession;
             }[] = [];
             const subscription = session.subscribeToDocument({
                 onAttached: (
-                    attachedSession: AuthorFileSession.AuthorFileSession,
+                    attachedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "attached",
@@ -29,7 +26,7 @@ Vitest.describe("attaching and detaching a listener", () => {
                     });
                 },
                 onDocument: (
-                    changedSession: AuthorFileSession.AuthorFileSession,
+                    changedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "document",
@@ -37,7 +34,7 @@ Vitest.describe("attaching and detaching a listener", () => {
                     });
                 },
                 onDetached: (
-                    detachedSession: AuthorFileSession.AuthorFileSession,
+                    detachedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "detached",
@@ -59,21 +56,18 @@ Vitest.describe("attaching and detaching a listener", () => {
     Vitest.it(
         "tells a diff listener, with its session, when it is attached and when it is detached",
         () => {
-            const storyFile = Vscode.Uri.file("/stories/the_door.author");
-            const session = AuthorFileSession.AuthorFileSession.fromText(
-                storyFile as never,
-                `<!-- cell: markdown id="c1" -->
-
-1 2 3 4 5
-`,
+            const file = Vscode.Uri.file("/notes/list.txt");
+            const session = new TextDocumentSession.TextDocumentSession(
+                file as never,
+                new TextDocumentSession.TextDocument("milk"),
             );
             const notifications: {
                 notification: string;
-                session: AuthorFileSession.AuthorFileSession;
+                session: TextDocumentSession.TextDocumentSession;
             }[] = [];
             const subscription = session.subscribeToDiffs({
                 onAttached: (
-                    attachedSession: AuthorFileSession.AuthorFileSession,
+                    attachedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "attached",
@@ -81,7 +75,7 @@ Vitest.describe("attaching and detaching a listener", () => {
                     });
                 },
                 onDiff: (
-                    changedSession: AuthorFileSession.AuthorFileSession,
+                    changedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "diff",
@@ -89,7 +83,7 @@ Vitest.describe("attaching and detaching a listener", () => {
                     });
                 },
                 onDetached: (
-                    detachedSession: AuthorFileSession.AuthorFileSession,
+                    detachedSession: TextDocumentSession.TextDocumentSession,
                 ) => {
                     notifications.push({
                         notification: "detached",

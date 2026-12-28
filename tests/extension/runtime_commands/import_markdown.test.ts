@@ -7,7 +7,7 @@ import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as TitlePageCell from "authordoc/storydoc/cells/title_page_cell";
 
 import * as ImportMarkdown from "../../../extension/vscode_runtime/runtime_commands/import_markdown";
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as Vscode from "../vscode";
 
 Vitest.describe(

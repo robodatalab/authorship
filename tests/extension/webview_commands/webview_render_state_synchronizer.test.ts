@@ -5,7 +5,7 @@ import * as vscode from "vscode";
 import * as Diff from "authordoc/diff";
 import * as CellTextChanged from "authordoc/diff/changes/cell_text_changed";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
-import * as AuthorFileSession from "../../../extension/document_session/author_file_session";
+import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as CommandSerialization from "../../../extension/messaging/command_serialization";
 import * as SetAllCells from "../../../extension/vscode_runtime/webview_commands/set_all_cells";
 import * as UpdateCells from "../../../extension/vscode_runtime/webview_commands/update_cells";
