@@ -7,7 +7,6 @@ export function watchTheAuthorFileForChanges(
     session: AuthorFileSession.AuthorFileSession,
     _commandExecutor: unknown,
 ): vscode.Disposable {
-    // CHANGE 8: the file watcher gets the session when it is attached
     const documentTextListener = new DocumentTextListener();
     const subscription = session.subscribeToDocument(documentTextListener);
     return subscription;
@@ -17,7 +16,6 @@ class DocumentTextListener implements AuthorFileSession.DocumentListener {
     private text = "";
     private fileWatcherDisposable: vscode.Disposable | null = null;
 
-    // CHANGE 8: the file watcher gets the session when it is attached
     onAttached(session: AuthorFileSession.AuthorFileSession): void {
         const folder = vscode.Uri.joinPath(session.uri, "..");
         const pathSegments = session.uri.path.split("/");
