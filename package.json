@@ -96,6 +96,7 @@
         "eslint": "^10.5.0",
         "happy-dom": "^20.11.2",
         "mini-css-extract-plugin": "^2.10.2",
+        "monaco-editor": "^0.56.0",
         "ts-loader": "^9.6.2",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.61.1",
@@ -110,11 +111,10 @@
     "dependencies": {
         "authordoc": "^0.2.3",
         "bootstrap": "^5.3.9",
-        "marked": "^18.0.11",
-        "monaco-editor": "^0.56.0",
         "react": "^19.2.8",
         "react-bootstrap": "^2.10.10",
         "react-dom": "^19.2.8",
+        "robodatalab-react": "^0.1.1",
         "yaml": "^2.9.0"
     }
 }

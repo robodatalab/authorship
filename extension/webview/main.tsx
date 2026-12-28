@@ -1,4 +1,4 @@
-import "../webview_components/bootstrap_theme.css";
+import "./bootstrap_theme.css";
 import * as ReactDomClient from "react-dom/client";
 import type * as SendRuntimeCommands from "../messaging/send_runtime_commands";
 import * as WebviewCommandExecutor from "./webview_command_executor";

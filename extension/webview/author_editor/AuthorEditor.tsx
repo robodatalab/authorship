@@ -1,7 +1,8 @@
 import * as React from "react";
 import * as ui from "react-bootstrap";
 import * as Cells from "authordoc/storydoc/cells/index";
-import { MarkdownEditor } from "../../webview_components/markdown/MarkdownEditor";
+import MarkdownEditor from "robodatalab-react/markdown";
+import "./AuthorEditor.css";
 import * as Highlight from "../components/Highlight";
 import type * as state from "../../vscode_runtime/webview_commands/webview_render_state";
 import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
