@@ -1,0 +1,118 @@
+REPLACE THE MESSAGE QUEUES WITH FunctionCalls.call
+
+Each message becomes a method of the object it mostly works with. One task at a
+time, and each ends with its message class, its registration and its old test
+deleted, and the behaviour tested on the new method.
+
+"Session" is AuthorFileSession (runtime). The rest are in extension/webview,
+unless marked (runtime).
+
+
+CONNECT
+
+[ ] 1. Connect the page and the runtime
+       - main.tsx and author_file_session_manager.ts each bind both channels.
+       - AuthorFileSessionManager keeps the open sessions by uri, so the page can
+         call AuthorFileSessionManager.sessions[uri].
+       - The page is told the uri of its document.
+       - Until the last task, each side ignores the other mechanism's messages.
+
+
+PAGE -> RUNTIME (vscode_runtime/runtime_commands)
+
+[ ] 2. ApplyDiffCommand -> Session.applyDiffFromWebview (exists already)
+       Applies an edit made in the page.
+       Goes first: otherwise an export could run before the edit typed just
+       before it.
+
+[ ] 3. OpenAsTextCommand -> Session.openAsText
+       Opens the file in the text editor.
+
+[ ] 4. ExportMarkdownCommand -> Session.exportMarkdown
+       Writes the document to a .md file beside it.
+
+[ ] 5. ImportMarkdownCommand -> Session.importMarkdown
+       Asks for a Markdown file, replaces the document with it and saves.
+
+[ ] 6. DivideIntoPartsCommand -> Session.divideIntoParts
+       Writes each part of the manuscript to its own file.
+
+[ ] 7. ExportEpubCommand -> Session.exportEpub
+       Exports the book, or asks what to do when sections are missing.
+       book_layout_report.ts moves out of runtime_commands with it.
+
+[ ] 8. FixStyleCommand -> Session.fixStyle
+       Runs the style job and puts the corrected text in the cells.
+
+[ ] 9. CheckProseCommand -> TextReferencesManager.checkProse (runtime)
+       Runs the check job and shows its findings. It never changes the document,
+       only the text references.
+
+[ ] 10. WriteTableOfContentsCommand -> controller of the table of contents cell
+        Lists the chapters and parts. The page has the whole story, so nothing is
+        sent to the runtime.
+
+[ ] 11. WriteBlurbCommand -> controller of the blurb cell
+        Calls Session.writeBlurb, because the job needs the backend.
+
+[ ] 12. WriteStorySoFarCommand -> controller of the recap cell
+        Calls Session.writeStorySoFar, because the job needs the backend.
+
+[ ] 13. RunAllCommand -> its own controller, not RenderedDocument
+        Goes through the cells and runs the controller of each one that has one.
+        COMMAND_WRITING_EACH_KIND goes away.
+
+
+RUNTIME -> PAGE (vscode_runtime/webview_commands)
+
+[ ] 14. SetAllCellsWebviewCommand -> RenderedDocument.setAllCells
+        UpdateCellsWebviewCommand -> RenderedDocument.updateCells
+        Show the document when it opens, then each change to it. Both at once:
+        separately, a change could arrive before the document.
+
+[ ] 15. SetTextReferencesWebviewCommand -> controller of the text references
+        Shows the findings of the prose check.
+
+[ ] 16. SetJobProgressWebviewCommand, DeleteJobProgressWebviewCommand
+        -> job progress object in the page, with updateJob and removeJob
+        Track the running jobs. Nothing draws them at the moment.
+
+[ ] 17. SetWordCountsWebviewCommand -> RenderedCell.words
+        Counts the words of each chapter. The page has the whole story and already
+        counts the document, so nothing is sent. Nothing draws the chapter counts
+        at the moment.
+
+
+INSIDE THE RUNTIME (author_file_session_manager.ts)
+
+[ ] 18. SaveDocumentCommand, SaveDocumentAsCommand -> Session.save (exists already)
+        RevertDocumentCommand -> Session.revert
+
+
+CLEAN UP
+
+[ ] 19. Delete WebviewCommandExecutor
+        Only the drawing of the page is left in it by now; that moves to main.tsx.
+
+[ ] 20. Delete the old mechanism
+        - messaging: command_serialization.ts, vscode_command_executor.ts,
+          send_runtime_commands.ts, webview_command.ts
+        - runtime_commands/ and webview_commands/. What is not a message moves out
+          first: text_reference.ts, text_references_manager.ts,
+          text_references_synchronizer.ts, async_job_progress_tracker.ts,
+          webview_render_state_synchronizer.ts
+
+
+NOT IN THE QUEUES, BUT ALSO HAND-WRITTEN MESSAGES
+
+[ ] 21. The side panel: "ready", "stopJob", "models", "jobs"
+        Sent between async_jobs/server_panel_provider.ts and
+        authorship_panel_webview.tsx. To use FunctionCalls, async_jobs has to
+        import messaging.
+
+
+CLOSED FILES THESE TASKS HAVE TO CHANGE
+
+- author_file_session_manager.ts: tasks 1, 14 to 18, 20
+- author_file_session.ts: tasks 2 to 8, 11, 12, 18
+- webview_command_executor.tsx: deleted in task 19
