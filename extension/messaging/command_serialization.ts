@@ -23,6 +23,15 @@ export function serializeCommand(command: object): string {
         throw new Error(`No command is registered as "${commandTypeName}"`);
     }
     const fields = { ...command };
+    const text = serializeCommandNamed(commandTypeName, fields);
+    return text;
+}
+
+/** For a command whose class exists only on the side that executes it. */
+export function serializeCommandNamed(
+    commandTypeName: string,
+    fields: Record<string, unknown>,
+): string {
     const serializedCommand: SerializedCommand = {
         type: commandTypeName,
         fields,

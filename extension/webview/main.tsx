@@ -1,6 +1,7 @@
 import "./bootstrap_theme.css";
 import * as ReactDomClient from "react-dom/client";
 import type * as SendRuntimeCommands from "../messaging/send_runtime_commands";
+import * as RenderedDocument from "./controllers/document/rendered_document";
 import * as WebviewCommandExecutor from "./webview_command_executor";
 
 declare function acquireVsCodeApi(): {
@@ -18,9 +19,13 @@ function openTheAuthorFileEditor(): void {
         sendMessagesToVscode,
     );
 
-    window.addEventListener("message", (message: MessageEvent) => {
-        commandExecutor.executeMessageReceivedFromVscodeRuntime(message);
-    });
+    RenderedDocument.connect(commandExecutor, sendMessagesToVscode);
+
+    const executeMessage =
+        commandExecutor.executeMessageReceivedFromVscodeRuntime.bind(
+            commandExecutor,
+        );
+    window.addEventListener("message", executeMessage);
 }
 
 openTheAuthorFileEditor();

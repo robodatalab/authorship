@@ -74,6 +74,9 @@ const authorshipPanelViewConfig = {
         use: [
           {
             loader: 'ts-loader'
+          },
+          {
+            loader: path.resolve(__dirname, 'extension/field_binding/connect_fields.ts')
           }
         ]
       },

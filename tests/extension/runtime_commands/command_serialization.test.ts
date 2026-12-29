@@ -1,17 +1,17 @@
 import * as Vitest from "vitest";
 
 import * as CommandSerialization from "../../../extension/messaging/command_serialization";
-import * as FoldCell from "../../../extension/vscode_runtime/runtime_commands/fold_cell";
+import * as WriteTableOfContents from "../../../extension/vscode_runtime/runtime_commands/write_table_of_contents";
 import * as SetWordCounts from "../../../extension/vscode_runtime/webview_commands/set_word_counts";
 
 Vitest.describe("serializing a command", () => {
     Vitest.it("writes a runtime command as its type and its fields", () => {
-        const command = new FoldCell.FoldCellCommand("c1", true);
+        const command = new WriteTableOfContents.WriteTableOfContentsCommand("c1");
 
         const text = CommandSerialization.serializeCommand(command);
 
         Vitest.expect(text).toBe(
-            '{"type":"FoldCellCommand","fields":{"cellId":"c1","folded":true}}',
+            '{"type":"WriteTableOfContentsCommand","fields":{"cellId":"c1"}}',
         );
     });
 
@@ -32,12 +32,12 @@ Vitest.describe("serializing a command", () => {
 Vitest.describe("deserializing a command", () => {
     Vitest.it("rebuilds the runtime command its text was written from", () => {
         const text =
-            '{"type":"FoldCellCommand","fields":{"cellId":"c1","folded":true}}';
+            '{"type":"WriteTableOfContentsCommand","fields":{"cellId":"c1"}}';
 
         const command = CommandSerialization.deserializeCommand(text);
 
         Vitest.expect(command).toStrictEqual(
-            new FoldCell.FoldCellCommand("c1", true),
+            new WriteTableOfContents.WriteTableOfContentsCommand("c1"),
         );
     });
 

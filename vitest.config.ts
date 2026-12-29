@@ -2,7 +2,21 @@ import * as Url from 'node:url';
 
 import * as VitestConfig from 'vitest/config';
 
+import * as ConnectFields from './extension/field_binding/connect_fields';
+
+const EXTENSION_FOLDER = Url.fileURLToPath(new URL('./extension/', import.meta.url));
+
+const connectFieldsPlugin = {
+	name: 'connect-fields',
+	enforce: 'pre' as const,
+	transform(source: string, file: string) {
+		const isRenderer = file.startsWith(EXTENSION_FOLDER) && file.endsWith('.tsx');
+		return isRenderer ? ConnectFields.connectFields(source) : null;
+	},
+};
+
 export default VitestConfig.defineConfig({
+	plugins: [connectFieldsPlugin],
 	resolve: {
 		alias: {
 			vscode: Url.fileURLToPath(

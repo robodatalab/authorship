@@ -2,7 +2,7 @@ import type { Root } from "react-dom/client";
 import type { SendMessagesToVscode } from "../messaging/send_runtime_commands";
 import { AuthorEditor } from "./author_editor/AuthorEditor";
 import { deserializeWebviewCommand } from "../vscode_runtime/webview_commands/webview_command";
-import { WebviewRenderState } from "../vscode_runtime/webview_commands/webview_render_state";
+import { WebviewRenderState } from "./webview_render_state";
 
 export class WebviewCommandExecutor {
     private renderState = new WebviewRenderState();

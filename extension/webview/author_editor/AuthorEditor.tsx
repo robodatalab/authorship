@@ -1,14 +1,17 @@
 import * as React from "react";
 import * as ui from "react-bootstrap";
 import * as Cells from "authordoc/storydoc/cells/index";
-import MarkdownEditor from "robodatalab-react/markdown";
 import "./AuthorEditor.css";
+import * as CellRenderers from "./CellRenderer";
 import * as Highlight from "../components/Highlight";
-import type * as state from "../../vscode_runtime/webview_commands/webview_render_state";
+import type * as RenderedFind from "../controllers/rendered_find";
+import * as RenderedTextReference from "../controllers/rendered_text_reference";
+import * as RuntimeAction from "../controllers/runtime_action";
+import * as RenderedDocument from "../controllers/document/rendered_document";
 import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
 
 interface AuthorEditorProps {
-    document: state.RenderedDocument;
+    document: RenderedDocument.RenderedDocument;
     highlights: TextReference.TextReference[];
 }
 
@@ -19,101 +22,183 @@ const METADATA_KINDS = [
     Cells.SALIENT_CONCEPT,
 ];
 
+const CELL_KINDS = Object.keys(RenderedDocument.FIELDS_OF_EACH_KIND);
+
 export class AuthorEditor extends React.Component<AuthorEditorProps> {
     render() {
         const { document, highlights } = this.props;
+        const metadata: React.JSX.Element[] = [];
+        const story: React.JSX.Element[] = [];
+        for (const cell of document.cells) {
+            const isMetadata = METADATA_KINDS.includes(cell.kind);
+            const drawnCell = (
+                <React.Fragment key={cell.uniqueId}>
+                    {AddBeforeMenu(cell)}
+                    {CellRenderers.CellRenderer(cell)}
+                </React.Fragment>
+            );
+            (isMetadata ? metadata : story).push(drawnCell);
+        }
+        const corrections: React.JSX.Element[] = [];
+        for (const highlight of highlights) {
+            const reference = new RenderedTextReference.RenderedTextReference(
+                document,
+                highlight,
+            );
+            const correction = CorrectionRenderer(reference);
+            corrections.push(correction);
+        }
+        const { matches } = document.find;
         return (
             <div>
-                <ui.Stack>
-                    <ui.ButtonToolbar>
-                        <ui.Button />
-                        <ui.Button />
-                    </ui.ButtonToolbar>
-                    <ui.Stack direction="horizontal">
-                        <ui.Tabs>
-                            <ui.Tab eventKey="graph" title="Graph">
-                                <Graph></Graph>
-                            </ui.Tab>
-                            <ui.Tab eventKey="metadata" title="Metadata">
-                                {document.cells
-                                    .filter((cell) => isMetadataCell(cell))
-                                    .map((cell) => (
-                                        <CellRenderer cell={cell} />
-                                    ))}
-                            </ui.Tab>
-                        </ui.Tabs>
-                        <ui.Card>
-                            <ui.Card.Header>Story</ui.Card.Header>
-                            <ui.Card.Body>
-                                {document.cells
-                                    .filter((cell) => isContentCell(cell))
-                                    .map((cell) => (
-                                        <CellRenderer cell={cell} />
-                                    ))}
-                            </ui.Card.Body>
-                        </ui.Card>
+                <ui.Container fluid>
+                    <ui.Stack direction="horizontal" gap={2}>
+                        {RuntimeAction.DOCUMENT_ACTIONS.map(ActionRenderer)}
+                        <ui.Form.Check
+                            type="switch"
+                            label="Fold everything"
+                            aria-label="Fold everything"
+                            checked={document.isFolded}
+                        />
+                        <ui.Badge>{document.words} words</ui.Badge>
                     </ui.Stack>
-                </ui.Stack>
-                <div>
-                    {highlights.map((highlight) => (
-                        <Highlight.Highlight highlight={highlight} />
-                    ))}
-                </div>
+                    {FindBar(document.find, matches.length)}
+                    <ui.Row>
+                        <ui.Col>
+                            <ui.Tabs defaultActiveKey="metadata">
+                                <ui.Tab eventKey="graph" title="Graph">
+                                    <Graph></Graph>
+                                </ui.Tab>
+                                <ui.Tab eventKey="metadata" title="Metadata">
+                                    {metadata}
+                                </ui.Tab>
+                                <ui.Tab
+                                    eventKey="corrections"
+                                    title="Corrections"
+                                >
+                                    {corrections}
+                                </ui.Tab>
+                            </ui.Tabs>
+                        </ui.Col>
+                        <ui.Col>
+                            <ui.Card>
+                                <ui.Card.Header>Story</ui.Card.Header>
+                                <ui.Card.Body>
+                                    {story}
+                                    <ui.Form.Select
+                                        aria-label="Add at the end"
+                                        value={document.kindAddedAtTheEnd}
+                                    >
+                                        <option value="">Add at the end</option>
+                                        {CELL_KINDS.map(AddMenuItem)}
+                                    </ui.Form.Select>
+                                </ui.Card.Body>
+                            </ui.Card>
+                        </ui.Col>
+                    </ui.Row>
+                </ui.Container>
+                <div>{[...highlights, ...matches].map(HighlightRenderer)}</div>
             </div>
         );
     }
 }
 
-interface CellRendererProps {
-    cell: state.RenderedCell;
-}
-
-function CellRenderer({ cell }: CellRendererProps) {
+function AddBeforeMenu(cell: RenderedDocument.RenderedCell) {
     return (
-        <ui.Card data-owner={"cellid-" + cell.uniqueId}>
-            <ui.Card.Header>{cell.markdown}</ui.Card.Header>
-            <ui.Card.Body>
-                <div data-owner="properties">
-                    <KeyValueEditor keyValues={cell.properties} />
-                </div>
-                <div data-owner="markdown">
-                    <MarkdownEditor markdown={cell.markdown} />
-                </div>
-            </ui.Card.Body>
-        </ui.Card>
+        <ui.Form.Select
+            size="sm"
+            className="w-auto ms-auto"
+            aria-label={`Add before ${cell.title}`}
+            value={cell.kindAddedBefore}
+        >
+            <option value="">Add before</option>
+            {CELL_KINDS.map(AddMenuItem)}
+        </ui.Form.Select>
     );
 }
 
-interface KeyValueEditorProps {
-    keyValues: Readonly<Record<string, string>>;
-}
-
-function KeyValueEditor({ keyValues }: KeyValueEditorProps) {
-    const shownKeyValues = Object.entries(keyValues);
+function AddMenuItem(cellKind: string) {
     return (
-        <ui.ListGroup>
-            {shownKeyValues.map(([key, value]) => (
-                <ui.ListGroup.Item key={key}>
-                    <ui.InputGroup>
-                        <ui.InputGroup.Text>{key}</ui.InputGroup.Text>
-                        <ui.Form.Control
-                            value={value}
-                            data-owner={"property-" + key}
-                        />
-                    </ui.InputGroup>
-                </ui.ListGroup.Item>
-            ))}
-        </ui.ListGroup>
+        <option key={cellKind} value={cellKind}>
+            {cellKind}
+        </option>
     );
 }
 
-function isMetadataCell(cell: state.RenderedCell) {
-    const isMetadata = METADATA_KINDS.includes(cell.kind);
-    return isMetadata;
+function ActionRenderer(action: RuntimeAction.RuntimeAction) {
+    return (
+        <ui.Button key={action.label} size="sm" onClick={action.run}>
+            {action.label}
+        </ui.Button>
+    );
 }
 
-function isContentCell(cell: state.RenderedCell) {
-    return !isMetadataCell(cell);
+function FindBar(find: RenderedFind.RenderedFind, found: number) {
+    return (
+        <ui.InputGroup size="sm">
+            <ui.Form.Control
+                aria-label="Find"
+                placeholder="Find"
+                value={find.text}
+            />
+            <ui.InputGroup.Text>{found} found</ui.InputGroup.Text>
+            <ui.Form.Check
+                inline
+                label="Match case"
+                aria-label="Match case"
+                checked={find.matchCase}
+            />
+            <ui.Form.Check
+                inline
+                label="Whole word"
+                aria-label="Whole word"
+                checked={find.wholeWord}
+            />
+            <ui.Form.Check
+                inline
+                label="Regular expression"
+                aria-label="Regular expression"
+                checked={find.regex}
+            />
+            <ui.Form.Control
+                aria-label="Replace with"
+                placeholder="Replace with"
+                value={find.replacement}
+            />
+            <ui.Button aria-label="Replace all" onClick={find.replaceAll}>
+                Replace all
+            </ui.Button>
+        </ui.InputGroup>
+    );
+}
+
+function CorrectionRenderer(
+    reference: RenderedTextReference.RenderedTextReference,
+) {
+    return (
+        <ui.Alert key={reference.id} variant="warning">
+            <strong>{reference.words}</strong> {reference.description}
+            {reference.correctVersion !== "" && (
+                <ui.Button
+                    size="sm"
+                    aria-label={`Fix ${reference.words}`}
+                    onClick={reference.fix}
+                >
+                    {reference.correctVersion}
+                </ui.Button>
+            )}
+        </ui.Alert>
+    );
+}
+
+function HighlightRenderer(highlight: TextReference.TextReference) {
+    const { cellId, startCharacterOffsetInCell } = highlight;
+    return (
+        <Highlight.Highlight
+            key={`${cellId}-${startCharacterOffsetInCell}`}
+            highlight={highlight}
+        />
+    );
 }
 
 // TODO: delete those styubs after replacing the callsites with react bootstrap

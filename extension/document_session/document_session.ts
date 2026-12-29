@@ -54,6 +54,7 @@ export abstract class DocumentSession<
     private readonly diffListeners: DiffListener<Document, Diff>[] = [];
     private readonly managers: ContentManager<Document, Diff>[] = [];
     private editedDocument: Document;
+    private isAnnouncingChange = false;
 
     constructor(
         readonly uri: vscode.Uri,
@@ -141,17 +142,18 @@ export abstract class DocumentSession<
         if (documentDiff.isEmpty()) {
             return;
         }
+        this.refuseChangeWhileAnnouncing();
         const baseline = this.editedDocument;
         // Every change comes as a diff between two consistent documents (an edit,
         // its undo or redo, the file read back), so applying it keeps the
         // document consistent.
         const changedDocument = documentDiff.apply(baseline);
         this.editedDocument = changedDocument;
-        this.notifyDocumentListeners(changedDocument);
-        this.notifyDiffListeners(baseline, documentDiff);
+        this.announceChange(baseline, documentDiff);
     }
 
     modifyDocument(modification: (document: Document) => Document): void {
+        this.refuseChangeWhileAnnouncing();
         const documentBefore = this.editedDocument;
         const documentToModify = documentBefore.clone();
         const modifiedDocument = modification(documentToModify);
@@ -161,8 +163,7 @@ export abstract class DocumentSession<
         );
         this.editedDocument = consistentDocument;
         const diff = this.createDiff(documentBefore, consistentDocument);
-        this.notifyDocumentListeners(consistentDocument);
-        this.notifyDiffListeners(documentBefore, diff);
+        this.announceChange(documentBefore, diff);
     }
 
     async modifyDocumentAsync(
@@ -177,6 +178,22 @@ export abstract class DocumentSession<
         const text = this.editedDocument.serialize();
         const bytes = new TextEncoder().encode(text);
         await vscode.workspace.fs.writeFile(destination, bytes);
+    }
+
+    private refuseChangeWhileAnnouncing(): void {
+        if (this.isAnnouncingChange) {
+            throw new Error("A document change cannot start another one.");
+        }
+    }
+
+    private announceChange(baseline: Document, baselineDiff: Diff): void {
+        this.isAnnouncingChange = true;
+        try {
+            this.notifyDocumentListeners(this.editedDocument);
+            this.notifyDiffListeners(baseline, baselineDiff);
+        } finally {
+            this.isAnnouncingChange = false;
+        }
     }
 
     private notifyDocumentListeners(document: Document): void {
