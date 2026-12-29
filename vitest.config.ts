@@ -3,6 +3,7 @@ import * as Url from 'node:url';
 import * as VitestConfig from 'vitest/config';
 
 import * as ConnectFields from './extension/field_binding/connect_fields';
+import * as BindCalls from './extension/messaging/bind_calls';
 
 const EXTENSION_FOLDER = Url.fileURLToPath(new URL('./extension/', import.meta.url));
 
@@ -15,8 +16,22 @@ const connectFieldsPlugin = {
 	},
 };
 
+const CALLER_FOLDERS = [
+	Url.fileURLToPath(new URL('./extension/webview/', import.meta.url)),
+	Url.fileURLToPath(new URL('./extension/vscode_runtime/', import.meta.url)),
+	Url.fileURLToPath(new URL('./tests/extension/messaging/', import.meta.url)),
+];
+
+const bindCallsPlugin = {
+	name: 'bind-calls',
+	enforce: 'pre' as const,
+	transform(source: string, file: string) {
+		return BindCalls.bindCalls(source, file, CALLER_FOLDERS);
+	},
+};
+
 export default VitestConfig.defineConfig({
-	plugins: [connectFieldsPlugin],
+	plugins: [connectFieldsPlugin, bindCallsPlugin],
 	resolve: {
 		alias: {
 			vscode: Url.fileURLToPath(

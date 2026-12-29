@@ -36,6 +36,10 @@ const extensionConfig = {
         use: [
           {
             loader: 'ts-loader'
+          },
+          {
+            loader: path.resolve(__dirname, 'extension/messaging/bind_calls.ts'),
+            options: { callerFolders: [path.resolve(__dirname, 'extension/webview')] }
           }
         ]
       }
@@ -77,6 +81,10 @@ const authorshipPanelViewConfig = {
           },
           {
             loader: path.resolve(__dirname, 'extension/field_binding/connect_fields.ts')
+          },
+          {
+            loader: path.resolve(__dirname, 'extension/messaging/bind_calls.ts'),
+            options: { callerFolders: [path.resolve(__dirname, 'extension/vscode_runtime')] }
           }
         ]
       },
