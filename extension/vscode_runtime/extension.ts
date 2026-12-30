@@ -12,7 +12,6 @@ import "./runtime_commands/export_epub";
 import "./runtime_commands/export_markdown";
 import "./runtime_commands/fix_style";
 import "./runtime_commands/import_markdown";
-import "./runtime_commands/open_as_text";
 import "./runtime_commands/run_all";
 
 export function activate(context: vscode.ExtensionContext) {

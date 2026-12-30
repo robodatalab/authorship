@@ -1,4 +1,4 @@
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 
 import * as Diff from "authordoc/diff";
 import * as PassagesSynchronizer from "authordoc/passages_synchronizer";
@@ -28,6 +28,14 @@ export class AuthorFileSession extends DocumentSession.DocumentSession<
         const document = Storydoc.Document.deserialize(text, uri.fsPath);
         const session = new AuthorFileSession(uri, document);
         return session;
+    }
+
+    async openAsText(): Promise<void> {
+        await vscode.commands.executeCommand(
+            "vscode.openWith",
+            this.uri,
+            "default",
+        );
     }
 
     protected makeConsistent(

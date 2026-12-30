@@ -6,8 +6,9 @@ import * as CellRenderers from "./CellRenderer";
 import * as Highlight from "../components/Highlight";
 import type * as RenderedFind from "../controllers/rendered_find";
 import * as RenderedTextReference from "../controllers/rendered_text_reference";
-import * as RuntimeAction from "../controllers/runtime_action";
 import * as RenderedDocument from "../controllers/document/rendered_document";
+import * as FunctionCalls from "../../messaging/function_calls";
+import type * as AuthorFileSession from "../../vscode_runtime/author_file_session";
 import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
 
 interface AuthorEditorProps {
@@ -25,6 +26,15 @@ const METADATA_KINDS = [
 const CELL_KINDS = Object.keys(RenderedDocument.FIELDS_OF_EACH_KIND);
 
 export class AuthorEditor extends React.Component<AuthorEditorProps> {
+    private session!: AuthorFileSession.AuthorFileSession;
+
+    async componentDidMount(): Promise<void> {
+        this.session =
+            await FunctionCalls.ref<AuthorFileSession.AuthorFileSession>(
+                document.body.dataset.documentUri!,
+            );
+    }
+
     render() {
         const { document, highlights } = this.props;
         const metadata: React.JSX.Element[] = [];
@@ -53,7 +63,14 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
             <div>
                 <ui.Container fluid>
                     <ui.Stack direction="horizontal" gap={2}>
-                        {RuntimeAction.DOCUMENT_ACTIONS.map(ActionRenderer)}
+                        <ui.Button
+                            size="sm"
+                            onClick={() =>
+                                FunctionCalls.call(this.session.openAsText)
+                            }
+                        >
+                            View source
+                        </ui.Button>
                         <ui.Form.Check
                             type="switch"
                             label="Fold everything"
@@ -122,14 +139,6 @@ function AddMenuItem(cellKind: string) {
         <option key={cellKind} value={cellKind}>
             {cellKind}
         </option>
-    );
-}
-
-function ActionRenderer(action: RuntimeAction.RuntimeAction) {
-    return (
-        <ui.Button key={action.label} size="sm" onClick={action.run}>
-            {action.label}
-        </ui.Button>
     );
 }
 
