@@ -7,9 +7,10 @@ import * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
 import * as Cells from "authordoc/storydoc/cells/index";
 import * as Parser from "authordoc/storydoc/parser";
+import * as FunctionCalls from "../../../messaging/function_calls";
 import * as CommandSerialization from "../../../messaging/old_mechanism/command_serialization";
 import type * as SendRuntimeCommands from "../../../messaging/old_mechanism/send_runtime_commands";
-import * as ApplyDiff from "../../../vscode_runtime/runtime_commands/apply_diff";
+import type * as AuthorFileSession from "../../../vscode_runtime/author_file_session";
 import * as UpdateCells from "../../../vscode_runtime/webview_commands/update_cells";
 import type * as WebviewCommandExecutor from "../../webview_command_executor";
 import * as RenderedFind from "../rendered_find";
@@ -156,7 +157,7 @@ export class RenderedDocument {
         return this;
     }
 
-    sendChange(): void {
+    async sendChange(): Promise<void> {
         const consistentStory = PassagesSynchronizer.withSynchronizedPassages(
             this.storyBefore,
             this.story,
@@ -168,9 +169,12 @@ export class RenderedDocument {
         }
         this.unconfirmedEdits.push(edit);
         redraw();
-        const command = new ApplyDiff.ApplyDiffCommand(edit);
-        const message = CommandSerialization.serializeCommand(command);
-        sendMessagesToVscode!(message);
+        const documentUri = document.body.dataset.documentUri!;
+        const session =
+            await FunctionCalls.ref<AuthorFileSession.AuthorFileSession>(
+                documentUri,
+            );
+        await FunctionCalls.call(session.applyDiffFromWebview, edit);
     }
 
     replaceCells(cells: readonly Cell.Cell[]): void {

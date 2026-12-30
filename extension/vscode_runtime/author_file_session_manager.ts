@@ -82,6 +82,8 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
         const channel = VscodeChannel.VscodeChannel.inExtension(panel.webview);
         const outboundChannel = FunctionCalls.bindOutboundChannel(channel);
         const inboundChannel = FunctionCalls.bindInboundChannel(channel);
+        const documentUri = session.uri.toString();
+        const sessionRegistration = FunctionCalls.addRef(session, documentUri);
         const commandExecutor = new VsCodeCommandExecutor(session, this.log);
         AuthorFileSessionManager.commandExecutors.set(
             session.uri.toString(),
@@ -140,6 +142,7 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             onMessageFromWebView,
             outboundChannel,
             inboundChannel,
+            sessionRegistration,
             textReferencesManagerDestructor,
         ];
         panel.onDidDispose(() => {

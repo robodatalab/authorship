@@ -13,6 +13,7 @@ export function authorFileEditorPage(
         vscode.Uri.joinPath(dist, "author_file_editor_view.css"),
     );
     const folder = webview.asWebviewUri(vscode.Uri.joinPath(document, ".."));
+    const documentUri = document.toString();
     const nonce = scriptNonce();
 
     return `<!DOCTYPE html>
@@ -26,7 +27,18 @@ export function authorFileEditorPage(
 	<link href="${style}" rel="stylesheet">
 	<title>Author</title>
 </head>
-<body>
+<!--
+	data-document-uri is the address of the file that this page shows.
+
+	The function call mechanism (extension/messaging) uses it to find the file's
+	AuthorFileSession. The runtime registers the session under this address with
+	FunctionCalls.addRef, and RenderedDocument.sendChange passes the same address
+	to FunctionCalls.ref to send the author's edits to that session.
+
+	It has to be in the page because several files can be open at once, each in
+	its own page, and nothing else tells a page which session is its own.
+-->
+<body data-document-uri="${documentUri}">
 	<div id="author-file-editor-root"></div>
 	<script nonce="${nonce}" src="${script}"></script>
 </body>
