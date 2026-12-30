@@ -179,8 +179,9 @@ interface InboundChannel {
 ```
 
 Bind the channels before the first call. A call made earlier, for example while
-the modules are still being imported, rejects with `Nothing to call at <path>`.
-Call `dispose()` on both ends when the connection closes.
+the modules are still being imported, rejects with
+`Cannot reach <path>: no outbound channel is bound`. Call `dispose()` on both
+ends when the connection closes.
 
 #### 2. Export the function
 

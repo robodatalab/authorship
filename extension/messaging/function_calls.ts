@@ -93,10 +93,15 @@ async function firstReturn(
     pendingReturns: Promise<FunctionReturn>[],
     functionPath: string[],
 ): Promise<FunctionReturn> {
+    const functionName = functionPath.join(".");
+    if (pendingReturns.length === 0) {
+        throw new Error(
+            `Cannot reach ${functionName}: no outbound channel is bound`,
+        );
+    }
     try {
         return await Promise.any(pendingReturns);
     } catch {
-        const functionName = functionPath.join(".");
         throw new Error(`Nothing to call at ${functionName}`);
     }
 }
