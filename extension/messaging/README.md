@@ -270,8 +270,10 @@ promise does not settle. Do not await such calls.
 
 ## Limitations
 
-- Arguments and results are serialized as JSON. Class instances lose their
-  methods.
+- Arguments and results are serialized as JSON. An instance of a class keeps its
+  type if the class is exported and has `serialize(): string` and
+  `static deserialize(text: string)`. An instance of any other class rejects the
+  call. A subclass must be named in the type of the argument or the result.
 - The remote function must be accessed through a namespace import
   (`import * as Files`) or through a declaration exported by the calling file.
   Any other expression causes a build error that reports the file and line.

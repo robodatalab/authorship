@@ -1,3 +1,24 @@
+/**
+ * Allows `FunctionCalls.call()` to reference a function that exists
+ * in a non-importable namespace, for example a function of the
+ * server called by the client.
+ *
+ * `bindCalls()` runs at build time and generates an index of functions
+ * that can be called by `FunctionCalls.call` mechanism.
+ *
+ * At build time, webpack builds both namespaces from the same project folder and runs
+ * `bindCalls()` as a loader on the files of each one. The `callerFolders` option in
+ * `webpack.config.js` tells it where the source of the other namespace is, and the code locates
+ * all files there that use `FunctionCalls.call()` (see `findCallingFiles`). For every function
+ * passed to it, the code finds the module that exports the function (see `CallingFile`) and
+ * adds that module to the index. The index is then handed to
+ * `FunctionCalls.bindInboundChannel()`, which runs the functions when calls arrive, and the
+ * function in the call is replaced with its path in the index (see `bindCalls`). The classes of
+ * the arguments and results are indexed in the same way (see `SentTypes`).
+ *
+ * Any exported function can be called. The file that exports it needs no changes.
+ */
+
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as TypeScript from "typescript";
@@ -5,6 +26,7 @@ import type * as Webpack from "webpack";
 
 const FUNCTION_CALLS_MODULE = path.join(import.meta.dirname, "function_calls");
 const TYPESCRIPT_FILE = /\.tsx?$/;
+const SOURCE_EXTENSION = /(\.d)?\.tsx?$/;
 
 interface LoaderOptions {
     callerFolders: string[];
@@ -43,13 +65,13 @@ class CallingFile {
     readonly inboundChannels: TypeScript.Expression[] = [];
     readonly givenModules: CalledName[] = [];
     functionCallsName: string | null = null;
+    readonly file: string;
     readonly #importedModules = new Map<string, string>();
     readonly #exportedNames = new Set<string>();
-    readonly #file: string;
     readonly #syntaxTree: TypeScript.SourceFile;
 
     constructor(source: string, file: string) {
-        this.#file = file;
+        this.file = file;
         this.#syntaxTree = TypeScript.createSourceFile(
             file,
             source,
@@ -74,7 +96,7 @@ class CallingFile {
             return;
         }
         const specifier = statement.moduleSpecifier as TypeScript.StringLiteral;
-        const folder = path.dirname(this.#file);
+        const folder = path.dirname(this.file);
         const module = specifier.text.startsWith(".")
             ? path.resolve(folder, specifier.text)
             : specifier.text;
@@ -163,7 +185,7 @@ class CallingFile {
                 `${remoteModule}<typeof ${name}>("${moduleId}")`,
             );
         }
-        const thisModule = this.#file.replace(TYPESCRIPT_FILE, "");
+        const thisModule = this.file.replace(TYPESCRIPT_FILE, "");
         const thisModuleId = moduleIdOf(thisModule);
         if (this.#exportedNames.has(name)) {
             return new CalledName(
@@ -174,11 +196,104 @@ class CallingFile {
         }
         const start = calledFunction.getStart();
         const { line } = this.#syntaxTree.getLineAndCharacterOfPosition(start);
-        const fileId = moduleIdOf(this.#file);
+        const fileId = moduleIdOf(this.file);
         const functionName = calledFunction.getText();
         throw new Error(
             `${fileId}:${line + 1}: ${functionName} is not imported or exported`,
         );
+    }
+}
+
+class SentTypes {
+    readonly modules = new Set<string>();
+    readonly #program: TypeScript.Program;
+    readonly #checker: TypeScript.TypeChecker;
+    readonly #typesRead = new Set<TypeScript.Type>();
+
+    constructor(callingFiles: CallingFile[]) {
+        const projectFolder = process.cwd();
+        const configFile = path.join(projectFolder, "tsconfig.json");
+        const { config } = TypeScript.readConfigFile(
+            configFile,
+            TypeScript.sys.readFile,
+        );
+        const { options } = TypeScript.parseJsonConfigFileContent(
+            config,
+            TypeScript.sys,
+            projectFolder,
+        );
+        const files: string[] = [];
+        for (const { file } of callingFiles) {
+            files.push(file);
+        }
+        this.#program = TypeScript.createProgram(files, options);
+        this.#checker = this.#program.getTypeChecker();
+        for (const { file, functionCallsName } of callingFiles) {
+            const syntaxTree = this.#program.getSourceFile(file);
+            if (syntaxTree !== undefined) {
+                this.#readCalls(syntaxTree, `${functionCallsName}.call`);
+            }
+        }
+    }
+
+    #readCalls(node: TypeScript.Node, callName: string): void {
+        if (
+            TypeScript.isCallExpression(node) &&
+            node.expression.getText() === callName
+        ) {
+            const args = node.arguments.slice(1);
+            for (const sentValue of [...args, node]) {
+                const type = this.#checker.getTypeAtLocation(sentValue);
+                this.#readType(type);
+            }
+        }
+        for (const child of node.getChildren()) {
+            this.#readCalls(child, callName);
+        }
+    }
+
+    #readType(type: TypeScript.Type): void {
+        if (this.#typesRead.has(type)) {
+            return;
+        }
+        this.#typesRead.add(type);
+        if (type.isUnionOrIntersection()) {
+            this.#readTypes(type.types);
+            return;
+        }
+        const typeArguments = this.#checker.getTypeArguments(
+            type as TypeScript.TypeReference,
+        );
+        this.#readTypes(typeArguments);
+        const [declaration] = type.symbol?.declarations ?? [];
+        if (declaration === undefined) {
+            return;
+        }
+        const sourceFile = declaration.getSourceFile();
+        if (this.#program.isSourceFileDefaultLibrary(sourceFile)) {
+            return;
+        }
+        if (!TypeScript.isClassDeclaration(declaration)) {
+            for (const field of type.getProperties()) {
+                const fieldType = this.#checker.getTypeOfSymbol(field);
+                this.#readType(fieldType);
+            }
+            return;
+        }
+        const classType = this.#checker.getTypeOfSymbol(type.symbol);
+        if (
+            type.getProperty("serialize") !== undefined &&
+            classType.getProperty("deserialize") !== undefined
+        ) {
+            const module = sourceFile.fileName.replace(SOURCE_EXTENSION, "");
+            this.modules.add(module);
+        }
+    }
+
+    #readTypes(types: readonly TypeScript.Type[]): void {
+        for (const type of types) {
+            this.#readType(type);
+        }
     }
 }
 
@@ -202,12 +317,24 @@ export function bindCalls(
         const edit = new Edit(start, end, remoteName);
         edits.push(edit);
     }
+    const callingFiles = calledNames.length > 0 ? [callingFile] : [];
     if (inboundChannels.length === 0) {
-        return applyEdits(source, edits);
+        const registrations = registerSentTypes(
+            callingFiles,
+            callingFile.functionCallsName!,
+        );
+        const boundSource = applyEdits(source, edits);
+        return registrations + boundSource;
     }
     let imports = "";
     const tableEntries: string[] = [];
-    const calledModules = findCalledModules(callerFolders);
+    const callers = findCallingFiles(callerFolders);
+    const calledModules = new Set<string>();
+    for (const caller of callers) {
+        for (const { module } of caller.calledNames) {
+            calledModules.add(module);
+        }
+    }
     for (const { module } of givenModules) {
         calledModules.delete(module);
     }
@@ -223,8 +350,31 @@ export function bindCalls(
         const edit = new Edit(channelEnd, channelEnd, `, { ${table} }`);
         edits.push(edit);
     }
+    const registrations = registerSentTypes(
+        [...callingFiles, ...callers],
+        callingFile.functionCallsName!,
+    );
     const boundSource = applyEdits(source, edits);
-    return imports + boundSource;
+    return registrations + imports + boundSource;
+}
+
+function registerSentTypes(
+    callingFiles: CallingFile[],
+    functionCallsName: string,
+): string {
+    if (callingFiles.length === 0) {
+        return "";
+    }
+    let imports = "";
+    let registrations = "";
+    const { modules } = new SentTypes(callingFiles);
+    const orderedModules = [...modules].sort();
+    for (const [index, module] of orderedModules.entries()) {
+        const moduleId = moduleIdOf(module);
+        imports += `import * as SentModule${index} from "${module}"; `;
+        registrations += `${functionCallsName}.registerTypes("${moduleId}", SentModule${index}); `;
+    }
+    return imports + registrations;
 }
 
 export default function bindCallsLoader(
@@ -232,6 +382,7 @@ export default function bindCallsLoader(
     source: string,
 ): string {
     const { callerFolders } = this.getOptions();
+    this.cacheable(!source.includes("function_calls"));
     if (source.includes(".bindInboundChannel(")) {
         for (const folder of callerFolders) {
             this.addContextDependency(folder);
@@ -240,8 +391,8 @@ export default function bindCallsLoader(
     return bindCalls(source, this.resourcePath, callerFolders);
 }
 
-function findCalledModules(callerFolders: string[]): Set<string> {
-    const calledModules = new Set<string>();
+function findCallingFiles(callerFolders: string[]): CallingFile[] {
+    const callingFiles: CallingFile[] = [];
     for (const folder of callerFolders) {
         const files = fs.readdirSync(folder, {
             recursive: true,
@@ -254,12 +405,12 @@ function findCalledModules(callerFolders: string[]): Set<string> {
             const file = path.join(folder, fileName);
             const source = fs.readFileSync(file, "utf8");
             const callingFile = new CallingFile(source, file);
-            for (const { module } of callingFile.calledNames) {
-                calledModules.add(module);
+            if (callingFile.calledNames.length > 0) {
+                callingFiles.push(callingFile);
             }
         }
     }
-    return calledModules;
+    return callingFiles;
 }
 
 function moduleIdOf(module: string): string {

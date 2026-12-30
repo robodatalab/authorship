@@ -1,3 +1,5 @@
+import * as TypedSerialization from "./typed_serialization";
+
 export interface Disposable {
     dispose(): unknown;
 }
@@ -32,16 +34,21 @@ export async function call<Args extends unknown[], Result>(
     ...args: Args
 ): Promise<Awaited<Result>> {
     const functionPath = REMOTE_PATHS.get(remoteFunction)!;
+    const serializedArgs = args.map(TypedSerialization.serializeValue);
     const pendingReturns: Promise<FunctionReturn>[] = [];
     for (const outboundChannel of OUTBOUND_CHANNELS) {
-        const pendingReturn = outboundChannel.sendCall({ functionPath, args });
+        const pendingReturn = outboundChannel.sendCall({
+            functionPath,
+            args: serializedArgs,
+        });
         pendingReturns.push(pendingReturn);
     }
     const { value, error } = await firstReturn(pendingReturns, functionPath);
     if (error !== null) {
         throw new Error(error);
     }
-    return value as Awaited<Result>;
+    const result = TypedSerialization.deserializeValue(value);
+    return result as Awaited<Result>;
 }
 
 export function bindOutboundChannel(channel: OutboundChannel): Disposable {
@@ -56,6 +63,8 @@ export function bindInboundChannel(
 ): Disposable {
     return new BoundInboundChannel(channel, calledModules);
 }
+
+export { registerTypes } from "./typed_serialization";
 
 export function remoteModule<Module extends object>(moduleId: string): Module {
     const module = createRemoteObject([moduleId]);
@@ -192,7 +201,11 @@ class BoundInboundChannel implements Disposable {
             return { isFunctionFound: false, value: null, error: null };
         }
         try {
-            const value = await localFunction.apply(owner, args);
+            const deserializedArgs = args.map(
+                TypedSerialization.deserializeValue,
+            );
+            const result = await localFunction.apply(owner, deserializedArgs);
+            const value = TypedSerialization.serializeValue(result);
             JSON.stringify(value);
             return { isFunctionFound: true, value, error: null };
         } catch (failure) {

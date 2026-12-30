@@ -84,6 +84,54 @@ FunctionCalls.bindInboundChannel(panel.webview, { "vscode": CalledModule0 });`,
         );
     });
 
+    Vitest.it("both sides know the classes a call sends and returns", () => {
+        const callers = path.resolve("tests/extension/temporary_callers");
+        const functionCalls = path.resolve(
+            "extension/messaging/function_calls",
+        );
+        fs.mkdirSync(callers);
+        fs.writeFileSync(
+            path.join(callers, "story.ts"),
+            `export class Story {
+    static deserialize(text: string): Story { return new Story(); }
+    serialize(): string { return ""; }
+}`,
+        );
+        fs.writeFileSync(
+            path.join(callers, "poem.ts"),
+            `export class Poem {
+    static deserialize(text: string): Poem { return new Poem(); }
+    serialize(): string { return ""; }
+}`,
+        );
+        fs.writeFileSync(
+            path.join(callers, "library.ts"),
+            `import * as Poem from "./poem";
+import * as Story from "./story";
+export function read(shelf: { stories: Story.Story[] }): Poem.Poem { return new Poem.Poem(); }`,
+        );
+        const callingFile = path.join(callers, "buttons.ts");
+        const callingSource = `import * as FunctionCalls from "${functionCalls}";
+import * as Library from "./library";
+import * as Story from "./story";
+FunctionCalls.call(Library.read, { stories: [new Story.Story()] });`;
+        fs.writeFileSync(callingFile, callingSource);
+        const receivingFile = path.resolve("extension/vscode_runtime/panel.ts");
+
+        const boundCaller = BindCalls.bindCalls(callingSource, callingFile, []);
+        const boundReceiver = BindCalls.bindCalls(
+            `import * as FunctionCalls from "../messaging/function_calls";
+FunctionCalls.bindInboundChannel(panel.webview);`,
+            receivingFile,
+            [callers],
+        );
+
+        fs.rmSync(callers, { recursive: true });
+        const registration = `import * as SentModule0 from "${callers}/poem"; import * as SentModule1 from "${callers}/story"; FunctionCalls.registerTypes("tests/extension/temporary_callers/poem", SentModule0); FunctionCalls.registerTypes("tests/extension/temporary_callers/story", SentModule1); `;
+        Vitest.expect(boundCaller).toContain(registration);
+        Vitest.expect(boundReceiver).toContain(registration);
+    });
+
     Vitest.it("a module given to one inbound channel is only there", () => {
         const temporaryFolder = os.tmpdir();
         const callers = fs.mkdtempSync(path.join(temporaryFolder, "callers-"));
