@@ -1,5 +1,5 @@
-import * as CommandSerialization from "../../messaging/command_serialization";
-import type * as WebviewCommand from "../../messaging/webview_command";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
+import type * as WebviewCommand from "../../messaging/old_mechanism/webview_command";
 import type * as WebviewRenderState from "../../webview/webview_render_state";
 import "./delete_job_progress";
 import "./set_all_cells";

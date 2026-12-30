@@ -1,7 +1,7 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import * as BookLayoutReport from "./book_layout_report";
 import * as ModelServer from "../settings/model_server";
@@ -25,14 +25,15 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
         bindWhateverIsThere: boolean,
     ): Promise<void> {
         try {
-            const report = await ModelServer.CONNECTION.fetch<BookLayoutReport.BookLayoutReport>(
-                "/export/epub",
-                {
-                    path: session.document.path,
-                    text: session.document.text,
-                    force: bindWhateverIsThere,
-                },
-            );
+            const report =
+                await ModelServer.CONNECTION.fetch<BookLayoutReport.BookLayoutReport>(
+                    "/export/epub",
+                    {
+                        path: session.document.path,
+                        text: session.document.text,
+                        force: bindWhateverIsThere,
+                    },
+                );
             if (report.path) {
                 void vscode.window.showInformationMessage(
                     `Exported ${fileNameOf(vscode.Uri.file(report.path))}`,
@@ -52,7 +53,10 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
         report: BookLayoutReport.BookLayoutReport,
     ): Promise<void> {
         const fileName = fileNameOf(session.uri);
-        const { message, detail } = BookLayoutReport.askedBeforeBinding(fileName, report);
+        const { message, detail } = BookLayoutReport.askedBeforeBinding(
+            fileName,
+            report,
+        );
         const answer = await vscode.window.showWarningMessage(
             message,
             { modal: true, detail },
@@ -67,7 +71,11 @@ export class ExportEpubCommand implements RuntimeCommand.RuntimeCommand {
             return;
         }
         session.modifyDocument((story) => {
-            const withMissingCells = BookLayoutReport.cellsWithMissingCellsAppended(story.cells, report.missing_cells);
+            const withMissingCells =
+                BookLayoutReport.cellsWithMissingCellsAppended(
+                    story.cells,
+                    report.missing_cells,
+                );
             story.setCells(withMissingCells);
             return story;
         });

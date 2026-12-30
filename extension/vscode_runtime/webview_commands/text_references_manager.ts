@@ -2,7 +2,7 @@
 import type * as vscode from "vscode";
 
 import type * as AuthorFileSession from "../author_file_session";
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 import * as SetTextReferences from "./set_text_references";
 import type * as TextReference from "./text_reference";
 

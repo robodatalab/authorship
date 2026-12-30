@@ -1,12 +1,14 @@
 import * as Vitest from "vitest";
 
-import * as CommandSerialization from "../../../extension/messaging/command_serialization";
+import * as CommandSerialization from "../../../extension/messaging/old_mechanism/command_serialization";
 import * as WriteTableOfContents from "../../../extension/vscode_runtime/runtime_commands/write_table_of_contents";
 import * as SetWordCounts from "../../../extension/vscode_runtime/webview_commands/set_word_counts";
 
 Vitest.describe("serializing a command", () => {
     Vitest.it("writes a runtime command as its type and its fields", () => {
-        const command = new WriteTableOfContents.WriteTableOfContentsCommand("c1");
+        const command = new WriteTableOfContents.WriteTableOfContentsCommand(
+            "c1",
+        );
 
         const text = CommandSerialization.serializeCommand(command);
 

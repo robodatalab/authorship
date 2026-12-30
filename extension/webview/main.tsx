@@ -1,8 +1,8 @@
 import "./bootstrap_theme.css";
 import * as ReactDomClient from "react-dom/client";
 import * as FunctionCalls from "../messaging/function_calls";
-import type * as SendRuntimeCommands from "../messaging/send_runtime_commands";
-import * as VscodeChannel from "../messaging/vscode_channel";
+import type * as SendRuntimeCommands from "../messaging/old_mechanism/send_runtime_commands";
+import * as VscodeChannel from "../messaging/channels/vscode_channel";
 import * as RenderedDocument from "./controllers/document/rendered_document";
 import * as WebviewCommandExecutor from "./webview_command_executor";
 

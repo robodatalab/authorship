@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as CommandSerialization from "../../../extension/messaging/command_serialization";
+import * as CommandSerialization from "../../../extension/messaging/old_mechanism/command_serialization";
 import "../../../extension/vscode_runtime/extension";
 import * as RuntimeAction from "../../../extension/webview/controllers/runtime_action";
 import * as RenderedDocument from "../../../extension/webview/controllers/document/rendered_document";

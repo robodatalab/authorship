@@ -3,7 +3,7 @@ import type * as vscode from "vscode";
 import type * as JobProgressTracker from "../../async_jobs/job_progress_tracker";
 import * as DeleteJobProgress from "./delete_job_progress";
 import * as SetJobProgress from "./set_job_progress";
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 
 export class AsyncJobProgressTracker
     implements JobProgressTracker.JobProgressTracker

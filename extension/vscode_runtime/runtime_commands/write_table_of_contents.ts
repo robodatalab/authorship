@@ -1,5 +1,5 @@
 import type * as AuthorFileSession from "../author_file_session";
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as Storydoc from "authordoc/storydoc";
 import type * as Cell from "authordoc/storydoc/cell";
@@ -12,7 +12,10 @@ const UNTITLED = "Untitled";
 const UNDER_THE_PART = "    ";
 
 function tableOfContentsOf(document: Storydoc.Document): string {
-    return linesOfTheContents(StorySections.cellsBySection(document.cells), "").join("\n");
+    return linesOfTheContents(
+        StorySections.cellsBySection(document.cells),
+        "",
+    ).join("\n");
 }
 
 function linesOfTheContents(
@@ -36,16 +39,16 @@ function linesOfTheContents(
 }
 
 @CommandSerialization.registerCommand
-export class WriteTableOfContentsCommand implements RuntimeCommand.RuntimeCommand {
+export class WriteTableOfContentsCommand
+    implements RuntimeCommand.RuntimeCommand
+{
     constructor(private readonly cellId: string) {}
 
     invoke(session: AuthorFileSession.AuthorFileSession): void {
         const tableOfContents = tableOfContentsOf(session.document);
         session.modifyDocument((story) => {
             const cell = story.cellWithId(this.cellId);
-            if (
-                !(cell instanceof TableOfContentsCell.TableOfContentsCell)
-            ) {
+            if (!(cell instanceof TableOfContentsCell.TableOfContentsCell)) {
                 return story;
             }
             cell.setTableOfContentsText(tableOfContents);

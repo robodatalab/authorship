@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "./command_serialization";
+import * as CommandSerialization from "./old_mechanism/command_serialization";
 
 class WaitingCommand<Target> {
     constructor(

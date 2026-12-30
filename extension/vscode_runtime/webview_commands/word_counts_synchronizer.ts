@@ -7,7 +7,7 @@ import type * as Storydoc from "authordoc/storydoc";
 import * as Parser from "authordoc/storydoc/parser";
 import type * as AuthorFileSession from "../author_file_session";
 import * as SetWordCounts from "./set_word_counts";
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 
 export class WordCounts implements AuthorFileSession.DocumentListener {
     constructor(private readonly panel: vscode.WebviewPanel) {}

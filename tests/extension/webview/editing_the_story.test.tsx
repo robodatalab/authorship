@@ -4,7 +4,7 @@ import * as React from "react";
 import * as ReactDomClient from "react-dom/client";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../../../extension/messaging/command_serialization";
+import * as CommandSerialization from "../../../extension/messaging/old_mechanism/command_serialization";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import type * as ApplyDiff from "../../../extension/vscode_runtime/runtime_commands/apply_diff";
 import * as SetTextReferences from "../../../extension/vscode_runtime/webview_commands/set_text_references";

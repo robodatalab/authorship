@@ -1,7 +1,7 @@
 import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import type * as AsyncJobs from "../../async_jobs/async_jobs";
 import * as ModelServer from "../settings/model_server";

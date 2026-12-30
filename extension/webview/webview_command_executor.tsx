@@ -1,5 +1,5 @@
 import type { Root } from "react-dom/client";
-import type { SendMessagesToVscode } from "../messaging/send_runtime_commands";
+import type { SendMessagesToVscode } from "../messaging/old_mechanism/send_runtime_commands";
 import { AuthorEditor } from "./author_editor/AuthorEditor";
 import { deserializeWebviewCommand } from "../vscode_runtime/webview_commands/webview_command";
 import { WebviewRenderState } from "./webview_render_state";

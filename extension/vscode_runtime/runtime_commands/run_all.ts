@@ -3,7 +3,7 @@ import * as BlurbCell from "authordoc/storydoc/cells/blurb_cell";
 import * as Parser from "authordoc/storydoc/parser";
 import * as RecapCell from "authordoc/storydoc/cells/recap_cell";
 import * as TableOfContentsCell from "authordoc/storydoc/cells/table_of_contents_cell";
-import * as CommandSerialization from "../../messaging/command_serialization";
+import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
 import type * as RuntimeCommand from "./runtime_command";
 import * as WriteBlurb from "./write_blurb";
 import * as WriteStorySoFar from "./write_story_so_far";

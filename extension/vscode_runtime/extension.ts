@@ -6,7 +6,6 @@ import * as ServerProcess from "../async_jobs/server_process";
 import * as AuthorshipPanelPage from "../webview/authorship_panel_page";
 import * as ModelServer from "./settings/model_server";
 import * as ServerStatus from "./settings/server_status";
-import "./runtime_commands/apply_diff";
 import "./runtime_commands/check_prose";
 import "./runtime_commands/divide_into_parts";
 import "./runtime_commands/export_epub";

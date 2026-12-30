@@ -1,6 +1,6 @@
 import * as Vitest from "vitest";
 
-import * as CommandSerialization from "../../../extension/messaging/command_serialization";
+import * as CommandSerialization from "../../../extension/messaging/old_mechanism/command_serialization";
 import * as VscodeCommandExecutor from "../../../extension/messaging/vscode_command_executor";
 import * as Vscode from "../vscode";
 
