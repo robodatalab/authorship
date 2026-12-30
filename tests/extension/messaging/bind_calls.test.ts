@@ -185,6 +185,55 @@ FunctionCalls.call(file.save, "a.author");`,
         },
     );
 
+    Vitest.it("a call on a reference stays as it is", () => {
+        const file = path.resolve("extension/webview/buttons.ts");
+        const source = `import * as FunctionCalls from "../messaging/function_calls";
+const file = await FunctionCalls.ref<File>("file");
+FunctionCalls.call(file.save, "a.author");
+this.file = await FunctionCalls.ref<File>("file");
+FunctionCalls.call(this.file!.save, "a.author");`;
+
+        const bound = BindCalls.bindCalls(source, file, []);
+
+        Vitest.expect(bound).toBe(source);
+    });
+
+    Vitest.it("both sides know the classes sent to a reference", () => {
+        const callers = path.resolve("tests/extension/temporary_ref_callers");
+        const functionCalls = path.resolve(
+            "extension/messaging/function_calls",
+        );
+        fs.mkdirSync(callers);
+        fs.writeFileSync(
+            path.join(callers, "story.ts"),
+            `export class Story {
+    static deserialize(text: string): Story { return new Story(); }
+    serialize(): string { return ""; }
+}
+export class Shelf { add(story: Story): void {} }`,
+        );
+        const callingFile = path.join(callers, "buttons.ts");
+        const callingSource = `import * as FunctionCalls from "${functionCalls}";
+import * as Story from "./story";
+const shelf = await FunctionCalls.ref<Story.Shelf>("shelf");
+FunctionCalls.call(shelf.add, new Story.Story());`;
+        fs.writeFileSync(callingFile, callingSource);
+        const receivingFile = path.resolve("extension/vscode_runtime/panel.ts");
+
+        const boundCaller = BindCalls.bindCalls(callingSource, callingFile, []);
+        const boundReceiver = BindCalls.bindCalls(
+            `import * as FunctionCalls from "../messaging/function_calls";
+FunctionCalls.bindInboundChannel(panel.webview);`,
+            receivingFile,
+            [callers],
+        );
+
+        fs.rmSync(callers, { recursive: true });
+        const registration = `FunctionCalls.registerTypes("tests/extension/temporary_ref_callers/story", SentModule0); `;
+        Vitest.expect(boundCaller).toContain(registration);
+        Vitest.expect(boundReceiver).toContain(registration);
+    });
+
     Vitest.it("other code stays as it is", () => {
         const file = path.resolve("extension/webview/buttons.ts");
         const source = `import * as Files from "../vscode_runtime/files";

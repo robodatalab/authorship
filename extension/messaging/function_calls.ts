@@ -64,11 +64,51 @@ export function bindInboundChannel(
     return new BoundInboundChannel(channel, calledModules);
 }
 
+export function addRef(object: object, name: string): Disposable {
+    if (name in REGISTERED_OBJECTS) {
+        throw new Error(`An object is already registered as "${name}"`);
+    }
+    const registeredObject = new RegisteredObject(object, name);
+    REGISTERED_OBJECTS[name] = registeredObject;
+    return registeredObject;
+}
+
+export async function ref<RemoteType extends object>(
+    name: string,
+): Promise<RemoteType> {
+    const registeredObject = createRemoteObject([
+        REGISTERED_OBJECTS_ID,
+        name,
+    ]) as RegisteredObject;
+    await call(registeredObject.isRegistered);
+    return registeredObject.object as RemoteType;
+}
+
 export { registerTypes } from "./typed_serialization";
 
 export function remoteModule<Module extends object>(moduleId: string): Module {
     const module = createRemoteObject([moduleId]);
     return module as Module;
+}
+
+const REGISTERED_OBJECTS_ID = "registered_objects";
+
+const REGISTERED_OBJECTS: Record<string, RegisteredObject> =
+    Object.create(null);
+
+class RegisteredObject implements Disposable {
+    constructor(
+        readonly object: object,
+        private readonly name: string,
+    ) {}
+
+    isRegistered(): boolean {
+        return true;
+    }
+
+    dispose(): void {
+        delete REGISTERED_OBJECTS[this.name];
+    }
 }
 
 const REMOTE_PATHS = new WeakMap<object, string[]>();
@@ -102,7 +142,12 @@ async function firstReturn(
     try {
         return await Promise.any(pendingReturns);
     } catch {
-        throw new Error(`Nothing to call at ${functionName}`);
+        const [moduleId, objectName] = functionPath;
+        throw new Error(
+            moduleId === REGISTERED_OBJECTS_ID
+                ? `No object is registered as "${objectName}"`
+                : `Nothing to call at ${functionName}`,
+        );
     }
 }
 
@@ -147,20 +192,34 @@ class BoundOutboundChannel implements Disposable {
     }
 }
 
+const CHANNELS_TO_REGISTERED_OBJECTS = new Map<
+    InboundChannel,
+    BoundInboundChannel
+>();
+
 class BoundInboundChannel implements Disposable {
     private readonly messageListener: Disposable;
+    private readonly calledModules: Record<string, object>;
     private lastCall = Promise.resolve();
 
     constructor(
-        channel: InboundChannel,
-        private readonly calledModules: Record<string, object>,
+        private readonly channel: InboundChannel,
+        calledModules: Record<string, object>,
     ) {
+        this.calledModules = { ...calledModules };
+        if (!CHANNELS_TO_REGISTERED_OBJECTS.has(channel)) {
+            CHANNELS_TO_REGISTERED_OBJECTS.set(channel, this);
+            this.calledModules[REGISTERED_OBJECTS_ID] = REGISTERED_OBJECTS;
+        }
         const listener = this.receivePayload.bind(this);
         this.messageListener = channel.onDidReceiveMessage(listener);
     }
 
     dispose(): void {
         this.messageListener.dispose();
+        if (CHANNELS_TO_REGISTERED_OBJECTS.get(this.channel) === this) {
+            CHANNELS_TO_REGISTERED_OBJECTS.delete(this.channel);
+        }
     }
 
     private receivePayload(message: string): void {

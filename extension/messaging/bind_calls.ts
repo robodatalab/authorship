@@ -65,9 +65,11 @@ class CallingFile {
     readonly inboundChannels: TypeScript.Expression[] = [];
     readonly givenModules: CalledName[] = [];
     functionCallsName: string | null = null;
+    hasCalls = false;
     readonly file: string;
     readonly #importedModules = new Map<string, string>();
     readonly #exportedNames = new Set<string>();
+    readonly #referenceNames = new Set<string>();
     readonly #syntaxTree: TypeScript.SourceFile;
 
     constructor(source: string, file: string) {
@@ -83,6 +85,7 @@ class CallingFile {
             this.#readExport(statement);
         }
         if (this.functionCallsName !== null) {
+            this.#readReferences(this.#syntaxTree);
             this.#readCalls(this.#syntaxTree);
         }
     }
@@ -124,12 +127,63 @@ class CallingFile {
         }
     }
 
+    #readReferences(node: TypeScript.Node): void {
+        if (
+            TypeScript.isVariableDeclaration(node) &&
+            this.#isReference(node.initializer)
+        ) {
+            const name = node.name.getText();
+            this.#referenceNames.add(name);
+        }
+        if (
+            TypeScript.isBinaryExpression(node) &&
+            node.operatorToken.kind === TypeScript.SyntaxKind.EqualsToken &&
+            this.#isReference(node.right)
+        ) {
+            const name = node.left.getText();
+            this.#referenceNames.add(name);
+        }
+        for (const child of node.getChildren()) {
+            this.#readReferences(child);
+        }
+    }
+
+    #isReference(value: TypeScript.Expression | undefined): boolean {
+        return (
+            value !== undefined &&
+            TypeScript.isAwaitExpression(value) &&
+            TypeScript.isCallExpression(value.expression) &&
+            value.expression.expression.getText() ===
+                `${this.functionCallsName}.ref`
+        );
+    }
+
+    #isCallOnReference(calledFunction: TypeScript.Expression): boolean {
+        let owner = calledFunction;
+        while (
+            TypeScript.isPropertyAccessExpression(owner) ||
+            TypeScript.isElementAccessExpression(owner) ||
+            TypeScript.isNonNullExpression(owner)
+        ) {
+            owner = owner.expression;
+            const name = owner.getText();
+            if (this.#referenceNames.has(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     #readCalls(node: TypeScript.Node): void {
         if (TypeScript.isCallExpression(node)) {
             const calledName = node.expression.getText();
             if (calledName === `${this.functionCallsName}.call`) {
-                const nameCalled = this.#calledNameIn(node.arguments[0]);
-                this.calledNames.push(nameCalled);
+                this.hasCalls = true;
+                const [calledFunction] = node.arguments;
+                if (!this.#isCallOnReference(calledFunction)) {
+                    const nameCalled = this.#calledNameIn(calledFunction);
+                    this.calledNames.push(nameCalled);
+                }
             }
             if (calledName === `${this.functionCallsName}.bindInboundChannel`) {
                 this.#readInboundChannel(node.arguments);
@@ -317,7 +371,7 @@ export function bindCalls(
         const edit = new Edit(start, end, remoteName);
         edits.push(edit);
     }
-    const callingFiles = calledNames.length > 0 ? [callingFile] : [];
+    const callingFiles = callingFile.hasCalls ? [callingFile] : [];
     if (inboundChannels.length === 0) {
         const registrations = registerSentTypes(
             callingFiles,
@@ -405,7 +459,7 @@ function findCallingFiles(callerFolders: string[]): CallingFile[] {
             const file = path.join(folder, fileName);
             const source = fs.readFileSync(file, "utf8");
             const callingFile = new CallingFile(source, file);
-            if (callingFile.calledNames.length > 0) {
+            if (callingFile.hasCalls) {
                 callingFiles.push(callingFile);
             }
         }

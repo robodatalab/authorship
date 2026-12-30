@@ -11,6 +11,10 @@ export class OpenFile {
         this.name = name;
     }
 
+    append(text: string): void {
+        this.name += text;
+    }
+
     getName(): string {
         return this.name;
     }
@@ -63,6 +67,14 @@ export function bigResult(): bigint {
 
 export function endlessJob(): Promise<void> {
     return new Promise(() => undefined);
+}
+
+const object1 = new OpenFile();
+object1.rename("some name");
+const object1Registration = FunctionCalls.addRef(object1, "object1");
+
+export function closeObject1(): void {
+    object1Registration.dispose();
 }
 
 const { runtimePort } = WorkerThreads.workerData;

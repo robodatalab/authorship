@@ -92,16 +92,44 @@ Vitest.describe("webview calls runtime", () => {
     });
 
     Vitest.it("call a method", async () => {
-        const webviewObject = new FakeObject("some name");
-        const webviewObjectRef = FunctionCalls.reference<FakeObject>();
+        const object1Ref =
+            await FunctionCalls.ref<FakeRuntime.OpenFile>("object1");
 
-        Vitest.expect(FunctionCalls.call(webviewObjectRef.getName)).toBe(
-            "some name",
+        const name = await FunctionCalls.call(object1Ref.getName);
+        await FunctionCalls.call(object1Ref.rename, "new name");
+        const newName = await FunctionCalls.call(object1Ref.getName);
+
+        Vitest.expect(name).toBe("some name");
+        Vitest.expect(newName).toBe("new name");
+    });
+
+    Vitest.it("a method runs once on a pipe with two queues", async () => {
+        const object1Ref =
+            await FunctionCalls.ref<FakeRuntime.OpenFile>("object1");
+
+        await FunctionCalls.call(object1Ref.append, "!");
+        const name = await FunctionCalls.call(object1Ref.getName);
+
+        Vitest.expect(name).toBe("some name!");
+    });
+
+    Vitest.it("an object that was not added", async () => {
+        const missingRef = FunctionCalls.ref<FakeRuntime.OpenFile>("object2");
+
+        await Vitest.expect(missingRef).rejects.toThrow(
+            'No object is registered as "object2"',
         );
+    });
 
-        FunctionCalls.call(webviewObjectRef.rename, "new name");
-        Vitest.expect(FunctionCalls.call(webviewObjectRef.getName)).toBe(
-            "new name",
+    Vitest.it("an object that was removed", async () => {
+        const object1Ref =
+            await FunctionCalls.ref<FakeRuntime.OpenFile>("object1");
+        await FunctionCalls.call(FakeRuntime.closeObject1);
+
+        const failedCall = FunctionCalls.call(object1Ref.getName);
+
+        await Vitest.expect(failedCall).rejects.toThrow(
+            'No object is registered as "object1"',
         );
     });
 
@@ -128,5 +156,18 @@ Vitest.describe("webview calls runtime without a channel", () => {
         await Vitest.expect(failedCall).rejects.toThrow(
             "Cannot reach tests/extension/messaging/fake_runtime/fake_runtime.add: no outbound channel is bound",
         );
+    });
+});
+
+Vitest.describe("adding an object", () => {
+    Vitest.it("under a name that is taken", () => {
+        const registration = FunctionCalls.addRef({}, "taken");
+        const addAgain = FunctionCalls.addRef.bind(null, {}, "taken");
+
+        Vitest.expect(addAgain).toThrow(
+            'An object is already registered as "taken"',
+        );
+        registration.dispose();
+        Vitest.expect(addAgain).not.toThrow();
     });
 });
