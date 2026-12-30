@@ -1,24 +1,25 @@
 [DONE] 0. Add a Channel class to messaging/ that can be used as the medium for the message exchange.
 [DONE] 1. Connect webview and runtime with two pipes, one per direction.
-[ ] 2. Move ApplyDiffCommand to Session.applyDiffFromWebview, because it edits the session's document.
-[ ] 3. Move OpenAsTextCommand to Session.openAsText, because it opens the session's file.
-[ ] 4. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document.
-[ ] 5. Move ImportMarkdownCommand to Session.importMarkdown, because it replaces the session's document.
-[ ] 6. Move DivideIntoPartsCommand to Session.divideIntoParts, because it divides the session's document.
-[ ] 7. Move ExportEpubCommand to Session.exportEpub, because it exports the session's document.
-[ ] 8. Move FixStyleCommand to Session.fixStyle, because it corrects the session's document.
-[ ] 9. Move CheckProseCommand to TextReferencesManager.checkProse, because it only sets text references.
-[ ] 10. Move WriteTableOfContentsCommand to the contents controller, because it writes contents.
-[ ] 11. Move WriteBlurbCommand to the blurb controller, because it writes blurbs.
-[ ] 12. Move WriteStorySoFarCommand to the recap controller, because it writes recaps.
-[ ] 13. Give RunAllCommand its own controller, because it runs every cell.
-[ ] 14. Move SetAllCellsWebviewCommand and UpdateCellsWebviewCommand to RenderedDocument, because they change it.
-[ ] 15. Move SetTextReferencesWebviewCommand to the references controller, because it sets them.
-[ ] 16. Give SetJobProgressWebviewCommand, DeleteJobProgressWebviewCommand one controller, because both track jobs.
-[ ] 17. Move SetWordCountsWebviewCommand to RenderedCell.words, because the page has all words.
-[ ] 18. Replace SaveDocumentCommand and SaveDocumentAsCommand with Session.save, which already exists.
-[ ] 29. Move RevertDocumentCommand to Session.revert, because it reloads the session's document.
-[ ] 20. Delete WebviewCommandExecutor, because no commands are left to execute.
-[ ] 21. Delete the old queue files, because nothing uses them anymore.
-[ ] 22. Replace the side panel's messages with calls, for one mechanism.
-[ ] 23. Correct README's Vitest section, because its folder list is wrong.
+[ ] 2. Implement typed serialization of the commands and their payloads
+[ ] 3. Move ApplyDiffCommand to Session.applyDiffFromWebview, because it edits the session's document.
+[ ] 4. Move OpenAsTextCommand to Session.openAsText, because it opens the session's file.
+[ ] 5. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document.
+[ ] 6. Move ImportMarkdownCommand to Session.importMarkdown, because it replaces the session's document.
+[ ] 7. Move DivideIntoPartsCommand to Session.divideIntoParts, because it divides the session's document.
+[ ] 8. Move ExportEpubCommand to Session.exportEpub, because it exports the session's document.
+[ ] 9. Move FixStyleCommand to Session.fixStyle, because it corrects the session's document.
+[ ] 10. Move CheckProseCommand to TextReferencesManager.checkProse, because it only sets text references.
+[ ] 11. Move WriteTableOfContentsCommand to the contents controller, because it writes contents.
+[ ] 12. Move WriteBlurbCommand to the blurb controller, because it writes blurbs.
+[ ] 13. Move WriteStorySoFarCommand to the recap controller, because it writes recaps.
+[ ] 14. Give RunAllCommand its own controller, because it runs every cell.
+[ ] 15. Move SetAllCellsWebviewCommand and UpdateCellsWebviewCommand to RenderedDocument, because they change it.
+[ ] 16. Move SetTextReferencesWebviewCommand to the references controller, because it sets them.
+[ ] 17. Give SetJobProgressWebviewCommand, DeleteJobProgressWebviewCommand one controller, because both track jobs.
+[ ] 18. Move SetWordCountsWebviewCommand to RenderedCell.words, because the page has all words.
+[ ] 19. Replace SaveDocumentCommand and SaveDocumentAsCommand with Session.save, which already exists.
+[ ] 20. Move RevertDocumentCommand to Session.revert, because it reloads the session's document.
+[ ] 21. Delete WebviewCommandExecutor, because no commands are left to execute.
+[ ] 22. Delete the old queue files, because nothing uses them anymore.
+[ ] 23. Replace the side panel's messages with calls, for one mechanism.
+[ ] 24. Correct README's Vitest section, because its folder list is wrong.
