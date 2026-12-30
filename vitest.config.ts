@@ -1,3 +1,4 @@
+import * as Path from 'node:path';
 import * as Url from 'node:url';
 
 import * as VitestConfig from 'vitest/config';
@@ -16,17 +17,19 @@ const connectFieldsPlugin = {
 	},
 };
 
-const CALLER_FOLDERS = [
+const EXTENSION_CALLER_FOLDERS = [
 	Url.fileURLToPath(new URL('./extension/webview/', import.meta.url)),
 	Url.fileURLToPath(new URL('./extension/vscode_runtime/', import.meta.url)),
-	Url.fileURLToPath(new URL('./tests/extension/messaging/', import.meta.url)),
 ];
 
 const bindCallsPlugin = {
 	name: 'bind-calls',
 	enforce: 'pre' as const,
 	transform(source: string, file: string) {
-		return BindCalls.bindCalls(source, file, CALLER_FOLDERS);
+		const callerFolders = file.startsWith(EXTENSION_FOLDER)
+			? EXTENSION_CALLER_FOLDERS
+			: [Path.dirname(file)];
+		return BindCalls.bindCalls(source, file, callerFolders);
 	},
 };
 
