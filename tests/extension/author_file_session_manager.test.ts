@@ -3,9 +3,14 @@ import { vi } from "vitest";
 
 import * as Storydoc from "authordoc/storydoc";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import * as FunctionCalls from "../../extension/messaging/function_calls";
 import * as AuthorFileSessionManager from "../../extension/vscode_runtime/author_file_session_manager";
 import type * as RuntimeCommand from "../../extension/vscode_runtime/runtime_commands/runtime_command";
 import * as Vscode from "./vscode";
+
+export function fakeWebviewFunction(): string {
+    return "a result";
+}
 
 Vitest.describe("reverting a document", () => {
     Vitest.beforeEach(() => {
@@ -122,5 +127,66 @@ She opened the door.
         Vitest.expect(document.cells).toEqual([
             new MarkdownCell.MarkdownCell("She opened the door.", false, "c1"),
         ]);
+    });
+});
+
+Vitest.describe("calling the webview", () => {
+    Vitest.beforeEach(() => {
+        vi.stubGlobal("fetch", () => new Promise(() => undefined));
+    });
+    Vitest.afterEach(() => vi.unstubAllGlobals());
+
+    Vitest.it("sends the call and receives its result", async () => {
+        Vscode.files.clear();
+        Vscode.files.set(
+            "/stories/the_door.author",
+            `<!-- cell: markdown id="c1" -->
+
+She saw the door.
+`,
+        );
+        const sessionManager =
+            new AuthorFileSessionManager.AuthorFileSessionManager(
+                { extensionUri: Vscode.Uri.file("/extension") } as never,
+                Vscode.window.createOutputChannel("Authorship") as never,
+            );
+        const session = await sessionManager.openCustomDocument(
+            Vscode.Uri.file("/stories/the_door.author") as never,
+            {} as never,
+        );
+        const postMessage = vi.fn();
+        const onDidReceiveMessage = vi.fn((_listener: unknown) => ({
+            dispose: () => undefined,
+        }));
+        sessionManager.resolveCustomEditor(session, {
+            webview: {
+                options: {},
+                html: "",
+                cspSource: "vscode-resource:",
+                asWebviewUri: (uri: unknown) => uri,
+                postMessage,
+                onDidReceiveMessage,
+            },
+            onDidDispose: () => ({ dispose: () => undefined }),
+            onDidChangeViewState: () => ({ dispose: () => undefined }),
+        } as never);
+
+        const result = FunctionCalls.call(fakeWebviewFunction);
+        const sentCall = JSON.parse(postMessage.mock.lastCall![0]);
+        const receiveFromWebview = onDidReceiveMessage.mock.calls[0][0] as (
+            message: string,
+        ) => void;
+        const returnedMessage = JSON.stringify({
+            callId: sentCall.callId,
+            functionCall: null,
+            functionReturn: {
+                isFunctionFound: true,
+                value: "a result",
+                error: null,
+            },
+        });
+        receiveFromWebview(returnedMessage);
+
+        await Vitest.expect(result).resolves.toBe("a result");
     });
 });

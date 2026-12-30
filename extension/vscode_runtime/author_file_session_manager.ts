@@ -4,6 +4,8 @@ import {
     authorFileEditorPage,
     whereTheWebviewMayReadFrom,
 } from "../webview/author_file_editor_page";
+import * as FunctionCalls from "../messaging/function_calls";
+import * as VscodeChannel from "../messaging/vscode_channel";
 import { AuthorFileSession } from "./author_file_session";
 import * as AsyncJobProgressTracker from "./webview_commands/async_job_progress_tracker";
 import { VsCodeUndoTracker } from "../document_session/change_tracking/vscode_undo_tracker";
@@ -77,6 +79,9 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             this.context.extensionUri,
             session.uri,
         );
+        const channel = VscodeChannel.VscodeChannel.inExtension(panel.webview);
+        const outboundChannel = FunctionCalls.bindOutboundChannel(channel);
+        const inboundChannel = FunctionCalls.bindInboundChannel(channel);
         const commandExecutor = new VsCodeCommandExecutor(session, this.log);
         AuthorFileSessionManager.commandExecutors.set(
             session.uri.toString(),
@@ -133,6 +138,8 @@ export class AuthorFileSessionManager implements vscode.CustomEditorProvider<Aut
             templatesWatcher,
             watchingTheFile,
             onMessageFromWebView,
+            outboundChannel,
+            inboundChannel,
             textReferencesManagerDestructor,
         ];
         panel.onDidDispose(() => {

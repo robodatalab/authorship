@@ -1,6 +1,8 @@
 import "./bootstrap_theme.css";
 import * as ReactDomClient from "react-dom/client";
+import * as FunctionCalls from "../messaging/function_calls";
 import type * as SendRuntimeCommands from "../messaging/send_runtime_commands";
+import * as VscodeChannel from "../messaging/vscode_channel";
 import * as RenderedDocument from "./controllers/document/rendered_document";
 import * as WebviewCommandExecutor from "./webview_command_executor";
 
@@ -10,6 +12,9 @@ declare function acquireVsCodeApi(): {
 
 function openTheAuthorFileEditor(): void {
     const vscodeApi = acquireVsCodeApi();
+    const channel = VscodeChannel.VscodeChannel.inWebview(vscodeApi);
+    FunctionCalls.bindOutboundChannel(channel);
+    FunctionCalls.bindInboundChannel(channel);
     const sendMessagesToVscode: SendRuntimeCommands.SendMessagesToVscode =
         vscodeApi.postMessage;
     const rootElement = document.getElementById("author-file-editor-root")!;
