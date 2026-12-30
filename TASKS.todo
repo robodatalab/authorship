@@ -1,6 +1,6 @@
 [DONE] 0. Add a Channel class to messaging/ that can be used as the medium for the message exchange.
 [DONE] 1. Connect webview and runtime with two pipes, one per direction.
-[ ] 2. Implement typed serialization of the commands and their payloads
+[DONE] 2. Implement typed serialization of the commands and their payloads
 [ ] 3. Move ApplyDiffCommand to Session.applyDiffFromWebview, because it edits the session's document.
 [ ] 4. Move OpenAsTextCommand to Session.openAsText, because it opens the session's file.
 [ ] 5. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document.
