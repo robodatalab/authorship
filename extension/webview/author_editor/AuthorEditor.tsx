@@ -2,13 +2,13 @@ import * as React from "react";
 import * as ui from "react-bootstrap";
 import * as Cells from "authordoc/storydoc/cells/index";
 import "./AuthorEditor.css";
+import * as AuthorEditorMenu from "./AuthorEditorMenu";
 import * as CellRenderers from "./CellRenderer";
+import * as ConfirmationDialog from "../../components/ConfirmationDialog";
 import * as Highlight from "../components/Highlight";
 import type * as RenderedFind from "../controllers/rendered_find";
 import * as RenderedTextReference from "../controllers/rendered_text_reference";
 import * as RenderedDocument from "../controllers/document/rendered_document";
-import * as FunctionCalls from "../../messaging/function_calls";
-import type * as AuthorFileSession from "../../vscode_runtime/author_file_session";
 import type * as TextReference from "../../vscode_runtime/webview_commands/text_reference";
 
 interface AuthorEditorProps {
@@ -26,15 +26,6 @@ const METADATA_KINDS = [
 const CELL_KINDS = Object.keys(RenderedDocument.FIELDS_OF_EACH_KIND);
 
 export class AuthorEditor extends React.Component<AuthorEditorProps> {
-    private session!: AuthorFileSession.AuthorFileSession;
-
-    async componentDidMount(): Promise<void> {
-        this.session =
-            await FunctionCalls.ref<AuthorFileSession.AuthorFileSession>(
-                document.body.dataset.documentUri!,
-            );
-    }
-
     render() {
         const { document, highlights } = this.props;
         const metadata: React.JSX.Element[] = [];
@@ -63,22 +54,9 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
             <div>
                 <ui.Container fluid>
                     <ui.Stack direction="horizontal" gap={2}>
-                        <ui.Button
-                            size="sm"
-                            onClick={() =>
-                                FunctionCalls.call(this.session.openAsText)
-                            }
-                        >
-                            View source
-                        </ui.Button>
-                        <ui.Button
-                            size="sm"
-                            onClick={() =>
-                                FunctionCalls.call(this.session.exportMarkdown)
-                            }
-                        >
-                            Export Markdown
-                        </ui.Button>
+                        <AuthorEditorMenu.AuthorEditorMenu
+                            document={document}
+                        />
                         <ui.Form.Check
                             type="switch"
                             label="Fold everything"
@@ -123,6 +101,7 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
                     </ui.Row>
                 </ui.Container>
                 <div>{[...highlights, ...matches].map(HighlightRenderer)}</div>
+                <ConfirmationDialog.ConfirmationDialog />
             </div>
         );
     }
