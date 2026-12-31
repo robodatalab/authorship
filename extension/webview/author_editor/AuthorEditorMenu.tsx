@@ -41,6 +41,12 @@ export class AuthorEditorMenu extends React.Component<AuthorEditorMenuProps> {
                 </ui.Button>
                 <ui.Button
                     size="sm"
+                    onClick={() => importExport.exportEpub(document)}
+                >
+                    Export EPUB
+                </ui.Button>
+                <ui.Button
+                    size="sm"
                     onClick={() => importExport.importMarkdown(document)}
                 >
                     Import Markdown

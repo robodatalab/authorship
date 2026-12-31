@@ -6,7 +6,7 @@
 [DONE] 5. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document. NOTE: use ImportExportController.
 [DONE] 6. Move ImportMarkdownCommand to Session.importMarkdown, because it replaces the session's document. NOTE: use ImportExportController.
 [DONE] 7. Move DivideIntoPartsCommand to Session.divideIntoParts, because it divides the session's document.
-[ ] 8. Move ExportEpubCommand to Session.exportEpub, because it exports the session's document. NOTE: use ImportExportController.
+[DONE] 8. Move ExportEpubCommand to Session.exportEpub, because it exports the session's document. NOTE: use ImportExportController.
 [ ] 9. Move FixStyleCommand to Session.fixStyle, because it corrects the session's document.
 [ ] 10. Move CheckProseCommand to TextReferencesManager.checkProse, because it only sets text references.
 [ ] 11. Move WriteTableOfContentsCommand to the contents controller, because it writes contents.

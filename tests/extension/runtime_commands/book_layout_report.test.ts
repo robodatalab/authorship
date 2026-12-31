@@ -78,15 +78,6 @@ Vitest.describe("askedBeforeBinding — what the author is asked when the book w
         Vitest.expect(detail).not.toContain("Missing:");
         Vitest.expect(detail).toContain("title-page needs author");
     });
-
-    Vitest.it("says that fixing does not export, and exporting does not fix", () => {
-        const { detail } = BookLayoutReport.askedBeforeBinding(
-            "story.author",
-            { ready_to_export: false, missing_cell_content: [], missing_cells: ["contents"] },
-        );
-        Vitest.expect(detail).toContain("It does not export.");
-        Vitest.expect(detail).toContain("Export Anyway binds the book as it stands.");
-    });
 });
 
 Vitest.describe("saidAfterLayingOut — what the author is told once it is laid out", () => {

@@ -51,17 +51,14 @@ export function askedBeforeBinding(
 ): { message: string; detail: string } {
     const lines: string[] = [];
     if (report.missing_cells.length) {
-        lines.push(`Missing: ${report.missing_cells.join(", ")}`);
+        lines.push(`Missing: ${report.missing_cells.join(", ")}.`);
     }
     for (const section of report.missing_cell_content) {
         lines.push(
-            `${section.kind} needs ${wordsForWhatIsMissing(section.needs)}`,
+            `${section.kind} needs ${wordsForWhatIsMissing(section.needs)}.`,
         );
     }
-    lines.push(
-        "Fix adds the missing sections and marks what is still to write. It does not export. " +
-            "Export Anyway binds the book as it stands.",
-    );
+    lines.push("Export anyway?");
 
     return {
         message: `${fileName} is not ready to bind.`,

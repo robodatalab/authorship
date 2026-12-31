@@ -1,9 +1,9 @@
 import * as Vitest from "vitest";
 import { vi } from "vitest";
-import * as vscode from "vscode";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import * as ExportEpub from "../../../extension/vscode_runtime/runtime_commands/export_epub";
+import * as Storydoc from "authordoc/storydoc";
+
+import * as ExportEpub from "../../../extension/vscode_runtime/authordoc_extensions/export_epub";
 import * as Vscode from "../vscode";
 
 Vitest.describe("ExportEpubCommand — exports the document as an EPUB", () => {
@@ -22,8 +22,7 @@ Vitest.describe("ExportEpubCommand — exports the document as an EPUB", () => {
                     Response.json({ path: "/stories/story.epub" }),
                 );
             vi.stubGlobal("fetch", fetch);
-            const session = AuthorFileSession.AuthorFileSession.fromText(
-                vscode.Uri.file("/stories/story.author"),
+            const story = Storydoc.Document.deserialize(
                 `<!-- cell: chapter id="c1" title="One" -->
 
 <!-- cell: markdown id="c2" -->
@@ -36,7 +35,7 @@ He heard the bell.
 `,
             );
 
-            await new ExportEpub.ExportEpubCommand().invoke(session);
+            await ExportEpub.exportEpub("/stories/story.author", story, false);
 
             Vitest.expect(fetch).toHaveBeenNthCalledWith(
                 1,
@@ -79,8 +78,7 @@ He heard the bell.
                     ),
                 );
             vi.stubGlobal("fetch", fetch);
-            const session = AuthorFileSession.AuthorFileSession.fromText(
-                vscode.Uri.file("/stories/story.author"),
+            const story = Storydoc.Document.deserialize(
                 `<!-- cell: chapter id="c1" title="One" -->
 
 <!-- cell: markdown id="c2" -->
@@ -93,7 +91,7 @@ He heard the bell.
 `,
             );
 
-            await new ExportEpub.ExportEpubCommand().invoke(session);
+            await ExportEpub.exportEpub("/stories/story.author", story, false);
 
             Vitest.expect(Vscode.shownMessages[0]).toContain(
                 "no model is serving",
