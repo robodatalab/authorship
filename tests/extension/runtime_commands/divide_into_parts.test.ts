@@ -1,10 +1,8 @@
 import * as Vitest from "vitest";
-import * as vscode from "vscode";
 
 import * as Storydoc from "authordoc/storydoc";
 
-import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import * as DivideIntoParts from "../../../extension/vscode_runtime/runtime_commands/divide_into_parts";
+import * as DivideManuscript from "../../../extension/vscode_runtime/authordoc_extensions/divide_manuscript";
 import * as Vscode from "../vscode";
 
 Vitest.describe(
@@ -15,8 +13,7 @@ Vitest.describe(
         });
 
         Vitest.it("writes one file per divider the author placed", async () => {
-            const session = AuthorFileSession.AuthorFileSession.fromText(
-                vscode.Uri.file("/stories/story.author"),
+            const story = Storydoc.Document.deserialize(
                 `<!-- cell: chapter title="One" id="c1" -->
 
 <!-- cell: markdown id="c2" -->
@@ -33,7 +30,10 @@ He heard the bell.
 `,
             );
 
-            await new DivideIntoParts.DivideIntoPartsCommand().invoke(session);
+            await DivideManuscript.divideManuscript(
+                "/stories/story.author",
+                story,
+            );
 
             Vitest.expect([...Vscode.files.keys()].sort()).toEqual([
                 "/stories/story.author/../parts/part_1.author",
@@ -72,8 +72,7 @@ He heard the bell.
         Vitest.it(
             "writes no files when the author placed no dividers",
             async () => {
-                const session = AuthorFileSession.AuthorFileSession.fromText(
-                    vscode.Uri.file("/stories/story.author"),
+                const story = Storydoc.Document.deserialize(
                     `<!-- cell: chapter title="One" id="c1" -->
 
 <!-- cell: markdown id="c2" -->
@@ -82,8 +81,9 @@ She saw the door.
 `,
                 );
 
-                await new DivideIntoParts.DivideIntoPartsCommand().invoke(
-                    session,
+                await DivideManuscript.divideManuscript(
+                    "/stories/story.author",
+                    story,
                 );
 
                 Vitest.expect([...Vscode.files.keys()]).toEqual([]);

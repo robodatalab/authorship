@@ -45,6 +45,12 @@ export class AuthorEditorMenu extends React.Component<AuthorEditorMenuProps> {
                 >
                     Import Markdown
                 </ui.Button>
+                <ui.Button
+                    size="sm"
+                    onClick={() => importExport.divideIntoParts(document)}
+                >
+                    Divide into parts
+                </ui.Button>
             </>
         );
     }

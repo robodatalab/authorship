@@ -9,13 +9,6 @@ import * as vscode from "vscode";
 
 import * as ManuscriptParts from "./manuscript_parts";
 import * as Storydoc from "authordoc/storydoc";
-import type * as Cell from "authordoc/storydoc/cell";
-
-/** What a division came to. */
-export interface DividedManuscript {
-    partsFolder: vscode.Uri;
-    partFilesWritten: number;
-}
 
 /**
  * Cut the story into `parts/` beside the document it came from.
@@ -30,17 +23,19 @@ export interface DividedManuscript {
  */
 
 export async function divideManuscript(
-    document: vscode.Uri,
-    cells: readonly Cell.Cell[],
-): Promise<DividedManuscript> {
+    documentUri: string,
+    story: Storydoc.Document,
+): Promise<void> {
+    const { cells } = story;
     const parts = ManuscriptParts.intoParts(cells);
+    const document = vscode.Uri.parse(documentUri);
     const partsFolder = vscode.Uri.joinPath(
         document,
         "..",
         ManuscriptParts.PARTS_FOLDER,
     );
     if (parts.length === 0) {
-        return { partsFolder, partFilesWritten: 0 };
+        return;
     }
 
     const partBoilerplate = ManuscriptParts.partBoilerplateOf(cells);
@@ -63,8 +58,6 @@ export async function divideManuscript(
         const bytesOfThePart = new TextEncoder().encode(textOfThePart);
         await vscode.workspace.fs.writeFile(partFile, bytesOfThePart);
     }
-
-    return { partsFolder, partFilesWritten: parts.length };
 }
 
 /** Take out what an earlier division left, and only that — whatever else is in

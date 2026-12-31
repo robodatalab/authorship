@@ -1,6 +1,8 @@
 import * as Storydoc from "authordoc/storydoc";
 import * as AuthordocMarkdownConverter from "../../vscode_runtime/authordoc_extensions/authordoc_markdown_converter";
+import * as DivideManuscript from "../../vscode_runtime/authordoc_extensions/divide_manuscript";
 import * as ConfirmationController from "../../components/confirmation_controller";
+import * as FunctionCalls from "../../messaging/function_calls";
 import type * as RenderedDocument from "./document/rendered_document";
 
 const MARKDOWN_EXTENSIONS = ".md,.markdown,.mdown,.txt";
@@ -18,6 +20,17 @@ export class ImportExportController {
         filePicker.accept = MARKDOWN_EXTENSIONS;
         filePicker.onchange = this.replaceStory.bind(this, story, filePicker);
         filePicker.click();
+    }
+
+    async divideIntoParts(
+        story: RenderedDocument.RenderedDocument,
+    ): Promise<void> {
+        const documentUri = document.body.dataset.documentUri!;
+        await FunctionCalls.call(
+            DivideManuscript.divideManuscript,
+            documentUri,
+            story.story,
+        );
     }
 
     private async replaceStory(
