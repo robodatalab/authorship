@@ -1,15 +1,14 @@
-import type * as AuthorFileSession from "../author_file_session";
 import * as vscode from "vscode";
 
-import * as CommandSerialization from "../../messaging/old_mechanism/command_serialization";
-import type * as RuntimeCommand from "./runtime_command";
+import type * as Storydoc from "authordoc/storydoc";
+import * as FunctionCalls from "../../messaging/function_calls";
 import type * as AsyncJobs from "../../async_jobs/async_jobs";
 import * as ModelServer from "../settings/model_server";
-import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
+import type * as StyleController from "../../webview/controllers/style_controller";
 
 const STYLE_FIX_STATUS = "/fix/style/status";
 
-interface CorrectedSection {
+export interface CorrectedSection {
     cellId: string;
     source: string;
 }
@@ -24,22 +23,13 @@ interface StyleFixJob extends AsyncJobs.ServerJob {
     sections: CorrectedSection[];
 }
 
-function putCorrectedSectionsIn(
-    session: AuthorFileSession.AuthorFileSession,
-    corrected: CorrectedSection[],
-): void {
-    session.modifyDocument((story) => {
-        for (const { cellId, source } of corrected) {
-            const cell = story.cellWithId(cellId);
-            if (
-                cell instanceof MarkdownCell.MarkdownCell &&
-                cell.markdownText !== source
-            ) {
-                cell.setMarkdownText(source);
-            }
-        }
-        return story;
-    });
+async function sendCorrections(
+    styleFixName: string,
+    sofar: StyleFixJob,
+): Promise<void> {
+    const styleFix =
+        await FunctionCalls.ref<StyleController.StyleFix>(styleFixName);
+    await FunctionCalls.call(styleFix.applyCorrections, sofar.sections);
 }
 
 function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
@@ -56,26 +46,40 @@ function sayWhichSectionsWereLeftAlone(leftAlone: SectionLeftAlone[]): void {
     );
 }
 
-@CommandSerialization.registerCommand
-export class FixStyleCommand implements RuntimeCommand.RuntimeCommand {
-    async invoke(session: AuthorFileSession.AuthorFileSession): Promise<void> {
-        try {
-            const jobId = await ModelServer.JOBS.startJob("/fix/style", {
-                path: session.document.path,
-                text: session.document.text,
-            });
-            const pass = await ModelServer.JOBS.awaitJob<StyleFixJob>(
-                STYLE_FIX_STATUS,
-                jobId,
-                null,
-                (sofar) => putCorrectedSectionsIn(session, sofar.sections),
-            );
-            putCorrectedSectionsIn(session, pass.sections);
-            sayWhichSectionsWereLeftAlone(pass.leftAlone);
-        } catch (failure) {
-            void vscode.window.showErrorMessage(
-                `Cannot fix the style — ${failure instanceof Error ? failure.message : String(failure)}`,
-            );
-        }
+async function runStyleFix(
+    documentUri: string,
+    story: Storydoc.Document,
+    styleFixName: string,
+): Promise<void> {
+    const document = vscode.Uri.parse(documentUri);
+    let sections: CorrectedSection[] = [];
+    try {
+        const jobId = await ModelServer.JOBS.startJob("/fix/style", {
+            path: document.fsPath,
+            text: story.text,
+        });
+        const pass = await ModelServer.JOBS.awaitJob<StyleFixJob>(
+            STYLE_FIX_STATUS,
+            jobId,
+            null,
+            sendCorrections.bind(null, styleFixName),
+        );
+        sections = pass.sections;
+        sayWhichSectionsWereLeftAlone(pass.leftAlone);
+    } catch (failure) {
+        void vscode.window.showErrorMessage(
+            `Cannot fix the style — ${failure instanceof Error ? failure.message : String(failure)}`,
+        );
     }
+    const styleFix =
+        await FunctionCalls.ref<StyleController.StyleFix>(styleFixName);
+    await FunctionCalls.call(styleFix.finish, sections);
+}
+
+export function startStyleFix(
+    documentUri: string,
+    story: Storydoc.Document,
+    styleFixName: string,
+): void {
+    void runStyleFix(documentUri, story, styleFixName);
 }

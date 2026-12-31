@@ -7,7 +7,6 @@ import * as AuthorshipPanelPage from "../webview/authorship_panel_page";
 import * as ModelServer from "./settings/model_server";
 import * as ServerStatus from "./settings/server_status";
 import "./runtime_commands/check_prose";
-import "./runtime_commands/fix_style";
 import "./runtime_commands/run_all";
 
 export function activate(context: vscode.ExtensionContext) {

@@ -1,17 +1,86 @@
+import * as ReactDomClient from "react-dom/client";
 import * as Vitest from "vitest";
 import { vi } from "vitest";
 import * as vscode from "vscode";
 
+import * as InProcessChannel from "../../../extension/messaging/channels/in_process_channel";
+import * as FunctionCalls from "../../../extension/messaging/function_calls";
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
 import * as FixStyle from "../../../extension/vscode_runtime/runtime_commands/fix_style";
+import * as WebviewRenderStateSynchronizer from "../../../extension/vscode_runtime/webview_commands/webview_render_state_synchronizer";
+import * as RenderedDocument from "../../../extension/webview/controllers/document/rendered_document";
+import * as StyleController from "../../../extension/webview/controllers/style_controller";
+import * as WebviewCommandExecutor from "../../../extension/webview/webview_command_executor";
 import * as MarkdownCell from "authordoc/storydoc/cells/markdown_cell";
 import * as Vscode from "../vscode";
 
+const WAIT_FOR_THE_JOB = { timeout: 3000 };
+
+vi.hoisted(() => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Chrome/142.0.0.0");
+});
+
 Vitest.describe("FixStyleCommand — the pass over the whole manuscript", () => {
+    let root: ReactDomClient.Root;
+    let disposables: FunctionCalls.Disposable[];
+    let pressFixStyleOnThePageOf: (
+        session: AuthorFileSession.AuthorFileSession,
+    ) => Promise<void>;
+
     Vitest.beforeEach(() => {
         Vscode.shownMessages.length = 0;
+        pressFixStyleOnThePageOf = async (session) => {
+            const channel = new InProcessChannel.InProcessChannel();
+            const documentUri = session.uri.toString();
+            disposables = [
+                FunctionCalls.bindOutboundChannel(channel),
+                FunctionCalls.bindInboundChannel(channel, { FixStyle }),
+                FunctionCalls.addRef(session, documentUri),
+            ];
+            const container = document.createElement("div");
+            document.body.replaceChildren(container);
+            document.body.dataset.documentUri = documentUri;
+            root = ReactDomClient.createRoot(container);
+            const executor = new WebviewCommandExecutor.WebviewCommandExecutor(
+                root,
+                () => undefined,
+            );
+            RenderedDocument.connect(executor, () => undefined);
+            const postMessage = (data: string) =>
+                executor.executeMessageReceivedFromVscodeRuntime(
+                    new MessageEvent("message", { data }),
+                );
+            session.subscribeToDocument(
+                new WebviewRenderStateSynchronizer.DocumentRenderStateInitializer(
+                    { webview: { postMessage } } as never,
+                ),
+            );
+            const button = await vi.waitFor(() => {
+                const buttons = [...document.querySelectorAll("button")];
+                const fixStyle = buttons.find(
+                    ({ textContent }) => textContent === "Fix style",
+                );
+                Vitest.expect(fixStyle).toBeDefined();
+                return fixStyle!;
+            });
+            const finish = vi.spyOn(
+                StyleController.StyleFix.prototype,
+                "finish",
+            );
+            button.click();
+            await vi.waitFor(() => {
+                Vitest.expect(finish).toHaveReturned();
+            }, WAIT_FOR_THE_JOB);
+            finish.mockRestore();
+        };
     });
-    Vitest.afterEach(() => vi.unstubAllGlobals());
+    Vitest.afterEach(() => {
+        root.unmount();
+        for (const disposable of disposables) {
+            disposable.dispose();
+        }
+        vi.unstubAllGlobals();
+    });
 
     Vitest.it("sends the document to the server", async () => {
         const fetch = vi
@@ -42,7 +111,7 @@ He heard the bell.
 `,
         );
 
-        await new FixStyle.FixStyleCommand().invoke(session);
+        await pressFixStyleOnThePageOf(session);
 
         Vitest.expect(fetch).toHaveBeenNthCalledWith(
             1,
@@ -101,7 +170,7 @@ He heard the bell.
 `,
             );
 
-            await new FixStyle.FixStyleCommand().invoke(session);
+            await pressFixStyleOnThePageOf(session);
 
             Vitest.expect(session.document.cellWithId("c1")).toEqual(
                 new MarkdownCell.MarkdownCell(
@@ -152,7 +221,7 @@ He heard the bell.
 `,
             );
 
-            await new FixStyle.FixStyleCommand().invoke(session);
+            await pressFixStyleOnThePageOf(session);
 
             Vitest.expect(session.document.cellWithId("c1")).toEqual(
                 new MarkdownCell.MarkdownCell("She saw the door.", false, "c1"),
@@ -192,7 +261,7 @@ He heard the bell.
 `,
         );
 
-        await new FixStyle.FixStyleCommand().invoke(session);
+        await pressFixStyleOnThePageOf(session);
 
         Vitest.expect(Vscode.shownMessages).toEqual([
             "Cannot fix the style — the model is not serving",
