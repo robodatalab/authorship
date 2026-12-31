@@ -4,6 +4,7 @@ import * as Diff from "authordoc/diff";
 import * as PassagesSynchronizer from "authordoc/passages_synchronizer";
 import * as Storydoc from "authordoc/storydoc";
 import * as DocumentSession from "../document_session/document_session";
+import * as AuthordocMarkdownConverter from "./authordoc_extensions/authordoc_markdown_converter";
 
 export type DocumentListener = DocumentSession.DocumentListener<
     Storydoc.Document,
@@ -20,6 +21,11 @@ export type ContentManager = DocumentSession.ContentManager<
     Diff.AuthorDocDiff
 >;
 
+function markdownFileBeside(authorFile: vscode.Uri): vscode.Uri {
+    const pathWithoutExtension = authorFile.path.replace(/\.author$/i, "");
+    return authorFile.with({ path: `${pathWithoutExtension}.md` });
+}
+
 export class AuthorFileSession extends DocumentSession.DocumentSession<
     Storydoc.Document,
     Diff.AuthorDocDiff
@@ -35,6 +41,21 @@ export class AuthorFileSession extends DocumentSession.DocumentSession<
             "vscode.openWith",
             this.uri,
             "default",
+        );
+    }
+
+    async exportMarkdown(): Promise<void> {
+        const manuscript = markdownFileBeside(this.uri);
+        const markdown = AuthordocMarkdownConverter.toMarkdown(
+            this.document.cells,
+        );
+        const encoder = new TextEncoder();
+        const content = encoder.encode(markdown);
+        await vscode.workspace.fs.writeFile(manuscript, content);
+        const authorPath = vscode.workspace.asRelativePath(this.uri);
+        const manuscriptPath = vscode.workspace.asRelativePath(manuscript);
+        void vscode.window.showInformationMessage(
+            `Exported ${authorPath} to ${manuscriptPath}`,
         );
     }
 

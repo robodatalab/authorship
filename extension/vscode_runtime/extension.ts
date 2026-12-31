@@ -9,7 +9,6 @@ import * as ServerStatus from "./settings/server_status";
 import "./runtime_commands/check_prose";
 import "./runtime_commands/divide_into_parts";
 import "./runtime_commands/export_epub";
-import "./runtime_commands/export_markdown";
 import "./runtime_commands/fix_style";
 import "./runtime_commands/import_markdown";
 import "./runtime_commands/run_all";

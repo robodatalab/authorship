@@ -71,6 +71,14 @@ export class AuthorEditor extends React.Component<AuthorEditorProps> {
                         >
                             View source
                         </ui.Button>
+                        <ui.Button
+                            size="sm"
+                            onClick={() =>
+                                FunctionCalls.call(this.session.exportMarkdown)
+                            }
+                        >
+                            Export Markdown
+                        </ui.Button>
                         <ui.Form.Check
                             type="switch"
                             label="Fold everything"

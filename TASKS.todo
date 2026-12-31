@@ -3,7 +3,7 @@
 [DONE] 2. Implement typed serialization of the commands and their payloads
 [DONE] 3. Move ApplyDiffCommand to Session.applyDiffFromWebview, because it edits the session's document.
 [DONE] 4. Move OpenAsTextCommand to Session.openAsText, because it opens the session's file.
-[ ] 5. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document.
+[DONE] 5. Move ExportMarkdownCommand to Session.exportMarkdown, because it exports the session's document.
 [ ] 6. Move ImportMarkdownCommand to Session.importMarkdown, because it replaces the session's document.
 [ ] 7. Move DivideIntoPartsCommand to Session.divideIntoParts, because it divides the session's document.
 [ ] 8. Move ExportEpubCommand to Session.exportEpub, because it exports the session's document.

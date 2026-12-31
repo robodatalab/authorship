@@ -2,7 +2,6 @@ import * as Vitest from "vitest";
 import * as vscode from "vscode";
 
 import * as AuthorFileSession from "../../../extension/vscode_runtime/author_file_session";
-import * as ExportMarkdown from "../../../extension/vscode_runtime/runtime_commands/export_markdown";
 import * as Vscode from "../vscode";
 
 Vitest.describe(
@@ -15,10 +14,9 @@ Vitest.describe(
         Vitest.it(
             "writes one markdown manuscript beside the document",
             async () => {
-                await new ExportMarkdown.ExportMarkdownCommand().invoke(
-                    AuthorFileSession.AuthorFileSession.fromText(
-                        vscode.Uri.file("/stories/story.author"),
-                        `<!-- cell: chapter title="One" id="c1" -->
+                const session = AuthorFileSession.AuthorFileSession.fromText(
+                    vscode.Uri.file("/stories/story.author"),
+                    `<!-- cell: chapter title="One" id="c1" -->
 
 <!-- cell: markdown id="c2" -->
 
@@ -28,8 +26,9 @@ She saw the door.
 
 He heard the bell.
 `,
-                    ),
                 );
+
+                await session.exportMarkdown();
 
                 const manuscript = Vscode.files.get("/stories/story.md") ?? "";
                 Vitest.expect(manuscript).toContain("# One");
